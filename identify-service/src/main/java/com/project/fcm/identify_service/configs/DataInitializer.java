@@ -20,11 +20,13 @@ public class DataInitializer {
             );
 
             for (String roleName : defaultRoles) {
-                roleRepository.findByName(roleName)
+                var check = roleRepository.findByName(roleName)
                         .orElseGet(() -> {
                             System.out.println("Inserting role: " + roleName);
                             return roleRepository.save(new Role(roleName));
                         });
+
+                System.out.println("Check role: " +  check);
             }
         };
     }

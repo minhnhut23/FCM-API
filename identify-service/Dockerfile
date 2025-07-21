@@ -1,11 +1,26 @@
-# Stage 1: Build
-FROM maven:3.9.4-eclipse-temurin-21 AS builder
+# Stage 1: Build with better caching
+FROM maven:3-eclipse-temurin-17 AS builder
 WORKDIR /app
-COPY . .
-RUN mvn clean package -DskipTests
 
-# Stage 2: Run
-FROM openjdk:21
+# Copy ONLY dependency files first (better caching)
+COPY pom.xml .
+COPY .mvn .mvn
+COPY mvnw .
+
+# Download dependencies (cached unless pom.xml changes)
+RUN mvn dependency:go-offline -B
+
+# Copy source code (changes frequently)
+COPY src ./src
+
+# Build application
+RUN mvn clean package -DskipTests -U
+
+# Stage 2: Runtime
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-COPY --from=builder /app/target/identify-service-0.0.1-SNAPSHOT.jar app.jar
+
+COPY --from=builder /app/target/identify-service-*.jar app.jar
+
+EXPOSE 8081
 ENTRYPOINT ["java", "-jar", "app.jar"]

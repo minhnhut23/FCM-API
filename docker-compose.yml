@@ -1,7 +1,7 @@
 version: '3.8'
 services:
   postgres:
-    image: postgres:15
+    image: 'postgres:15.13'
     container_name: postgres
     restart: always
     environment:
@@ -12,6 +12,22 @@ services:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - '4444:80' # Access pgAdmin at http://localhost:4444
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - app-network
 
   identify-service:
     build: ./identify-service
@@ -25,5 +41,13 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
 volumes:
   pgdata:
+  pgadmin_data: # Add this volume
