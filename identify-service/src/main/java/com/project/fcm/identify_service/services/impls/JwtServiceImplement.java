@@ -17,7 +17,7 @@ import java.util.Date;
 public class JwtServiceImplement implements JwtService {
 
     private SecretKey getSigningKey() {
-        String jwtSecret = "12345678901234567890123456789012";
+        String jwtSecret = "a-string-secret-at-least-256-bits-long";
         return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -25,7 +25,8 @@ public class JwtServiceImplement implements JwtService {
     public String generateToken(User user) {
         long jwtExpiration = 3600000;
         return Jwts.builder()
-                .setSubject(user.getEmail())
+                .setSubject(user.getId().toString())
+                .claim("email", user.getEmail())
                 .claim("role", user.getRole().getName())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
