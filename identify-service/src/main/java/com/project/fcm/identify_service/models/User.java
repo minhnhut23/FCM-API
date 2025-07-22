@@ -2,27 +2,22 @@ package com.project.fcm.identify_service.models;
 
 import com.project.fcm.identify_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.identify_service.models.enums.Gender;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDate;
 
 @EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 @Entity
 @Table(name = "users")
 public class User extends BaseAuditableEntity {
 
     private String name;
 
-    private String studentCode;
+    private String code;
 
     private String email;
 
@@ -48,4 +43,8 @@ public class User extends BaseAuditableEntity {
 
     @Column(columnDefinition = "TEXT")
     private String avatarURL;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "role_id")
+    private Role role;
 }

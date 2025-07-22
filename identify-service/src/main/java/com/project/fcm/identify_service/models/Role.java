@@ -1,15 +1,15 @@
 package com.project.fcm.identify_service.models;
 
 import com.project.fcm.identify_service.models.bases.BaseEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 
-@EqualsAndHashCode(callSuper = true)
+import java.util.ArrayList;
+import java.util.List;
+
+@EqualsAndHashCode(callSuper = true, exclude = "users")
+@ToString(callSuper = true, exclude = "users")
 @Data
-@Getter
-@Setter
 @NoArgsConstructor
 @Entity
 @Table(name = "roles")
@@ -21,4 +21,7 @@ public class Role extends BaseEntity {
 
     @Column(name = "name", unique = true)
     private String name;
+
+    @OneToMany(mappedBy = "role", fetch = FetchType.LAZY)
+    private List<User> users = new ArrayList<>();
 }

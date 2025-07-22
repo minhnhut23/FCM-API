@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Google Login</title>
+    <script
+      src="https://accounts.google.com/gsi/client"
+      async
+      defer></script>
+    <script>
+      function handleCredentialResponse(
+        response
+      ) {
+        console.log(
+          'ID Token:',
+          response.credential
+        );
+        document.getElementById('token').value =
+          response.credential;
+      }
+
+      window.onload = function () {
+        google.accounts.id.initialize({
+          client_id:
+            '637234638772-t2gpntf8chh34gqcdmmrrml2k1qv7rd6.apps.googleusercontent.com', // thay đúng client_id của bạn
+          callback: handleCredentialResponse,
+        });
+
+        google.accounts.id.renderButton(
+          document.getElementById('buttonDiv'),
+          { theme: 'outline', size: 'large' }
+        );
+      };
+    </script>
+  </head>
+  <body>
+    <div id="buttonDiv"></div>
+    <p>ID Token:</p>
+    <input
+      type="text"
+      id="token"
+      style="width: 100%"
+      readonly />
+  </body>
+</html>
