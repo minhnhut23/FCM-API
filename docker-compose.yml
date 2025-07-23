@@ -44,6 +44,17 @@ services:
     networks:
       - app-network
 
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    restart: always
+    ports:
+      - '8080:8080'
+    depends_on:
+      - identify-service
+    networks:
+      - app-network
+
 networks:
   app-network:
     driver: bridge

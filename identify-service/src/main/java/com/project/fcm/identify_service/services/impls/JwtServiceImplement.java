@@ -17,7 +17,7 @@ import java.util.Date;
 public class JwtServiceImplement implements JwtService {
 
     private SecretKey getSigningKey() {
-        String jwtSecret = "a-string-secret-at-least-256-bits-long";
+        String jwtSecret = "yHcfHmvkmjFZZGAconjbPgaoFsFY9Q5X";
         return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 

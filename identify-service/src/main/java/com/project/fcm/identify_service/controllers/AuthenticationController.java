@@ -8,17 +8,23 @@ import com.project.fcm.identify_service.services.GoogleVerifierService;
 import com.project.fcm.identify_service.services.JwtService;
 import com.project.fcm.identify_service.services.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/auth")
+@RequestMapping("/auth")
 public class AuthenticationController {
 
+    @Autowired
     private final GoogleVerifierService googleVerifierService;
+
+    @Autowired
     private final UserService userService;
+
+    @Autowired
     private final JwtService jwtService;
 
     @PostMapping("/google")
