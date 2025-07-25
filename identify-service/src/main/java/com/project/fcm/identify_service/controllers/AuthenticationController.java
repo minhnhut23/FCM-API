@@ -18,13 +18,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/auth")
 public class AuthenticationController {
 
-    @Autowired
     private final GoogleVerifierService googleVerifierService;
 
-    @Autowired
     private final UserService userService;
 
-    @Autowired
     private final JwtService jwtService;
 
     @PostMapping("/google")

@@ -6,6 +6,8 @@ import com.project.fcm.identify_service.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 
 @Service
 @RequiredArgsConstructor
@@ -16,6 +18,12 @@ public class UserServiceImplement implements UserService {
     @Override
     public User findUserByEmail(String email) {
         return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not Found!"));
+    }
+
+    @Override
+    public User findUserById(UUID userId) {
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not Found!"));
     }
 }

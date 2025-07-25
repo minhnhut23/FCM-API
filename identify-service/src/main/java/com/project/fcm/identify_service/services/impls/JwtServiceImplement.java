@@ -48,7 +48,7 @@ public class JwtServiceImplement implements JwtService {
     }
 
     @Override
-    public String extractEmail(String token) {
+    public String extractId(String token) {
         Claims claims = Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
                 .build()
