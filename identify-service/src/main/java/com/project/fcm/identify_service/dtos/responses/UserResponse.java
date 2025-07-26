@@ -38,6 +38,8 @@ public class UserResponse {
 
     private String avatarURL;
 
+    private String role;
+
     public static UserResponse fromUser(User user) {
         UserResponse res = new UserResponse();
         res.setId(user.getId());
@@ -54,6 +56,7 @@ public class UserResponse {
         res.setEthnicity(user.getEthnicity());
         res.setReligion(user.getReligion());
         res.setAvatarURL(user.getAvatarURL());
+        res.setRole(user.getRole().getName());
         return res;
     }
 }
