@@ -49,14 +49,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String userId = jwtService.extractId(token);
         User user = userService.findUserById(UUID.fromString(userId));
 
-        System.out.println("User authenticated: " + user.getEmail());
-        System.out.println("Authorization Header: " + request.getHeader("Authorization"));
-
-
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName().toUpperCase()));
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
-
-        System.out.println("Authorities: " + authentication.getAuthorities());
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 

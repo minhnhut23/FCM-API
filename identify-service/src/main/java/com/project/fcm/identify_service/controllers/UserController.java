@@ -5,9 +5,12 @@ import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.services.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -27,6 +30,27 @@ public class UserController {
         User user = (User) auth.getPrincipal();
         UserResponse updated = userService.updateCurrentUser(user.getId(), request);
         return ResponseEntity.ok(updated);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<Page<UserResponse>> searchUsers(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(userService.searchUsers(keyword, page, size));
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<Page<UserResponse>> allUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(userService.findAllUsers(page, size));
+    }
+
+    @GetMapping()
+    public ResponseEntity<UserResponse> getMe(@RequestParam UUID id) {
+        User user = userService.findUserById(id);
+        return ResponseEntity.ok(UserResponse.fromUser(user));
     }
 
 }

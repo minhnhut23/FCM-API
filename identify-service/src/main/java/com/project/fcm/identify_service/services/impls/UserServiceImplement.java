@@ -6,8 +6,14 @@ import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.repositories.UserRepository;
 import com.project.fcm.identify_service.services.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 
@@ -16,7 +22,7 @@ import java.util.UUID;
 public class UserServiceImplement implements UserService {
 
     private final UserRepository userRepository;
-
+    
     @Override
     public User findUserByEmail(String email) {
         return userRepository.findByEmail(email)
@@ -49,5 +55,36 @@ public class UserServiceImplement implements UserService {
         userRepository.save(user);
 
         return UserResponse.fromUser(user);
+    }
+
+    @Override
+    public Page<UserResponse> searchUsers(String keyword, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<User> users = userRepository.findByNameContainingIgnoreCaseOrCodeContainingIgnoreCaseOrEmailContainingIgnoreCase(keyword, keyword, keyword, pageable);
+
+        List<UserResponse> responseList = users.getContent()
+                .stream()
+                .filter(Objects::nonNull)
+                .map(UserResponse::fromUser)
+                .toList();
+        return new PageImpl<>(responseList, pageable, users.getTotalElements());
+
+
+    }
+
+    @Override
+    public Page<UserResponse> findAllUsers(int page, int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<User> users = userRepository.findAll(pageable);
+
+        List<UserResponse> responseList = users.getContent()
+                .stream()
+                .filter(Objects::nonNull)
+                .map(UserResponse::fromUser)
+                .toList();
+        return new PageImpl<>(responseList, pageable, users.getTotalElements());
     }
 }
