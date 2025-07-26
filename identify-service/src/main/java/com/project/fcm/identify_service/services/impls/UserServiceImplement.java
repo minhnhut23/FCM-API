@@ -22,7 +22,7 @@ import java.util.UUID;
 public class UserServiceImplement implements UserService {
 
     private final UserRepository userRepository;
-    
+
     @Override
     public User findUserByEmail(String email) {
         return userRepository.findByEmail(email)
