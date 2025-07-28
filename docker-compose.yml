@@ -29,6 +29,15 @@ services:
     networks:
       - app-network
 
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis
+    restart: always
+    ports:
+      - '6379:6379'
+    networks:
+      - app-network
+
   identify-service:
     build: ./identify-service
     container_name: identify-service
@@ -42,6 +51,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
     networks:
       - app-network
 
@@ -58,6 +69,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
     networks:
       - app-network
 
@@ -70,15 +83,6 @@ services:
     depends_on:
       - identify-service
       - club-service
-    networks:
-      - app-network
-
-  redis:
-    image: redis:7.2
-    container_name: redis
-    restart: always
-    ports:
-      - '6379:6379'
     networks:
       - app-network
 

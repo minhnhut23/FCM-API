@@ -3,7 +3,6 @@ package com.project.fcm.identify_service.services.impls;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
-import com.google.api.client.http.javanet.NetHttpTransport;
 import com.project.fcm.identify_service.dtos.GoogleUser;
 import com.project.fcm.identify_service.services.GoogleVerifierService;
 import com.google.api.client.json.jackson2.JacksonFactory;
