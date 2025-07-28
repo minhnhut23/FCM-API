@@ -50,6 +50,6 @@ public class User extends BaseAuditableEntity {
     @JoinColumn(name = "role_id")
     private Role role;
 
-    @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<StudentClub> studentClubs  = new ArrayList<>();
 }

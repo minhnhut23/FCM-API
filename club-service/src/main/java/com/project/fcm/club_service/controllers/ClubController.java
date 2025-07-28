@@ -2,6 +2,7 @@
 package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.ClubRequest;
+import com.project.fcm.club_service.dtos.responses.ClubMemberResponse;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.services.ClubService;
 import jakarta.validation.Valid;
@@ -41,4 +42,13 @@ public class ClubController {
         ClubResponse updated = clubService.updateClub(id, request);
         return ResponseEntity.ok(updated);
     }
+     @GetMapping("/search")
+    public List<ClubResponse> searchClubs(@RequestParam String keyword) {
+        return clubService.searchClubsByName(keyword);
+    }
+    @GetMapping("/{clubId}/members")
+public List<ClubMemberResponse> getMembersByClubId(@PathVariable UUID clubId) {
+    return clubService.getMembersByClubId(clubId);
+}
+
 }

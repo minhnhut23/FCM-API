@@ -2,6 +2,7 @@
 package com.project.fcm.club_service.services;
 
 import com.project.fcm.club_service.dtos.requests.ClubRequest;
+import com.project.fcm.club_service.dtos.responses.ClubMemberResponse;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 
 import java.util.List;
@@ -13,5 +14,6 @@ public interface ClubService {
     ClubResponse getClubInternal(UUID clubId);
     ClubResponse updateClub(UUID clubId, ClubRequest updated);
     List<ClubResponse> searchClubsByName(String keyword);
+     List<ClubMemberResponse> getMembersByClubId(UUID clubId);
 
 }

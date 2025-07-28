@@ -2,9 +2,12 @@
 package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.ClubRequest;
+import com.project.fcm.club_service.dtos.responses.ClubMemberResponse;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
+import com.project.fcm.club_service.models.StudentClub;
 import com.project.fcm.club_service.repositories.ClubRepository;
+import com.project.fcm.club_service.repositories.StudentClubRepository;
 import com.project.fcm.club_service.services.ClubService;
 import com.project.fcm.club_service.utils.ClubMapper;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,7 @@ import java.util.stream.Collectors;
 public class ClubServiceImplement implements ClubService {
 
     private final ClubRepository clubRepository;
+     private final StudentClubRepository studentClubRepository;
 
     @Override
     public ClubResponse getClubIntroduction(UUID clubId) {
@@ -67,4 +71,17 @@ public class ClubServiceImplement implements ClubService {
                 .collect(Collectors.toList());
     }
     
+    @Override
+public List<ClubMemberResponse> getMembersByClubId(UUID clubId) {
+    List<StudentClub> members = studentClubRepository.findAllByClubId(clubId);
+    return members.stream().map(sc -> {
+        ClubMemberResponse dto = new ClubMemberResponse();
+        dto.setId(sc.getUser().getId());
+        dto.setName(sc.getUser().getName());
+        dto.setCode(sc.getUser().getCode());
+        dto.setEmail(sc.getUser().getEmail());
+        dto.setRoleName(sc.getRole() != null ? sc.getRole().getName() : null);
+        return dto;
+    }).collect(Collectors.toList());
+}
 }
