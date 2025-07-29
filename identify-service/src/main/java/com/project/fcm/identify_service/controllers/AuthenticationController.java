@@ -1,47 +1,75 @@
 package com.project.fcm.identify_service.controllers;
 
-import com.project.fcm.identify_service.dtos.GoogleUser;
-import com.project.fcm.identify_service.dtos.requests.TokenRequest;
-import com.project.fcm.identify_service.dtos.responses.JwtResponse;
-import com.project.fcm.identify_service.models.User;
-import com.project.fcm.identify_service.services.GoogleVerifierService;
-import com.project.fcm.identify_service.services.JwtService;
-import com.project.fcm.identify_service.services.UserService;
+import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
+import com.project.fcm.identify_service.services.AuthenticationService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.util.Collections;
+
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/auth")
 public class AuthenticationController {
 
-    private final GoogleVerifierService googleVerifierService;
+    private final AuthenticationService authenticationService;
 
-    private final UserService userService;
+    @GetMapping("/google")
+    public void redirectToGoogle(HttpServletResponse response) throws IOException {
+        String redirectUri = "https://accounts.google.com/o/oauth2/v2/auth"
+                + "?client_id=637234638772-t2gpntf8chh34gqcdmmrrml2k1qv7rd6.apps.googleusercontent.com"
+                + "&redirect_uri=http://localhost:8081/auth/google/callback"
+                + "&response_type=code"
+                + "&scope=openid%20email%20profile"
+                + "&access_type=offline";
 
-    private final JwtService jwtService;
+        response.sendRedirect(redirectUri);
+    }
 
-    @PostMapping("/google")
-    public ResponseEntity<?> googleLogin(@RequestBody TokenRequest tokenRequest) {
+    @GetMapping("/google/callback")
+    public void handleGoogleCallback(@RequestParam("code") String code, HttpServletResponse res) throws IOException {
+        authenticationService.handleCallback(code, res);
+    }
 
-        GoogleUser googleUser = googleVerifierService.verify(tokenRequest.getToken());
-
-        if (googleUser == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Invalid ID token");
+    @DeleteMapping("/logout")
+    public ResponseEntity<?> logout(@RequestHeader("Authorization") String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse("Missing or invalid Authorization header"));
         }
+
+        String refreshToken = authHeader.substring(7);
 
         try {
-            User user = userService.findUserByEmail(googleUser.getEmail());
-            String jwt = jwtService.generateToken(user);
-            return ResponseEntity.ok(new JwtResponse(jwt));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+            authenticationService.logout(refreshToken);
+            return ResponseEntity.ok(Collections.singletonMap("msg", "Logged out successfully"));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refreshToken(@RequestHeader("Authorization") String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse("Missing or invalid Authorization header"));
         }
 
+        String refreshToken = authHeader.substring(7);
+
+        try {
+            String newIdToken = authenticationService.refreshAccessToken(refreshToken);
+            return ResponseEntity.ok(Collections.singletonMap("token", newIdToken));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 
 }
