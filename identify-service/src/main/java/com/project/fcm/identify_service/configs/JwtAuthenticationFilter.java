@@ -52,16 +52,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         User user = userService.findUserByEmail(googleUser.getEmail());
 
-//        if (!jwtService.validateToken(token)) {
-//            filterChain.doFilter(request, response);
-//            return;
-//        }
-//
-//        String userId = jwtService.extractId(token);
-//        User user = userService.findUserById(UUID.fromString(userId));
-
-
-
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName().toUpperCase()));
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
 

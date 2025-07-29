@@ -1,15 +1,19 @@
 package com.project.fcm.identify_service.controllers;
 
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
+import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -20,9 +24,15 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/me")
-    public ResponseEntity<UserResponse> getMe(Authentication auth) {
-        User user = (User) auth.getPrincipal();
-        return ResponseEntity.ok(UserResponse.fromUser(user));
+    public ResponseEntity<?> getMe(Authentication auth) {
+        try {
+            User user = (User) auth.getPrincipal();
+            return ResponseEntity.ok(UserResponse.fromUser(user));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 
     @PutMapping("/me")
@@ -51,6 +61,13 @@ public class UserController {
     public ResponseEntity<UserResponse> getMe(@RequestParam UUID id) {
         User user = userService.findUserById(id);
         return ResponseEntity.ok(UserResponse.fromUser(user));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/student")
+    public ResponseEntity<UserResponse> updateMe(@RequestParam UUID studentId, @RequestBody UpdateUserRequest request) {
+        UserResponse updated = userService.updateStudentUser(studentId, request);
+        return ResponseEntity.ok(updated);
     }
 
 }
