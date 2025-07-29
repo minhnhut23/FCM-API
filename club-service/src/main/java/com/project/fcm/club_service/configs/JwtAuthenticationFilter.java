@@ -2,7 +2,7 @@ package com.project.fcm.club_service.configs;
 
 import com.project.fcm.club_service.dtos.GoogleUser;
 import com.project.fcm.club_service.models.User;
-import com.project.fcm.club_service.services.AuthenticationService;
+import com.project.fcm.club_service.services.GoogleVerifierService;
 import com.project.fcm.club_service.services.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -25,7 +25,7 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final UserService userService;
-    private final AuthenticationService authenticationService;
+    private final GoogleVerifierService googleVerifierService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -41,13 +41,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = authHeader.substring(7);
-        GoogleUser googleUser = authenticationService.verify(token);
+        GoogleUser googleUser = googleVerifierService.verify(token);
         if (googleUser == null) {
             filterChain.doFilter(request, response);
             return;
         }
 
         User user = userService.findUserByEmail(googleUser.getEmail());
+
+//        if (!jwtService.validateToken(token)) {
+//            filterChain.doFilter(request, response);
+//            return;
+//        }
+//
+//        String userId = jwtService.extractId(token);
+//        User user = userService.findUserById(UUID.fromString(userId));
+
+
 
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName().toUpperCase()));
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
