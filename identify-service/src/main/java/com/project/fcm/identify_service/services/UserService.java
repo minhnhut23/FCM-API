@@ -17,4 +17,8 @@ public interface UserService {
     Page<UserResponse> searchUsers(String keyword, int page, int size);
 
     Page<UserResponse> findAllUsers(int page, int size);
+
+    void addUser(User request);
+
+    UserResponse updateStudentUser(UUID userId, UpdateUserRequest request);
 }
