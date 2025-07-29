@@ -5,7 +5,7 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.json.jackson2.JacksonFactory;
 import com.project.fcm.club_service.dtos.GoogleUser;
-import com.project.fcm.club_service.services.GoogleVerifierService;
+import com.project.fcm.club_service.services.AuthenticationService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,12 +13,12 @@ import java.util.Collections;
 
 @Service
 @AllArgsConstructor
-public class GoogleVerifierServiceImplement implements GoogleVerifierService {
+public class AuthenticationServiceImplement implements AuthenticationService {
 
     private static final String CLIENT_ID = "637234638772-t2gpntf8chh34gqcdmmrrml2k1qv7rd6.apps.googleusercontent.com";
     private final GoogleIdTokenVerifier verifier;
 
-    public GoogleVerifierServiceImplement() throws Exception {
+    public AuthenticationServiceImplement() throws Exception {
         verifier = new GoogleIdTokenVerifier.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),
                 JacksonFactory.getDefaultInstance()
