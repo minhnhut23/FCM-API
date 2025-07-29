@@ -13,7 +13,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -24,7 +23,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/me")
-    public ResponseEntity<?> getMe(Authentication auth) {
+    public ResponseEntity<?> getUser(Authentication auth) {
         try {
             User user = (User) auth.getPrincipal();
             return ResponseEntity.ok(UserResponse.fromUser(user));
@@ -58,7 +57,7 @@ public class UserController {
     }
 
     @GetMapping()
-    public ResponseEntity<UserResponse> getMe(@RequestParam UUID id) {
+    public ResponseEntity<UserResponse> getUser(@RequestParam UUID id) {
         User user = userService.findUserById(id);
         return ResponseEntity.ok(UserResponse.fromUser(user));
     }

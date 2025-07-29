@@ -2,8 +2,7 @@ package com.project.fcm.identify_service.configs;
 
 import com.project.fcm.identify_service.dtos.GoogleUser;
 import com.project.fcm.identify_service.models.User;
-import com.project.fcm.identify_service.services.GoogleVerifierService;
-import com.project.fcm.identify_service.services.JwtService;
+import com.project.fcm.identify_service.services.AuthenticationService;
 import com.project.fcm.identify_service.services.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -11,7 +10,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -21,14 +19,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final UserService userService;
-    private final GoogleVerifierService googleVerifierService;
+    private final AuthenticationService authenticationService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -44,7 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = authHeader.substring(7);
-        GoogleUser googleUser = googleVerifierService.verify(token);
+        GoogleUser googleUser = authenticationService.verify(token);
         if (googleUser == null) {
             filterChain.doFilter(request, response);
             return;
