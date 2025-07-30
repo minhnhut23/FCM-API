@@ -252,9 +252,8 @@
 **Description:** Search user by name, code or email
 
 **Response Params:**
-keyword?=a
-page?=0
-size?=10
+keyword?=a&page?=0&size?=10
+
 **Response Body:**
 
 **200 SUCCESS**:
