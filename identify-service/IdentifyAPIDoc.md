@@ -319,7 +319,7 @@ keyword?=a&page?=0&size?=10
 
 #### **1.4 Get user by Id**
 
-**GET** `/users`
+**GET** 
 
 **Description:** Get user by Id
 
