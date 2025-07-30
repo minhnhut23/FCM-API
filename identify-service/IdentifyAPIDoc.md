@@ -129,10 +129,7 @@
 
 ```json
 {
-  "id"?: "7977b088-9c20-4d66-8a0b-b570f66de834",
   "name"?: "Tran Minh Nhut",
-  "code"?: "ADMIN001",
-  "email"?: "minhnhut23.work@gmail.com",
   "major"?: "System",
   "gender"?: "MALE",
   "birthday"?: "2000-01-01",
