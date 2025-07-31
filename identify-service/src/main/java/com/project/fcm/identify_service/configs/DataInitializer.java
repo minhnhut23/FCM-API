@@ -5,6 +5,10 @@ import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.models.enums.Gender;
 import com.project.fcm.identify_service.repositories.RoleRepository;
 import com.project.fcm.identify_service.repositories.UserRepository;
+import com.project.fcm.identify_service.seed.UserData;
+import com.project.fcm.identify_service.services.UserService;
+import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,8 +16,11 @@ import org.springframework.context.annotation.Configuration;
 import java.time.LocalDate;
 import java.util.List;
 
+@AllArgsConstructor
 @Configuration
 public class DataInitializer {
+
+    private final UserService userService;
 
     @Bean
     CommandLineRunner initRoles(RoleRepository roleRepository,  UserRepository userRepository) {
@@ -44,6 +51,11 @@ public class DataInitializer {
                 admin.setBirthday(LocalDate.of(2000, 1, 1));
                 userRepository.save(admin);
             }
+
+            for (var user : UserData.sampleUsers()) {
+                userService.addUser(user);
+            }
+            System.out.println("✔ Sample users initialized.");
         };
     }
 }

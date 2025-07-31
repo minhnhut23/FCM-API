@@ -1,5 +1,6 @@
 package com.project.fcm.identify_service.services.impls;
 
+import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.models.Role;
@@ -94,11 +95,11 @@ public class UserServiceImplement implements UserService {
     }
 
     @Override
-    public void addUser(User request) {
+    public void addUser(CreateUserRequest request) {
         try {
             if (userRepository.findByEmail(request.getEmail()).isEmpty()) {
                 User user = new User();
-                user.setId(request.getId());
+                user.setId(UUID.fromString(request.getId()));
                 user.setName(request.getName());
                 user.setEmail(request.getEmail());
                 user.setCode(request.getCode());
@@ -106,17 +107,15 @@ public class UserServiceImplement implements UserService {
                 user.setGender(request.getGender());
                 user.setBirthday(request.getBirthday());
 
-                String originalRoleName = (request.getRole() != null && request.getRole().getName() != null)
-                        ? request.getRole().getName().trim()
-                        : "";
-
-                final String roleName = originalRoleName.isEmpty() ? "student" : originalRoleName;
-
-                Role role = roleRepository.findByName(roleName)
-                        .orElseThrow(() -> new RuntimeException("Role not found: " + roleName));
-
-                user.setRole(role);
-
+                if (request.getRole().isEmpty()) {
+                    Role role = roleRepository.findByName("student")
+                            .orElseThrow(() -> new RuntimeException("Role not found: " + request.getRole()));
+                    user.setRole(role);
+                } else {
+                    Role role = roleRepository.findByName(request.getRole())
+                            .orElseThrow(() -> new RuntimeException("Role not found: " + request.getRole()));
+                    user.setRole(role);
+                }
                 userRepository.save(user);
             }
             else {

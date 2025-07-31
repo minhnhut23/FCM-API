@@ -1,5 +1,6 @@
 package com.project.fcm.identify_service.services;
 
+import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.models.User;
@@ -18,7 +19,7 @@ public interface UserService {
 
     Page<UserResponse> findAllUsers(int page, int size);
 
-    void addUser(User request);
+    void addUser(CreateUserRequest request);
 
     UserResponse updateStudentUser(UUID userId, UpdateUserRequest request);
 }
