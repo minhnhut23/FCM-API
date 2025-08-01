@@ -1,88 +1,170 @@
-### 🚪 Leave Club Request API
+## 📚 Club Management API Documentation
 
-**GET** `/leave-group-forms`  
-**Description:** Get all leave club requests  
+---
 
-**Response:**  
-**Success**:  
+### 🏫 Club API
+
+#### 🔍 Search Clubs
+
+**GET** `/clubs/search?keyword={keyword}`  
+**Description:** Tìm CLB theo tên hoặc mô tả chứa từ khóa  
+
+**Response:**
+
+✅ 200 OK
+```json
 [
   {
-    "id": "f03d0820-8d3a-42fd-bb49-27b939ae1100",
-    "studentClubId": "f0378cf3-9e99-45a1-91cb-2d11a77d38d6",
-    "reason": "Personal reasons",
-    "status": "PENDING"
+    "id": "1df79fbd-8fa3-482b-a269-3b3f4665d86f",
+    "name": "English Speaking Club",
+    "description": "Practice English weekly",
+    "logoUrl": "https://example.com/logo.png"
   }
-]  
-**Error**:  
+]
+```
+
+❌ 500 Internal Server Error
+```json
 {
   "msg": "Something went wrong"
 }
+```
 
 ---
 
-**POST** `/leave-group-forms`  
-**Description:** Submit a leave club request  
+#### 📄 Get Club Info
 
-**Body:**  
-{
-  "studentClubId": "f0378cf3-9e99-45a1-91cb-2d11a77d38d6",
-  "reason": "I want to focus on my studies"
-}
+**GET** `/clubs/{id}`  
+**Description:** Xem thông tin công khai của một CLB  
 
-**Response:**  
-**Success**:  
+**Response:**
+
+✅ 200 OK
+```json
 {
-  "id": "c777f2c3-3f9e-4c20-9de2-2f30e66d1a4d",
-  "studentClubId": "f0378cf3-9e99-45a1-91cb-2d11a77d38d6",
-  "reason": "I want to focus on my studies",
-  "status": "PENDING"
-}  
-**Error**:  
-{
-  "msg": "Invalid input or already submitted"
+  "id": "1df79fbd-8fa3-482b-a269-3b3f4665d86f",
+  "name": "English Speaking Club",
+  "description": "Practice English weekly",
+  "logoUrl": "https://example.com/logo.png"
 }
+```
+
+❌ 404 Not Found
+```json
+{
+  "msg": "Club not found"
+}
+```
 
 ---
 
-**PUT** `/leave-group-forms/{id}/accept`  
-**Description:** Accept a leave club request  
+#### ✏️ Update Club Info
 
-**Response:**  
-**Success**:  
+**PUT** `/clubs/{id}`  
+**Description:** Cập nhật thông tin CLB  
+
+**Request Body:**
+```json
 {
-  "msg": "Leave request accepted"
-}  
-**Error**:  
-{
-  "msg": "Leave request not found"
+  "name": "Updated Club Name",
+  "description": "Updated description",
+  "logoUrl": "https://example.com/new-logo.png"
 }
+```
+
+**Response:**
+
+✅ 200 OK
+```json
+{
+  "msg": "Club updated successfully"
+}
+```
+
+❌ 404 Not Found
+```json
+{
+  "msg": "Club not found or unauthorized"
+}
+```
 
 ---
 
-**PUT** `/leave-group-forms/{id}/reject`  
-**Description:** Reject a leave club request  
+### 👥 Club Member API
 
-**Response:**  
-**Success**:  
+#### 📋 Get Club Members by clubId
+
+**GET** `/club-members?clubId={clubId}`  
+**Description:** Lấy danh sách thành viên của CLB theo clubId  
+
+**Response:**
+
+✅ 200 OK
+```json
+[
+  {
+    "id": "d93fbe6a-7a2a-45d0-a43b-4f7d6d0589f2",
+    "userId": "ec179b30-42cc-46df-9914-4f9cb56d2aa0",
+    "clubId": "45cb261e-2a85-4cb3-9b7b-1b843d1d1e15",
+    "role": {
+      "id": "e23ab3b9-21f3-4c9a-b7cc-96268f2e72b2",
+      "name": "Member"
+    }
+  }
+]
+```
+
+❌ 404 Not Found
+```json
 {
-  "msg": "Leave request rejected"
-}  
-**Error**:  
-{
-  "msg": "Leave request not found"
+  "msg": "Club not found"
 }
+```
 
 ---
 
-**DELETE** `/leave-group-forms/{id}`  
-**Description:** Cancel a leave club request  
+#### 🔄 Update Member Role
 
-**Response:**  
-**Success**:  
+**PUT** `/club-members/{studentClubId}/role?newClubRoleId={id}`  
+**Description:** Cập nhật vai trò thành viên trong CLB  
+
+**Response:**
+
+✅ 200 OK
+```json
 {
-  "msg": "Leave request cancelled"
-}  
-**Error**:  
-{
-  "msg": "Leave request not found"
+  "msg": "Role updated successfully"
 }
+```
+
+❌ 404 Not Found
+```json
+{
+  "msg": "Student club member not found"
+}
+```
+
+---
+
+#### ❌ Unregister from Club
+
+**DELETE** `/club-members/{userId}?clubId={clubId}`  
+**Description:** Rời CLB (dành cho người dùng hoặc bị admin xóa)  
+
+**Response:**
+
+✅ 200 OK
+```json
+{
+  "msg": "Unregistered successfully"
+}
+```
+
+❌ 400 Bad Request
+```json
+{
+  "msg": "User not in club"
+}
+```
+
+---
