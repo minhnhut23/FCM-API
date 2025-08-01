@@ -1,5 +1,5 @@
 // 📦 utils/ClubMapper.java
-package com.project.fcm.club_service.utils;
+package com.project.fcm.club_service.utils.mappers;
 
 import com.project.fcm.club_service.dtos.requests.ClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;

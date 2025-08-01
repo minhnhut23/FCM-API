@@ -51,5 +51,5 @@ public class User extends BaseAuditableEntity {
     private Role role;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    private List<StudentClub> studentClubs  = new ArrayList<>();
+    private List<Member> members = new ArrayList<>();
 }

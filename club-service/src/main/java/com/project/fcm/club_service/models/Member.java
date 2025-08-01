@@ -9,8 +9,8 @@ import lombok.*;
 @Data
 @NoArgsConstructor
 @Entity
-@Table(name = "student_clubs")
-public class StudentClub extends BaseAuditableEntity {
+@Table(name = "members")
+public class Member extends BaseAuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
@@ -21,6 +21,6 @@ public class StudentClub extends BaseAuditableEntity {
     private Club club;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "role_id")
-    private ClubRole role;
+    @JoinColumn(name = "club_role_id")
+    private ClubRole clubRole;
 }

@@ -2,18 +2,23 @@
 package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.ClubRequest;
-import com.project.fcm.club_service.dtos.responses.ClubMemberResponse;
+import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.StudentClub;
+import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.repositories.StudentClubRepository;
+import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.ClubService;
-import com.project.fcm.club_service.utils.ClubMapper;
+import com.project.fcm.club_service.utils.mappers.ClubMapper;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -22,7 +27,7 @@ import java.util.stream.Collectors;
 public class ClubServiceImplement implements ClubService {
 
     private final ClubRepository clubRepository;
-     private final StudentClubRepository studentClubRepository;
+    private final MemberRepository studentClubRepository;
 
     @Override
     public ClubResponse getClubIntroduction(UUID clubId) {
@@ -31,36 +36,44 @@ public class ClubServiceImplement implements ClubService {
         return ClubMapper.toResponse(club);
     }
 
-    @Override
-    public List<ClubResponse> getAllClubs() {
-        return clubRepository.findAll()
-                .stream()
-                .map(ClubMapper::toResponse)
-                .collect(Collectors.toList());
+    public Page<ClubResponse> getAllClubs(Pageable pageable) {
+        return clubRepository.findAll(pageable)
+                .map(ClubMapper::toResponse);
     }
 
-    @Override
-    public ClubResponse getClubInternal(UUID clubId) {
-        Club club = clubRepository.findById(clubId)
-                .orElseThrow(() -> new RuntimeException("Club not found"));
-        return ClubMapper.toResponse(club);
-    }
+    // @Override
+    // public ClubResponse getClubInternal(UUID clubId) {
+    // Club club = clubRepository.findById(clubId)
+    // .orElseThrow(() -> new RuntimeException("Club not found"));
+    // return ClubMapper.toResponse(club);
+    // }
 
     @Override
     public ClubResponse updateClub(UUID clubId, ClubRequest updated) {
-        Club club = clubRepository.findById(clubId)
-                .orElseThrow(() -> new RuntimeException("Club not found"));
+        try {
+            Club club = clubRepository.findById(clubId)
+                    .orElseThrow(() -> new NoSuchElementException("Club with ID " + clubId + " not found."));
 
-       // ClubMapper.updateClubFromRequest(club, updated);
+            if (updated.getName() == null || updated.getName().trim().isEmpty()) {
+                throw new IllegalArgumentException("Club name cannot be empty.");
+            }
+            // Check for duplicate club name
+            boolean isDuplicate = clubRepository.existsByNameIgnoreCaseAndIdNot(updated.getName(), clubId);
+            if (isDuplicate) {
+                throw new IllegalArgumentException("Club name '" + updated.getName() + "' already exists.");
+            }
 
-        club.setName(updated.getName());
-        club.setIntroduction(updated.getIntroduction());
-        club.setStatus(updated.getStatus());
-        club.setNumberOfMember(updated.getNumberOfMember());
-        club.setAvatarURL(updated.getAvatarURL());
-        club.setBackgroundURL(updated.getBackgroundURL());
+            // Update with mapper
+            ClubMapper.updateClubFromRequest(club, updated);
 
-        return ClubMapper.toResponse(clubRepository.save(club));
+            Club savedClub = clubRepository.save(club);
+            return ClubMapper.toResponse(savedClub);
+
+        } catch (IllegalArgumentException | NoSuchElementException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("An unexpected error occurred while updating club. Please try again later.", e);
+        }
     }
 
     @Override
@@ -70,18 +83,18 @@ public class ClubServiceImplement implements ClubService {
                 .map(ClubMapper::toResponse)
                 .collect(Collectors.toList());
     }
-    
+
     @Override
-public List<ClubMemberResponse> getMembersByClubId(UUID clubId) {
-    List<StudentClub> members = studentClubRepository.findAllByClubId(clubId);
-    return members.stream().map(sc -> {
-        ClubMemberResponse dto = new ClubMemberResponse();
-        dto.setId(sc.getUser().getId());
-        dto.setName(sc.getUser().getName());
-        dto.setCode(sc.getUser().getCode());
-        dto.setEmail(sc.getUser().getEmail());
-        dto.setRoleName(sc.getRole() != null ? sc.getRole().getName() : null);
-        return dto;
-    }).collect(Collectors.toList());
-}
+    public List<MemberResponse> getMembersByClubId(UUID clubId) {
+        List<Member> members = studentClubRepository.findAllByClubId(clubId);
+        return members.stream().map(sc -> {
+            MemberResponse dto = new MemberResponse();
+            dto.setId(sc.getUser().getId());
+            dto.setName(sc.getUser().getName());
+            dto.setCode(sc.getUser().getCode());
+            dto.setEmail(sc.getUser().getEmail());
+            dto.setRoleName(sc.getClubRole() != null ? sc.getClubRole().getName() : null);
+            return dto;
+        }).collect(Collectors.toList());
+    }
 }

@@ -34,5 +34,6 @@ public class Club extends BaseAuditableEntity {
     private String backgroundURL;
 
     @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<StudentClub> members = new ArrayList<>();
+    private List<Member> members = new ArrayList<>();
+
 }

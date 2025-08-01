@@ -7,8 +7,8 @@ import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
 
-@EqualsAndHashCode(callSuper = true, exclude = "studentClubs")
-@ToString(callSuper = true, exclude = "studentClubs")
+@EqualsAndHashCode(callSuper = true, exclude = "members")
+@ToString(callSuper = true, exclude = "members")
 @Data
 @NoArgsConstructor
 @Entity
@@ -18,6 +18,6 @@ public class ClubRole extends BaseEntity {
     @Column(name = "name", unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "role", fetch = FetchType.LAZY)
-    private List<StudentClub> studentClubs = new ArrayList<>();
+    @OneToMany(mappedBy = "clubRole", fetch = FetchType.LAZY)
+    private List<Member> members = new ArrayList<>();
 }
