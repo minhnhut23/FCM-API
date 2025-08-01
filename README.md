@@ -1,170 +1,251 @@
-## 📚 Club Management API Documentation
+# 📘 FCM Club Service API Documentation
 
 ---
 
-### 🏫 Club API
+## 🏢 1. Club Management
 
-#### 🔍 Search Clubs
+Base URL: `http://localhost:8082/api/clubs`
 
-**GET** `/clubs/search?keyword={keyword}`  
-**Description:** Tìm CLB theo tên hoặc mô tả chứa từ khóa  
+---
+
+### 🔍 Search Clubs  
+**GET** `http://localhost:8082/api/clubs/search?keyword={keyword}`  
+**Description:** Search for clubs by name or introduction.
 
 **Response:**
-
-✅ 200 OK
+✅ 200 OK  
 ```json
 [
   {
-    "id": "1df79fbd-8fa3-482b-a269-3b3f4665d86f",
-    "name": "English Speaking Club",
-    "description": "Practice English weekly",
-    "logoUrl": "https://example.com/logo.png"
+    "id": "7c8946f3-fcdc-4a1e-a97d-6d0a12345678",
+    "name": "Robotics Club",
+    "introduction": "We build robots",
+    "status": "ACTIVE",
+    "numberOfMember": 45,
+    "avatarURL": "https://cdn.example.com/avatar.jpg",
+    "backgroundURL": "https://cdn.example.com/bg.jpg",
+    "createdAt": "2024-09-01T10:30:00",
+    "updatedAt": "2024-12-01T15:00:00"
   }
 ]
 ```
 
-❌ 500 Internal Server Error
+❌ 500  
 ```json
-{
-  "msg": "Something went wrong"
-}
+{ "message": "Something went wrong" }
 ```
 
 ---
 
-#### 📄 Get Club Info
+### 📄 Get Club Info  
+**GET** `http://localhost:8082/api/clubs/{id}`  
+**Description:** Get public information of a specific club.
 
-**GET** `/clubs/{id}`  
-**Description:** Xem thông tin công khai của một CLB  
-
-**Response:**
-
-✅ 200 OK
+**Response:**  
+✅ 200 OK  
 ```json
 {
-  "id": "1df79fbd-8fa3-482b-a269-3b3f4665d86f",
-  "name": "English Speaking Club",
-  "description": "Practice English weekly",
-  "logoUrl": "https://example.com/logo.png"
+  "id": "7c8946f3-fcdc-4a1e-a97d-6d0a12345678",
+  "name": "Robotics Club",
+  "introduction": "We build robots",
+  "status": "ACTIVE",
+  "numberOfMember": 45,
+  "avatarURL": "https://cdn.example.com/avatar.jpg",
+  "backgroundURL": "https://cdn.example.com/bg.jpg",
+  "createdAt": "2024-09-01T10:30:00",
+  "updatedAt": "2024-12-01T15:00:00"
 }
 ```
 
-❌ 404 Not Found
+❌ 404  
 ```json
-{
-  "msg": "Club not found"
-}
-```
-
----
-
-#### ✏️ Update Club Info
-
-**PUT** `/clubs/{id}`  
-**Description:** Cập nhật thông tin CLB  
-
-**Request Body:**
-```json
-{
-  "name": "Updated Club Name",
-  "description": "Updated description",
-  "logoUrl": "https://example.com/new-logo.png"
-}
-```
-
-**Response:**
-
-✅ 200 OK
-```json
-{
-  "msg": "Club updated successfully"
-}
-```
-
-❌ 404 Not Found
-```json
-{
-  "msg": "Club not found or unauthorized"
-}
+{ "message": "Club not found" }
 ```
 
 ---
 
-### 👥 Club Member API
+### ✏️ Update Club Info  
+**PUT** `http://localhost:8082/api/clubs/{id}`  
+**Description:** Update a club's information.
 
-#### 📋 Get Club Members by clubId
+**Request Body:**  
+```json
+{
+  "name": "New Name",
+  "introduction": "Updated intro",
+  "status": "INACTIVE",
+  "numberOfMember": 30,
+  "avatarURL": "https://cdn.example.com/new-avatar.jpg",
+  "backgroundURL": "https://cdn.example.com/new-bg.jpg"
+}
+```
 
-**GET** `/club-members?clubId={clubId}`  
-**Description:** Lấy danh sách thành viên của CLB theo clubId  
+**Response:**  
+✅ 200 OK  
+```json
+{ "message": "Club updated successfully" }
+```
 
-**Response:**
+❌ 404  
+```json
+{ "message": "Club not found" }
+```
 
-✅ 200 OK
+❌ 500  
+```json
+{ "message": "Failed to update club" }
+```
+
+---
+
+## 👥 2. Club Members
+
+Base URL: `http://localhost:8082/api/clubs/members`
+
+---
+
+### 📋 Get Members by Club  
+**GET** `http://localhost:8082/api/clubs/members?clubId={clubId}`  
+**Description:** Get list of club members by club ID.
+
+**Response:**  
+✅ 200 OK  
 ```json
 [
   {
-    "id": "d93fbe6a-7a2a-45d0-a43b-4f7d6d0589f2",
-    "userId": "ec179b30-42cc-46df-9914-4f9cb56d2aa0",
-    "clubId": "45cb261e-2a85-4cb3-9b7b-1b843d1d1e15",
-    "role": {
-      "id": "e23ab3b9-21f3-4c9a-b7cc-96268f2e72b2",
-      "name": "Member"
-    }
+    "id": "abc123",
+    "name": "John Doe",
+    "code": "SE123",
+    "email": "john@example.com",
+    "roleName": "MEMBER"
   }
 ]
 ```
 
-❌ 404 Not Found
+❌ 404  
 ```json
-{
-  "msg": "Club not found"
-}
+{ "message": "No members found for this club" }
 ```
 
 ---
 
-#### 🔄 Update Member Role
+### 🔁 Update Member Role  
+**PUT** `http://localhost:8082/api/clubs/members/{studentClubId}/role?newClubRoleId={newClubRoleId}`  
+**Description:** Update the role of a member.
 
-**PUT** `/club-members/{studentClubId}/role?newClubRoleId={id}`  
-**Description:** Cập nhật vai trò thành viên trong CLB  
-
-**Response:**
-
-✅ 200 OK
+**Response:**  
+✅ 200 OK  
 ```json
-{
-  "msg": "Role updated successfully"
-}
+{ "message": "Member role updated successfully" }
 ```
 
-❌ 404 Not Found
+❌ 400  
 ```json
-{
-  "msg": "Student club member not found"
-}
+{ "message": "Invalid role or member" }
 ```
 
 ---
 
-#### ❌ Unregister from Club
+### ❌ Unregister from Club  
+**DELETE** `http://localhost:8082/api/clubs/members/{userId}?clubId={clubId}`  
+**Description:** Remove member from club.
 
-**DELETE** `/club-members/{userId}?clubId={clubId}`  
-**Description:** Rời CLB (dành cho người dùng hoặc bị admin xóa)  
+**Response:**  
+✅ 200 OK  
+```json
+{ "message": "Member removed from club" }
+```
 
-**Response:**
+❌ 400  
+```json
+{ "message": "User is not a member of the club" }
+```
 
-✅ 200 OK
+---
+
+## 🚪 3. Leave Club Form
+
+Base URL: `http://localhost:8082/api/clubs/leaves`
+
+---
+
+### 📤 Request to Leave Club  
+**POST** `http://localhost:8082/api/clubs/leaves`  
+**Description:** Submit a request to leave a club.
+
+**Request Body:**  
 ```json
 {
-  "msg": "Unregistered successfully"
+  "studentClubId": "abc123",
+  "reason": "Personal reasons"
 }
 ```
 
-❌ 400 Bad Request
+**Response:**  
+✅ 200 OK  
 ```json
-{
-  "msg": "User not in club"
-}
+{ "message": "Leave request submitted" }
+```
+
+❌ 400  
+```json
+{ "message": "You already submitted a request" }
+```
+
+---
+
+### 📄 Get All Leave Requests  
+**GET** `http://localhost:8082/api/clubs/leaves`  
+**Description:** Admin gets all leave club requests.
+
+**Response:**  
+✅ 200 OK  
+```json
+[
+  {
+    "id": "req1",
+    "studentClubId": "abc123",
+    "reason": "Busy schedule",
+    "status": "PENDING",
+    "createdAt": "2025-07-01T10:00:00",
+    "updatedAt": null,
+    "updatedBy": null
+  }
+]
+```
+
+---
+
+### ✅ Accept Leave Request  
+**PUT** `http://localhost:8082/api/clubs/leaves/{id}/accept`  
+**Description:** Accept a leave club request.
+
+**Response:**  
+✅ 200 OK  
+```json
+{ "message": "Request accepted and member removed" }
+```
+
+❌ 400  
+```json
+{ "message": "Invalid or already processed request" }
+```
+
+---
+
+### ❌ Reject Leave Request  
+**PUT** `http://localhost:8082/api/clubs/leaves/{id}/reject`  
+**Description:** Reject a leave club request.
+
+**Response:**  
+✅ 200 OK  
+```json
+{ "message": "Request rejected" }
+```
+
+❌ 400  
+```json
+{ "message": "Request already handled" }
 ```
 
 ---
