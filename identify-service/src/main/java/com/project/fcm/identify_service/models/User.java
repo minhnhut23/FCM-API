@@ -22,7 +22,7 @@ public class User extends BaseAuditableEntity {
     private String email;
 
     private String major;
-
+    @Enumerated(EnumType.STRING)
     private Gender gender;
 
     private LocalDate birthday;

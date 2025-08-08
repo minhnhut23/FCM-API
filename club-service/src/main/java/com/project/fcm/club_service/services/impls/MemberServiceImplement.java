@@ -5,6 +5,7 @@ import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.User;
+import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
@@ -23,28 +24,29 @@ import java.util.NoSuchElementException;
 @RequiredArgsConstructor
 public class MemberServiceImplement implements MemberService {
 
-    private final MemberRepository studentClubRepository;
+    private final MemberRepository memberRepository;
     private final UserRepository userRepository;
     private final ClubRepository clubRepository;
     private final ClubRoleRepository clubRoleRepository;
 
     @Override
     public List<MemberResponse> getMembersByClubId(UUID clubId) {
-        List<Member> members = studentClubRepository.findAllByClubId(clubId);
+        List<Member> members = memberRepository.findAllByClubId(clubId);
         return members.stream().map(sc -> {
-            MemberResponse dto = new MemberResponse();
-            dto.setId(sc.getUser().getId());
-            dto.setName(sc.getUser().getName());
-            dto.setCode(sc.getUser().getCode());
-            dto.setEmail(sc.getUser().getEmail());
-            dto.setRoleName(sc.getClubRole() != null ? sc.getClubRole().getName() : null);
-            return dto;
+            MemberResponse member = new MemberResponse();
+            member.setId(sc.getId());
+            member.setName(sc.getUser().getName());
+            member.setCode(sc.getUser().getCode());
+            member.setEmail(sc.getUser().getEmail());
+            member.setStatus(sc.getStatus());
+            member.setRoleName(sc.getClubRole() != null ? sc.getClubRole().getName() : null);
+            return member;
         }).collect(Collectors.toList());
     }
 
     @Override
-    public void registerToClub(UUID userId, UUID clubId) {
-        boolean exists = studentClubRepository.existsByUserIdAndClubId(userId, clubId);
+    public void joinClub(UUID userId, UUID clubId) {
+        boolean exists = memberRepository.existsByUserIdAndClubId(userId, clubId);
         if (exists) {
             throw new IllegalArgumentException("User already registered in this club.");
         }
@@ -55,38 +57,80 @@ public class MemberServiceImplement implements MemberService {
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club not found"));
 
-        Member sc = new Member();
-        sc.setUser(user);
-        sc.setClub(club);
-
-        studentClubRepository.save(sc);
+        Member member = new Member();
+        member.setUser(user);
+        member.setClub(club);
+        member.setClubRole(clubRoleRepository.findByNameIgnoreCase("MEMBER")
+                .orElseThrow(() -> new NoSuchElementException("Default club role not found")));
+        member.setStatus(MemberStatus.PENDING);
+        memberRepository.save(member);
     }
 
     @Override
-    public void unregisterFromClub(UUID userId, UUID clubId) {
-        Member sc = studentClubRepository
+    public void cancelJoinClub(UUID userId, UUID clubId) {
+        Member sc = memberRepository
                 .findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new NoSuchElementException("User not part of this club"));
 
-        studentClubRepository.delete(sc);
+        if (sc.getStatus() != MemberStatus.PENDING) {
+            throw new IllegalStateException("Only pending membership can be cancelled");
+        }
+
+        memberRepository.delete(sc);
     }
 
     @Override
     @Transactional
-    public void updateMemberRole(UUID studentClubId, UUID newClubRoleId) {
+    public void updateMemberRole(UUID memberId, UUID newClubRoleId) {
         try {
-            Member studentClub = studentClubRepository.findById(studentClubId)
-                    .orElseThrow(() -> new NoSuchElementException("StudentClub not found"));
+            Member member = memberRepository.findById(memberId)
+                    .orElseThrow(() -> new NoSuchElementException("Member not found"));
 
             ClubRole newRole = clubRoleRepository.findById(newClubRoleId)
-                    .orElseThrow(() -> new NoSuchElementException("ClubRole not found"));
+                    .orElseThrow(() -> new NoSuchElementException("Club Role not found"));
 
-            studentClub.setClubRole(newRole);
-            studentClubRepository.save(studentClub);
+            member.setClubRole(newRole);
+            member.setStatus(MemberStatus.ACTIVE);
+            memberRepository.save(member);
         } catch (NoSuchElementException e) {
-            throw e; // giữ nguyên để controller xử lý
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException("Error while updating member role", e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void acceptMember(UUID memberId) {
+        try {
+            Member member = memberRepository.findById(memberId)
+                    .orElseThrow(() -> new NoSuchElementException("Member not found with id: " + memberId));
+
+            member.setStatus(MemberStatus.ACTIVE);
+            memberRepository.save(member);
+
+            // TODO: Thêm logic thông báo
+        } catch (NoSuchElementException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Error while accepting member", e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void rejectMember(UUID memberId) {
+        try {
+            Member member = memberRepository.findById(memberId)
+                    .orElseThrow(() -> new NoSuchElementException("Member not found with id: " + memberId));
+
+            memberRepository.delete(member);
+
+            // TODO: Thêm logic thông báo
+        } catch (NoSuchElementException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Error while rejecting member", e);
         }
     }
 

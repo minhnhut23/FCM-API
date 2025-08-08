@@ -1,6 +1,9 @@
 package com.project.fcm.club_service.models;
 
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
+import com.project.fcm.club_service.models.enums.ClubStatus;
+import com.project.fcm.club_service.models.enums.MemberStatus;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,4 +26,7 @@ public class Member extends BaseAuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "club_role_id")
     private ClubRole clubRole;
+
+    @Enumerated(EnumType.STRING)
+    private MemberStatus status;
 }

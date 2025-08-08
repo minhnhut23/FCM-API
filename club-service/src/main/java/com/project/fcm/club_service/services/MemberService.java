@@ -8,9 +8,13 @@ import java.util.UUID;
 public interface MemberService {
     List<MemberResponse> getMembersByClubId(UUID clubId);
 
-    void registerToClub(UUID userId, UUID clubId);
+    void joinClub(UUID userId, UUID clubId);
 
-    void unregisterFromClub(UUID userId, UUID clubId);
+    void cancelJoinClub(UUID userId, UUID clubId);
 
-    void updateMemberRole(UUID studentClubId, UUID newRoleId);
+    void updateMemberRole(UUID memberId, UUID newRoleId);
+
+    void acceptMember(UUID memberId);
+
+    void rejectMember(UUID memberId);
 }

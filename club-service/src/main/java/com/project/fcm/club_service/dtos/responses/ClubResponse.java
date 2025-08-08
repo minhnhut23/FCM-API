@@ -1,10 +1,11 @@
 package com.project.fcm.club_service.dtos.responses;
 
-import com.project.fcm.club_service.models.enums.ClubStatus;
 import lombok.Data;
 
-import java.time.LocalDateTime ;
+import java.time.LocalDateTime;
 import java.util.UUID;
+
+import com.project.fcm.club_service.models.enums.ClubStatus;
 
 @Data
 public class ClubResponse {
@@ -15,6 +16,6 @@ public class ClubResponse {
     private int numberOfMember;
     private String avatarURL;
     private String backgroundURL;
-    private LocalDateTime  createdAt;
-    private LocalDateTime  updatedAt;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

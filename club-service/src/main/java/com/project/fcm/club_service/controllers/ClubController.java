@@ -6,6 +6,7 @@ import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.ClubService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -21,6 +23,7 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/clubs")
 @RequiredArgsConstructor
+@Validated
 public class ClubController {
 
     private final ClubService clubService;
@@ -42,8 +45,8 @@ public class ClubController {
         }
     }
 
-    @GetMapping("/{id}/intro")
-    public ResponseEntity<?> getClubIntroduction(@PathVariable UUID id) {
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getClubDetail(@PathVariable UUID id) {
         try {
             ClubResponse response = clubService.getClubIntroduction(id);
             return ResponseEntity.ok(response);
@@ -56,25 +59,10 @@ public class ClubController {
         }
     }
 
-    // @GetMapping("/{id}/internal")
-    // public ResponseEntity<?> getClubInternal(@PathVariable UUID id) {
-    // try {
-    // ClubResponse response = clubService.getClubInternal(id);
-    // return ResponseEntity.ok(response);
-    // } catch (NoSuchElementException ex) {
-    // return ResponseEntity.status(HttpStatus.NOT_FOUND)
-    // .body(new ErrorResponse("Club not found with id: " + id));
-    // } catch (Exception ex) {
-    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-    // .body(new ErrorResponse("Failed to get club internal info: " +
-    // ex.getMessage()));
-    // }
-    // }
-
     @PutMapping("/{id}")
     public ResponseEntity<?> updateClub(
             @PathVariable UUID id,
-            @RequestBody ClubRequest request) {
+            @RequestBody @Valid ClubRequest request) {
         try {
             ClubResponse updated = clubService.updateClub(id, request);
             return ResponseEntity.ok(updated);
@@ -98,20 +86,6 @@ public class ClubController {
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Failed to search clubs: " + ex.getMessage()));
-        }
-    }
-
-    @GetMapping("/{clubId}/members")
-    public ResponseEntity<?> getMembersByClubId(@PathVariable UUID clubId) {
-        try {
-            List<MemberResponse> members = clubService.getMembersByClubId(clubId);
-            return ResponseEntity.ok(members);
-        } catch (NoSuchElementException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("Club not found with id: " + clubId));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Failed to get club members: " + ex.getMessage()));
         }
     }
 }

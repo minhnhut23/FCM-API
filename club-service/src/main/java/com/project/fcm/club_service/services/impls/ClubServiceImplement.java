@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class ClubServiceImplement implements ClubService {
 
     private final ClubRepository clubRepository;
-    private final MemberRepository studentClubRepository;
+    private final MemberRepository memberRepository;
 
     @Override
     public ClubResponse getClubIntroduction(UUID clubId) {
@@ -40,13 +40,6 @@ public class ClubServiceImplement implements ClubService {
         return clubRepository.findAll(pageable)
                 .map(ClubMapper::toResponse);
     }
-
-    // @Override
-    // public ClubResponse getClubInternal(UUID clubId) {
-    // Club club = clubRepository.findById(clubId)
-    // .orElseThrow(() -> new RuntimeException("Club not found"));
-    // return ClubMapper.toResponse(club);
-    // }
 
     @Override
     public ClubResponse updateClub(UUID clubId, ClubRequest updated) {
@@ -86,15 +79,15 @@ public class ClubServiceImplement implements ClubService {
 
     @Override
     public List<MemberResponse> getMembersByClubId(UUID clubId) {
-        List<Member> members = studentClubRepository.findAllByClubId(clubId);
+        List<Member> members = memberRepository.findAllByClubId(clubId);
         return members.stream().map(sc -> {
-            MemberResponse dto = new MemberResponse();
-            dto.setId(sc.getUser().getId());
-            dto.setName(sc.getUser().getName());
-            dto.setCode(sc.getUser().getCode());
-            dto.setEmail(sc.getUser().getEmail());
-            dto.setRoleName(sc.getClubRole() != null ? sc.getClubRole().getName() : null);
-            return dto;
+            MemberResponse member = new MemberResponse();
+            member.setId(sc.getUser().getId());
+            member.setName(sc.getUser().getName());
+            member.setCode(sc.getUser().getCode());
+            member.setEmail(sc.getUser().getEmail());
+            member.setRoleName(sc.getClubRole() != null ? sc.getClubRole().getName() : null);
+            return member;
         }).collect(Collectors.toList());
     }
 }
