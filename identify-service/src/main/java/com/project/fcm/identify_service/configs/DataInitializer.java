@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @AllArgsConstructor
 @Configuration
@@ -23,38 +24,45 @@ public class DataInitializer {
     private final UserService userService;
 
     @Bean
-    CommandLineRunner initRoles(RoleRepository roleRepository,  UserRepository userRepository) {
+    CommandLineRunner initData(RoleRepository roleRepository,  UserRepository userRepository) {
         return args -> {
             List<String> defaultRoles = List.of(
-                    "admin", "student", "president", "vice president", "accountant", "member"
+                    "admin", "student"
             );
 
             for (String roleName : defaultRoles) {
-                var check = roleRepository.findByName(roleName)
+                roleRepository.findByName(roleName)
                         .orElseGet(() -> {
                             return roleRepository.save(new Role(roleName));
                         });
             }
 
-            String adminEmail = "minhnhut23.work@gmail.com";
-            if (userRepository.findByEmail(adminEmail).isEmpty()) {
-                Role adminRole = roleRepository.findByName("admin")
-                        .orElseThrow(() -> new RuntimeException("Admin role not found"));
+            if (userRepository.count() == 0) {
+                UserData.sampleUsers().forEach(req -> {
+                    User user = new User();
+                    user.setName(req.getName());
+                    user.setEmail(req.getEmail());
+                    user.setCode(req.getCode());
+                    user.setMajor(req.getMajor());
+                    user.setGender(req.getGender());
+                    user.setBirthday(req.getBirthday());
 
-                User admin = new User();
-                admin.setName("Tran Minh Nhut");
-                admin.setEmail(adminEmail);
-                admin.setRole(adminRole);
-                admin.setCode("ADMIN001");
-                admin.setMajor("System");
-                admin.setGender(Gender.MALE);
-                admin.setBirthday(LocalDate.of(2000, 1, 1));
-                userRepository.save(admin);
+                    String roleRequest = req.getRole();
+
+                    Role role;
+                    if (roleRequest != null) {
+                        role = roleRepository.findByName(req.getRole())
+                                .orElseThrow(() -> new RuntimeException("Role not found: " + req.getRole()));
+                    } else {
+                        role = roleRepository.findByName("student")
+                                .orElseThrow(() -> new RuntimeException("Role not found: " + req.getRole()));
+                    }
+                    user.setRole(role);
+
+                    userRepository.save(user);
+                });
             }
 
-            for (var user : UserData.sampleUsers()) {
-                userService.addUser(user);
-            }
             System.out.println("✔ Sample users initialized.");
         };
     }

@@ -19,7 +19,5 @@ public interface UserService {
 
     Page<UserResponse> findAllUsers(int page, int size);
 
-    void addUser(CreateUserRequest request);
-
     UserResponse updateStudentUser(UUID userId, UpdateUserRequest request);
 }
