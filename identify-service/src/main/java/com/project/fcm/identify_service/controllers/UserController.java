@@ -35,38 +35,70 @@ public class UserController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<UserResponse> updateMe(Authentication auth, @RequestBody UpdateUserRequest request) {
-        User user = (User) auth.getPrincipal();
-        UserResponse updated = userService.updateCurrentUser(user.getId(), request);
-        return ResponseEntity.ok(updated);
+    public ResponseEntity<?> updateMe(Authentication auth, @RequestBody UpdateUserRequest request) {
+        try {
+            User user = (User) auth.getPrincipal();
+            UserResponse updated = userService.updateCurrentUser(user.getId(), request);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<UserResponse>> searchUsers(
+    public ResponseEntity<?> searchUsers(
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(userService.searchUsers(keyword, page, size));
+        try {
+            return ResponseEntity.ok(userService.searchUsers(keyword, page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+
     }
 
     @GetMapping("/all")
-    public ResponseEntity<Page<UserResponse>> allUsers(
+    public ResponseEntity<?> allUsers(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(userService.findAllUsers(page, size));
+        try {
+            return ResponseEntity.ok(userService.findAllUsers(page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+
     }
 
     @GetMapping()
-    public ResponseEntity<UserResponse> getUser(@RequestParam UUID id) {
-        User user = userService.findUserById(id);
-        return ResponseEntity.ok(UserResponse.fromUser(user));
+    public ResponseEntity<?> getUser(@RequestParam UUID id) {
+        try {
+            User user = userService.findUserById(id);
+            return ResponseEntity.ok(UserResponse.fromUser(user));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/student")
-    public ResponseEntity<UserResponse> updateMe(@RequestParam UUID studentId, @RequestBody UpdateUserRequest request) {
-        UserResponse updated = userService.updateStudentUser(studentId, request);
-        return ResponseEntity.ok(updated);
+    public ResponseEntity<?> updateMe(@RequestParam UUID studentId, @RequestBody UpdateUserRequest request) {
+        try {
+            UserResponse updated = userService.updateStudentUser(studentId, request);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 
 }
