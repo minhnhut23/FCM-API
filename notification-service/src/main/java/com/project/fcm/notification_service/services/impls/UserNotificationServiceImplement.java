@@ -21,7 +21,7 @@ public class UserNotificationServiceImplement implements UserNotificationService
     private final NotificationRepository notificationRepository;
 
     @Override
-    public UserNotification mapNotificationToUser(UUID userId, UUID notificationId) {
+    public void addUserNotification(UUID userId, UUID notificationId) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
@@ -33,6 +33,6 @@ public class UserNotificationServiceImplement implements UserNotificationService
 
         un.setUser(user);
         un.setNotification(notification);
-        return userNotificationRepository.save(un);
+        userNotificationRepository.save(un);
     }
 }

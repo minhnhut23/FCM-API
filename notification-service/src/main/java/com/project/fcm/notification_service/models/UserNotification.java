@@ -1,6 +1,7 @@
 package com.project.fcm.notification_service.models;
 
 import com.project.fcm.notification_service.models.bases.BaseAuditableEntity;
+import com.project.fcm.notification_service.models.bases.BaseEntity;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -13,7 +14,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @Entity
 @Table(name = "user_notifications")
-public class UserNotification extends BaseAuditableEntity {
+public class UserNotification extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")

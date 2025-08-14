@@ -18,7 +18,7 @@ public class NotificationListener {
 
     @RabbitListener(queues = RabbitMQConfig.QUEUE_NOTIFICATIONS)
     public void handleNotification(NotificationMessage message) {
-        Notification noti = notificationService.saveNotification(message);
-        userNotificationService.mapNotificationToUser(message.getUserId(), noti.getId());
+        Notification noti = notificationService.addNotification(message);
+        userNotificationService.addUserNotification(message.getUserId(), noti.getId());
     }
 }
