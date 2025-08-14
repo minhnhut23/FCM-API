@@ -1,11 +1,14 @@
 package com.project.fcm.identify_service.services.impls;
 
+import com.project.fcm.identify_service.configs.RabbitMQConfig;
+import com.project.fcm.identify_service.dtos.message.NotificationMessage;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.repositories.UserRepository;
 import com.project.fcm.identify_service.services.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +25,7 @@ import java.util.UUID;
 public class UserServiceImplement implements UserService {
 
     private final UserRepository userRepository;
+    private final RabbitTemplate rabbitTemplate;
 
     @Override
     public User findUserByEmail(String email) {
@@ -108,6 +112,14 @@ public class UserServiceImplement implements UserService {
         if (request.getAvatarURL() != null) user.setAvatarURL(request.getAvatarURL());
 
         userRepository.save(user);
+
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.QUEUE_NOTIFICATIONS,
+                new NotificationMessage(
+                        user.getId(),
+                        "Your information has been updated!"
+                )
+        );
 
         return UserResponse.fromUser(user);
     }

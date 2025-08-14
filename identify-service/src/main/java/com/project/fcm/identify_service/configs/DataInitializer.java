@@ -17,7 +17,7 @@ import java.util.List;
 public class DataInitializer {
 
     @Bean
-    CommandLineRunner initData(RoleRepository roleRepository,  UserRepository userRepository) {
+    CommandLineRunner initData(RoleRepository roleRepository, UserRepository userRepository) {
         return args -> {
             List<String> defaultRoles = List.of(
                     "admin", "student"
@@ -30,31 +30,30 @@ public class DataInitializer {
                         });
             }
 
-            if (userRepository.count() == 0) {
-                UserData.sampleUsers().forEach(req -> {
-                    User user = new User();
-                    user.setName(req.getName());
-                    user.setEmail(req.getEmail());
-                    user.setCode(req.getCode());
-                    user.setMajor(req.getMajor());
-                    user.setGender(req.getGender());
-                    user.setBirthday(req.getBirthday());
+            UserData.sampleUsers().forEach(req -> {
 
-                    String roleRequest = req.getRole();
+                if (userRepository.existsByEmail(req.getEmail())) {
+                    System.out.println("User with email: " + req.getEmail() + " already exists, skipping.");
+                    return;
+                }
 
-                    Role role;
-                    if (roleRequest != null) {
-                        role = roleRepository.findByName(req.getRole())
-                                .orElseThrow(() -> new RuntimeException("Role not found: " + req.getRole()));
-                    } else {
-                        role = roleRepository.findByName("student")
-                                .orElseThrow(() -> new RuntimeException("Role not found: " + req.getRole()));
-                    }
-                    user.setRole(role);
+                User user = new User();
+                user.setName(req.getName());
+                user.setEmail(req.getEmail());
+                user.setCode(req.getCode());
+                user.setMajor(req.getMajor());
+                user.setGender(req.getGender());
+                user.setBirthday(req.getBirthday());
 
-                    userRepository.save(user);
-                });
-            }
+                String roleName = req.getRole() != null ? req.getRole() : "student";
+
+                Role role = roleRepository.findByName(roleName)
+                        .orElseThrow(() -> new RuntimeException("Role not found: " + roleName));
+                user.setRole(role);
+
+                userRepository.save(user);
+            });
+
 
             System.out.println("✔ Sample users initialized.");
         };

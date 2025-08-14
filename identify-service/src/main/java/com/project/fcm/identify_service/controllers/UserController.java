@@ -90,7 +90,7 @@ public class UserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/student")
-    public ResponseEntity<?> updateMe(@RequestParam UUID studentId, @RequestBody UpdateUserRequest request) {
+    public ResponseEntity<?> updateStudent(@RequestParam UUID studentId, @RequestBody UpdateUserRequest request) {
         try {
             UserResponse updated = userService.updateStudentUser(studentId, request);
             return ResponseEntity.ok(updated);
