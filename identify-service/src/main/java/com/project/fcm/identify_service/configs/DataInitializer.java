@@ -2,26 +2,19 @@ package com.project.fcm.identify_service.configs;
 
 import com.project.fcm.identify_service.models.Role;
 import com.project.fcm.identify_service.models.User;
-import com.project.fcm.identify_service.models.enums.Gender;
 import com.project.fcm.identify_service.repositories.RoleRepository;
 import com.project.fcm.identify_service.repositories.UserRepository;
 import com.project.fcm.identify_service.seed.UserData;
-import com.project.fcm.identify_service.services.UserService;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 @AllArgsConstructor
 @Configuration
 public class DataInitializer {
-
-    private final UserService userService;
 
     @Bean
     CommandLineRunner initData(RoleRepository roleRepository,  UserRepository userRepository) {

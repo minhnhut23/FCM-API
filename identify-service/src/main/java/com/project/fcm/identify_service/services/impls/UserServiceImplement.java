@@ -1,16 +1,10 @@
 package com.project.fcm.identify_service.services.impls;
 
-import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
-import com.project.fcm.identify_service.models.Role;
 import com.project.fcm.identify_service.models.User;
-import com.project.fcm.identify_service.repositories.RoleRepository;
 import com.project.fcm.identify_service.repositories.UserRepository;
 import com.project.fcm.identify_service.services.UserService;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,10 +22,6 @@ import java.util.UUID;
 public class UserServiceImplement implements UserService {
 
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
-
-    @PersistenceContext
-    private EntityManager entityManager;
 
     @Override
     public User findUserByEmail(String email) {
