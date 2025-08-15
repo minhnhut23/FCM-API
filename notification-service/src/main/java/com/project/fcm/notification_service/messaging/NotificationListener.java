@@ -1,7 +1,6 @@
-package com.project.fcm.notification_service.listener;
+package com.project.fcm.notification_service.messaging;
 
 import com.project.fcm.notification_service.configs.RabbitMQConfig;
-import com.project.fcm.notification_service.dtos.message.NotificationMessage;
 import com.project.fcm.notification_service.models.Notification;
 import com.project.fcm.notification_service.services.NotificationService;
 import com.project.fcm.notification_service.services.UserNotificationService;

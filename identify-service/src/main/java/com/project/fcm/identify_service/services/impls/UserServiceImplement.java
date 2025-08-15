@@ -1,9 +1,10 @@
 package com.project.fcm.identify_service.services.impls;
 
 import com.project.fcm.identify_service.configs.RabbitMQConfig;
-import com.project.fcm.identify_service.dtos.message.NotificationMessage;
+import com.project.fcm.identify_service.messaging.NotificationMessage;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
+import com.project.fcm.identify_service.messaging.NotificationSender;
 import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.repositories.UserRepository;
 import com.project.fcm.identify_service.services.UserService;
@@ -25,7 +26,7 @@ import java.util.UUID;
 public class UserServiceImplement implements UserService {
 
     private final UserRepository userRepository;
-    private final RabbitTemplate rabbitTemplate;
+    private final NotificationSender notificationSender;
 
     @Override
     public User findUserByEmail(String email) {
@@ -113,12 +114,9 @@ public class UserServiceImplement implements UserService {
 
         userRepository.save(user);
 
-        rabbitTemplate.convertAndSend(
-                RabbitMQConfig.QUEUE_NOTIFICATIONS,
-                new NotificationMessage(
-                        user.getId(),
-                        "Your information has been updated!"
-                )
+        notificationSender.sendNotification(
+                user.getId(),
+                "Your information has been updated!"
         );
 
         return UserResponse.fromUser(user);

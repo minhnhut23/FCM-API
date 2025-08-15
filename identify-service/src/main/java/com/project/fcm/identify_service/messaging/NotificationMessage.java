@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.dtos.message;
+package com.project.fcm.identify_service.messaging;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
