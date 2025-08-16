@@ -1,17 +1,15 @@
 package com.project.fcm.identify_service.services.impls;
 
-import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
+import com.project.fcm.identify_service.configs.RabbitMQConfig;
+import com.project.fcm.identify_service.messaging.NotificationMessage;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
-import com.project.fcm.identify_service.models.Role;
+import com.project.fcm.identify_service.messaging.NotificationSender;
 import com.project.fcm.identify_service.models.User;
-import com.project.fcm.identify_service.repositories.RoleRepository;
 import com.project.fcm.identify_service.repositories.UserRepository;
 import com.project.fcm.identify_service.services.UserService;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -28,10 +26,7 @@ import java.util.UUID;
 public class UserServiceImplement implements UserService {
 
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
-
-    @PersistenceContext
-    private EntityManager entityManager;
+    private final NotificationSender notificationSender;
 
     @Override
     public User findUserByEmail(String email) {
@@ -118,6 +113,12 @@ public class UserServiceImplement implements UserService {
         if (request.getAvatarURL() != null) user.setAvatarURL(request.getAvatarURL());
 
         userRepository.save(user);
+
+        notificationSender.sendNotification(
+                user.getId(),
+                "Your information has been updated!",
+                ""
+        );
 
         return UserResponse.fromUser(user);
     }
