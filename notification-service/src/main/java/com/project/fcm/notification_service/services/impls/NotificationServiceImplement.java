@@ -24,6 +24,7 @@ public class NotificationServiceImplement implements NotificationService {
     public Notification addNotification(NotificationMessage message) {
         Notification noti = new Notification();
         noti.setTitle(message.getTitle());
+        noti.setRedirectURL(message.getRedirectURL());
         return notificationRepository.save(noti);
     }
 
@@ -33,6 +34,6 @@ public class NotificationServiceImplement implements NotificationService {
 
         return userNotificationRepository
                 .findByUserOrderByNotification_CreatedAtDesc(user, pageable)
-                .map(un -> NotificationResponse.fromNotification(un.getNotification()));
+                .map(un -> NotificationResponse.fromNotification(un.getNotification(), un));
     }
 }

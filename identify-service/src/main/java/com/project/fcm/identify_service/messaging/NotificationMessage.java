@@ -13,4 +13,5 @@ import java.util.UUID;
 public class NotificationMessage implements Serializable {
     private UUID userId;
     private String title;
+    private String redirectURL;
 }

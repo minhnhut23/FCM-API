@@ -1,5 +1,6 @@
 package com.project.fcm.notification_service.services.impls;
 
+import com.project.fcm.notification_service.dtos.response.NotificationResponse;
 import com.project.fcm.notification_service.models.Notification;
 import com.project.fcm.notification_service.models.User;
 import com.project.fcm.notification_service.models.UserNotification;
@@ -34,5 +35,19 @@ public class UserNotificationServiceImplement implements UserNotificationService
         un.setUser(user);
         un.setNotification(notification);
         userNotificationRepository.save(un);
+    }
+
+    @Override
+    public NotificationResponse updateStatus(User user, UUID notiId) {
+
+        Notification notification = notificationRepository.findById(notiId)
+                .orElseThrow(() -> new RuntimeException("Notification not found"));
+
+        UserNotification un = userNotificationRepository.findByUserAndNotification(user, notification)
+                .orElseThrow(() -> new RuntimeException("Notification not found"));
+
+        un.setIsRead(true);
+        userNotificationRepository.save(un);
+        return NotificationResponse.fromNotification(notification, un);
     }
 }

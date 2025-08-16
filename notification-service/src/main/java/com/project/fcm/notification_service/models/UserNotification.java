@@ -24,4 +24,7 @@ public class UserNotification extends BaseEntity {
     @JoinColumn(name = "notification_id")
     private Notification notification;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private Boolean isRead;
+
 }

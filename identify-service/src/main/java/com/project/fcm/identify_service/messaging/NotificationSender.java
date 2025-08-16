@@ -13,10 +13,10 @@ public class NotificationSender {
 
     private final RabbitTemplate rabbitTemplate;
 
-    public void sendNotification(UUID userId, String message) {
+    public void sendNotification(UUID userId, String message, String redirectURL) {
         rabbitTemplate.convertAndSend(
                 RabbitMQConfig.QUEUE_NOTIFICATIONS,
-                new NotificationMessage(userId, message)
+                new NotificationMessage(userId, message, redirectURL)
         );
     }
 }

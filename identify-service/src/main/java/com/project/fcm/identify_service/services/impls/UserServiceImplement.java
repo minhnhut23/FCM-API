@@ -116,7 +116,8 @@ public class UserServiceImplement implements UserService {
 
         notificationSender.sendNotification(
                 user.getId(),
-                "Your information has been updated!"
+                "Your information has been updated!",
+                ""
         );
 
         return UserResponse.fromUser(user);
