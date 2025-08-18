@@ -319,12 +319,14 @@ keyword?=a&page?=0&size?=10
 
 #### **1.4 Get user by Id**
 
-**GET** 
+**GET**
 
 **Description:** Get user by Id
 
 **Request Param:**
-id=7977b088-9c20-4d66-8a0b-b570f66de834
+
+- id=7977b088-9c20-4d66-8a0b-b570f66de834
+
 **Response Body:**
 
 **200 SUCCESS**:
