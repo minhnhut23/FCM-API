@@ -1,9 +1,9 @@
 // 📦 services/impls/ClubServiceImpl.java
 package com.project.fcm.club_service.services.impls;
 
-import com.project.fcm.club_service.dtos.requests.ClubRequest;
+import com.project.fcm.club_service.dtos.requests.ClubInfoRequest;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
-import com.project.fcm.club_service.dtos.responses.ClubResponse;
+import com.project.fcm.club_service.dtos.responses.ClubInfoResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.repositories.ClubRepository;
@@ -30,19 +30,19 @@ public class ClubServiceImplement implements ClubService {
     private final MemberRepository memberRepository;
 
     @Override
-    public ClubResponse getClubIntroduction(UUID clubId) {
+    public ClubInfoResponse getClubIntroduction(UUID clubId) {
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new RuntimeException("Club not found"));
         return ClubMapper.toResponse(club);
     }
 
-    public Page<ClubResponse> getAllClubs(Pageable pageable) {
+    public Page<ClubInfoResponse> getAllClubs(Pageable pageable) {
         return clubRepository.findAll(pageable)
                 .map(ClubMapper::toResponse);
     }
 
     @Override
-    public ClubResponse updateClub(UUID clubId, ClubRequest updated) {
+    public ClubInfoResponse updateClub(UUID clubId, ClubInfoRequest updated) {
         try {
             Club club = clubRepository.findById(clubId)
                     .orElseThrow(() -> new NoSuchElementException("Club with ID " + clubId + " not found."));
@@ -70,7 +70,7 @@ public class ClubServiceImplement implements ClubService {
     }
 
     @Override
-    public List<ClubResponse> searchClubsByName(String keyword) {
+    public List<ClubInfoResponse> searchClubsByName(String keyword) {
         return clubRepository.findByNameContainingIgnoreCase(keyword)
                 .stream()
                 .map(ClubMapper::toResponse)

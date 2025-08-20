@@ -1,14 +1,13 @@
 package com.project.fcm.club_service.dtos.requests;
 
 import com.project.fcm.club_service.models.enums.ClubStatus;
-import com.project.fcm.club_service.models.enums.MemberStatus;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class ClubRequest {
+public class ClubInfoRequest {
 
     @NotBlank(message = "Name is required")
     private String name;

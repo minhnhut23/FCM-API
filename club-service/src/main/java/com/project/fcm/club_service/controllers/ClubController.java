@@ -1,8 +1,8 @@
 package com.project.fcm.club_service.controllers;
 
-import com.project.fcm.club_service.dtos.requests.ClubRequest;
+import com.project.fcm.club_service.dtos.requests.ClubInfoRequest;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
-import com.project.fcm.club_service.dtos.responses.ClubResponse;
+import com.project.fcm.club_service.dtos.responses.ClubInfoResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.ClubService;
 
@@ -36,9 +36,10 @@ public class ClubController {
             int safePage = Math.max(page - 1, 0);
             int safeSize = Math.max(size, 1);
             Pageable pageable = PageRequest.of(safePage, safeSize);
-            Page<ClubResponse> clubPage = clubService.getAllClubs(pageable);
+            Page<ClubInfoResponse> clubPage = clubService.getAllClubs(pageable);
             return ResponseEntity.ok(clubPage);
         } catch (Exception ex) {
+            ex.printStackTrace(); // 👈 in nguyên nhân gốc ra log
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Failed to get clubs: " + ex.getMessage()));
@@ -48,7 +49,7 @@ public class ClubController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getClubDetail(@PathVariable UUID id) {
         try {
-            ClubResponse response = clubService.getClubIntroduction(id);
+            ClubInfoResponse response = clubService.getClubIntroduction(id);
             return ResponseEntity.ok(response);
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -62,9 +63,9 @@ public class ClubController {
     @PutMapping("/{id}")
     public ResponseEntity<?> updateClub(
             @PathVariable UUID id,
-            @RequestBody @Valid ClubRequest request) {
+            @RequestBody @Valid ClubInfoRequest request) {
         try {
-            ClubResponse updated = clubService.updateClub(id, request);
+            ClubInfoResponse updated = clubService.updateClub(id, request);
             return ResponseEntity.ok(updated);
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -81,7 +82,7 @@ public class ClubController {
     @GetMapping("/search")
     public ResponseEntity<?> searchClubs(@RequestParam String keyword) {
         try {
-            List<ClubResponse> results = clubService.searchClubsByName(keyword);
+            List<ClubInfoResponse> results = clubService.searchClubsByName(keyword);
             return ResponseEntity.ok(results);
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

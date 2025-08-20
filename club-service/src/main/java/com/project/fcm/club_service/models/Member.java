@@ -1,7 +1,6 @@
 package com.project.fcm.club_service.models;
 
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
-import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 
 import jakarta.persistence.*;

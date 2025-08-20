@@ -1,14 +1,14 @@
 // 📦 utils/ClubMapper.java
 package com.project.fcm.club_service.utils.mappers;
 
-import com.project.fcm.club_service.dtos.requests.ClubRequest;
-import com.project.fcm.club_service.dtos.responses.ClubResponse;
+import com.project.fcm.club_service.dtos.requests.ClubInfoRequest;
+import com.project.fcm.club_service.dtos.responses.ClubInfoResponse;
 import com.project.fcm.club_service.models.Club;
 
 public class ClubMapper {
 
-    public static ClubResponse toResponse(Club club) {
-        ClubResponse res = new ClubResponse();
+    public static ClubInfoResponse toResponse(Club club) {
+        ClubInfoResponse res = new ClubInfoResponse();
         res.setId(club.getId());
         res.setName(club.getName());
         res.setIntroduction(club.getIntroduction());
@@ -21,7 +21,7 @@ public class ClubMapper {
         return res;
     }
 
-    public static void updateClubFromRequest(Club club, ClubRequest req) {
+    public static void updateClubFromRequest(Club club, ClubInfoRequest req) {
         club.setName(req.getName());
         club.setIntroduction(req.getIntroduction());
         club.setStatus(req.getStatus());

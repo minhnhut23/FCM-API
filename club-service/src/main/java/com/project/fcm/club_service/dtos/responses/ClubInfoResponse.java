@@ -8,7 +8,7 @@ import java.util.UUID;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 
 @Data
-public class ClubResponse {
+public class ClubInfoResponse {
     private UUID id;
     private String name;
     private String introduction;
