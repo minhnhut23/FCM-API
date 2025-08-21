@@ -21,8 +21,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     public AuthenticationServiceImplement() throws Exception {
         verifier = new GoogleIdTokenVerifier.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),
-                JacksonFactory.getDefaultInstance()
-        )
+                JacksonFactory.getDefaultInstance())
                 .setAudience(Collections.singletonList(CLIENT_ID))
                 .build();
     }
@@ -34,8 +33,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
             if (idToken != null) {
                 GoogleIdToken.Payload payload = idToken.getPayload();
                 return new GoogleUser(
-                        payload.getEmail()
-                );
+                        payload.getEmail());
             }
         } catch (Exception e) {
             e.printStackTrace();
