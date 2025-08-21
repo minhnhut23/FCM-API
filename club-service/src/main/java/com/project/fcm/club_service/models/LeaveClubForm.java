@@ -12,7 +12,7 @@ import java.util.UUID;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @Entity
-@Table(name = "leave_club_requests")
+@Table(name = "leave_club_forms")
 public class LeaveClubForm extends BaseAuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)

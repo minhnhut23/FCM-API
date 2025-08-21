@@ -15,7 +15,7 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/clubs/{clubId}/members")
+@RequestMapping("/clubs/{clubId}/members")
 @RequiredArgsConstructor
 public class MemberController {
 
@@ -69,7 +69,6 @@ public class MemberController {
         }
     }
 
-    // Chấp nhận member tham gia (ví dụ đổi trạng thái member thành 'active')
     @PutMapping("/{memberId}/accept")
     public ResponseEntity<?> acceptMember(@PathVariable UUID memberId) {
         try {
@@ -84,7 +83,6 @@ public class MemberController {
         }
     }
 
-    // Từ chối member tham gia (ví dụ xóa hoặc đổi trạng thái 'rejected')
     @PutMapping("/{memberId}/reject")
     public ResponseEntity<?> rejectMember(@PathVariable UUID memberId) {
         try {

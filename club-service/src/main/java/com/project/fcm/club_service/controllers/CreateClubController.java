@@ -16,15 +16,15 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/clubs/create")
+@RequestMapping("/clubs/create")
 @RequiredArgsConstructor
 @Validated
-public class ClubCreateController {
+public class CreateClubController {
 
     private final CreateClubService clubProposalService;
 
     @PostMapping
-    public ResponseEntity<CreateClubResponse> createProposal(
+    public ResponseEntity<CreateClubResponse> createClubProposal(
             Authentication auth,
             @RequestBody @Valid CreateClubRequest request) {
 
@@ -35,31 +35,31 @@ public class ClubCreateController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CreateClubResponse> getProposalById(@PathVariable UUID id) {
+    public ResponseEntity<CreateClubResponse> getClubProposalById(@PathVariable UUID id) {
         CreateClubResponse response = clubProposalService.getProposalById(id);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping
-    public ResponseEntity<List<CreateClubResponse>> getAllProposals() {
+    public ResponseEntity<List<CreateClubResponse>> getAllClubProposals() {
         List<CreateClubResponse> proposals = clubProposalService.getAllProposals();
         return ResponseEntity.ok(proposals);
     }
 
     @PutMapping("/{id}/approve")
-    public ResponseEntity<CreateClubResponse> approveProposal(@PathVariable UUID id) {
+    public ResponseEntity<CreateClubResponse> approveClubProposal(@PathVariable UUID id) {
         CreateClubResponse response = clubProposalService.approveProposal(id);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}/reject")
-    public ResponseEntity<CreateClubResponse> rejectProposal(@PathVariable UUID id) {
+    public ResponseEntity<CreateClubResponse> rejectClubProposal(@PathVariable UUID id) {
         CreateClubResponse response = clubProposalService.rejectProposal(id);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProposal(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteClubProposal(@PathVariable UUID id) {
         clubProposalService.deleteProposal(id);
         return ResponseEntity.noContent().build();
     }

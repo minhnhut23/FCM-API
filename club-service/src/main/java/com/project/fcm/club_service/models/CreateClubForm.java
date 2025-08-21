@@ -14,7 +14,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "create_club_requests")
+@Table(name = "create_club_forms")
 public class CreateClubForm extends BaseAuditableEntity {
 
     @Column(nullable = false, unique = true)

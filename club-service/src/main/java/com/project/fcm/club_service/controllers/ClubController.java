@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @RestController
-@RequestMapping("/api/clubs")
+@RequestMapping("/clubs")
 @RequiredArgsConstructor
 @Validated
 public class ClubController {
@@ -39,7 +39,7 @@ public class ClubController {
             Page<ClubInfoResponse> clubPage = clubService.getAllClubs(pageable);
             return ResponseEntity.ok(clubPage);
         } catch (Exception ex) {
-            ex.printStackTrace(); // 👈 in nguyên nhân gốc ra log
+            ex.printStackTrace();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ErrorResponse("Failed to get clubs: " + ex.getMessage()));

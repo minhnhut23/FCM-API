@@ -12,7 +12,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "delete_club_requests")
+@Table(name = "delete_club_forms")
 public class DeleteClubForm extends BaseAuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

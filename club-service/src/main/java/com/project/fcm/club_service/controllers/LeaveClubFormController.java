@@ -18,7 +18,7 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/leave-club/{clubId}/leave-requests")
+@RequestMapping("/leave-club/{clubId}/leave-requests")
 @RequiredArgsConstructor
 public class LeaveClubFormController {
 
