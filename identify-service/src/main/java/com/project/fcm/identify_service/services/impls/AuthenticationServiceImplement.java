@@ -106,7 +106,10 @@ public class AuthenticationServiceImplement implements AuthenticationService {
 
         try {
             User user = userService.findUserByEmail(googleUser.getEmail());
-            System.out.println(user.getEmail());
+            if (user == null) {
+                res.sendRedirect("http://localhost:666/auth/callback?error=User%20not%20found");
+                return;
+            }
             createRefreshToken(user, idToken);
 
             String redirectUri = "http://localhost:666/auth/callback?token=" + idToken;
