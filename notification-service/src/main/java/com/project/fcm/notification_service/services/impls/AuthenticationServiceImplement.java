@@ -7,23 +7,26 @@ import com.google.api.client.json.jackson2.JacksonFactory;
 import com.project.fcm.notification_service.dtos.GoogleUser;
 import com.project.fcm.notification_service.services.AuthenticationService;
 import com.project.fcm.notification_service.services.UserService;
+import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 
 @Service
 @AllArgsConstructor
+@RequiredArgsConstructor
 public class AuthenticationServiceImplement implements AuthenticationService {
 
-    private static final String CLIENT_ID = "637234638772-t2gpntf8chh34gqcdmmrrml2k1qv7rd6.apps.googleusercontent.com";
-    private final GoogleIdTokenVerifier verifier;
-    private final UserService userService;
+    @Value("${google.client.id}")
+    private String CLIENT_ID;
+    private GoogleIdTokenVerifier verifier;
 
-    @Autowired
-    public AuthenticationServiceImplement(UserService userService) throws Exception {
-        this.userService = userService;
+    @PostConstruct
+    public void init() throws Exception {
         verifier = new GoogleIdTokenVerifier.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),
                 JacksonFactory.getDefaultInstance()
