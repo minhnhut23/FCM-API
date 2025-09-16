@@ -38,15 +38,17 @@
   application: Web application
   apiGateway: ApiGateway
   Router: Router
-  AuthenticationController: AuthenticationController
-  AuthenticationService: AuthenticationService
-  AuthenticationServiceImplement: AuthenticationServiceImplement
-  Google: Google
-  UserRepository: UserRepository
+  AuthenticationController: :AuthenticationController
+  AuthenticationService: :AuthenticationService
+  AuthenticationServiceImplement: :AuthenticationServiceImplement
+  UserRepository: :UserRepository
 
   DB: "DB" {
     shape: cylinder
   }
+
+  Google: Google
+
 
   User -> application.post: "1. Send login request"
 application.post -> apiGateway.post: "2. Forward login request"  
