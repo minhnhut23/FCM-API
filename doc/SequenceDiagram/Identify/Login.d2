@@ -1,59 +1,57 @@
-  label.style.font-color: black
-  label.style.font-size: 55
+label.style.font-color: black
+label.style.font-size: 55
 
-  classes: {
-    text-black: {
-      style: {
-        font-color: black
-      }
-    }
-
-    return arrow: {
-      style: {
-        stroke-dash: 3
-      }
-    }
-
-    frame: {
-      style: {
-        fill: '#EAEDF0'
-        stroke-width: 1
-      }
-    }
-
-    label right: {
-      style.font-color: black
+classes: {
+  text-black: {
+    style: {
+      font-color: black
     }
   }
 
-  shape: sequence_diagram
-
-  User: {
-    shape: image
-    width: 50
-    height: 70
-    icon: ../image/actor.svg  
+  return arrow: {
+    style: {
+      stroke-dash: 3
+    }
   }
 
-  application: Web application
-  apiGateway: ApiGateway
-  Router: Router
-  AuthenticationController: :AuthenticationController
-  AuthenticationService: :AuthenticationService
-  AuthenticationServiceImplement: :AuthenticationServiceImplement
-  UserRepository: :UserRepository
-
-  DB: "DB" {
-    shape: cylinder
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
   }
 
-  Google: Google
+  label right: {
+    style.font-color: black
+  }
+}
 
+shape: sequence_diagram
 
-  User -> application.post: "1. Send login request"
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg  
+}
+
+application: "Web application" 
+
+apiGateway: ApiGateway
+AuthenticationController: ":AuthenticationController" 
+AuthenticationService: :AuthenticationService
+AuthenticationServiceImplement: :AuthenticationServiceImplement
+UserRepository: :UserRepository
+
+DB: "DB" {
+  shape: cylinder
+}
+
+Google: Google
+
+User -> application.post: "1. Send login request"
 application.post -> apiGateway.post: "2. Forward login request"  
-apiGateway -> Router.post: "3. Forward login request"
-Router.post -> AuthenticationController.post: "4. Forward to controller" 
+apiGateway.post -> AuthenticationController.post: "4. Forward to controller" 
 AuthenticationController.post -> AuthenticationService.post: "5. Forward to service"
 AuthenticationService.post -> AuthenticationServiceImplement.post: "6. Forward to service implementation"
 AuthenticationServiceImplement -> Google.post: "7. Send credentials for validation"
@@ -63,21 +61,20 @@ AuthenticationServiceImplement.post -> UserRepository.post: "9. Verify user in r
 UserRepository.post -> DB.post: "10. Query user from database"
 DB.post -> UserRepository.post: "11. Return query result" {class: return arrow}
 UserRepository.post -> AuthenticationServiceImplement.post: "12. Return verification result" {class: return arrow}
-AuthenticationServiceImplement.post -> AuthenticationService.post: "13. Return result" {class: return arrow}
-AuthenticationService.post -> AuthenticationController.post: "14. Return result" {class: return arrow}
+AuthenticationServiceImplement.post."13. Create refresh token success"
+AuthenticationServiceImplement.post -> AuthenticationService.post: "14. Return result" {class: return arrow}
+AuthenticationService.post -> AuthenticationController.post: "15. Return result" {class: return arrow}
 
 alt {  
   class: frame  
   Correct credentials: "[Correct credentials]" {  
-    AuthenticationController.post -> Router.post: "14.1 Return token to frontend" {class: return arrow}  
-    Router.post -> apiGateway.post: "14.1.1 Return token" {class: return arrow} 
-    apiGateway.post -> application.post: "14.1.2 Return token" {class: return arrow}  
-    application.post -> User: "14.1.3 Store token and login success" {class: return arrow}  
+    AuthenticationController.post -> apiGateway.post: "14.1 Return token to frontend" {class: return arrow}  
+    apiGateway.post -> application.post: "15.1.1 Return token" {class: return arrow}  
+    application.post -> User: "15.1.2 Store token and login success" {class: return arrow}  
   }  
   Incorrect credentials: "[Incorrect credentials]" {  
-    AuthenticationController.post -> Router.post: "14.2 Return authentication error" {class: return arrow}  
-    Router.post -> apiGateway.post: "14.2.1 Return error" {class: return arrow} 
-    apiGateway.post -> application.post: "14.2.2 Return error" {class: return arrow}  
-    application.post -> User: "14.2.3 Display error message" {class: return arrow}  
+    AuthenticationController.post -> apiGateway.post: "15.2 Return authentication error" {class: return arrow}  
+    apiGateway.post -> application.post: "15.2.1 Return error" {class: return arrow}  
+    application.post -> User: "15.2.2 Display error message" {class: return arrow}  
   }      
 }
