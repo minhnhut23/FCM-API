@@ -57,7 +57,7 @@ AuthenticationController.post -> AuthenticationService.post: "5. Forward to serv
 AuthenticationService.post -> AuthenticationServiceImplement.post: "6. Forward to service implementation"
 AuthenticationServiceImplement -> Google.post: "7. Send credentials for validation"
 
-Google.post -> AuthenticationServiceImplement.post: "8. Return user email"
+Google.post -> AuthenticationServiceImplement.post: "8. Return user email" {class: return arrow}  
 AuthenticationServiceImplement.post -> UserRepository.post: "9. Verify user in repository"
 UserRepository.post -> DB.post: "10. Query user from database"
 DB.post -> UserRepository.post: "11. Return query result" {class: return arrow}
