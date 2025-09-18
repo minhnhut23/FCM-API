@@ -28,12 +28,10 @@
 
   shape: sequence_diagram
 
-  AuthenticationController: AuthenticationController
-  JwtAuthenticationFilter: JwtAuthenticationFilter
-  AuthenticationService: AuthenticationService
-  AuthenticationServiceImplement: AuthenticationServiceImplement
+  JwtAuthenticationFilter: :JwtAuthenticationFilter
+  AuthenticationService: :AuthenticationService
+  AuthenticationServiceImplement: :AuthenticationServiceImplement
 
-  AuthenticationController.post -> JwtAuthenticationFilter.post: "1. Validate token"
   JwtAuthenticationFilter.post -> AuthenticationService.post: "2. Forward request to service"
   AuthenticationService.post -> AuthenticationServiceImplement.post: "3. Forward to service implementation"
 
@@ -42,12 +40,10 @@
     if token is invalid: "[if token is invalid]" {
       AuthenticationServiceImplement.post -> AuthenticationService.post: "3.1 Validation failed" {class: return arrow}
       AuthenticationService.post -> JwtAuthenticationFilter.post: "3.1.1 Return failure" {class: return arrow}
-      JwtAuthenticationFilter.post -> AuthenticationController.post: "3.1.2 Return unauthorized error" {class: return arrow}
     }
     if token is valid: "[if token is valid]" {
       AuthenticationServiceImplement.post -> AuthenticationService.post: "3.2 Validation success" {class: return arrow}
       AuthenticationService.post -> JwtAuthenticationFilter.post: "3.2.1 Return success" {class: return arrow}
-      JwtAuthenticationFilter.post -> AuthenticationController.post: "3.2.2 Forward to controller" {class: return arrow}
     }
   }
 
