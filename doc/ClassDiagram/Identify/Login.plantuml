@@ -6,9 +6,6 @@ skinparam classAttributeIconSize 0
 class APIGateway {
 }
 
-class Router {
-}
-
 class AuthenticationController {
     - CLIENT_ID: String
     - authenticationService: AuthenticationService
@@ -24,19 +21,10 @@ class AuthenticationServiceImplement {
     - CLIENT_ID: String
     - CLIENT_SECRET: String
     - verifier: GoogleIdTokenVerifier
-    - userService: UserService
+    - userRepository: UserRepository
     - refreshTokenRepository: RefreshTokenRepository
     + handleCallback(String code, HttpServletResponse res): void
     + createRefreshToken(User user, String idToken)
-}
-
-interface UserService <<interface>> {
-    + findUserByEmail(String email): User
-}
-
-class UserServiceImplement {
-    - userRepository: UserRepository
-    + findUserByEmail(String email): User
 }
 
 interface UserRepository <<interface>> {
@@ -79,23 +67,17 @@ class Role {
     - user: List<User>
 }
 
-APIGateway -- Router
-
-Router -- AuthenticationController
+APIGateway -- AuthenticationController
 
 AuthenticationController -- AuthenticationService
 
 AuthenticationService <|-- AuthenticationServiceImplement
 
-AuthenticationServiceImplement -- UserService
+AuthenticationServiceImplement -- UserRepository
 
 AuthenticationServiceImplement -- RefreshTokenRepository
 
 RefreshTokenRepository -- RefreshToken 
-
-UserService <|-- UserServiceImplement
-
-UserServiceImplement -- UserRepository
 
 UserRepository -- User
 
