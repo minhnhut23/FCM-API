@@ -32,13 +32,13 @@ User: {
   shape: image
   width: 50
   height: 70
-  icon: ../image/actor.svg  
+  icon: ../image/actor.svg
 }
 
-application: "Web application" 
+application: "Web application"
 
 apiGateway: ApiGateway
-UserController: ":UserController" 
+UserController: ":UserController"
 UserService: :UserService
 UserServiceImplement: :UserServiceImplement
 UserRepository: :UserRepository
@@ -51,26 +51,26 @@ User -> application.get: "1. Send getCurrentUser request with token"
 application.get -> apiGateway.get: "2. Forward request"
 apiGateway.get -> UserController.get: "3. Forward to controller"
 
-UserController.get."4. Verify token" 
-alt {
+UserController.get."4. Verify token"
+alt: {
   class: frame
   if token is invalid: "[if token is invalid]" {
-    UserController.get -> apiGateway.get: "4.1 Return unauthorized error" {class: return arrow}
-    apiGateway.get -> application.get: "4.1.1 Return error" {class: return arrow}
-    application.get -> User: "4.1.2 Display error message" {class: return arrow}
+    UserController.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
-    UserController.get -> UserService.get: "4.2 Call service"
-    UserService.get -> UserServiceImplement.get: "4.2.1 Call service implementation"
-    UserServiceImplement.get -> UserRepository.get: "4.2.2 Query user in repository"
-    UserRepository.get -> DB.get: "4.2.3 Query user from database"
-    DB.get -> UserRepository.get: "4.2.4 Return user data" {class: return arrow}
-    UserRepository.get -> UserServiceImplement.get: "4.2.5 Return user data" {class: return arrow}
-    UserServiceImplement.get -> UserService.get: "4.2.6 Return user data" {class: return arrow}
-    UserService.get -> UserController.get: "4.2.7 Return user data" {class: return arrow}
+    UserController.get -> UserService.get: "4.2. Call service"
+    UserService.get -> UserServiceImplement.get: "4.2.1. Call service implementation"
+    UserServiceImplement.get -> UserRepository.get: "4.2.2. Query user in repository"
+    UserRepository.get -> DB.get: "4.2.3. Query user from database"
+    DB.get -> UserRepository.get: "4.2.4. Return user data" {class: return arrow}
+    UserRepository.get -> UserServiceImplement.get: "4.2.5. Return user data" {class: return arrow}
+    UserServiceImplement.get -> UserService.get: "4.2.6. Return user data" {class: return arrow}
+    UserService.get -> UserController.get: "4.2.7. Return user data" {class: return arrow}
 
-    UserController.get -> apiGateway.get: "4.2.8 Return user info to frontend" {class: return arrow}
-    apiGateway.get -> application.get: "4.2.9 Return user info" {class: return arrow}
-    application.get -> User: "4.2.10 Display user info" {class: return arrow}
+    UserController.get -> apiGateway.get: "4.2.8. Return user info to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.9. Return user info" {class: return arrow}
+    application.get -> User: "4.2.10. Display user info" {class: return arrow}
   }
 }
