@@ -28,24 +28,10 @@
 
   shape: sequence_diagram
 
-  User: {
-    shape: image
-    width: 50
-    height: 70
-    icon: ../image/actor.svg  
-  }
-
-  application: Web application
-  apiGateway: ApiGateway
-  Router: Router
   AuthenticationController: AuthenticationController
   JwtAuthenticationFilter: JwtAuthenticationFilter
   AuthenticationService: AuthenticationService
   AuthenticationServiceImplement: AuthenticationServiceImplement
-
-  DB: "DB" {
-    shape: cylinder
-  }
 
   AuthenticationController.post -> JwtAuthenticationFilter.post: "1. Validate token"
   JwtAuthenticationFilter.post -> AuthenticationService.post: "2. Forward request to service"

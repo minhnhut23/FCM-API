@@ -1,0 +1,66 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg  
+}
+
+application: "Web application" 
+
+apiGateway: ApiGateway
+UserController: ":UserController" 
+UserService: :UserService
+UserServiceImplement: :UserServiceImplement
+UserRepository: :UserRepository
+
+DB: "DB" {
+  shape: cylinder
+}
+
+User -> application.get: "1. Send getCurrentUser request with token"
+application.get -> apiGateway.get: "2. Forward request"
+apiGateway.get -> UserController.get: "3. Forward to controller"
+
+UserController.get."4. Verify token success" 
+UserController.get -> UserService.get: "5. Call service"
+UserService.get -> UserServiceImplement.get: "6. Call service implementation"
+UserServiceImplement.get -> UserRepository.get: "7. Query user in repository"
+UserRepository.get -> DB.get: "8. Query user from database"
+DB.get -> UserRepository.get: "9. Return user data" {class: return arrow}
+UserRepository.get -> UserServiceImplement.get: "10. Return user data" {class: return arrow}
+UserServiceImplement.get -> UserService.get: "11. Return user data" {class: return arrow}
+UserService.get -> UserController.get: "12. Return user data" {class: return arrow}
+
+UserController.get -> apiGateway.get: "13. Return user info to frontend" {class: return arrow}
+apiGateway.get -> application.get: "14. Return user info" {class: return arrow}
+application.get -> User: "15. Display user info" {class: return arrow}
