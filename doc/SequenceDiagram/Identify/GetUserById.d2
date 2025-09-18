@@ -47,7 +47,7 @@ DB: "DB" {
   shape: cylinder
 }
 
-User -> application.get: "1. Send getCurrentUser request with token"
+User -> application.get: "1. Send get User by Id request with token"
 application.get -> apiGateway.get: "2. Forward request"
 apiGateway.get -> UserController.get: "3. Forward to controller"
 
