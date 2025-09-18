@@ -1,6 +1,8 @@
 package com.project.fcm.club_service.repositories;
 
+import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.Member;
+import com.project.fcm.club_service.models.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -13,4 +15,6 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
     Optional<Member> findByUserIdAndClubId(UUID userId, UUID clubId);
 
     boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
+
+    Boolean existByUserAndClub(User user, Club club);
 }
