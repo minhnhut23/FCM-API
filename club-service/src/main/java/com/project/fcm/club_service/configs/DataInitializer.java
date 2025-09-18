@@ -33,41 +33,42 @@ public class DataInitializer {
             for (String roleName : defaultRoles) {
                 roleRepository.findByNameIgnoreCase(roleName)
                         .orElseGet(() -> {
+                            System.out.println("add " + roleName);
                             return roleRepository.save(new ClubRole(roleName));
                         });
             }
 
             ClubData.sampleClubs().forEach(req -> {
-                if(clubRepository.existsByNameIgnoreCase(req.getName())) {
+                if (clubRepository.existsByNameIgnoreCase(req.getName())) {
                     System.out.println("Club: " + req.getName() + " already exists, skipping.");
-                    return;
+                } else {
+                    Club club = new Club();
+                    club.setName(req.getName());
+                    club.setIntroduction(req.getIntroduction());
+                    club.setStatus(ClubStatus.ACTIVE);
+
+                    clubRepository.save(club);
+
+                    System.out.println("Create Club Successfully!");
+
+                    req.getMembers().forEach(m -> {
+                        User user = userRepository.findByEmail(m.getEmail()).orElseThrow(() -> new RuntimeException("User not found"));
+                        ClubRole role = roleRepository.findByNameIgnoreCase(m.getRole()).orElseThrow(() -> new RuntimeException("Role not found"));
+
+
+                        Member member = new Member();
+                        member.setClub(club);
+                        member.setUser(user);
+                        member.setClubRole(role);
+                        member.setStatus(MemberStatus.ACTIVE);
+
+                        memberRepository.save(member);
+                        System.out.println("Add user " + user.getName() + " to club " + club.getName() + " successfully!");
+                    });
                 }
-                Club club = new Club();
-                club.setName(req.getName());
-                club.setIntroduction(req.getIntroduction());
-                club.setStatus(ClubStatus.ACTIVE);
-
-                clubRepository.save(club);
-
-                System.out.println("Create Club Successfully!");
-
-                req.getMembers().forEach(m -> {
-                    User user = userRepository.findByEmail(m.getEmail()).orElseThrow(() -> new RuntimeException("User not found"));
-                    ClubRole role = roleRepository.findByNameIgnoreCase(m.getRole()).orElseThrow(() -> new RuntimeException("Role not found"));
-
-
-                    Member member = new Member();
-                    member.setClub(club);
-                    member.setUser(user);
-                    member.setClubRole(role);
-                    member.setStatus(MemberStatus.ACTIVE);
-
-                    memberRepository.save(member);
-                    System.out.println("Add user " + user.getName() + " to club " + club.getName() + " successfully!" );
-                });
             });
-            System.out.println("✔ Sample clubs initialized.");
 
+            System.out.println("✔ Sample clubs initialized.");
         };
     }
 }
