@@ -16,5 +16,5 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
 
     boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
 
-    Boolean existByUserAndClub(User user, Club club);
+    Boolean existsByUserAndClub(User user, Club club);
 }

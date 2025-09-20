@@ -21,16 +21,4 @@ public class NotificationResponse {
 
     private String redirectURL;
 
-    public static NotificationResponse fromNotification(Notification noti, UserNotification un){
-
-        NotificationResponse res = new NotificationResponse();
-        res.setNotiId(noti.getId());
-        res.setTitle(noti.getTitle());
-        res.setSendDate(noti.getCreatedAt());
-        res.setRedirectURL(noti.getRedirectURL());
-        res.setIsRead(un.getIsRead());
-
-        return res;
-    }
-
 }

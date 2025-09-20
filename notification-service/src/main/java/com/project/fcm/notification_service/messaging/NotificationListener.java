@@ -6,6 +6,7 @@ import com.project.fcm.notification_service.models.Notification;
 import com.project.fcm.notification_service.models.UserNotification;
 import com.project.fcm.notification_service.services.NotificationService;
 import com.project.fcm.notification_service.services.UserNotificationService;
+import com.project.fcm.notification_service.utils.mappers.NotificationMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -24,7 +25,7 @@ public class NotificationListener {
     public void handleNotification(NotificationMessage message) {
         Notification noti = notificationService.addNotification(message);
         UserNotification un = userNotificationService.addUserNotification(message.getUserId(), noti.getId());
-        NotificationResponse res = NotificationResponse.fromNotification(noti, un);
+        NotificationResponse res =  NotificationMapper.toNotification(noti, un);
 
         messagingTemplate.convertAndSendToUser(
                 message.getUserId().toString(),
