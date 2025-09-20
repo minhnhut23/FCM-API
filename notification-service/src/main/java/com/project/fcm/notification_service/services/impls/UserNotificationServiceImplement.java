@@ -8,6 +8,7 @@ import com.project.fcm.notification_service.repositories.NotificationRepository;
 import com.project.fcm.notification_service.repositories.UserNotificationRepository;
 import com.project.fcm.notification_service.repositories.UserRepository;
 import com.project.fcm.notification_service.services.UserNotificationService;
+import com.project.fcm.notification_service.utils.mappers.NotificationMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -49,6 +50,6 @@ public class UserNotificationServiceImplement implements UserNotificationService
 
         un.setIsRead(true);
         userNotificationRepository.save(un);
-        return NotificationResponse.fromNotification(notification, un);
+        return NotificationMapper.toNotification(notification, un);
     }
 }
