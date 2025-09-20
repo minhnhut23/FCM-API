@@ -1,6 +1,5 @@
 package com.project.fcm.identify_service.dtos.responses;
 
-import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.models.enums.Gender;
 import lombok.Data;
 
@@ -40,23 +39,4 @@ public class UserResponse {
 
     private String role;
 
-    public static UserResponse fromUser(User user) {
-        UserResponse res = new UserResponse();
-        res.setId(user.getId());
-        res.setName(user.getName());
-        res.setCode(user.getCode());
-        res.setEmail(user.getEmail());
-        res.setMajor(user.getMajor());
-        res.setGender(user.getGender());
-        res.setBirthday(user.getBirthday());
-        res.setAddress(user.getAddress());
-        res.setNickname(user.getNickname());
-        res.setIntroduction(user.getIntroduction());
-        res.setNationality(user.getNationality());
-        res.setEthnicity(user.getEthnicity());
-        res.setReligion(user.getReligion());
-        res.setAvatarURL(user.getAvatarURL());
-        res.setRole(user.getRole().getName());
-        return res;
-    }
 }

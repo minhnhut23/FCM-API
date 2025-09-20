@@ -7,6 +7,7 @@ import com.project.fcm.notification_service.models.User;
 import com.project.fcm.notification_service.repositories.NotificationRepository;
 import com.project.fcm.notification_service.repositories.UserNotificationRepository;
 import com.project.fcm.notification_service.services.NotificationService;
+import com.project.fcm.notification_service.utils.mappers.NotificationMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -34,6 +35,6 @@ public class NotificationServiceImplement implements NotificationService {
 
         return userNotificationRepository
                 .findByUserOrderByNotification_CreatedAtDesc(user, pageable)
-                .map(un -> NotificationResponse.fromNotification(un.getNotification(), un));
+                .map(un -> NotificationMapper.toNotification(un.getNotification(), un));
     }
 }
