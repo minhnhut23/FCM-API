@@ -55,7 +55,7 @@ public class DataInitializer {
                         User user = userRepository.findByEmail(m.getEmail()).orElseThrow(() -> new RuntimeException("User not found"));
                         ClubRole role = roleRepository.findByNameIgnoreCase(m.getRole()).orElseThrow(() -> new RuntimeException("Role not found"));
 
-                        if (memberRepository.existByUserAndClub(user, club)) {
+                        if (memberRepository.existsByUserAndClub(user, club)) {
                             System.out.println("User " + user.getName() + " already exist in club: " + club.getName());
                         } else {
                             Member member = new Member();
