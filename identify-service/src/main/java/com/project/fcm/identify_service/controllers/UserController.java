@@ -5,6 +5,7 @@ import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.services.UserService;
+import com.project.fcm.identify_service.utils.mappers.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -26,7 +27,7 @@ public class UserController {
     public ResponseEntity<?> getUser(Authentication auth) {
         try {
             User user = (User) auth.getPrincipal();
-            return ResponseEntity.ok(UserResponse.fromUser(user));
+            return ResponseEntity.ok(UserMapper.toUser(user));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -80,7 +81,7 @@ public class UserController {
     public ResponseEntity<?> getUser(@RequestParam UUID id) {
         try {
             User user = userService.findUserById(id);
-            return ResponseEntity.ok(UserResponse.fromUser(user));
+            return ResponseEntity.ok(UserMapper.toUser(user));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
