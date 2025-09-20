@@ -34,26 +34,24 @@ public class DataInitializer {
 
                 if (userRepository.existsByEmail(req.getEmail())) {
                     System.out.println("User with email: " + req.getEmail() + " already exists, skipping.");
-                    return;
+                } else {
+                    User user = new User();
+                    user.setName(req.getName());
+                    user.setEmail(req.getEmail());
+                    user.setCode(req.getCode());
+                    user.setMajor(req.getMajor());
+                    user.setGender(req.getGender());
+                    user.setBirthday(req.getBirthday());
+
+                    String roleName = req.getRole() != null ? req.getRole() : "student";
+
+                    Role role = roleRepository.findByName(roleName)
+                            .orElseThrow(() -> new RuntimeException("Role not found: " + roleName));
+                    user.setRole(role);
+
+                    userRepository.save(user);
                 }
-
-                User user = new User();
-                user.setName(req.getName());
-                user.setEmail(req.getEmail());
-                user.setCode(req.getCode());
-                user.setMajor(req.getMajor());
-                user.setGender(req.getGender());
-                user.setBirthday(req.getBirthday());
-
-                String roleName = req.getRole() != null ? req.getRole() : "student";
-
-                Role role = roleRepository.findByName(roleName)
-                        .orElseThrow(() -> new RuntimeException("Role not found: " + roleName));
-                user.setRole(role);
-
-                userRepository.save(user);
             });
-
 
             System.out.println("✔ Sample users initialized.");
         };
