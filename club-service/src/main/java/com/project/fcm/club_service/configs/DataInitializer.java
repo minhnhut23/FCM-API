@@ -55,17 +55,18 @@ public class DataInitializer {
                         User user = userRepository.findByEmail(m.getEmail()).orElseThrow(() -> new RuntimeException("User not found"));
                         ClubRole role = roleRepository.findByNameIgnoreCase(m.getRole()).orElseThrow(() -> new RuntimeException("Role not found"));
 
-
+                    if (memberRepository.existByUserAndClub(user, club)) {
+                        System.out.println("User " + user.getName() + " already exist in club: " + club.getName());
+                    } else {
                         Member member = new Member();
                         member.setClub(club);
                         member.setUser(user);
                         member.setClubRole(role);
                         member.setStatus(MemberStatus.ACTIVE);
 
-                        memberRepository.save(member);
-                        System.out.println("Add user " + user.getName() + " to club " + club.getName() + " successfully!");
-                    });
-                }
+                    memberRepository.save(member);
+                    System.out.println("Add user " + user.getName() + " to club " + club.getName() + " successfully!" );
+                });
             });
 
             System.out.println("✔ Sample clubs initialized.");
