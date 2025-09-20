@@ -15,6 +15,10 @@ import java.util.List;
 @Table(name = "club_roles")
 public class ClubRole extends BaseEntity {
 
+    public ClubRole(String name) {
+        this.name = name;
+    }
+
     @Column(name = "name", unique = true)
     private String name;
 
