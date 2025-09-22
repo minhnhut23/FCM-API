@@ -21,7 +21,6 @@ class UserServiceImplement {
 }
 
 interface UserRepository <<interface>> {
-    + findByEmail(String email): Optional<User>
 }
 
 class UserMapper {
@@ -29,6 +28,7 @@ class UserMapper {
 }
 
 class UserResponse {
+    - id: UUID
     - name: String
     - code: String
     - email: String
