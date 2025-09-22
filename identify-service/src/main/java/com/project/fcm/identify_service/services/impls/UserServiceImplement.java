@@ -33,9 +33,10 @@ public class UserServiceImplement implements UserService {
     }
 
     @Override
-    public User findUserById(UUID userId) {
-        return userRepository.findById(userId)
+    public UserResponse findUserById(UUID userId) {
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not Found!"));
+        return UserMapper.toUser(user);
     }
 
     @Override
