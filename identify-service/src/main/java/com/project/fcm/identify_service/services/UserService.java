@@ -11,7 +11,7 @@ import java.util.UUID;
 public interface UserService {
     User findUserByEmail(String email);
 
-    User findUserById(UUID userId);
+    UserResponse findUserById(UUID userId);
 
     UserResponse updateCurrentUser(UUID userId, UpdateUserRequest request);
 

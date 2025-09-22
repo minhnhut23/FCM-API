@@ -27,7 +27,7 @@ public class UserController {
     public ResponseEntity<?> getUser(Authentication auth) {
         try {
             User user = (User) auth.getPrincipal();
-            return ResponseEntity.ok(UserMapper.toUser(user));
+            return ResponseEntity.ok(userService.findUserById(user.getId()));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -80,8 +80,7 @@ public class UserController {
     @GetMapping()
     public ResponseEntity<?> getUser(@RequestParam UUID id) {
         try {
-            User user = userService.findUserById(id);
-            return ResponseEntity.ok(UserMapper.toUser(user));
+            return ResponseEntity.ok(userService.findUserById(id));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
