@@ -1,0 +1,92 @@
+@startuml login
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class APIGateway {
+}
+
+class UserController {
+    - userService: UserService
+    + getUser(Authentication auth): ResponseEntity<?>
+}
+
+interface UserService<<interface>> {
+    + findUserById(UUID userId): UserResponse
+}
+
+class UserServiceImplement {
+    - userRepository: UserRepository
+    + findUserById(UUID userId): UserResponse
+}
+
+interface UserRepository <<interface>> {
+    + findByEmail(String email): Optional<User>
+}
+
+class UserMapper {
+    + toUser(User user): UserResponse
+}
+
+class UserResponse {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: String
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class User {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: Role
+}
+
+class Role {
+    - name: String
+    - user: List<User>
+}
+
+APIGateway -- UserController
+
+UserController -- UserService
+
+UserService <|-- UserServiceImplement
+
+UserServiceImplement -- UserMapper
+
+UserMapper -- UserResponse
+
+UserServiceImplement -- UserRepository
+
+UserRepository -- User
+
+User "*"--"1" Role
+
+Role --|> BaseEntity
+
+User --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml
