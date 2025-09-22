@@ -1,0 +1,81 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+}
+
+application: "Web application"
+
+apiGateway: ApiGateway
+UserController: ":UserController"
+UserService: :UserService
+UserServiceImplement: :UserServiceImplement
+UserRepository: :UserRepository
+
+DB: "DB" {
+  shape: cylinder
+}
+
+loop: {
+  class: frame
+  User -> application.post: "1. Enter keyword to search with token"
+  application.post -> application.post.get: "2. Check empty or \n invalid input"
+  application.post -> User: "3. Show validation message" {class: return arrow}
+}
+application.get -> apiGateway.get: "2. Forward request"
+apiGateway.get -> UserController.get: "3. Forward to controller"
+
+UserController.get."4. Verify token"
+alt: {
+  class: frame
+  if token is invalid: "[if token is invalid]" {
+    UserController.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  if token is valid: "[if token is valid]" {
+    UserController.get -> UserService.get: "4.2. Call service"
+    UserService.get -> UserServiceImplement.get: "4.2.1. Call service implementation"
+    UserServiceImplement.get -> UserRepository.get: "4.2.2. Query user in repository"
+    UserRepository.get -> DB.get: "4.2.3. Query list user from database"
+    DB.get -> UserRepository.get: "4.2.4. Return list user data" {class: return arrow}
+    UserRepository.get -> UserServiceImplement.get: "4.2.5. Return list user data" {class: return arrow}
+    UserServiceImplement.get -> UserService.get: "4.2.6. Return list user data" {class: return arrow}
+    UserService.get -> UserController.get: "4.2.7. Return list user data" {class: return arrow}
+
+    UserController.get -> apiGateway.get: "4.2.8. Return list user info to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.9. Return list user info" {class: return arrow}
+    application.get -> User: "4.2.10. Display list user info" {class: return arrow}
+  }
+}
