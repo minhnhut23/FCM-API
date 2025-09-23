@@ -2,12 +2,17 @@ package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.ClubInfoRequest;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
+import com.project.fcm.club_service.models.User;
+import com.project.fcm.club_service.search.ClubSearchResponse;
+import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.dtos.responses.ClubInfoResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.ClubService;
+import com.project.fcm.club_service.services.MemberService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import net.bytebuddy.description.ByteCodeElement.Member;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,6 +22,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 
 import java.util.*;
 
@@ -27,6 +35,8 @@ import java.util.*;
 public class ClubController {
 
     private final ClubService clubService;
+    private final MemberService memberService;
+    private final ClubSearchService clubSearchService;
 
     @GetMapping
     public ResponseEntity<?> getAllClubs(
@@ -49,44 +59,49 @@ public class ClubController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getClubDetail(@PathVariable UUID id) {
         try {
-            ClubInfoResponse response = clubService.getClubIntroduction(id);
+            ClubInfoResponse response = clubService.getClubById(id);
             return ResponseEntity.ok(response);
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ErrorResponse("Club not found with id: " + id));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Failed to get club introduction: " + ex.getMessage()));
         }
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> updateClub(
             @PathVariable UUID id,
+            Authentication auth,
             @RequestBody @Valid ClubInfoRequest request) {
         try {
+            User user = (User) auth.getPrincipal();
+            UUID currentUserId = user.getId();
+
+            boolean isAdmin = auth.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+            boolean isPresident = memberService.hasRole(currentUserId, id, "PRESIDENT");
+
+            if (!isAdmin && !isPresident) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(new ErrorResponse("Only club president or admin can update club info"));
+            }
+
             ClubInfoResponse updated = clubService.updateClub(id, request);
             return ResponseEntity.ok(updated);
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("Club not found to update: " + id));
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse("Invalid request: " + ex.getMessage()));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Failed to update club: " + ex.getMessage()));
+                    .body(new ErrorResponse(ex.getMessage()));
         }
     }
 
     @GetMapping("/search")
-    public ResponseEntity<?> searchClubs(@RequestParam String keyword) {
-        try {
-            List<ClubInfoResponse> results = clubService.searchClubsByName(keyword);
-            return ResponseEntity.ok(results);
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Failed to search clubs: " + ex.getMessage()));
+    public ResponseEntity<?> searchClub(@RequestParam String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(new ErrorResponse("Keyword must not be empty"));
         }
+        return ResponseEntity.ok(clubSearchService.searchClub(keyword));
     }
+
 }

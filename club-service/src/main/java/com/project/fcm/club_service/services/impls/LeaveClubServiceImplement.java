@@ -27,15 +27,15 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class LeaveClubServiceImplement implements LeaveClubService {
 
-    private final LeaveClubFormRepository formRepository;
-    private final MemberRepository studentClubRepository;
+    private final LeaveClubFormRepository leaveClubRepository;
+    private final MemberRepository memberRepository;
     private final UserRepository userRepository;
 
     @Override
     @Transactional
     public LeaveClubFormResponse createRequestLeave(UUID clubId, LeaveClubFormRequest request, UUID currentUserId) {
         try {
-            Member studentClub = studentClubRepository.findById(request.getStudentClubId())
+            Member studentClub = memberRepository.findById(request.getStudentClubId())
                     .orElseThrow(() -> new NoSuchElementException("StudentClub not found"));
 
             if (!studentClub.getClub().getId().equals(clubId)) {
@@ -52,7 +52,7 @@ public class LeaveClubServiceImplement implements LeaveClubService {
             form.setStatus(LeaveClubStatus.PENDING);
             form.setCreatedAt(LocalDateTime.now());
 
-            formRepository.save(form);
+            leaveClubRepository.save(form);
             return LeaveClubFormMapper.toResponse(form);
         } catch (NoSuchElementException | AccessDeniedException | IllegalArgumentException ex) {
             throw ex;
@@ -64,7 +64,7 @@ public class LeaveClubServiceImplement implements LeaveClubService {
     @Override
     public Page<LeaveClubFormResponse> getAllRequestsByClubId(UUID clubId, Pageable pageable) {
         try {
-            return formRepository.findByStudentClub_Club_Id(clubId, pageable)
+            return leaveClubRepository.findByStudentClub_Club_Id(clubId, pageable)
                     .map(LeaveClubFormMapper::toResponse);
         } catch (Exception e) {
             throw new RuntimeException("Failed to fetch leave requests: " + e.getMessage(), e);
@@ -73,7 +73,7 @@ public class LeaveClubServiceImplement implements LeaveClubService {
 
     @Override
     public LeaveClubFormResponse getRequestById(UUID requestId) {
-        LeaveClubForm form = formRepository.findById(requestId)
+        LeaveClubForm form = leaveClubRepository.findById(requestId)
                 .orElseThrow(() -> new NoSuchElementException("Leave request not found"));
         return LeaveClubFormMapper.toResponse(form);
     }
@@ -82,14 +82,14 @@ public class LeaveClubServiceImplement implements LeaveClubService {
     @Transactional
     public void cancelRequest(UUID requestId) {
         try {
-            LeaveClubForm form = formRepository.findById(requestId)
+            LeaveClubForm form = leaveClubRepository.findById(requestId)
                     .orElseThrow(() -> new NoSuchElementException("Leave request not found"));
 
             if (form.getStatus() != LeaveClubStatus.PENDING) {
                 throw new IllegalStateException("Only pending requests can be canceled.");
             }
 
-            formRepository.delete(form);
+            leaveClubRepository.delete(form);
 
         } catch (Exception e) {
             throw new RuntimeException("Failed to cancel request: " + e.getMessage(), e);
@@ -100,7 +100,7 @@ public class LeaveClubServiceImplement implements LeaveClubService {
     @Transactional
     public LeaveClubFormResponse processRequest(UUID requestId, boolean approved, UUID updatedById) {
         try {
-            LeaveClubForm form = formRepository.findById(requestId)
+            LeaveClubForm form = leaveClubRepository.findById(requestId)
                     .orElseThrow(() -> new NoSuchElementException("Leave request not found"));
 
             if (form.getStatus() != LeaveClubStatus.PENDING) {
@@ -118,7 +118,7 @@ public class LeaveClubServiceImplement implements LeaveClubService {
             LeaveClubStatus newStatus = approved ? LeaveClubStatus.APPROVED : LeaveClubStatus.REJECTED;
             form.setStatus(newStatus);
 
-            LeaveClubForm savedForm = formRepository.save(form);
+            LeaveClubForm savedForm = leaveClubRepository.save(form);
             return LeaveClubFormMapper.toResponse(savedForm);
 
         } catch (Exception e) {

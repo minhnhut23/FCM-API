@@ -12,6 +12,7 @@ public class ClubInfoResponse {
     private UUID id;
     private String name;
     private String introduction;
+    private String rule;
     private ClubStatus status;
     private int numberOfMember;
     private String avatarURL;

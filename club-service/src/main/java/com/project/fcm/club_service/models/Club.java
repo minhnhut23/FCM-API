@@ -22,6 +22,9 @@ public class Club extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String introduction;
 
+    @Column(columnDefinition = "TEXT")
+    private String rule;
+
     @Enumerated(EnumType.STRING)
     private ClubStatus status;
 

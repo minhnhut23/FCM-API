@@ -101,31 +101,13 @@ public class MemberServiceImplement implements MemberService {
 
     @Override
     @Transactional
-    public void acceptMember(UUID memberId) {
+    public void updateMemberStatus(UUID memberId, MemberStatus newStatus) {
         try {
             Member member = memberRepository.findById(memberId)
                     .orElseThrow(() -> new NoSuchElementException("Member not found with id: " + memberId));
 
-            member.setStatus(MemberStatus.ACTIVE);
+            member.setStatus(newStatus);
             memberRepository.save(member);
-
-            // TODO: Thêm logic thông báo
-        } catch (NoSuchElementException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new RuntimeException("Error while accepting member", e);
-        }
-    }
-
-    @Override
-    @Transactional
-    public void rejectMember(UUID memberId) {
-        try {
-            Member member = memberRepository.findById(memberId)
-                    .orElseThrow(() -> new NoSuchElementException("Member not found with id: " + memberId));
-
-            memberRepository.delete(member);
-
             // TODO: Thêm logic thông báo
         } catch (NoSuchElementException e) {
             throw e;
@@ -134,4 +116,10 @@ public class MemberServiceImplement implements MemberService {
         }
     }
 
+    @Override
+    public boolean hasRole(UUID userId, UUID clubId, String roleName) {
+        return memberRepository.findByUserIdAndClubId(userId, clubId)
+                .map(member -> member.getClubRole().getName().equalsIgnoreCase(roleName))
+                .orElse(false);
+    }
 }
