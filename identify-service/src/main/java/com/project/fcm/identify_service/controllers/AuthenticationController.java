@@ -5,6 +5,7 @@ import com.project.fcm.identify_service.services.AuthenticationService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,12 +18,14 @@ import java.util.Collections;
 @RequestMapping("/auth")
 public class AuthenticationController {
 
+    @Value("${google.client.id}")
+    private String CLIENT_ID;
     private final AuthenticationService authenticationService;
 
     @GetMapping("/google")
     public void redirectToGoogle(HttpServletResponse response) throws IOException {
         String redirectUri = "https://accounts.google.com/o/oauth2/v2/auth"
-                + "?client_id=637234638772-t2gpntf8chh34gqcdmmrrml2k1qv7rd6.apps.googleusercontent.com"
+                + "?client_id=" + CLIENT_ID
                 + "&redirect_uri=http://localhost:8081/auth/google/callback"
                 + "&response_type=code"
                 + "&scope=openid%20email%20profile"

@@ -1,0 +1,86 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+}
+
+application: "Web application"
+
+apiGateway: ApiGateway
+UserController: ":UserController"
+UserService: :UserService
+UserServiceImplement: :UserServiceImplement
+UserRepository: :UserRepository
+
+DB: "DB" {
+  shape: cylinder
+}
+
+User -> application.get: "1. Send update profile request with token"
+application.get -> apiGateway.get: "2. Forward request"
+apiGateway.get -> UserController.get: "3. Forward to controller"
+
+UserController.get."4. Verify token"
+alt1: {
+  class: frame
+  if token is invalid: "[if token is invalid]" {
+    UserController.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  if token is valid: "[if token is valid]" {
+    UserController.get -> UserService.get: "4.2. Call service"
+    UserService.get -> UserServiceImplement.get: "4.2.1. Call service implementation"
+    UserServiceImplement.get -> UserRepository.get: "4.2.2. Update user in repository"
+    UserRepository.get -> DB.get: "4.2.3. Update user from database"
+    DB.get -> UserRepository.get: "4.2.4. Return result" {class: return arrow}
+    UserRepository.get -> UserServiceImplement.get: "4.2.5. Return result" {class: return arrow}
+    UserServiceImplement.get -> UserService.get: "4.2.6. Return result" {class: return arrow}
+    UserService.get -> UserController.get: "4.2.7. Return result" {class: return arrow}
+
+    alt2: {
+      class: frame
+      User not found: "[Update profile fail]" {
+        UserController.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
+        application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
+      }
+      User found: "[Update profile success]" {
+        UserController.get -> apiGateway.get: "4.2.7.2. Return user info to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.7.2.1. Return user info" {class: return arrow}
+        application.get -> User: "4.2.7.2. Display user info" {class: return arrow}
+      }
+    }
+  }
+}

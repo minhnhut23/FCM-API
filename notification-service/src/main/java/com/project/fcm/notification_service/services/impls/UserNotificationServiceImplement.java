@@ -8,6 +8,7 @@ import com.project.fcm.notification_service.repositories.NotificationRepository;
 import com.project.fcm.notification_service.repositories.UserNotificationRepository;
 import com.project.fcm.notification_service.repositories.UserRepository;
 import com.project.fcm.notification_service.services.UserNotificationService;
+import com.project.fcm.notification_service.utils.mappers.NotificationMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +23,7 @@ public class UserNotificationServiceImplement implements UserNotificationService
     private final NotificationRepository notificationRepository;
 
     @Override
-    public void addUserNotification(UUID userId, UUID notificationId) {
+    public UserNotification addUserNotification(UUID userId, UUID notificationId) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
@@ -34,7 +35,8 @@ public class UserNotificationServiceImplement implements UserNotificationService
 
         un.setUser(user);
         un.setNotification(notification);
-        userNotificationRepository.save(un);
+        un.setIsRead(false);
+        return userNotificationRepository.save(un);
     }
 
     @Override
@@ -48,6 +50,6 @@ public class UserNotificationServiceImplement implements UserNotificationService
 
         un.setIsRead(true);
         userNotificationRepository.save(un);
-        return NotificationResponse.fromNotification(notification, un);
+        return NotificationMapper.toNotification(notification, un);
     }
 }

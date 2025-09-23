@@ -13,4 +13,5 @@ public interface ClubRepository extends JpaRepository<Club, UUID> {
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, UUID id);
 
+    Boolean existsByNameIgnoreCase(String name);
 }

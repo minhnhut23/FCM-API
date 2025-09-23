@@ -10,9 +10,12 @@ import com.project.fcm.identify_service.repositories.RefreshTokenRepository;
 import com.project.fcm.identify_service.services.AuthenticationService;
 import com.google.api.client.json.jackson2.JacksonFactory;
 import com.project.fcm.identify_service.services.UserService;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -31,18 +34,19 @@ import java.util.Map;
 import java.util.Optional;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AuthenticationServiceImplement implements AuthenticationService {
 
-    private static final String CLIENT_ID = "637234638772-t2gpntf8chh34gqcdmmrrml2k1qv7rd6.apps.googleusercontent.com";
-    private final GoogleIdTokenVerifier verifier;
+    @Value("${google.client.id}")
+    private String CLIENT_ID;
+    @Value("${google.client.secret}")
+    private String CLIENT_SECRET;
+    private  GoogleIdTokenVerifier verifier;
     private final UserService userService;
     private final RefreshTokenRepository refreshTokenRepository;
 
-    @Autowired
-    public AuthenticationServiceImplement(UserService userService , RefreshTokenRepository refreshTokenRepository) throws Exception {
-        this.userService = userService;
-        this.refreshTokenRepository = refreshTokenRepository;
+    @PostConstruct
+    public void init() throws Exception {
         verifier = new GoogleIdTokenVerifier.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),
                 JacksonFactory.getDefaultInstance()
@@ -50,7 +54,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
                 .setAudience(Collections.singletonList(CLIENT_ID))
                 .build();
     }
-
+    
     @Override
     public GoogleUser verify(String idTokenString) {
         try {
@@ -77,7 +81,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
         body.add("code", code);
         body.add("client_id", CLIENT_ID);
-        body.add("client_secret", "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");
+        body.add("client_secret", CLIENT_SECRET);
         body.add("redirect_uri", "http://localhost:8081/auth/google/callback");
         body.add("grant_type", "authorization_code");
 
@@ -102,7 +106,10 @@ public class AuthenticationServiceImplement implements AuthenticationService {
 
         try {
             User user = userService.findUserByEmail(googleUser.getEmail());
-            System.out.println(response.getBody());
+            if (user == null) {
+                res.sendRedirect("http://localhost:666/auth/callback?error=User%20not%20found");
+                return;
+            }
             createRefreshToken(user, idToken);
 
             String redirectUri = "http://localhost:666/auth/callback?token=" + idToken;

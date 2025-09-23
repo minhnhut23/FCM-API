@@ -31,6 +31,9 @@ public class Club extends BaseAuditableEntity {
     private int numberOfMember;
 
     @Column(columnDefinition = "TEXT")
+    private String plan;
+
+    @Column(columnDefinition = "TEXT")
     private String avatarURL;
 
     @Column(columnDefinition = "TEXT")
