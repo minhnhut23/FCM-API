@@ -11,11 +11,11 @@ public class UpdateUserRequest {
     private String major;
     private Gender gender;
     private LocalDate birthday;
-    private String address;
+//    private String address;
     private String nickname;
     private String introduction;
-    private String nationality;
-    private String ethnicity;
-    private String religion;
+//    private String nationality;
+//    private String ethnicity;
+//    private String religion;
     private String avatarURL;
 }
