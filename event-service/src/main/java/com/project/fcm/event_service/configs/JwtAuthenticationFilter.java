@@ -1,9 +1,7 @@
 package com.project.fcm.event_service.configs;
 
 import com.project.fcm.event_service.dtos.GoogleUser;
-import com.project.fcm.event_service.models.User;
-import com.project.fcm.event_service.services.AuthenticationService;
-import com.project.fcm.event_service.services.UserService;
+import com.project.fcm.event_service.utils.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,8 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final UserService userService;
-    private final AuthenticationService authenticationService;
+    private final JwtService jwtService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -41,19 +38,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = authHeader.substring(7);
-        GoogleUser googleUser = authenticationService.verify(token);
-        if (googleUser == null) {
+        if (!jwtService.isTokenValid(token)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        User user = userService.findUserByEmail(googleUser.getEmail());
+        String userId = jwtService.extractUserId(token);
+        String role = jwtService.extractRole(token);
 
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName().toUpperCase()));
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
+        List<GrantedAuthority> authorities =
+                List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
+
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(userId, null, authorities);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         filterChain.doFilter(request, response);
     }
 }
+

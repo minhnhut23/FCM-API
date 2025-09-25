@@ -5,7 +5,9 @@ import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.models.User;
 import org.springframework.data.domain.Page;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface UserService {
@@ -20,4 +22,11 @@ public interface UserService {
     Page<UserResponse> findAllUsers(int page, int size);
 
     UserResponse updateStudentUser(UUID userId, UpdateUserRequest request);
+
+    UserResponse createNewStudent(CreateUserRequest request);
+
+    void createNewStudentList(List<CreateUserRequest> requests);
+
+    void importUsersFromExcel(MultipartFile file);
+
 }

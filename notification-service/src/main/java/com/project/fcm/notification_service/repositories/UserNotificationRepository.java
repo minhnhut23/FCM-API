@@ -1,7 +1,6 @@
 package com.project.fcm.notification_service.repositories;
 
 import com.project.fcm.notification_service.models.Notification;
-import com.project.fcm.notification_service.models.User;
 import com.project.fcm.notification_service.models.UserNotification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,7 +12,7 @@ import java.util.UUID;
 
 @Repository
 public interface UserNotificationRepository extends JpaRepository<UserNotification, UUID> {
-    Page<UserNotification> findByUserOrderByNotification_CreatedAtDesc(User user, Pageable pageable);
+    Page<UserNotification> findByUserIdOrderByNotification_CreatedAtDesc(UUID userId, Pageable pageable);
 
-    Optional<UserNotification> findByUserAndNotification(User user, Notification notification);
+    Optional<UserNotification> findByUserIdAndNotification(UUID userId, Notification notification);
 }
