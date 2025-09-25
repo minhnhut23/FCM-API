@@ -1,5 +1,6 @@
 package com.project.fcm.identify_service.controllers;
 
+import com.project.fcm.identify_service.dtos.requests.CreateListUserRequest;
 import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
@@ -106,6 +107,19 @@ public class UserController {
         try {
             UserResponse created = userService.createNewStudent(request);
             return ResponseEntity.ok(created);
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/student/list")
+    public ResponseEntity<?> createStudentList(@RequestBody CreateListUserRequest request) {
+        try {
+            userService.createNewStudentList(request.getUsers());
+            return ResponseEntity.ok("Create List Student success");
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
