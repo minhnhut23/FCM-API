@@ -2,82 +2,59 @@ package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
+import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.CreateClubForm;
-import com.project.fcm.club_service.models.FileAttachment;
-import com.project.fcm.club_service.models.User;
+import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
 import com.project.fcm.club_service.repositories.CreateClubRepository;
-import com.project.fcm.club_service.repositories.FileAttachmentRepository;
-import com.project.fcm.club_service.repositories.UserRepository;
 import com.project.fcm.club_service.services.CreateClubService;
+import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.CreateClubMapper;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
 public class CreateClubServiceImplement implements CreateClubService {
 
     private final CreateClubRepository createClubFormRepository;
-    private final UserRepository userRepository;
-    private final FileAttachmentRepository fileAttachmentRepository;
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
+        // Check trùng tên
         if (createClubFormRepository.existsByName(request.getName())) {
             throw new IllegalArgumentException("Club name already exists");
         }
 
-        User founder = userRepository.findById(request.getFounderId())
-                .orElseThrow(() -> new IllegalArgumentException("Founder not found"));
+        // Lấy founderId từ context thay vì controller truyền vào
 
+        // Tạo club ảo (draft)
+        Club draftClub = Club.builder()
+                .name(request.getName())
+                .status(ClubStatus.DRAFT)
+                .numberOfMember(0)
+                .introduction(request.getIntroduction())
+                .build();
+
+        // Tạo CreateClubForm
         CreateClubForm clubForm = CreateClubForm.builder()
                 .name(request.getName())
                 .introduction(request.getIntroduction())
+                .purpose(request.getPurpose())
+                .rule(request.getRule())
+                .plan(request.getRule())
+                .avatarUrl(request.getAvatarUrl())
                 .status(CreateClubStatus.PENDING)
-                .founder(founder)
+                .club(draftClub)
                 .build();
-
-        if (request.getFiles() != null && !request.getFiles().isEmpty()) {
-            List<FileAttachment> attachments = request.getFiles().stream().map(file -> {
-                String filePath = saveFile(file, clubForm.getId() != null ? clubForm.getId() : UUID.randomUUID());
-                return FileAttachment.builder()
-                        .fileName(file.getOriginalFilename())
-                        .filePath(filePath)
-                        .clubForm(clubForm)
-                        .build();
-            }).toList();
-
-            clubForm.getFileAttachments().addAll(attachments);
-        }
 
         createClubFormRepository.save(clubForm);
 
         return CreateClubMapper.toResponse(clubForm);
-    }
-
-    private String saveFile(MultipartFile file, UUID clubId) {
-        try {
-            String uploadDir = "uploads/clubs/" + clubId;
-            File dir = new File(uploadDir);
-            if (!dir.exists())
-                dir.mkdirs();
-
-            String filePath = uploadDir + "/" + file.getOriginalFilename();
-            file.transferTo(new File(filePath));
-
-            return filePath;
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to save file: " + file.getOriginalFilename(), e);
-        }
     }
 
     @Override
@@ -90,7 +67,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     @Override
     public List<CreateClubResponse> getAllProposals() {
         return createClubFormRepository.findAll().stream()
-                .map(proposal -> CreateClubMapper.toResponse(proposal))
+                .map(CreateClubMapper::toResponse)
                 .collect(Collectors.toList());
     }
 
@@ -99,7 +76,8 @@ public class CreateClubServiceImplement implements CreateClubService {
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
-        proposal.setStatus(CreateClubStatus.TRIAL);
+        proposal.setStatus(CreateClubStatus.ACCEPTED);
+        proposal.getClub().setStatus(ClubStatus.ACTIVE); // club ảo thành active
         createClubFormRepository.save(proposal);
 
         return CreateClubMapper.toResponse(proposal);

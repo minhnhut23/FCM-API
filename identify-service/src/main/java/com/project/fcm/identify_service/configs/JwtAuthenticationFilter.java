@@ -29,8 +29,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    @NonNull HttpServletResponse response,
-                                    @NonNull FilterChain filterChain)
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain)
             throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
@@ -49,8 +49,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         User user = userService.findUserByEmail(googleUser.getEmail());
 
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName().toUpperCase()));
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
+        List<GrantedAuthority> authorities = List
+                .of(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName().toUpperCase()));
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null,
+                authorities);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 

@@ -11,8 +11,10 @@ import java.util.List;
 
 @EqualsAndHashCode(callSuper = true, exclude = "members")
 @ToString(callSuper = true, exclude = "members")
-@Data
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
+@Data
 @Entity
 @Table(name = "clubs")
 public class Club extends BaseAuditableEntity {
@@ -29,9 +31,6 @@ public class Club extends BaseAuditableEntity {
     private ClubStatus status;
 
     private int numberOfMember;
-
-    @Column(columnDefinition = "TEXT")
-    private String plan;
 
     @Column(columnDefinition = "TEXT")
     private String avatarURL;

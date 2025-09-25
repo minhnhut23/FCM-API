@@ -22,14 +22,8 @@ public class DeleteClubFormController {
 
     @PostMapping
     public ResponseEntity<DeleteClubResponse> createDeleteRequest(
-            Authentication auth,
             @Valid @RequestBody DeleteClubRequest request) {
-
-        User user = (User) auth.getPrincipal();
-        UUID requesterId = user.getId();
-
-        return ResponseEntity.ok(
-                deleteClubFormService.createDeleteRequest(requesterId, request));
+        return ResponseEntity.ok(deleteClubFormService.createDeleteRequest(request));
     }
 
     @GetMapping

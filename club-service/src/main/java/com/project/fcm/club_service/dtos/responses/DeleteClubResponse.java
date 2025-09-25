@@ -1,6 +1,5 @@
 package com.project.fcm.club_service.dtos.responses;
 
-import com.project.fcm.club_service.models.enums.DeleteClubStatus;
 import lombok.Builder;
 import lombok.Data;
 
@@ -14,8 +13,7 @@ public class DeleteClubResponse {
     private UUID clubId;
     private String clubName;
     private UUID requesterId;
-    private String requesterName;
-    private DeleteClubStatus status;
+    private String status;
     private String reason;
     private LocalDateTime createdAt;
 }

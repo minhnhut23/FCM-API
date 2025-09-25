@@ -1,35 +1,61 @@
 // 📦 utils/ClubMapper.java
 package com.project.fcm.club_service.utils.mappers;
 
-import com.project.fcm.club_service.dtos.requests.ClubInfoRequest;
-import com.project.fcm.club_service.dtos.responses.ClubInfoResponse;
+import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
+import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.search.ClubSearchResponse;
 
 public class ClubMapper {
 
-    public static ClubInfoResponse toResponse(Club club) {
-        ClubInfoResponse res = new ClubInfoResponse();
+    // Chuyển từ entity Club sang DTO response
+    public static ClubResponse toResponse(Club club) {
+        if (club == null)
+            return null;
+
+        ClubResponse res = new ClubResponse();
         res.setId(club.getId());
         res.setName(club.getName());
         res.setIntroduction(club.getIntroduction());
         res.setRule(club.getRule());
         res.setStatus(club.getStatus());
         res.setNumberOfMember(club.getNumberOfMember());
-        res.setAvatarURL(club.getAvatarURL());
-        res.setBackgroundURL(club.getBackgroundURL());
-        res.setCreatedAt(club.getCreatedAt());
-        res.setUpdatedAt(club.getUpdatedAt());
+        res.setAvatarUrl(club.getAvatarURL());
+        res.setBackgroundUrl(club.getBackgroundURL());
         return res;
     }
 
-    public static Club updateClubFromRequest(Club club, ClubInfoRequest req) {
-        club.setName(req.getName());
-        club.setIntroduction(req.getIntroduction());
-        club.setRule(req.getRule());
-        club.setAvatarURL(req.getAvatarURL());
-        club.setBackgroundURL(req.getBackgroundURL());
+    // Cập nhật entity Club từ request DTO
+    public static Club updateFromRequest(Club club, UpdateClubRequest req) {
+        if (club == null || req == null)
+            return club;
+
+        if (req.getName() != null)
+            club.setName(req.getName());
+        if (req.getIntroduction() != null)
+            club.setIntroduction(req.getIntroduction());
+        if (req.getRule() != null)
+            club.setRule(req.getRule());
+        if (req.getAvatarURL() != null)
+            club.setAvatarURL(req.getAvatarURL());
+        if (req.getBackgroundURL() != null)
+            club.setBackgroundURL(req.getBackgroundURL());
+
         return club;
+    }
+
+    public static ClubResponse fromSearchResponse(ClubSearchResponse searchRes) {
+        if (searchRes == null)
+            return null;
+
+        ClubResponse res = new ClubResponse();
+        res.setId(searchRes.getId());
+        res.setName(searchRes.getName());
+        res.setIntroduction(searchRes.getIntroduction());
+        res.setStatus(searchRes.getStatus());
+        res.setNumberOfMember(searchRes.getNumberOfMember());
+        res.setAvatarUrl(searchRes.getAvatarURL());
+        return res;
     }
 
     public ClubSearchResponse toDocument(Club club) {

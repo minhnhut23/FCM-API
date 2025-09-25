@@ -4,7 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
-public class ClubInfoRequest {
+
+public class UpdateClubRequest {
 
     @NotBlank(message = "Name is required")
     private String name;

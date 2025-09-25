@@ -1,7 +1,7 @@
 package com.project.fcm.club_service.services.impls;
 
-import com.project.fcm.club_service.dtos.requests.ClubInfoRequest;
-import com.project.fcm.club_service.dtos.responses.ClubInfoResponse;
+import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
+import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.services.ClubService;
@@ -23,20 +23,20 @@ public class ClubServiceImplement implements ClubService {
     private final ClubRepository clubRepository;
 
     @Override
-    public Page<ClubInfoResponse> getAllClubs(Pageable pageable) {
+    public Page<ClubResponse> getAllClubs(Pageable pageable) {
         return clubRepository.findAll(pageable)
                 .map(ClubMapper::toResponse);
     }
 
     @Override
-    public ClubInfoResponse getClubById(UUID clubId) {
+    public ClubResponse getClubById(UUID clubId) {
         return clubRepository.findById(clubId)
                 .map(ClubMapper::toResponse)
                 .orElseThrow(() -> new NoSuchElementException("Club with ID " + clubId + " not found"));
     }
 
     @Override
-    public ClubInfoResponse updateClub(UUID clubId, ClubInfoRequest updateInfo) {
+    public ClubResponse updateClub(UUID clubId, UpdateClubRequest updateInfo) {
         Club currentInfo = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club with ID " + clubId + " not found."));
 
@@ -46,7 +46,7 @@ public class ClubServiceImplement implements ClubService {
         }
 
         return ClubMapper
-                .toResponse(clubRepository.save(ClubMapper.updateClubFromRequest(currentInfo, updateInfo)));
+                .toResponse(clubRepository.save(ClubMapper.updateFromRequest(currentInfo, updateInfo)));
     }
 
 }

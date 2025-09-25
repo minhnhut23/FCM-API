@@ -1,7 +1,6 @@
 package com.project.fcm.club_service.models;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.UUID;
 
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
@@ -24,16 +23,26 @@ public class CreateClubForm extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String introduction;
 
+    @Column(columnDefinition = "TEXT")
+    private String purpose;
+
+    @Column(columnDefinition = "TEXT")
+    private String rule;
+
+    @Column(columnDefinition = "TEXT")
+    private String plan;
+
+    private String avatarUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CreateClubStatus status;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "founder_id", nullable = false, unique = true)
-    private User founder;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "club_id", nullable = false, unique = true)
+    private Club club;
 
-    @OneToMany(mappedBy = "clubForm", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<FileAttachment> fileAttachments = new ArrayList<>();
+    @Column(name = "founder_id", nullable = false, unique = true)
+    private UUID founderId;
 
 }

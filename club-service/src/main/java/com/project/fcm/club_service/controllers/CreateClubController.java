@@ -23,25 +23,16 @@ import java.util.logging.Logger;
 @Validated
 public class CreateClubController {
 
-    private final CreateClubService clubProposalService;
+    private final CreateClubService createClubService;
     private final Logger logger = Logger.getLogger(CreateClubController.class.getName());
 
     /**
      * Create a new club proposal
-     * Accepts multipart/form-data (text + multiple files)
      */
-    @PostMapping(consumes = "multipart/form-data")
+    @PostMapping
     public ResponseEntity<CreateClubResponse> createClub(
-            Authentication auth,
-            @ModelAttribute @Valid CreateClubRequest request) {
-
-        User user = (User) auth.getPrincipal();
-        request.setFounderId(user.getId());
-
-        CreateClubResponse response = clubProposalService.createClub(request);
-        logger.info("User " + user.getEmail() + " created club proposal: " + request.getName());
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+            @Valid @RequestBody CreateClubRequest request) {
+        return ResponseEntity.ok(createClubService.createClub(request));
     }
 
     /**
@@ -49,7 +40,7 @@ public class CreateClubController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<CreateClubResponse> getClubProposalById(@PathVariable UUID id) {
-        CreateClubResponse response = clubProposalService.getProposalById(id);
+        CreateClubResponse response = createClubService.getProposalById(id);
         return ResponseEntity.ok(response);
     }
 
@@ -58,7 +49,7 @@ public class CreateClubController {
      */
     @GetMapping
     public ResponseEntity<List<CreateClubResponse>> getAllClubProposals() {
-        List<CreateClubResponse> proposals = clubProposalService.getAllProposals();
+        List<CreateClubResponse> proposals = createClubService.getAllProposals();
         return ResponseEntity.ok(proposals);
     }
 
@@ -73,7 +64,7 @@ public class CreateClubController {
         if (!"admin".equalsIgnoreCase(user.getRole().getName())) {
             throw new AccessDeniedException("Only admin can approve club proposals");
         }
-        CreateClubResponse response = clubProposalService.approveProposal(id);
+        CreateClubResponse response = createClubService.approveProposal(id);
         logger.info("Admin " + user.getEmail() + " approved club proposal id: " + id);
         return ResponseEntity.ok(response);
     }
@@ -89,7 +80,7 @@ public class CreateClubController {
         if (!"admin".equalsIgnoreCase(user.getRole().getName())) {
             throw new AccessDeniedException("Only admin can reject club proposals");
         }
-        CreateClubResponse response = clubProposalService.rejectProposal(id);
+        CreateClubResponse response = createClubService.rejectProposal(id);
         logger.info("Admin " + user.getEmail() + " rejected club proposal id: " + id);
         return ResponseEntity.ok(response);
     }
@@ -103,7 +94,7 @@ public class CreateClubController {
             Authentication auth) {
         User user = (User) auth.getPrincipal();
         logger.info("User " + user.getEmail() + " cancelled club proposal id: " + id);
-        clubProposalService.cancelProposal(id);
+        createClubService.cancelProposal(id);
         return ResponseEntity.noContent().build();
     }
 }

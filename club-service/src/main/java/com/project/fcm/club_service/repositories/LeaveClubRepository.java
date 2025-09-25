@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-public interface LeaveClubFormRepository extends JpaRepository<LeaveClubForm, UUID> {
+public interface LeaveClubRepository extends JpaRepository<LeaveClubForm, UUID> {
     List<LeaveClubForm> findAllByStatus(LeaveClubStatus status);
 
     List<LeaveClubForm> findByStudentClub_Club_Id(UUID clubId);
