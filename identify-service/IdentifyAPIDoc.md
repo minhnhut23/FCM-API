@@ -99,12 +99,8 @@
   "major": "System",
   "gender": "MALE",
   "birthday": "2000-01-01",
-  "address": "LX, AG",
   "nickname": null,
   "introduction": null,
-  "nationality": null,
-  "ethnicity": null,
-  "religion": null,
   "avatarURL": null
 }
 ```
@@ -133,12 +129,8 @@
   "major"?: "System",
   "gender"?: "MALE",
   "birthday"?: "2000-01-01",
-  "address"?: "LX, AG",
   "nickname"?: null,
   "introduction"?: null,
-  "nationality"?: null,
-  "ethnicity"?: null,
-  "religion"?: null,
   "avatarURL"?: null
 }
 ```
@@ -156,12 +148,8 @@
   "major": "System",
   "gender": "MALE",
   "birthday": "2000-01-01",
-  "address": "LX, AG",
   "nickname": null,
   "introduction": null,
-  "nationality": null,
-  "ethnicity": null,
-  "religion": null,
   "avatarURL": null
 }
 ```
@@ -197,12 +185,8 @@
       "major": "System",
       "gender": "MALE",
       "birthday": "2000-01-01",
-      "address": "LX, AG",
       "nickname": null,
       "introduction": null,
-      "nationality": null,
-      "ethnicity": null,
-      "religion": null,
       "avatarURL": null,
       "role": "admin"
     }
@@ -269,12 +253,8 @@ keyword?=a&page?=0&size?=10
       "major": "System",
       "gender": "MALE",
       "birthday": "2000-01-01",
-      "address": "LX, AG",
       "nickname": null,
       "introduction": null,
-      "nationality": null,
-      "ethnicity": null,
-      "religion": null,
       "avatarURL": null,
       "role": "admin"
     }
@@ -343,9 +323,6 @@ keyword?=a&page?=0&size?=10
   "address": "LX, AG",
   "nickname": null,
   "introduction": null,
-  "nationality": null,
-  "ethnicity": null,
-  "religion": null,
   "avatarURL": null
 }
 ```

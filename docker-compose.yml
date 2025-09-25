@@ -4,13 +4,13 @@ services:
     container_name: postgres
     restart: always
     environment:
-      POSTGRES_DB: fcm_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 123456
     ports:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
     networks:
       - app-network
 
@@ -47,7 +47,7 @@ services:
       - postgres
       - redis
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_identify
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
@@ -67,7 +67,7 @@ services:
       - postgres
       - redis
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_club
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
@@ -87,7 +87,7 @@ services:
       - postgres
       - redis
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_notification
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
@@ -107,7 +107,7 @@ services:
       - postgres
       - redis
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_event
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
@@ -134,8 +134,8 @@ services:
     image: rabbitmq:3-management
     container_name: rabbitmq
     ports:
-      - '5672:5672'
-      - '15672:15672'
+      - '5673:5672'
+      - '15800:15672'
     environment:
       RABBITMQ_DEFAULT_USER: admin
       RABBITMQ_DEFAULT_PASS: admin

@@ -15,4 +15,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Page<User> findByNameContainingIgnoreCaseOrCodeContainingIgnoreCaseOrEmailContainingIgnoreCase(
             String name, String code, String email, Pageable pageable);
     Boolean existsByEmail(String email);
+    Boolean existsByEmailAndName(String email, String name);
+    Boolean existsByCodeAndName(String code, String name);
 }
