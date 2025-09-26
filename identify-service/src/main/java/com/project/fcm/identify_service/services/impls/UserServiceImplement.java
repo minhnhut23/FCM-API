@@ -24,6 +24,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -40,6 +42,7 @@ public class UserServiceImplement implements UserService {
     private final UserRepository userRepository;
     private final NotificationSender notificationSender;
     private final RoleRepository roleRepository;
+
 
     @Override
     public User findUserByEmail(String email) {
@@ -190,7 +193,7 @@ public class UserServiceImplement implements UserService {
     }
 
     @Override
-    public void importUsersFromExcel(MultipartFile file) {
+    public void importStudentsFromExcel(MultipartFile file) {
         try (InputStream is = file.getInputStream();
              Workbook workbook = new XSSFWorkbook(is)) {
 
@@ -234,5 +237,43 @@ public class UserServiceImplement implements UserService {
         } catch (IOException e) {
             throw new RuntimeException("Failed to read Excel file: " + e.getMessage());
         }
+    }
+
+    @Override
+    public Workbook exportStudentTemplate() throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Template");
+
+        // Header
+        String[] columns = {"name", "mail", "code", "major", "GENDER", "birthday"};
+        Row headerRow = sheet.createRow(0);
+        for (int i = 0; i < columns.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(columns[i]);
+        }
+
+        // Sample row
+        Row sampleRow = sheet.createRow(1);
+        sampleRow.createCell(0).setCellValue("Nguyen Van A");
+        sampleRow.createCell(1).setCellValue("a@example.com");
+        sampleRow.createCell(2).setCellValue("STU001");
+        sampleRow.createCell(3).setCellValue("IT");
+        sampleRow.createCell(4).setCellValue("MALE");
+
+        // Birthday with format MM-dd-yyyy
+        Cell birthdayCell = sampleRow.createCell(5);
+        CreationHelper createHelper = workbook.getCreationHelper();
+        CellStyle dateStyle = workbook.createCellStyle();
+        short dateFormat = createHelper.createDataFormat().getFormat("MM-dd-yyyy");
+        dateStyle.setDataFormat(dateFormat);
+        birthdayCell.setCellStyle(dateStyle);
+        birthdayCell.setCellValue(java.sql.Date.valueOf(LocalDate.of(2000, 1, 1)));
+
+        // Auto size
+        for (int i = 0; i < columns.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        return workbook;
     }
 }
