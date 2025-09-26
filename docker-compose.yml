@@ -135,7 +135,7 @@ services:
     container_name: rabbitmq
     ports:
       - '5673:5672'
-      - '15800:15672'
+      - '8673:8672'
     environment:
       RABBITMQ_DEFAULT_USER: admin
       RABBITMQ_DEFAULT_PASS: admin

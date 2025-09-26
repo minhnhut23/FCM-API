@@ -36,7 +36,6 @@ public class SecurityConfig {
                         .requestMatchers("/auth/logout").authenticated()
                         .requestMatchers("/user/me").authenticated()
                         .requestMatchers("/user/student/**").hasRole("ADMIN")
-                        .requestMatchers("/user/student/import").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

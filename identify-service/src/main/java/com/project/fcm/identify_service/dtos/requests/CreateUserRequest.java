@@ -36,4 +36,14 @@ public class CreateUserRequest {
         this.birthday = birthday;
         this.role = role;
     }
+
+    public CreateUserRequest(String name, String email, String code, String major, Gender gender, LocalDate birthday, String role) {
+        this.name = name;
+        this.email = email;
+        this.code = code;
+        this.major = major;
+        this.gender = gender;
+        this.birthday = birthday;
+        this.role = role;
+    }
 }

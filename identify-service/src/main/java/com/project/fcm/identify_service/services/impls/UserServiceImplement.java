@@ -11,12 +11,11 @@ import com.project.fcm.identify_service.repositories.RoleRepository;
 import com.project.fcm.identify_service.repositories.UserRepository;
 import com.project.fcm.identify_service.services.UserService;
 import com.project.fcm.identify_service.utils.EmailValidator;
+import com.project.fcm.identify_service.utils.ImportExcel;
 import com.project.fcm.identify_service.utils.mappers.UserMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -27,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -201,17 +201,29 @@ public class UserServiceImplement implements UserService {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;
 
+                String name = ImportExcel.getCellStringValue(row, 0);
+                String email = ImportExcel.getCellStringValue(row, 1);
+                String code = ImportExcel.getCellStringValue(row, 2);
+                String major = ImportExcel.getCellStringValue(row, 3);
+                String genderStr = ImportExcel.getCellStringValue(row, 4);
+                Gender gender = (genderStr != null) ? Gender.valueOf(genderStr.toUpperCase()) : null;
+
+                LocalDate birthday = null;
+                Cell birthdayCell = row.getCell(5);
+                if (birthdayCell != null && birthdayCell.getCellType() == CellType.NUMERIC) {
+                    birthday = birthdayCell.getLocalDateTimeCellValue().toLocalDate();
+                } else if (birthdayCell != null && birthdayCell.getCellType() == CellType.STRING) {
+                    birthday = LocalDate.parse(birthdayCell.getStringCellValue());
+                }
+
                 CreateUserRequest req = new CreateUserRequest(
-                        row.getCell(0).getStringCellValue(), // name
-                        row.getCell(1).getStringCellValue(), // email
-                        row.getCell(2).getStringCellValue(), // code
-                        row.getCell(3).getStringCellValue(), // major
-                        Gender.valueOf(row.getCell(4).getStringCellValue().toUpperCase()), // gender
-                        row.getCell(5).getLocalDateTimeCellValue().toLocalDate(), // birthday
-                        row.getCell(6).getStringCellValue(), // nickname
-                        row.getCell(7).getStringCellValue(), // introduction
-                        row.getCell(8).getStringCellValue(), // avatarURL
-                        "student" // role
+                        name,
+                        email,
+                        code,
+                        major,
+                        gender,
+                        birthday,
+                        "student"
                 );
 
                 requests.add(req);

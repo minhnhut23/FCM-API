@@ -8,6 +8,7 @@ import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -128,9 +129,15 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/student/import")
-    public ResponseEntity<?> importUsers(@RequestParam("file") MultipartFile file) {
-        userService.importUsersFromExcel(file);
-        return ResponseEntity.ok("Import users successfully!");
+    @PostMapping(value = "/student/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> importUsers(@RequestPart("file") MultipartFile file) {
+        try {
+            userService.importUsersFromExcel(file);
+            return ResponseEntity.ok("Import users successfully!");
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 }
