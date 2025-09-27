@@ -34,4 +34,6 @@ public interface UserService {
 
     Workbook exportStudentTemplate() throws IOException;
 
+    Workbook exportStudents();
+
 }

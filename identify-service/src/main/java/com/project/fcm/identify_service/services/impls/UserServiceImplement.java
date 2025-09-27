@@ -264,12 +264,57 @@ public class UserServiceImplement implements UserService {
         Cell birthdayCell = sampleRow.createCell(5);
         CreationHelper createHelper = workbook.getCreationHelper();
         CellStyle dateStyle = workbook.createCellStyle();
-        short dateFormat = createHelper.createDataFormat().getFormat("MM-dd-yyyy");
+        short dateFormat = createHelper.createDataFormat().getFormat("dd/MM/yyyy");
         dateStyle.setDataFormat(dateFormat);
         birthdayCell.setCellStyle(dateStyle);
         birthdayCell.setCellValue(java.sql.Date.valueOf(LocalDate.of(2000, 1, 1)));
 
         // Auto size
+        for (int i = 0; i < columns.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        return workbook;
+    }
+
+    @Override
+    public Workbook exportStudents() {
+
+        Role role = roleRepository.findByName("student")
+                .orElseThrow(() -> new RuntimeException("Role student not found"));
+
+        List<User> students = userRepository.findByRole(role);
+
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Students");
+
+        String[] columns = {"name", "mail", "code", "major", "GENDER", "birthday"};
+        Row headerRow = sheet.createRow(0);
+        for (int i = 0; i < columns.length; i++) {
+            headerRow.createCell(i).setCellValue(columns[i]);
+        }
+
+        CreationHelper createHelper = workbook.getCreationHelper();
+        CellStyle dateStyle = workbook.createCellStyle();
+        dateStyle.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
+
+        int rowIdx = 1;
+        for (User student : students) {
+            Row row = sheet.createRow(rowIdx++);
+            row.createCell(0).setCellValue(student.getName());
+            row.createCell(1).setCellValue(student.getEmail());
+            row.createCell(2).setCellValue(student.getCode());
+            row.createCell(3).setCellValue(student.getMajor());
+            row.createCell(4).setCellValue(
+                    student.getGender() != null ? student.getGender().toString() : "UNKNOWN"
+            );
+            if (student.getBirthday() != null) {
+                Cell birthdayCell = row.createCell(5);
+                birthdayCell.setCellStyle(dateStyle);
+                birthdayCell.setCellValue(java.sql.Date.valueOf(student.getBirthday()));
+            }
+        }
+
         for (int i = 0; i < columns.length; i++) {
             sheet.autoSizeColumn(i);
         }

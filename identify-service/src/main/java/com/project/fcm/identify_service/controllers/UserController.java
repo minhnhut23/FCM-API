@@ -171,4 +171,29 @@ public class UserController {
                     .body(e.getMessage());
         }
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/student/export")
+    public ResponseEntity<?> exportStudent() {
+        try (Workbook workbook = userService.exportStudents();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            workbook.write(out);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=student.xlsx");
+            headers.set(HttpHeaders.CONTENT_TYPE,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+            return ResponseEntity
+                    .ok()
+                    .headers(headers)
+                    .body(out.toByteArray());
+
+        } catch (IOException e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(e.getMessage());
+        }
+    }
 }
