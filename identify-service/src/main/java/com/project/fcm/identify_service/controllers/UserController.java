@@ -168,7 +168,7 @@ public class UserController {
 
         } catch (IOException ex) {
             return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(ex.getMessage()));
         }
     }
@@ -193,7 +193,7 @@ public class UserController {
 
         } catch (IOException ex) {
             return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(ex.getMessage()));
         }
     }
