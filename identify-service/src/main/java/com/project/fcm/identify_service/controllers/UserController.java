@@ -4,6 +4,7 @@ import com.project.fcm.identify_service.dtos.requests.CreateListUserRequest;
 import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
+import com.project.fcm.identify_service.dtos.responses.ImportResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.services.UserService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -125,8 +126,8 @@ public class UserController {
     @PostMapping("/student/list")
     public ResponseEntity<?> createStudentList(@RequestBody CreateListUserRequest request) {
         try {
-            userService.createNewStudentList(request.getUsers());
-            return ResponseEntity.ok("Create List Student success");
+            ImportResponse result = userService.createNewStudentList(request.getUsers());
+            return ResponseEntity.ok(result);
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -138,8 +139,8 @@ public class UserController {
     @PostMapping(value = "/student/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> importUsers(@RequestPart("file") MultipartFile file) {
         try {
-            userService.importStudentsFromExcel(file);
-            return ResponseEntity.ok("Import users successfully!");
+            ImportResponse result = userService.importStudentsFromExcel(file);
+            return ResponseEntity.ok(result);
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)

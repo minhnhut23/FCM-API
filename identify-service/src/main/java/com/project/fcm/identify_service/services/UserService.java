@@ -2,6 +2,7 @@ package com.project.fcm.identify_service.services;
 
 import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
+import com.project.fcm.identify_service.dtos.responses.ImportResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.models.User;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -28,9 +29,9 @@ public interface UserService {
 
     UserResponse createNewStudent(CreateUserRequest request);
 
-    void createNewStudentList(List<CreateUserRequest> requests);
+    ImportResponse createNewStudentList(List<CreateUserRequest> requests);
 
-    void importStudentsFromExcel(MultipartFile file);
+    ImportResponse importStudentsFromExcel(MultipartFile file);
 
     Workbook exportStudentTemplate() throws IOException;
 

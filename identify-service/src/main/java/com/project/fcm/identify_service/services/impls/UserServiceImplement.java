@@ -2,6 +2,7 @@ package com.project.fcm.identify_service.services.impls;
 
 import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
+import com.project.fcm.identify_service.dtos.responses.ImportResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.messaging.NotificationSender;
 import com.project.fcm.identify_service.models.Role;
@@ -155,23 +156,33 @@ public class UserServiceImplement implements UserService {
 
     @Override
     @Transactional
-    public void createNewStudentList(List<CreateUserRequest> requests) {
+    public ImportResponse createNewStudentList(List<CreateUserRequest> requests) {
         List<User> users = new ArrayList<>();
+        List<String> success = new ArrayList<>();
+        List<String> skipped = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        Role studentRole = roleRepository.findByName("student")
+                .orElseThrow(() -> new IllegalStateException("Role not found"));
 
         for (CreateUserRequest request : requests) {
-            if (userRepository.existsByEmailAndName(request.getEmail(), request.getName())
-                    || userRepository.existsByCodeAndName(request.getCode(), request.getName())) {
-                throw new RuntimeException("User already exists: " + request.getEmail());
+            // Validate email
+            if (!EmailValidator.isValid(request.getEmail())) {
+                errors.add("Invalid email: " + request.getEmail());
+                continue;
             }
 
             User user = new User();
 
-            if (!EmailValidator.isValid(request.getEmail())) {
-                throw new RuntimeException("Invalid email: " + request.getEmail());
-            } else {
-                user.setEmail(request.getEmail());
+            // Check duplicate
+            boolean exists = userRepository.existsByEmailAndName(request.getEmail(), request.getName())
+                    || userRepository.existsByCodeAndName(request.getCode(), request.getName());
+            if (exists) {
+                skipped.add("Already exists: " + request.getEmail());
+                continue;
             }
 
+            user.setEmail(request.getEmail());
             user.setName(request.getName());
             user.setCode(request.getCode());
             user.setMajor(request.getMajor());
@@ -180,25 +191,27 @@ public class UserServiceImplement implements UserService {
             user.setNickname(request.getNickname());
             user.setIntroduction(request.getIntroduction());
             user.setAvatarURL(request.getAvatarURL());
-
-            Role role = roleRepository.findByName("student")
-                    .orElseThrow(() -> new RuntimeException("Role not found"));
-            user.setRole(role);
+            user.setRole(studentRole);
 
             users.add(user);
+            success.add("Imported: " + request.getEmail());
         }
 
-        userRepository.saveAll(users);
+        if (!users.isEmpty()) {
+            userRepository.saveAll(users);
+        }
 
+        return new ImportResponse(users.size(), success, skipped, errors);
     }
 
     @Override
-    public void importStudentsFromExcel(MultipartFile file) {
+    public ImportResponse importStudentsFromExcel(MultipartFile file) {
+        List<CreateUserRequest> requests = new ArrayList<>();
+
         try (InputStream is = file.getInputStream();
              Workbook workbook = new XSSFWorkbook(is)) {
 
             Sheet sheet = workbook.getSheetAt(0);
-            List<CreateUserRequest> requests = new ArrayList<>();
 
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
@@ -219,7 +232,7 @@ public class UserServiceImplement implements UserService {
                     birthday = LocalDate.parse(birthdayCell.getStringCellValue());
                 }
 
-                CreateUserRequest req = new CreateUserRequest(
+                requests.add(new CreateUserRequest(
                         name,
                         email,
                         code,
@@ -227,12 +240,10 @@ public class UserServiceImplement implements UserService {
                         gender,
                         birthday,
                         "student"
-                );
-
-                requests.add(req);
+                ));
             }
 
-            createNewStudentList(requests);
+            return createNewStudentList(requests);
 
         } catch (IOException e) {
             throw new RuntimeException("Failed to read Excel file: " + e.getMessage());
