@@ -166,10 +166,10 @@ public class UserController {
                     .headers(headers)
                     .body(out.toByteArray());
 
-        } catch (IOException e) {
+        } catch (IOException ex) {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(e.getMessage());
+                    .body(new ErrorResponse(ex.getMessage()));
         }
     }
 
@@ -191,10 +191,10 @@ public class UserController {
                     .headers(headers)
                     .body(out.toByteArray());
 
-        } catch (IOException e) {
+        } catch (IOException ex) {
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(e.getMessage());
+                    .body(new ErrorResponse(ex.getMessage()));
         }
     }
 }
