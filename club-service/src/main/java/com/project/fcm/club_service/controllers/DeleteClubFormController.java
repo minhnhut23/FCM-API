@@ -2,14 +2,11 @@ package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.DeleteClubRequest;
 import com.project.fcm.club_service.dtos.responses.DeleteClubResponse;
-import com.project.fcm.club_service.models.User;
 import com.project.fcm.club_service.services.DeleteClubFormService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.core.Authentication;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -22,14 +19,8 @@ public class DeleteClubFormController {
 
     @PostMapping
     public ResponseEntity<DeleteClubResponse> createDeleteRequest(
-            Authentication auth,
             @Valid @RequestBody DeleteClubRequest request) {
-
-        User user = (User) auth.getPrincipal();
-        UUID requesterId = user.getId();
-
-        return ResponseEntity.ok(
-                deleteClubFormService.createDeleteRequest(requesterId, request));
+        return ResponseEntity.ok(deleteClubFormService.createDeleteRequest(request));
     }
 
     @GetMapping

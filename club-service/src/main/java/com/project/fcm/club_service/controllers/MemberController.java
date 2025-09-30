@@ -2,6 +2,7 @@ package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.User;
+import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.MemberService;
 import lombok.RequiredArgsConstructor;
@@ -44,9 +45,6 @@ public class MemberController {
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse("Register failed: " + ex.getMessage()));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Unexpected error: " + ex.getMessage()));
         }
     }
 
@@ -63,37 +61,28 @@ public class MemberController {
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ErrorResponse("User not found in club."));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Unexpected error: " + ex.getMessage()));
         }
     }
 
     @PutMapping("/{memberId}/accept")
     public ResponseEntity<?> acceptMember(@PathVariable UUID memberId) {
         try {
-            memberService.acceptMember(memberId);
+            memberService.updateMemberStatus(memberId, MemberStatus.ACTIVE);
             return ResponseEntity.ok("Member accepted successfully");
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("Accept failed: " + ex.getMessage()));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Unexpected error: " + ex.getMessage()));
+                    .body(new ErrorResponse("Accept member failed: " + ex.getMessage()));
         }
     }
 
     @PutMapping("/{memberId}/reject")
     public ResponseEntity<?> rejectMember(@PathVariable UUID memberId) {
         try {
-            memberService.rejectMember(memberId);
+            memberService.updateMemberStatus(memberId, MemberStatus.OUT);
             return ResponseEntity.ok("Member rejected successfully");
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("Reject failed: " + ex.getMessage()));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Unexpected error: " + ex.getMessage()));
+                    .body(new ErrorResponse("Reject member failed: " + ex.getMessage()));
         }
     }
 
@@ -106,10 +95,7 @@ public class MemberController {
             return ResponseEntity.ok().build();
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("Update failed: " + ex.getMessage()));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Unexpected error: " + ex.getMessage()));
+                    .body(new ErrorResponse("Update role failed: " + ex.getMessage()));
         }
     }
 

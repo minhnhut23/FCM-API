@@ -1,5 +1,7 @@
 package com.project.fcm.club_service.models;
 
+import java.util.UUID;
+
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 
@@ -14,17 +16,16 @@ import lombok.*;
 @Table(name = "members")
 public class Member extends BaseAuditableEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    private User user;
+    @Column(name = "user_id", nullable = false)
+    private UUID userId; 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "club_id")
-    private Club club;
+    @JoinColumn(name = "club_id", nullable = false)
+    private Club club; 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "club_role_id")
-    private ClubRole clubRole;
+    @JoinColumn(name = "club_role_id", nullable = false)
+    private ClubRole clubRole; 
 
     @Enumerated(EnumType.STRING)
     private MemberStatus status;

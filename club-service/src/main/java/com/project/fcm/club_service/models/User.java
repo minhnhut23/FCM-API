@@ -6,15 +6,11 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @Data
 @NoArgsConstructor
-@Entity
-@Table(name = "users")
 public class User extends BaseAuditableEntity {
 
     private String name;
@@ -50,7 +46,4 @@ public class User extends BaseAuditableEntity {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id")
     private Role role;
-
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    private List<Member> members = new ArrayList<>();
 }

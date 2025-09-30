@@ -8,5 +8,3 @@ import lombok.Data;
 public class GoogleUser {
     private String email;
 }
-
-
