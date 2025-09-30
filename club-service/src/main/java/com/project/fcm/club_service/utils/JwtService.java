@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
+import java.util.Date;
 
 @Service
 public class JwtService {
@@ -47,4 +48,9 @@ public class JwtService {
     public String extractUserId(String token) {
         return extractAllClaims(token).getSubject();
     }
+
+    public Date getExpiration(String token) {
+        return extractAllClaims(token).getExpiration();
+    }
+
 }
