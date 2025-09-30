@@ -1,6 +1,7 @@
 package com.project.fcm.club_service.services;
 
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
+import com.project.fcm.club_service.models.enums.MemberStatus;
 
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +15,8 @@ public interface MemberService {
 
     void updateMemberRole(UUID memberId, UUID newRoleId);
 
-    void acceptMember(UUID memberId);
+    void updateMemberStatus(UUID memberId, MemberStatus newStatus);
 
-    void rejectMember(UUID memberId);
+    boolean hasRole(UUID userId, UUID clubId, String roleName);
+
 }

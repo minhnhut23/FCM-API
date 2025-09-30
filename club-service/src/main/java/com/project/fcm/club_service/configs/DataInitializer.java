@@ -9,7 +9,6 @@ import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
-import com.project.fcm.club_service.repositories.UserRepository;
 import com.project.fcm.club_service.seed.ClubData;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -25,7 +24,7 @@ import static com.project.fcm.club_service.models.enums.ClubStatus.ACTIVE;
 public class DataInitializer {
 
     @Bean
-    CommandLineRunner initData(ClubRoleRepository roleRepository, ClubRepository clubRepository, UserRepository userRepository, MemberRepository memberRepository) {
+    CommandLineRunner initData(ClubRoleRepository roleRepository, ClubRepository clubRepository, MemberRepository memberRepository) {
         return args -> {
             List<String> defaultRoles = List.of(
                     "president", "vice_President", "treasurer", "member");

@@ -7,9 +7,10 @@ import com.project.fcm.club_service.models.DeleteClubForm;
 import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.DeleteClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.repositories.DeleteClubFormRepository;
+import com.project.fcm.club_service.repositories.DeleteClubRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.DeleteClubFormService;
+import com.project.fcm.club_service.utils.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,21 +23,24 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DeleteClubFormServiceImplement implements DeleteClubFormService {
 
-        private final DeleteClubFormRepository deleteClubFormRepository;
+        private final DeleteClubRepository deleteClubFormRepository;
         private final ClubRepository clubRepository;
         private final MemberRepository memberRepository;
 
         @Override
         @Transactional
-        public DeleteClubResponse createDeleteRequest(UUID requesterId, DeleteClubRequest request) {
+        public DeleteClubResponse createDeleteRequest(DeleteClubRequest request) {
+                UUID currentUserId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new RuntimeException("User chưa đăng nhập"));
+
                 Club club = clubRepository.findById(request.getClubId())
                                 .orElseThrow(() -> new RuntimeException("Club not found"));
 
-                Member requester = memberRepository.findByUserIdAndClubId(requesterId, club.getId())
+                Member requester = memberRepository.findByUserIdAndClubId(currentUserId, club.getId())
                                 .orElseThrow(() -> new RuntimeException("Requester is not a member of this club"));
 
-                if (!"Founder".equalsIgnoreCase(requester.getClubRole().getName())) {
-                        throw new RuntimeException("Only founder can request club deletion");
+                if (!"President".equalsIgnoreCase(requester.getClubRole().getName())) {
+                        throw new RuntimeException("Only president can request club deletion");
                 }
 
                 DeleteClubForm saved = deleteClubFormRepository.save(DeleteClubForm.builder()
@@ -64,7 +68,7 @@ public class DeleteClubFormServiceImplement implements DeleteClubFormService {
                                 .orElseThrow(() -> new RuntimeException("Delete request not found"));
 
                 form.setStatus(DeleteClubStatus.APPROVED);
-                // business logic: có thể set Club thành DELETED hoặc xoá thật trong DB
+                // TODO: thêm business logic: set Club thành DELETED hoặc xóa thật trong DB
 
                 return toResponse(deleteClubFormRepository.save(form));
         }
@@ -87,10 +91,10 @@ public class DeleteClubFormServiceImplement implements DeleteClubFormService {
                                 .clubId(form.getClub().getId())
                                 .clubName(form.getClub().getName())
                                 .requesterId(form.getRequester().getId())
-                                .requesterName(form.getRequester().getUser().getName())
-                                .status(form.getStatus())
+                                .status(form.getStatus().name())
                                 .reason(form.getReason())
                                 .createdAt(form.getCreatedAt())
                                 .build();
         }
+
 }

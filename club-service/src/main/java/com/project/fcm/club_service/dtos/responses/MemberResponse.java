@@ -1,17 +1,18 @@
 package com.project.fcm.club_service.dtos.responses;
 
 import lombok.Data;
-
+import lombok.Builder;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import java.util.UUID;
 
-import com.project.fcm.club_service.models.enums.MemberStatus;
-
+@NoArgsConstructor
+@AllArgsConstructor
 @Data
+@Builder
 public class MemberResponse {
     private UUID id;
-    private String name;
-    private String code;
-    private String email;
-    private MemberStatus status;
+    private UUID userId;
+    private String status;
     private String roleName;
 }

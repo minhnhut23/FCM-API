@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface CreateClubService {
 
-    CreateClubResponse createProposal(CreateClubRequest request);
+    CreateClubResponse createClub(CreateClubRequest request);
 
     CreateClubResponse getProposalById(UUID id);
 
@@ -18,5 +18,5 @@ public interface CreateClubService {
 
     CreateClubResponse rejectProposal(UUID id);
 
-    void deleteProposal(UUID id);
+    void cancelProposal(UUID id);
 }

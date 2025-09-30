@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface DeleteClubFormService {
-    DeleteClubResponse createDeleteRequest(UUID requesterId, DeleteClubRequest request);
+    DeleteClubResponse createDeleteRequest(DeleteClubRequest request);
 
     List<DeleteClubResponse> getAllRequests();
 
