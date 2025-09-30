@@ -21,199 +21,199 @@ public class UserData {
                         Gender.MALE,
                         LocalDate.of(2000, 1, 1),
                         "admin"
-                ),
-                new CreateUserRequest(
-                        "Duong Anh Tuyet",
-                        "clone.vyvy.1@gmail.com",
-                        "CE0001",
-                        Gender.FEMALE,
-                        LocalDate.of(2001, 1, 1),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Tong Minh Nguyet",
-                        "clone.vyvy.2@gmail.com",
-                        "CE0002",
-                        Gender.FEMALE,
-                        LocalDate.of(2002, 2, 2),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Le Ngoc Han",
-                        "clone.vyvy.3@gmail.com",
-                        "CE0003",
-                        Gender.FEMALE,
-                        LocalDate.of(2003, 3, 3),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Truong Tuyet Mai",
-                        "clone.vyvy.4@gmail.com",
-                        "CE0004",
-                        Gender.FEMALE,
-                        LocalDate.of(2004, 4, 4),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Doan Yen Nhi",
-                        "clone.vyvy.5@gmail.com",
-                        "CE0005",
-                        Gender.FEMALE,
-                        LocalDate.of(2005, 5, 5),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Nguyen Thuy Hang",
-                        "clone.vyvy.6@gmail.com",
-                        "CE0006",
-                        Gender.FEMALE,
-                        LocalDate.of(2005, 6, 5),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Vo Tuong Vy",
-                        "clone.vyvy.7@gmail.com",
-                        "CE0007",
-                        Gender.FEMALE,
-                        LocalDate.of(2004, 7, 4),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Tran Thanh Thanh",
-                        "clone.vyvy.8@gmail.com",
-                        "CE0008",
-                        Gender.FEMALE,
-                        LocalDate.of(2004, 8, 8),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Pham Ngoc Thao Linh",
-                        "clone.vyvy.9@gmail.com",
-                        "CE0009",
-                        Gender.FEMALE,
-                        LocalDate.of(2004, 5, 9),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Ta Khanh Thi",
-                        "clone.vyvy.10@gmail.com",
-                        "CE0010",
-                        Gender.FEMALE,
-                        LocalDate.of(2006, 6, 10),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Ho Khanh Bang",
-                        "clone.vyvy.11@gmail.com",
-                        "CE0011",
-                        Gender.FEMALE,
-                        LocalDate.of(2006, 1, 11),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Do Thuy Lieu",
-                        "clone.vyvy.12@gmail.com",
-                        "CE0012",
-                        Gender.FEMALE,
-                        LocalDate.of(2006, 12, 2),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Tran Thanh Dat",
-                        "clone.vyvy.101@gmail.com",
-                        "CE0101",
-                        Gender.MALE,
-                        LocalDate.of(2001, 1, 2),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Dang Gia Bao",
-                        "clone.vyvy.102@gmail.com",
-                        "CE0102",
-                        Gender.MALE,
-                        LocalDate.of(2002, 2, 3),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Hoang Gia Minh",
-                        "clone.vyvy.103@gmail.com",
-                        "CE0103",
-                        Gender.MALE,
-                        LocalDate.of(2003, 3, 4),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Nguyen Hoang Long",
-                        "clone.vyvy.104@gmail.com",
-                        "CE0104",
-                        Gender.MALE,
-                        LocalDate.of(2004, 4, 5),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Le Phuc An",
-                        "clone.vyvy.105@gmail.com",
-                        "CE0105",
-                        Gender.MALE,
-                        LocalDate.of(2005, 5, 6),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Huynh Quoc Huy",
-                        "clone.vyvy.106@gmail.com",
-                        "CE0106",
-                        Gender.MALE,
-                        LocalDate.of(2005, 5, 6),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Trieu Minh Quang",
-                        "clone.vyvy.107@gmail.com",
-                        "CE0107",
-                        Gender.MALE,
-                        LocalDate.of(2005, 7, 5),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Diep Huy Khanh",
-                        "clone.vyvy.108@gmail.com",
-                        "CE0108",
-                        Gender.MALE,
-                        LocalDate.of(2004, 8, 9),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Duong Hung Anh",
-                        "clone.vyvy.109@gmail.com",
-                        "CE0109",
-                        Gender.MALE,
-                        LocalDate.of(2004, 5, 10),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Tong Dang Khoa",
-                        "clone.vyvy.110@gmail.com",
-                        "CE0110",
-                        Gender.MALE,
-                        LocalDate.of(2006, 6, 11),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Vo Thanh Cong",
-                        "clone.vyvy.111@gmail.com",
-                        "CE0111",
-                        Gender.MALE,
-                        LocalDate.of(2006, 1, 12),
-                        "student"
-                ),
-                new CreateUserRequest(
-                        "Pham Bao Nam",
-                        "clone.vyvy.112@gmail.com",
-                        "CE0112",
-                        Gender.MALE,
-                        LocalDate.of(2006, 12, 3),
-                        "student"
                 )
+//                new CreateUserRequest(
+//                        "Duong Anh Tuyet",
+//                        "clone.vyvy.1@gmail.com",
+//                        "CE0001",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2001, 1, 1),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Tong Minh Nguyet",
+//                        "clone.vyvy.2@gmail.com",
+//                        "CE0002",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2002, 2, 2),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Le Ngoc Han",
+//                        "clone.vyvy.3@gmail.com",
+//                        "CE0003",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2003, 3, 3),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Truong Tuyet Mai",
+//                        "clone.vyvy.4@gmail.com",
+//                        "CE0004",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2004, 4, 4),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Doan Yen Nhi",
+//                        "clone.vyvy.5@gmail.com",
+//                        "CE0005",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2005, 5, 5),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Nguyen Thuy Hang",
+//                        "clone.vyvy.6@gmail.com",
+//                        "CE0006",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2005, 6, 5),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Vo Tuong Vy",
+//                        "clone.vyvy.7@gmail.com",
+//                        "CE0007",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2004, 7, 4),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Tran Thanh Thanh",
+//                        "clone.vyvy.8@gmail.com",
+//                        "CE0008",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2004, 8, 8),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Pham Ngoc Thao Linh",
+//                        "clone.vyvy.9@gmail.com",
+//                        "CE0009",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2004, 5, 9),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Ta Khanh Thi",
+//                        "clone.vyvy.10@gmail.com",
+//                        "CE0010",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2006, 6, 10),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Ho Khanh Bang",
+//                        "clone.vyvy.11@gmail.com",
+//                        "CE0011",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2006, 1, 11),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Do Thuy Lieu",
+//                        "clone.vyvy.12@gmail.com",
+//                        "CE0012",
+//                        Gender.FEMALE,
+//                        LocalDate.of(2006, 12, 2),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Tran Thanh Dat",
+//                        "clone.vyvy.101@gmail.com",
+//                        "CE0101",
+//                        Gender.MALE,
+//                        LocalDate.of(2001, 1, 2),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Dang Gia Bao",
+//                        "clone.vyvy.102@gmail.com",
+//                        "CE0102",
+//                        Gender.MALE,
+//                        LocalDate.of(2002, 2, 3),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Hoang Gia Minh",
+//                        "clone.vyvy.103@gmail.com",
+//                        "CE0103",
+//                        Gender.MALE,
+//                        LocalDate.of(2003, 3, 4),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Nguyen Hoang Long",
+//                        "clone.vyvy.104@gmail.com",
+//                        "CE0104",
+//                        Gender.MALE,
+//                        LocalDate.of(2004, 4, 5),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Le Phuc An",
+//                        "clone.vyvy.105@gmail.com",
+//                        "CE0105",
+//                        Gender.MALE,
+//                        LocalDate.of(2005, 5, 6),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Huynh Quoc Huy",
+//                        "clone.vyvy.106@gmail.com",
+//                        "CE0106",
+//                        Gender.MALE,
+//                        LocalDate.of(2005, 5, 6),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Trieu Minh Quang",
+//                        "clone.vyvy.107@gmail.com",
+//                        "CE0107",
+//                        Gender.MALE,
+//                        LocalDate.of(2005, 7, 5),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Diep Huy Khanh",
+//                        "clone.vyvy.108@gmail.com",
+//                        "CE0108",
+//                        Gender.MALE,
+//                        LocalDate.of(2004, 8, 9),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Duong Hung Anh",
+//                        "clone.vyvy.109@gmail.com",
+//                        "CE0109",
+//                        Gender.MALE,
+//                        LocalDate.of(2004, 5, 10),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Tong Dang Khoa",
+//                        "clone.vyvy.110@gmail.com",
+//                        "CE0110",
+//                        Gender.MALE,
+//                        LocalDate.of(2006, 6, 11),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Vo Thanh Cong",
+//                        "clone.vyvy.111@gmail.com",
+//                        "CE0111",
+//                        Gender.MALE,
+//                        LocalDate.of(2006, 1, 12),
+//                        "student"
+//                ),
+//                new CreateUserRequest(
+//                        "Pham Bao Nam",
+//                        "clone.vyvy.112@gmail.com",
+//                        "CE0112",
+//                        Gender.MALE,
+//                        LocalDate.of(2006, 12, 3),
+//                        "student"
+//                )
 
         );
     }

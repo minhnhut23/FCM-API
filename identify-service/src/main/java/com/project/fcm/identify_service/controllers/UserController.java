@@ -1,18 +1,27 @@
 package com.project.fcm.identify_service.controllers;
 
+import com.project.fcm.identify_service.dtos.requests.CreateListUserRequest;
 import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
+import com.project.fcm.identify_service.dtos.responses.ImportResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.services.UserService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.UUID;
 
 @RestController
@@ -114,9 +123,78 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/student/import")
-    public ResponseEntity<?> importUsers(@RequestParam("file") MultipartFile file) {
-        userService.importUsersFromExcel(file);
-        return ResponseEntity.ok("Import users successfully!");
+    @PostMapping("/student/list")
+    public ResponseEntity<?> createStudentList(@RequestBody CreateListUserRequest request) {
+        try {
+            ImportResponse result = userService.createNewStudentList(request.getUsers());
+            return ResponseEntity.ok(result);
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping(value = "/student/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> importUsers(@RequestPart("file") MultipartFile file) {
+        try {
+            ImportResponse result = userService.importStudentsFromExcel(file);
+            return ResponseEntity.ok(result);
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/student/export-template")
+    public ResponseEntity<?> exportStudentTemplate() {
+        try (Workbook workbook = userService.exportStudentTemplate();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            workbook.write(out);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=student_template.xlsx");
+            headers.set(HttpHeaders.CONTENT_TYPE,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+            return ResponseEntity
+                    .ok()
+                    .headers(headers)
+                    .body(out.toByteArray());
+
+        } catch (IOException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/student/export")
+    public ResponseEntity<?> exportStudent() {
+        try (Workbook workbook = userService.exportStudents();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            workbook.write(out);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=student.xlsx");
+            headers.set(HttpHeaders.CONTENT_TYPE,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+            return ResponseEntity
+                    .ok()
+                    .headers(headers)
+                    .body(out.toByteArray());
+
+        } catch (IOException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 }

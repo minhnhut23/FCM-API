@@ -35,9 +35,9 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/auth/logout").authenticated()
                         .requestMatchers("/user/me").authenticated()
-                        .requestMatchers("/user/student").authenticated()
-                        .requestMatchers("/user/student/import").authenticated()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/user/student/**").hasRole("ADMIN")
+                        .anyRequest().authenticated()
+                )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {

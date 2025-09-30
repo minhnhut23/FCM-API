@@ -2,6 +2,7 @@ package com.project.fcm.identify_service.services.impls;
 
 import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
+import com.project.fcm.identify_service.dtos.responses.ImportResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.messaging.NotificationSender;
 import com.project.fcm.identify_service.models.Role;
@@ -11,12 +12,11 @@ import com.project.fcm.identify_service.repositories.RoleRepository;
 import com.project.fcm.identify_service.repositories.UserRepository;
 import com.project.fcm.identify_service.services.UserService;
 import com.project.fcm.identify_service.utils.EmailValidator;
+import com.project.fcm.identify_service.utils.ImportExcel;
 import com.project.fcm.identify_service.utils.mappers.UserMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -25,8 +25,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -40,6 +43,7 @@ public class UserServiceImplement implements UserService {
     private final UserRepository userRepository;
     private final NotificationSender notificationSender;
     private final RoleRepository roleRepository;
+
 
     @Override
     public User findUserByEmail(String email) {
@@ -152,23 +156,33 @@ public class UserServiceImplement implements UserService {
 
     @Override
     @Transactional
-    public void createNewStudentList(List<CreateUserRequest> requests) {
+    public ImportResponse createNewStudentList(List<CreateUserRequest> requests) {
         List<User> users = new ArrayList<>();
+        List<String> success = new ArrayList<>();
+        List<String> skipped = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        Role studentRole = roleRepository.findByName("student")
+                .orElseThrow(() -> new IllegalStateException("Role not found"));
 
         for (CreateUserRequest request : requests) {
-            if (userRepository.existsByEmailAndName(request.getEmail(), request.getName())
-                    || userRepository.existsByCodeAndName(request.getCode(), request.getName())) {
-                throw new RuntimeException("User already exists: " + request.getEmail());
+            // Validate email
+            if (!EmailValidator.isValid(request.getEmail())) {
+                errors.add("Invalid email: " + request.getEmail());
+                continue;
             }
 
             User user = new User();
 
-            if (!EmailValidator.isValid(request.getEmail())) {
-                throw new RuntimeException("Invalid email: " + request.getEmail());
-            } else {
-                user.setEmail(request.getEmail());
+            // Check duplicate
+            boolean exists = userRepository.existsByEmailAndName(request.getEmail(), request.getName())
+                    || userRepository.existsByCodeAndName(request.getCode(), request.getName());
+            if (exists) {
+                skipped.add("Already exists: " + request.getEmail());
+                continue;
             }
 
+            user.setEmail(request.getEmail());
             user.setName(request.getName());
             user.setCode(request.getCode());
             user.setMajor(request.getMajor());
@@ -177,50 +191,145 @@ public class UserServiceImplement implements UserService {
             user.setNickname(request.getNickname());
             user.setIntroduction(request.getIntroduction());
             user.setAvatarURL(request.getAvatarURL());
-
-            Role role = roleRepository.findByName("student")
-                    .orElseThrow(() -> new RuntimeException("Role not found"));
-            user.setRole(role);
+            user.setRole(studentRole);
 
             users.add(user);
+            success.add("Imported: " + request.getEmail());
         }
 
-        userRepository.saveAll(users);
+        if (!users.isEmpty()) {
+            userRepository.saveAll(users);
+        }
 
+        return new ImportResponse(users.size(), success, skipped, errors);
     }
 
     @Override
-    public void importUsersFromExcel(MultipartFile file) {
+    public ImportResponse importStudentsFromExcel(MultipartFile file) {
+        List<CreateUserRequest> requests = new ArrayList<>();
+
         try (InputStream is = file.getInputStream();
              Workbook workbook = new XSSFWorkbook(is)) {
 
             Sheet sheet = workbook.getSheetAt(0);
-            List<CreateUserRequest> requests = new ArrayList<>();
 
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;
 
-                CreateUserRequest req = new CreateUserRequest(
-                        row.getCell(0).getStringCellValue(), // name
-                        row.getCell(1).getStringCellValue(), // email
-                        row.getCell(2).getStringCellValue(), // code
-                        row.getCell(3).getStringCellValue(), // major
-                        Gender.valueOf(row.getCell(4).getStringCellValue().toUpperCase()), // gender
-                        row.getCell(5).getLocalDateTimeCellValue().toLocalDate(), // birthday
-                        row.getCell(6).getStringCellValue(), // nickname
-                        row.getCell(7).getStringCellValue(), // introduction
-                        row.getCell(8).getStringCellValue(), // avatarURL
-                        "student" // role
-                );
+                String name = ImportExcel.getCellStringValue(row, 0);
+                String email = ImportExcel.getCellStringValue(row, 1);
+                String code = ImportExcel.getCellStringValue(row, 2);
+                String major = ImportExcel.getCellStringValue(row, 3);
+                String genderStr = ImportExcel.getCellStringValue(row, 4);
+                Gender gender = (genderStr != null) ? Gender.valueOf(genderStr.toUpperCase()) : null;
 
-                requests.add(req);
+                LocalDate birthday = null;
+                Cell birthdayCell = row.getCell(5);
+                if (birthdayCell != null && birthdayCell.getCellType() == CellType.NUMERIC) {
+                    birthday = birthdayCell.getLocalDateTimeCellValue().toLocalDate();
+                } else if (birthdayCell != null && birthdayCell.getCellType() == CellType.STRING) {
+                    birthday = LocalDate.parse(birthdayCell.getStringCellValue());
+                }
+
+                requests.add(new CreateUserRequest(
+                        name,
+                        email,
+                        code,
+                        major,
+                        gender,
+                        birthday,
+                        "student"
+                ));
             }
 
-            createNewStudentList(requests);
+            return createNewStudentList(requests);
 
         } catch (IOException e) {
             throw new RuntimeException("Failed to read Excel file: " + e.getMessage());
         }
+    }
+
+    @Override
+    public Workbook exportStudentTemplate() throws IOException {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Template");
+
+        // Header
+        String[] columns = {"name", "mail", "code", "major", "GENDER", "birthday"};
+        Row headerRow = sheet.createRow(0);
+        for (int i = 0; i < columns.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(columns[i]);
+        }
+
+        // Sample row
+        Row sampleRow = sheet.createRow(1);
+        sampleRow.createCell(0).setCellValue("Nguyen Van A");
+        sampleRow.createCell(1).setCellValue("a@example.com");
+        sampleRow.createCell(2).setCellValue("STU001");
+        sampleRow.createCell(3).setCellValue("IT");
+        sampleRow.createCell(4).setCellValue("MALE");
+
+        // Birthday with format MM-dd-yyyy
+        Cell birthdayCell = sampleRow.createCell(5);
+        CreationHelper createHelper = workbook.getCreationHelper();
+        CellStyle dateStyle = workbook.createCellStyle();
+        short dateFormat = createHelper.createDataFormat().getFormat("dd/MM/yyyy");
+        dateStyle.setDataFormat(dateFormat);
+        birthdayCell.setCellStyle(dateStyle);
+        birthdayCell.setCellValue(java.sql.Date.valueOf(LocalDate.of(2000, 1, 1)));
+
+        // Auto size
+        for (int i = 0; i < columns.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        return workbook;
+    }
+
+    @Override
+    public Workbook exportStudents() {
+
+        Role role = roleRepository.findByName("student")
+                .orElseThrow(() -> new RuntimeException("Role student not found"));
+
+        List<User> students = userRepository.findByRole(role);
+
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Students");
+
+        String[] columns = {"name", "mail", "code", "major", "GENDER", "birthday"};
+        Row headerRow = sheet.createRow(0);
+        for (int i = 0; i < columns.length; i++) {
+            headerRow.createCell(i).setCellValue(columns[i]);
+        }
+
+        CreationHelper createHelper = workbook.getCreationHelper();
+        CellStyle dateStyle = workbook.createCellStyle();
+        dateStyle.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
+
+        int rowIdx = 1;
+        for (User student : students) {
+            Row row = sheet.createRow(rowIdx++);
+            row.createCell(0).setCellValue(student.getName());
+            row.createCell(1).setCellValue(student.getEmail());
+            row.createCell(2).setCellValue(student.getCode());
+            row.createCell(3).setCellValue(student.getMajor());
+            row.createCell(4).setCellValue(
+                    student.getGender() != null ? student.getGender().toString() : "UNKNOWN"
+            );
+            if (student.getBirthday() != null) {
+                Cell birthdayCell = row.createCell(5);
+                birthdayCell.setCellStyle(dateStyle);
+                birthdayCell.setCellValue(java.sql.Date.valueOf(student.getBirthday()));
+            }
+        }
+
+        for (int i = 0; i < columns.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        return workbook;
     }
 }
