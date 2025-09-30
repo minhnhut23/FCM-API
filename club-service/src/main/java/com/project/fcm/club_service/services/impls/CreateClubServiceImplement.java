@@ -31,6 +31,8 @@ public class CreateClubServiceImplement implements CreateClubService {
         }
 
         // Lấy founderId từ context thay vì controller truyền vào
+        UUID founderId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User chưa đăng nhập"));
 
         // Tạo club ảo (draft)
         Club draftClub = Club.builder()
@@ -49,6 +51,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 .plan(request.getRule())
                 .avatarUrl(request.getAvatarUrl())
                 .status(CreateClubStatus.PENDING)
+                .founderId(founderId) // lấy từ SecurityUtil
                 .club(draftClub)
                 .build();
 

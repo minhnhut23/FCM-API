@@ -23,8 +23,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-        private final UserService userService;
-        private final AuthenticationService authenticationService;
         private final JwtService jwtService;
 
         @Override

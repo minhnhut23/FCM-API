@@ -11,8 +11,6 @@ import java.time.LocalDate;
 @ToString(callSuper = true)
 @Data
 @NoArgsConstructor
-@Entity
-@Table(name = "users")
 public class User extends BaseAuditableEntity {
 
     private String name;

@@ -69,7 +69,8 @@ public class ClubController {
             Authentication auth,
             @RequestBody @Valid UpdateClubRequest request) {
         try {
-            UUID currentUserId = SecurityUtil.getCurrentUserId();
+            UUID currentUserId = SecurityUtil.getCurrentUserId()
+                    .orElseThrow(() -> new RuntimeException("User chưa đăng nhập"));
 
             boolean isAdmin = SecurityUtil.hasRole(auth, "ROLE_ADMIN");
             boolean isPresident = memberService.hasRole(currentUserId, id, "PRESIDENT");

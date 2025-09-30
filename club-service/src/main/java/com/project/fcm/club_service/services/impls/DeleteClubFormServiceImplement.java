@@ -30,7 +30,8 @@ public class DeleteClubFormServiceImplement implements DeleteClubFormService {
         @Override
         @Transactional
         public DeleteClubResponse createDeleteRequest(DeleteClubRequest request) {
-                UUID currentUserId = SecurityUtil.getCurrentUserId();
+                UUID currentUserId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new RuntimeException("User chưa đăng nhập"));
 
                 Club club = clubRepository.findById(request.getClubId())
                                 .orElseThrow(() -> new RuntimeException("Club not found"));

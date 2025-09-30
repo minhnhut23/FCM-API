@@ -32,13 +32,18 @@ public class Club extends BaseAuditableEntity {
 
     private int numberOfMember;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarURL;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "background_url", columnDefinition = "TEXT")
     private String backgroundURL;
 
+    @Builder.Default
     @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Member> members = new ArrayList<>();
+
+    @Builder.Default
+    @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ClubFollow> followers = new ArrayList<>();
 
 }

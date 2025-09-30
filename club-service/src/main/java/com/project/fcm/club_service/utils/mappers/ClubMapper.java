@@ -58,7 +58,7 @@ public class ClubMapper {
         return res;
     }
 
-    public ClubSearchResponse toDocument(Club club) {
+    public static ClubSearchResponse toDocument(Club club) {
         if (club == null)
             return null;
         ClubSearchResponse doc = new ClubSearchResponse();

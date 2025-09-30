@@ -7,7 +7,6 @@ import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.utils.mappers.ClubMapper;
 
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -19,7 +18,6 @@ import java.util.Set;
 public class ClubSearchService {
     private final ClubSearchRepository clubSearchRepository;
     private final ClubRepository clubRepository;
-    private final ClubMapper clubMapper;
 
     public ClubSearchResponse indexClub(ClubSearchResponse club) {
         return clubSearchRepository.save(club);
@@ -34,7 +32,7 @@ public class ClubSearchService {
         if (clubSearchRepository.count() == 0) {
             List<ClubSearchResponse> item = clubRepository.findAll()
                     .stream()
-                    .map(clubMapper::toDocument)
+                    .map(ClubMapper::toDocument)
                     .collect(Collectors.toList());
             clubSearchRepository.saveAll(item);
         }
@@ -51,7 +49,6 @@ public class ClubSearchService {
         for (ClubSearchResponse club : byIntro)
             if (seen.add(club.getId()))
                 merged.add(club);
-
         return merged;
     }
 

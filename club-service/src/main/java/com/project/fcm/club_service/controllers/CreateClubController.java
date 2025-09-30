@@ -6,7 +6,6 @@ import com.project.fcm.club_service.models.User;
 import com.project.fcm.club_service.services.CreateClubService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
