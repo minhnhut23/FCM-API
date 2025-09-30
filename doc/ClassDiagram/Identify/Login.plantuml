@@ -1,0 +1,95 @@
+@startuml login
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class APIGateway {
+}
+
+class AuthenticationController {
+    - CLIENT_ID: String
+    - authenticationService: AuthenticationService
+    + redirectToGoogle(HttpServletResponse response): void
+    + handleGoogleCallback(@RequestParam("code") String code, HttpServletResponse res): void
+}
+
+interface AuthenticationService<<interface>> {
+    + handleCallback(String code, HttpServletResponse res): void
+}
+
+class AuthenticationServiceImplement {
+    - CLIENT_ID: String
+    - CLIENT_SECRET: String
+    - verifier: GoogleIdTokenVerifier
+    - userRepository: UserRepository
+    - refreshTokenRepository: RefreshTokenRepository
+    + handleCallback(String code, HttpServletResponse res): void
+    + createRefreshToken(User user, String idToken)
+}
+
+interface UserRepository <<interface>> {
+    + findByEmail(String email): Optional<User>
+}
+
+interface RefreshTokenRepository <<interface>> {
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class User {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: Role
+}
+
+class RefreshToken {
+    - user: User
+    - token: String
+    - expiresAt: Instant
+}
+
+class Role {
+    - name: String
+    - user: List<User>
+}
+
+APIGateway -- AuthenticationController
+
+AuthenticationController -- AuthenticationService
+
+AuthenticationService <|-- AuthenticationServiceImplement
+
+AuthenticationServiceImplement -- UserRepository
+
+AuthenticationServiceImplement -- RefreshTokenRepository
+
+RefreshTokenRepository -- RefreshToken 
+
+UserRepository -- User
+
+User "*"--"1" Role
+
+Role --|> BaseEntity
+
+User --|> BaseAuditableEntity
+
+RefreshToken --|> BaseAuditableEntity
+
+RefreshToken "*"--"1" User
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

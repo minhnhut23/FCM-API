@@ -1,0 +1,124 @@
+@startuml login
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class APIGateway {
+}
+
+class UserController {
+    - userService: UserService
+    + updateStudent(@RequestParam UUID studentId, @RequestBody UpdateUserRequest request): ResponseEntity<?>
+}
+
+interface UserService<<interface>> {
+    + updateStudentUser(UUID userId, UpdateUserRequest request): UserResponse
+}
+
+class UserServiceImplement {
+    - userRepository: UserRepository
+    - notificationSender: NotificationSender
+    + updateStudentUser(UUID userId, UpdateUserRequest request): UserResponse
+}
+
+class NotificationSender {
+    - rabbitTemplate: RabbitTemplate
+    + sendNotification(UUID userId, String message, String redirectURL) void
+}
+
+class NotificationMessage {
+    - userId: UUID
+    - title: String
+    - redirectURL: String
+}
+
+interface UserRepository <<interface>> {
+}
+
+class UserMapper {
+    + toUser(User user): UserResponse
+    + updateFromRequest(User user, UpdateUserRequest request): void
+}
+
+class UpdateUserRequest {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: String
+}
+
+class UserResponse {
+    - id: UUID
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: String
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class User {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: Role
+}
+
+class Role {
+    - name: String
+    - user: List<User>
+}
+
+APIGateway -- UserController
+
+UserController -- UserService
+
+UserService <|-- UserServiceImplement
+
+UserServiceImplement -- UserMapper
+
+UserMapper -- UserResponse
+
+UserServiceImplement -- UserRepository
+
+UserServiceImplement -- UpdateUserRequest
+
+NotificationSender -- NotificationMessage
+
+UserServiceImplement -- NotificationSender
+
+UserRepository -- User
+
+User "*"--"1" Role
+
+Role --|> BaseEntity
+
+User --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml
