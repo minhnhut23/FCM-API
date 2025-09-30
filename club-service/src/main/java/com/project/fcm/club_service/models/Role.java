@@ -11,8 +11,6 @@ import java.util.List;
 @ToString(callSuper = true, exclude = "users")
 @Data
 @NoArgsConstructor
-@Entity
-@Table(name = "roles")
 public class Role extends BaseEntity {
 
     public Role(String name) {

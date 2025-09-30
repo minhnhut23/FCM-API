@@ -11,8 +11,10 @@ import java.util.List;
 
 @EqualsAndHashCode(callSuper = true, exclude = "members")
 @ToString(callSuper = true, exclude = "members")
-@Data
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
+@Data
 @Entity
 @Table(name = "clubs")
 public class Club extends BaseAuditableEntity {
@@ -22,21 +24,26 @@ public class Club extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String introduction;
 
+    @Column(columnDefinition = "TEXT")
+    private String rule;
+
     @Enumerated(EnumType.STRING)
     private ClubStatus status;
 
     private int numberOfMember;
 
-    @Column(columnDefinition = "TEXT")
-    private String plan;
-
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarURL;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "background_url", columnDefinition = "TEXT")
     private String backgroundURL;
 
+    @Builder.Default
     @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Member> members = new ArrayList<>();
+
+    @Builder.Default
+    @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ClubFollow> followers = new ArrayList<>();
 
 }

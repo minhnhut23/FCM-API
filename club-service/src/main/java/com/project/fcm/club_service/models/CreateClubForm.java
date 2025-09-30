@@ -1,7 +1,7 @@
 package com.project.fcm.club_service.models;
 
-import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
-import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
+import java.util.UUID;
+
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
 import jakarta.persistence.*;
@@ -24,45 +24,25 @@ public class CreateClubForm extends BaseAuditableEntity {
     private String introduction;
 
     @Column(columnDefinition = "TEXT")
-    private String infoFileUrl;
+    private String purpose;
 
     @Column(columnDefinition = "TEXT")
+    private String rule;
+
+    @Column(columnDefinition = "TEXT")
+    private String plan;
+
     private String avatarUrl;
-
-    @Column(columnDefinition = "TEXT")
-    private String backgroundUrl;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CreateClubStatus status;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "founder_id", nullable = false, unique = true)
-    private User founder;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "club_id", nullable = false, unique = true)
+    private Club club;
 
-    // ------------------------------------------------------------------
-    public static CreateClubResponse toResponse(CreateClubForm proposal) {
-        return CreateClubResponse.builder()
-                .id(proposal.getId())
-                .name(proposal.getName())
-                .introduction(proposal.getIntroduction())
-                .infoFileUrl(proposal.getInfoFileUrl())
-                .avatarUrl(proposal.getAvatarUrl())
-                .backgroundUrl(proposal.getBackgroundUrl())
-                .status(proposal.getStatus())
-                .founderId(proposal.getFounder() != null ? proposal.getFounder().getId() : null)
-                .build();
-    }
+    @Column(name = "founder_id", nullable = false, unique = true)
+    private UUID founderId;
 
-    public static CreateClubForm fromRequest(CreateClubRequest request, User founder) {
-        return CreateClubForm.builder()
-                .name(request.getName())
-                .introduction(request.getIntroduction())
-                .infoFileUrl(request.getInfoFileUrl())
-                .avatarUrl(request.getAvatarUrl())
-                .backgroundUrl(request.getBackgroundUrl())
-                .status(CreateClubStatus.PENDING) // mặc định khi tạo mới
-                .founder(founder)
-                .build();
-    }
 }

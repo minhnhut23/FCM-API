@@ -4,7 +4,7 @@ import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
 import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.LeaveClubService;
-import com.project.fcm.club_service.utils.mappers.SecurityUtil;
+import com.project.fcm.club_service.utils.SecurityUtil;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,7 +26,9 @@ public class LeaveClubFormController {
 
     @PostMapping
     public ResponseEntity<?> requestLeave(@PathVariable UUID clubId, @RequestBody LeaveClubFormRequest request) {
-        UUID currentUserId = SecurityUtil.getCurrentUserId();
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User chưa đăng nhập"));
+
         try {
             LeaveClubFormResponse response = leaveClubService.createRequestLeave(clubId, request, currentUserId);
             return ResponseEntity.ok(response);

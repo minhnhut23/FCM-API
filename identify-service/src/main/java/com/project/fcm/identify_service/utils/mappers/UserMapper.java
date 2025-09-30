@@ -1,7 +1,9 @@
 package com.project.fcm.identify_service.utils.mappers;
 
+import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
+import com.project.fcm.identify_service.models.Role;
 import com.project.fcm.identify_service.models.User;
 
 public class UserMapper {
@@ -14,12 +16,12 @@ public class UserMapper {
         res.setMajor(user.getMajor());
         res.setGender(user.getGender());
         res.setBirthday(user.getBirthday());
-        res.setAddress(user.getAddress());
+//        res.setAddress(user.getAddress());
         res.setNickname(user.getNickname());
         res.setIntroduction(user.getIntroduction());
-        res.setNationality(user.getNationality());
-        res.setEthnicity(user.getEthnicity());
-        res.setReligion(user.getReligion());
+//        res.setNationality(user.getNationality());
+//        res.setEthnicity(user.getEthnicity());
+//        res.setReligion(user.getReligion());
         res.setAvatarURL(user.getAvatarURL());
         res.setRole(user.getRole().getName());
         return res;
@@ -30,12 +32,12 @@ public class UserMapper {
         if (request.getMajor() != null) user.setMajor(request.getMajor());
         if (request.getGender() != null) user.setGender(request.getGender());
         if (request.getBirthday() != null) user.setBirthday(request.getBirthday());
-        if (request.getAddress() != null) user.setAddress(request.getAddress());
+//        if (request.getAddress() != null) user.setAddress(request.getAddress());
         if (request.getNickname() != null) user.setNickname(request.getNickname());
         if (request.getIntroduction() != null) user.setIntroduction(request.getIntroduction());
-        if (request.getNationality() != null) user.setNationality(request.getNationality());
-        if (request.getEthnicity() != null) user.setEthnicity(request.getEthnicity());
-        if (request.getReligion() != null) user.setReligion(request.getReligion());
+//        if (request.getNationality() != null) user.setNationality(request.getNationality());
+//        if (request.getEthnicity() != null) user.setEthnicity(request.getEthnicity());
+//        if (request.getReligion() != null) user.setReligion(request.getReligion());
         if (request.getAvatarURL() != null) user.setAvatarURL(request.getAvatarURL());
     }
 }

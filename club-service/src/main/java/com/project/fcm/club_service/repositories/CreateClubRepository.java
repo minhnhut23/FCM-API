@@ -1,7 +1,6 @@
 package com.project.fcm.club_service.repositories;
 
 import com.project.fcm.club_service.models.CreateClubForm;
-import com.project.fcm.club_service.models.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
@@ -11,9 +10,9 @@ public interface CreateClubRepository extends JpaRepository<CreateClubForm, UUID
 
     Optional<CreateClubForm> findByName(String name);
 
-    Optional<CreateClubForm> findByFounder(User founder);
+    Optional<CreateClubForm> findByFounderId(UUID founderId);
 
-    boolean existsByFounder(User founder);
+    boolean existsByFounderId(UUID founderId);
 
     boolean existsByName(String name);
 }

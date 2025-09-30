@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.UUID;
 
-public interface DeleteClubFormRepository extends JpaRepository<DeleteClubForm, UUID> {
+public interface DeleteClubRepository extends JpaRepository<DeleteClubForm, UUID> {
     List<DeleteClubForm> findByStatus(DeleteClubStatus status);
 }

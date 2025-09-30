@@ -1,18 +1,17 @@
 package com.project.fcm.identify_service.controllers;
 
+import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
-import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.services.UserService;
-import com.project.fcm.identify_service.utils.mappers.UserMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
@@ -26,8 +25,8 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<?> getUser(Authentication auth) {
         try {
-            User user = (User) auth.getPrincipal();
-            return ResponseEntity.ok(userService.findUserById(user.getId()));
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(userService.findUserById(UUID.fromString(userId)));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -38,8 +37,8 @@ public class UserController {
     @PutMapping("/me")
     public ResponseEntity<?> updateMe(Authentication auth, @RequestBody UpdateUserRequest request) {
         try {
-            User user = (User) auth.getPrincipal();
-            UserResponse updated = userService.updateCurrentUser(user.getId(), request);
+            String userId = (String) auth.getPrincipal();
+            UserResponse updated = userService.updateCurrentUser(UUID.fromString(userId), request);
             return ResponseEntity.ok(updated);
         } catch (RuntimeException ex) {
             return ResponseEntity
@@ -101,4 +100,23 @@ public class UserController {
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/student")
+    public ResponseEntity<?> createStudent(@RequestBody CreateUserRequest request) {
+        try {
+            UserResponse created = userService.createNewStudent(request);
+            return ResponseEntity.ok(created);
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/student/import")
+    public ResponseEntity<?> importUsers(@RequestParam("file") MultipartFile file) {
+        userService.importUsersFromExcel(file);
+        return ResponseEntity.ok("Import users successfully!");
+    }
 }

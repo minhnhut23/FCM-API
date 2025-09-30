@@ -1,7 +1,6 @@
 package com.project.fcm.notification_service.controllers;
 
 import com.project.fcm.notification_service.dtos.response.ErrorResponse;
-import com.project.fcm.notification_service.models.User;
 import com.project.fcm.notification_service.services.NotificationService;
 import com.project.fcm.notification_service.services.UserNotificationService;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +24,8 @@ public class NotificationController {
                                              @RequestParam(defaultValue = "0") int page,
                                              @RequestParam(defaultValue = "10") int size){
         try {
-            User user = (User) auth.getPrincipal();
-            return ResponseEntity.ok(notificationService.findAllByCurrentUser(page, size, user));
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(notificationService.findAllByCurrentUser(page, size, UUID.fromString(userId)));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -37,8 +36,8 @@ public class NotificationController {
     @PutMapping("/read")
     public ResponseEntity<?> readNotification(Authentication auth, @RequestParam() UUID notiId) {
         try {
-            User user = (User) auth.getPrincipal();
-            return ResponseEntity.ok(userNotificationService.updateStatus(user, notiId));
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(userNotificationService.updateStatus(UUID.fromString(userId), notiId));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)

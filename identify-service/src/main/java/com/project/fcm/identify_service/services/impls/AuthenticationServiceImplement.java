@@ -10,16 +10,16 @@ import com.project.fcm.identify_service.repositories.RefreshTokenRepository;
 import com.project.fcm.identify_service.services.AuthenticationService;
 import com.google.api.client.json.jackson2.JacksonFactory;
 import com.project.fcm.identify_service.services.UserService;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -28,10 +28,9 @@ import org.springframework.web.client.RestTemplate;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +40,8 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     private String CLIENT_ID;
     @Value("${google.client.secret}")
     private String CLIENT_SECRET;
+    @Value("${jwt.secret}")
+    private String SECRET_KEY;
     private  GoogleIdTokenVerifier verifier;
     private final UserService userService;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -110,9 +111,28 @@ public class AuthenticationServiceImplement implements AuthenticationService {
                 res.sendRedirect("http://localhost:666/auth/callback?error=User%20not%20found");
                 return;
             }
-            createRefreshToken(user, idToken);
 
-            String redirectUri = "http://localhost:666/auth/callback?token=" + idToken;
+            String jwt = Jwts.builder()
+                    .setSubject(user.getId().toString())
+                    .claim("email", user.getEmail())
+                    .claim("role", user.getRole().getName())
+                    .setIssuedAt(new Date())
+                    .setExpiration(new Date(System.currentTimeMillis() + 3600000)) // 1 ngày
+                    .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
+                    .compact();
+
+            String refreshToken = createRefreshToken(user, jwt);
+
+            ResponseCookie cookie = ResponseCookie.from("refreshToken", refreshToken)
+                    .httpOnly(true)
+                    .secure(false) // sửa true khi đưa lên production
+                    .path("/")
+                    .maxAge(Duration.ofDays(7))
+                    .build();
+
+            res.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+            String redirectUri = "http://localhost:666/auth/callback?token=" + jwt;
             res.sendRedirect(redirectUri);
 
         } catch (Exception e) {
@@ -123,16 +143,47 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     }
 
     @Override
-    public void createRefreshToken(User user, String idToken) {
+    public String createRefreshToken(User user, String idToken) {
         long refreshTokenDurationMs = 7 * 24 * 60 * 60 * 1000L; // 7 ngày
 
         RefreshToken token = new RefreshToken();
         token.setUser(user);
         token.setExpiresAt(Instant.now().plusMillis(refreshTokenDurationMs));
-
-        token.setToken(idToken);
+        token.setToken(UUID.randomUUID().toString());
 
         refreshTokenRepository.save(token);
+
+        return token.getToken();
+    }
+
+    @Override
+    public String refreshAccessToken(String refreshTokenStr) {
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenStr)
+                .orElseThrow(() -> new RuntimeException("Invalid refresh token"));
+
+        if (refreshToken.getExpiresAt().isBefore(Instant.now())) {
+            refreshTokenRepository.delete(refreshToken);
+            throw new RuntimeException("Refresh token expired");
+        }
+
+        User user = refreshToken.getUser();
+
+        return Jwts.builder()
+                .setSubject(user.getId().toString())
+                .claim("email", user.getEmail())
+                .claim("role", user.getRole().getName())
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 3600000)) // 1h
+                .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    @Override
+    public void logout(String token) {
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(token)
+                .orElseThrow(() -> new RuntimeException("Token not found"));
+
+        refreshTokenRepository.delete(refreshToken);
     }
 
     @Override
@@ -142,57 +193,6 @@ public class AuthenticationServiceImplement implements AuthenticationService {
             return Optional.empty();
         }
         return Optional.of(token);
-    }
-
-    @Override
-    public String refreshAccessToken(String refreshTokenStr) {
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenStr)
-                .orElseThrow(() -> new RuntimeException("Invalid refresh token"));
-
-        if (refreshToken.getExpiresAt().isBefore(Instant.now())) {
-            throw new RuntimeException("Refresh token expired");
-        }
-
-        GoogleUser user = verify(refreshToken.getToken());
-        if (user != null) {
-            return refreshToken.getToken();
-        }
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add("client_id", CLIENT_ID);
-        body.add("client_secret", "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");
-        body.add("grant_type", "refresh_token");
-        body.add("refresh_token", refreshTokenStr);
-
-        HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
-
-        RestTemplate restTemplate = new RestTemplate();
-        ResponseEntity<Map> response = restTemplate.postForEntity(
-                "https://oauth2.googleapis.com/token", request, Map.class
-        );
-
-        if (!response.getStatusCode().is2xxSuccessful()) {
-            throw new RuntimeException("Failed to refresh token from Google");
-        }
-
-        String newIdToken = (String) response.getBody().get("id_token");
-
-        refreshToken.setToken(newIdToken);
-        refreshToken.setExpiresAt(Instant.now().plusSeconds(3600));
-        refreshTokenRepository.save(refreshToken);
-
-        return newIdToken;
-    }
-
-    @Override
-    public void logout(String token) {
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(token)
-                .orElseThrow(() -> new RuntimeException("Token not found"));
-
-        refreshTokenRepository.delete(refreshToken);
     }
 
 
