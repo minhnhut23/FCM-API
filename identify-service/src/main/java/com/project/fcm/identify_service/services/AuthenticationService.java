@@ -11,9 +11,9 @@ import java.util.Optional;
 public interface AuthenticationService {
     GoogleUser verify(String idToken);
     void handleCallback(String code, HttpServletResponse res) throws IOException;
-    String createRefreshToken(User user, String token);
+    String createRefreshToken(User user);
     Optional<RefreshToken> verifyExpiration(RefreshToken token);
     String refreshAccessToken(String refreshToken);
 
-    void logout(String token);
+    void logout(String token, String refreshToken, HttpServletResponse response);
 }

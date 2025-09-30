@@ -2,6 +2,7 @@ package com.project.fcm.identify_service.configs;
 
 import com.project.fcm.identify_service.services.AuthenticationService;
 import com.project.fcm.identify_service.services.UserService;
+import com.project.fcm.identify_service.utils.BlacklistService;
 import com.project.fcm.identify_service.utils.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -23,9 +24,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final UserService userService;
-    private final AuthenticationService authenticationService;
     private final JwtService jwtService;
+    private final BlacklistService blacklistService;
+
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -40,9 +41,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        String token = authHeader.substring(7);
+        String token = authHeader.substring(7).trim();
+        if (token.split("\\.").length != 3) {
+            response.setContentType("application/json");
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write("{\"error\": \"Invalid JWT format\"}");
+            return;
+        }
+
         if (!jwtService.isTokenValid(token)) {
             filterChain.doFilter(request, response);
+            return;
+        }
+
+        if (blacklistService.isBlacklisted(token)) {
+            response.setContentType("application/json");
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write("{\"error\": \"Invalid or revoked token\"}");
             return;
         }
 

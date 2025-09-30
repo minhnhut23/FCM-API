@@ -10,10 +10,13 @@ import com.project.fcm.identify_service.repositories.RefreshTokenRepository;
 import com.project.fcm.identify_service.services.AuthenticationService;
 import com.google.api.client.json.jackson2.JacksonFactory;
 import com.project.fcm.identify_service.services.UserService;
+import com.project.fcm.identify_service.utils.BlacklistService;
+import com.project.fcm.identify_service.utils.JwtService;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +48,8 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     private  GoogleIdTokenVerifier verifier;
     private final UserService userService;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final JwtService jwtService;
+    private final BlacklistService blacklistService;
 
     @PostConstruct
     public void init() throws Exception {
@@ -121,11 +126,11 @@ public class AuthenticationServiceImplement implements AuthenticationService {
                     .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
                     .compact();
 
-            String refreshToken = createRefreshToken(user, jwt);
+            String refreshToken = createRefreshToken(user);
 
             ResponseCookie cookie = ResponseCookie.from("refreshToken", refreshToken)
                     .httpOnly(true)
-                    .secure(false) // sửa true khi đưa lên production
+                    .secure(false)
                     .path("/")
                     .maxAge(Duration.ofDays(7))
                     .build();
@@ -143,7 +148,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     }
 
     @Override
-    public String createRefreshToken(User user, String idToken) {
+    public String createRefreshToken(User user) {
         long refreshTokenDurationMs = 7 * 24 * 60 * 60 * 1000L; // 7 ngày
 
         RefreshToken token = new RefreshToken();
@@ -158,6 +163,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
 
     @Override
     public String refreshAccessToken(String refreshTokenStr) {
+
         RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenStr)
                 .orElseThrow(() -> new RuntimeException("Invalid refresh token"));
 
@@ -179,11 +185,21 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     }
 
     @Override
-    public void logout(String token) {
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(token)
+    public void logout(String accessToken, String refreshToken, HttpServletResponse response) {
+        RefreshToken rt = refreshTokenRepository.findByToken(refreshToken)
                 .orElseThrow(() -> new RuntimeException("Token not found"));
 
-        refreshTokenRepository.delete(refreshToken);
+        Date expiry = jwtService.getExpiration(accessToken);
+        blacklistService.add(accessToken, expiry);
+
+        refreshTokenRepository.delete(rt);
+
+        Cookie clearCookie = new Cookie("refreshToken", null);
+        clearCookie.setHttpOnly(true);
+        clearCookie.setSecure(true);
+        clearCookie.setPath("/");
+        clearCookie.setMaxAge(0);
+        response.addCookie(clearCookie);
     }
 
     @Override
