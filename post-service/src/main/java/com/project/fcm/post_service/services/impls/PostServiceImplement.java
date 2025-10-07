@@ -39,7 +39,7 @@ public class PostServiceImplement implements PostService {
         Post post = new Post();
 
         if (request.getContent() == null) {
-            throw new RuntimeException("Content is null!");
+            throw new RuntimeException("Content can not be null!");
         }
 
         post.setContent(request.getContent());

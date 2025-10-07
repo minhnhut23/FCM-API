@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 import java.util.UUID;
 
 public interface PostService {
-    PostResponse createPost(CreatePostRequest request, UUID adminId, String role);
+    PostResponse createPost(CreatePostRequest request, UUID userId, String role);
     PostResponse getPostById(UUID postId);
     Page<PostResponse> getAllPost(int page, int size);
     Page<PostResponse> getPostsByClubId(UUID clubId, int page, int size);
