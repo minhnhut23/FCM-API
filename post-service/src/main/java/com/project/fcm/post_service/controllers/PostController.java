@@ -1,6 +1,7 @@
 package com.project.fcm.post_service.controllers;
 
 import com.project.fcm.post_service.dtos.requests.CreatePostRequest;
+import com.project.fcm.post_service.dtos.requests.UpdatePostRequest;
 import com.project.fcm.post_service.dtos.responses.ErrorResponse;
 import com.project.fcm.post_service.services.PostService;
 import lombok.RequiredArgsConstructor;
@@ -83,6 +84,19 @@ public class PostController {
     ) {
         try {
             return ResponseEntity.ok(postService.getPostByAdmin(page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PutMapping()
+    public ResponseEntity<?> updatePost (Authentication auth,
+                                         @RequestBody UpdatePostRequest request) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(postService.updatePost(request, UUID.fromString(userId)));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
