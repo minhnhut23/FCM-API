@@ -11,8 +11,14 @@ import com.project.fcm.post_service.repositories.PostRepository;
 import com.project.fcm.post_service.services.CommentService;
 import com.project.fcm.post_service.utils.mappers.CommentMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -48,4 +54,21 @@ public class CommentServiceImplement implements CommentService {
 
         return CommentMapper.toResponse(comment);
     }
+
+    @Override
+    public Page<CommentResponse> findCommentByPostId(UUID postId, int page, int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Comment> comments = commentRepository.findByPost_PostIdOrderByCreatedAtDesc(postId, pageable);
+
+        List<CommentResponse> commentResponseList = comments.getContent()
+                .stream()
+                .filter(Objects::nonNull)
+                .map(CommentMapper::toResponse)
+                .toList();
+
+        return new PageImpl<>(commentResponseList, pageable, comments.getTotalElements());
+    }
+
 }
