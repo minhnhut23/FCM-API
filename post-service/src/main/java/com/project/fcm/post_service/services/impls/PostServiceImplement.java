@@ -101,4 +101,35 @@ public class PostServiceImplement implements PostService {
 
         return new PageImpl<>(postResponseList, pageable, posts.getTotalElements());
     }
+
+    @Override
+    public Page<PostResponse> getPostsByClubId(UUID clubId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Post> posts = postRepository.findByClub_ClubIdOrderByCreatedAtDesc(clubId, pageable);
+
+        List<PostResponse> postResponseList = posts.getContent()
+                .stream()
+                .filter(Objects::nonNull)
+                .map(PostMapper::toResponse)
+                .toList();
+
+        return new PageImpl<>(postResponseList, pageable, posts.getTotalElements());
+    }
+
+    @Override
+    public Page<PostResponse> getPostByAdmin(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Post> posts = postRepository.findByAdminIsNotNullOrderByCreatedAtDesc(pageable);
+
+        List<PostResponse> postResponseList = posts.getContent()
+                .stream()
+                .filter(Objects::nonNull)
+                .map(PostMapper::toResponse)
+                .toList();
+
+        return new PageImpl<>(postResponseList, pageable, posts.getTotalElements());
+    }
+
 }

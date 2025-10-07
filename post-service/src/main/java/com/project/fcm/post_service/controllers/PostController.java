@@ -60,4 +60,33 @@ public class PostController {
                     .body(new ErrorResponse(ex.getMessage()));
         }
     }
+
+    @GetMapping("/club")
+    public ResponseEntity<?> getPostsByClubId(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam UUID clubId
+    ) {
+        try {
+            return ResponseEntity.ok(postService.getPostsByClubId(clubId, page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/admin")
+    public ResponseEntity<?> getPostsByAdmin(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        try {
+            return ResponseEntity.ok(postService.getPostByAdmin(page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
 }

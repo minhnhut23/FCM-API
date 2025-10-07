@@ -10,4 +10,6 @@ public interface PostService {
     PostResponse createPost(CreatePostRequest request, UUID adminId, String role);
     PostResponse getPostById(UUID postId);
     Page<PostResponse> getAllPost(int page, int size);
+    Page<PostResponse> getPostsByClubId(UUID clubId, int page, int size);
+    Page<PostResponse> getPostByAdmin(int page, int size);
 }

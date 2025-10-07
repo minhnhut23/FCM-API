@@ -9,4 +9,9 @@ import java.util.UUID;
 
 public interface PostRepository extends JpaRepository<Post, UUID> {
     Page<Post> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    Page<Post> findByClub_ClubIdOrderByCreatedAtDesc(UUID clubId, Pageable pageable);
+
+    Page<Post> findByAdminIsNotNullOrderByCreatedAtDesc(Pageable pageable);
+
 }
