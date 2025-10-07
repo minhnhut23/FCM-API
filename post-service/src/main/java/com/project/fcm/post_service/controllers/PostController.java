@@ -19,7 +19,7 @@ import java.util.UUID;
 public class PostController {
     private final PostService postService;
 
-    @PostMapping
+    @PostMapping("/create")
     public ResponseEntity<?> createPost(Authentication auth,
                                         @RequestBody CreatePostRequest request) {
         try {
@@ -40,6 +40,20 @@ public class PostController {
     public ResponseEntity<?> getPostById(@RequestParam UUID id) {
         try {
             return ResponseEntity.ok(postService.getPostById(id));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<?> getAllPost(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        try {
+            return ResponseEntity.ok(postService.getAllPost(page, size));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)

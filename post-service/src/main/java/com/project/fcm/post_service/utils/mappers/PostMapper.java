@@ -10,7 +10,7 @@ public class PostMapper {
 
     private ClubClient clubClient;
 
-    public static PostResponse toResponse(Post post, UUID clubId) {
+    public static PostResponse toResponse(Post post) {
         PostResponse res = new PostResponse();
         res.setPostId(post.getId());
         res.setContent(post.getContent());
@@ -20,7 +20,7 @@ public class PostMapper {
             System.out.println("========================" + post.getAdmin().getUserId());
             res.setUserId(post.getAdmin().getUserId());
         } else if (post.getClub() != null) {
-            res.setClubId(clubId);
+            res.setClubId(post.getClub().getClubId());
         }
 
         return res;

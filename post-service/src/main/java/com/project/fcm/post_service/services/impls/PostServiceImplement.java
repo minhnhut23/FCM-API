@@ -13,8 +13,14 @@ import com.project.fcm.post_service.repositories.PostRepository;
 import com.project.fcm.post_service.services.PostService;
 import com.project.fcm.post_service.utils.mappers.PostMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -67,7 +73,7 @@ public class PostServiceImplement implements PostService {
         }
 
 
-        return PostMapper.toResponse(post, request.getClubId());
+        return PostMapper.toResponse(post);
     }
 
     @Override
@@ -77,6 +83,22 @@ public class PostServiceImplement implements PostService {
                 .orElseThrow(() -> new RuntimeException("Post not found"));
 
         return PostMapper
-                .toResponse(post, null);
+                .toResponse(post);
+    }
+
+    @Override
+    public Page<PostResponse> getAllPost(int page, int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Post> posts = postRepository.findAllByOrderByCreatedAtDesc(pageable);
+
+        List<PostResponse> postResponseList = posts.getContent()
+                .stream()
+                .filter(Objects::nonNull)
+                .map(PostMapper::toResponse)
+                .toList();
+
+        return new PageImpl<>(postResponseList, pageable, posts.getTotalElements());
     }
 }

@@ -32,9 +32,9 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/post/admin").hasRole("ADMIN")
-                        .anyRequest().permitAll()
-//                        .anyRequest().authenticated()
+                                .requestMatchers("/posts/create").authenticated()
+                                .anyRequest().permitAll()
+        //                        .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
