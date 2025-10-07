@@ -1,6 +1,7 @@
 package com.project.fcm.post_service.services;
 
 import com.project.fcm.post_service.dtos.requests.CreatePostRequest;
+import com.project.fcm.post_service.dtos.requests.UpdatePostRequest;
 import com.project.fcm.post_service.dtos.responses.PostResponse;
 import org.springframework.data.domain.Page;
 
@@ -12,4 +13,5 @@ public interface PostService {
     Page<PostResponse> getAllPost(int page, int size);
     Page<PostResponse> getPostsByClubId(UUID clubId, int page, int size);
     Page<PostResponse> getPostByAdmin(int page, int size);
+    PostResponse updatePost(UpdatePostRequest request, UUID userId);
 }

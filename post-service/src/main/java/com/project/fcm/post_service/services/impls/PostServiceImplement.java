@@ -2,6 +2,7 @@ package com.project.fcm.post_service.services.impls;
 
 import com.project.fcm.post_service.clients.ClubClient;
 import com.project.fcm.post_service.dtos.requests.CreatePostRequest;
+import com.project.fcm.post_service.dtos.requests.UpdatePostRequest;
 import com.project.fcm.post_service.dtos.responses.MemberResponse;
 import com.project.fcm.post_service.dtos.responses.PostResponse;
 import com.project.fcm.post_service.models.Post;
@@ -130,6 +131,23 @@ public class PostServiceImplement implements PostService {
                 .toList();
 
         return new PageImpl<>(postResponseList, pageable, posts.getTotalElements());
+    }
+
+    @Override
+    public PostResponse updatePost(UpdatePostRequest request, UUID userId) {
+
+        Post post = postRepository.findById(request.getPostId())
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        if (post.getAdmin().getUserId() != userId || post.getClub().getUserId() != userId) {
+            throw new RuntimeException("You cannot edit this post");
+        }
+
+        post.setContent(request.getContent());
+
+        post = postRepository.save(post);
+
+        return PostMapper.toResponse(post);
     }
 
 }
