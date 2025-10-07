@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.services.impls;
 
+import com.project.fcm.club_service.dtos.responses.MemberClubResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.utils.mappers.MemberMapper;
 import com.project.fcm.club_service.models.Club;
@@ -100,5 +101,13 @@ public class MemberServiceImplement implements MemberService {
                 .map(member -> member.getClubRole() != null &&
                         member.getClubRole().getName().equalsIgnoreCase(roleName))
                 .orElse(false);
+    }
+
+    @Override
+    public MemberClubResponse getMemberByUserIdAndClubId(UUID userId, UUID clubId) {
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new NoSuchElementException("User not part of this club"));
+
+        return MemberMapper.toResponseMemberClub(member);
     }
 }

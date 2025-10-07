@@ -32,11 +32,11 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/auth/**", "/users/email").permitAll()
                         .requestMatchers("/auth/logout").authenticated()
-                        .requestMatchers("/user/me").authenticated()
-                        .requestMatchers("/user/student/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
+                        .requestMatchers("/users/me").authenticated()
+                        .requestMatchers("/users/student/**").hasRole("ADMIN")
+                        .anyRequest().permitAll()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex

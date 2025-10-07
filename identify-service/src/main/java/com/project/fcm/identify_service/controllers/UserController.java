@@ -7,6 +7,7 @@ import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
 import com.project.fcm.identify_service.dtos.responses.ImportResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.services.UserService;
+import com.project.fcm.identify_service.utils.mappers.UserMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -192,6 +193,17 @@ public class UserController {
                     .body(out.toByteArray());
 
         } catch (IOException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/email")
+    public ResponseEntity<?> getUserByEmail(@RequestParam String email) {
+        try {
+            return ResponseEntity.ok(UserMapper.toUser(userService.findUserByEmail(email)));
+        } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(ex.getMessage()));

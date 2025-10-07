@@ -1,0 +1,82 @@
+package com.project.fcm.post_service.services.impls;
+
+import com.project.fcm.post_service.clients.ClubClient;
+import com.project.fcm.post_service.dtos.requests.CreatePostRequest;
+import com.project.fcm.post_service.dtos.responses.MemberResponse;
+import com.project.fcm.post_service.dtos.responses.PostResponse;
+import com.project.fcm.post_service.models.Post;
+import com.project.fcm.post_service.models.PostAdmin;
+import com.project.fcm.post_service.models.PostClub;
+import com.project.fcm.post_service.repositories.PostAdminRepository;
+import com.project.fcm.post_service.repositories.PostClubRepository;
+import com.project.fcm.post_service.repositories.PostRepository;
+import com.project.fcm.post_service.services.PostService;
+import com.project.fcm.post_service.utils.mappers.PostMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class PostServiceImplement implements PostService {
+
+    private final PostRepository postRepository;
+    private final PostAdminRepository postAdminRepository;
+    private final PostClubRepository postClubRepository;
+    private final ClubClient clubClient;
+
+
+    @Override
+    public PostResponse createPost(CreatePostRequest request, UUID userId, String role) {
+
+        Post post = new Post();
+
+        if (request.getContent() == null) {
+            throw new RuntimeException("Content is null!");
+        }
+
+        post.setContent(request.getContent());
+        postRepository.save(post);
+
+        if (request.getClubId() != null &&  "ROLE_ADMIN".equalsIgnoreCase(role)) {
+            MemberResponse member = clubClient.getMemberByUserAndClub(
+                    request.getClubId(), userId
+            );
+
+            if (member != null
+                    && "ACTIVE".equalsIgnoreCase(member.getStatus())
+                    && (
+                    "president".equalsIgnoreCase(member.getRoleName()) ||
+                            "vice_president".equalsIgnoreCase(member.getRoleName())
+            )) {
+                post.setContent(request.getContent());
+                PostClub postClub = new PostClub();
+                postClub.setUserId(member.getUserId());
+                postClub.setClubId(member.getClubId());
+                postClub.setPost(post);
+                postClubRepository.save(postClub);
+                post.setClub(postClub);
+            }
+        } else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
+            PostAdmin postAdmin = new PostAdmin();
+            postAdmin.setUserId(userId);
+            postAdmin.setPost(post);
+            postAdminRepository.save(postAdmin);
+            post.setAdmin(postAdmin);
+        }
+
+
+        return PostMapper.toResponse(post, request.getClubId());
+    }
+
+    @Override
+    public PostResponse getPostById(UUID postId) {
+
+        Post post = postRepository.findById(postId)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        return PostMapper
+                .toResponse(post, null);
+    }
+}

@@ -32,6 +32,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/post/admin").hasRole("ADMIN")
                         .anyRequest().permitAll()
 //                        .anyRequest().authenticated()
                 )

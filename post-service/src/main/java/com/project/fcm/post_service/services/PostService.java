@@ -1,0 +1,11 @@
+package com.project.fcm.post_service.services;
+
+import com.project.fcm.post_service.dtos.requests.CreatePostRequest;
+import com.project.fcm.post_service.dtos.responses.PostResponse;
+
+import java.util.UUID;
+
+public interface PostService {
+    PostResponse createPost(CreatePostRequest request, UUID adminId, String role);
+    PostResponse getPostById(UUID postId);
+}

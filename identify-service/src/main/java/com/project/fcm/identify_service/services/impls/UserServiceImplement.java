@@ -25,8 +25,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -163,7 +161,7 @@ public class UserServiceImplement implements UserService {
         List<String> errors = new ArrayList<>();
 
         Role studentRole = roleRepository.findByName("student")
-                .orElseThrow(() -> new IllegalStateException("Role not found"));
+                .orElseThrow(() -> new RuntimeException("Role not found"));
 
         for (CreateUserRequest request : requests) {
             // Validate email

@@ -34,6 +34,9 @@
 
 **Description:** Log out the authenticated user
 
+**Request Header:**
+Cookie refreshToken=af1eea95-62c1-42fa-bea2-6cd5d062a98e
+
 **Response Body:**
 
 **200 SUCCESS**:
@@ -59,6 +62,9 @@
 **POST** `/auth/refresh/`
 
 **Description:** Refresh and get new token
+
+**Request Header:**
+Cookie refreshToken=af1eea95-62c1-42fa-bea2-6cd5d062a98e
 
 **Response Body:**
 
