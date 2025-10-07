@@ -1,6 +1,7 @@
 package com.project.fcm.post_service.services.impls;
 
 import com.project.fcm.post_service.dtos.requests.CreateCommentRequest;
+import com.project.fcm.post_service.dtos.requests.UpdateCommentRequest;
 import com.project.fcm.post_service.dtos.responses.CommentResponse;
 import com.project.fcm.post_service.models.Comment;
 import com.project.fcm.post_service.models.Post;
@@ -69,6 +70,23 @@ public class CommentServiceImplement implements CommentService {
                 .toList();
 
         return new PageImpl<>(commentResponseList, pageable, comments.getTotalElements());
+    }
+
+    @Override
+    public CommentResponse updateComment(UpdateCommentRequest request, UUID userId) {
+
+        Comment comment = commentRepository.findById(request.getCommentId())
+                .orElseThrow(() -> new RuntimeException("Comment not found!"));
+
+        if (comment.getUserId() != userId) throw new RuntimeException("You cannot edit this post");
+
+        if (request.getContent() == null) throw new RuntimeException("Content can not be null!");
+
+        comment.setContent(request.getContent());
+
+        comment = commentRepository.save(comment);
+
+        return CommentMapper.toResponse(comment);
     }
 
 }

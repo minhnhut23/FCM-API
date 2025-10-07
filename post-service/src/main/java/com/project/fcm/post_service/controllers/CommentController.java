@@ -1,9 +1,11 @@
 package com.project.fcm.post_service.controllers;
 
 import com.project.fcm.post_service.dtos.requests.CreateCommentRequest;
+import com.project.fcm.post_service.dtos.requests.UpdateCommentRequest;
 import com.project.fcm.post_service.dtos.responses.ErrorResponse;
 import com.project.fcm.post_service.services.CommentService;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.sql.Update;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -45,6 +47,22 @@ public class CommentController {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PutMapping("/comment")
+    public ResponseEntity<?> updateComment (Authentication auth,
+                                            @RequestBody UpdateCommentRequest request) {
+
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(
+                    commentService.updateComment(request, UUID.fromString(userId))
+            );
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse("Create comment failed: " + ex.getMessage()));
         }
     }
 }
