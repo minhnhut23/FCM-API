@@ -1,0 +1,106 @@
+package com.project.fcm.post_service.controllers;
+
+import com.project.fcm.post_service.dtos.requests.CreatePostRequest;
+import com.project.fcm.post_service.dtos.requests.UpdatePostRequest;
+import com.project.fcm.post_service.dtos.responses.ErrorResponse;
+import com.project.fcm.post_service.services.PostService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collection;
+import java.util.UUID;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/posts")
+public class PostController {
+    private final PostService postService;
+
+    @PostMapping("/create")
+    public ResponseEntity<?> createPost(Authentication auth,
+                                        @RequestBody CreatePostRequest request) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            Collection<? extends GrantedAuthority> authorities = auth.getAuthorities();
+            String role = authorities.iterator().next().getAuthority();
+            return ResponseEntity.ok(
+                    postService.createPost(request, UUID.fromString(userId), role)
+            );
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse("Create post failed: " + ex.getMessage()));
+        }
+    }
+
+    @GetMapping()
+    public ResponseEntity<?> getPostById(@RequestParam UUID id) {
+        try {
+            return ResponseEntity.ok(postService.getPostById(id));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<?> getAllPost(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        try {
+            return ResponseEntity.ok(postService.getAllPost(page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/club")
+    public ResponseEntity<?> getPostsByClubId(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam UUID clubId
+    ) {
+        try {
+            return ResponseEntity.ok(postService.getPostsByClubId(clubId, page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/admin")
+    public ResponseEntity<?> getPostsByAdmin(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        try {
+            return ResponseEntity.ok(postService.getPostByAdmin(page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PutMapping()
+    public ResponseEntity<?> updatePost (Authentication auth,
+                                         @RequestBody UpdatePostRequest request) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(postService.updatePost(request, UUID.fromString(userId)));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+}

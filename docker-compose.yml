@@ -39,6 +39,30 @@ services:
     networks:
       - app-network
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - '5673:5672'
+      - '15673:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    networks:
+      - app-network
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.18.1
+    container_name: elasticsearch
+    mem_limit: 2g
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    ports:
+      - '9200:9200'
+    networks:
+      - app-network
+
   identify-service:
     build: ./identify-service
     container_name: identify-service
@@ -48,12 +72,14 @@ services:
     depends_on:
       - postgres
       - redis
+      - elasticsearch
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_identify
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
     env_file:
       - .env
     networks:
@@ -68,12 +94,14 @@ services:
     depends_on:
       - postgres
       - redis
+      - elasticsearch
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_club
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
     env_file:
       - .env
     networks:
@@ -88,12 +116,14 @@ services:
     depends_on:
       - postgres
       - redis
+      - elasticsearch
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_notification
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
     env_file:
       - .env
     networks:
@@ -108,12 +138,14 @@ services:
     depends_on:
       - postgres
       - redis
+      - elasticsearch
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_event
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
     env_file:
       - .env
     networks:
@@ -128,12 +160,14 @@ services:
     depends_on:
       - postgres
       - redis
+      - elasticsearch
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_post
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
     env_file:
       - .env
     networks:
@@ -153,28 +187,6 @@ services:
       - post-service
     networks:
       - app-network
-  rabbitmq:
-    image: rabbitmq:3-management
-    container_name: rabbitmq
-    ports:
-      - '5673:5672'
-      - '15673:15672'
-    environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: admin
-    networks:
-      - app-network
-
-  # elasticsearch:
-  #   image: docker.elastic.co/elasticsearch/elasticsearch:7.17.9
-  #   container_name: elasticsearch
-  #   environment:
-  #     - discovery.type=single-node
-  #     - xpack.security.enabled=false
-  #   ports:
-  #     - '9200:9200'
-  #   networks:
-  #     - app-network
 
 #   nginx:
 #     image: nginx:latest

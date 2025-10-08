@@ -18,7 +18,10 @@ import java.util.UUID;
 public class PostClub extends BaseEntity {
 
     @Column(nullable = false)
-    private UUID memberId;
+    private UUID userId;
+
+    @Column(nullable = false)
+    private UUID clubId;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "post_id", nullable = false, unique = true)
