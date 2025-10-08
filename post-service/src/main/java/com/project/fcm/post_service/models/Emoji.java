@@ -30,4 +30,8 @@ public class Emoji extends BaseAuditableEntity {
     @OneToMany(mappedBy = "emoji")
     private List<PostInteraction> interactions = new ArrayList<>();
 
+    public Emoji(String code, String icon) {
+        this.code = code;
+        this.icon = icon;
+    }
 }
