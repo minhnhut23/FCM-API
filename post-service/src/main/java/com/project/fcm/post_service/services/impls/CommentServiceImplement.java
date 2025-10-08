@@ -1,6 +1,7 @@
 package com.project.fcm.post_service.services.impls;
 
 import com.project.fcm.post_service.dtos.requests.CreateCommentRequest;
+import com.project.fcm.post_service.dtos.requests.ReplyCommentRequest;
 import com.project.fcm.post_service.dtos.requests.UpdateCommentRequest;
 import com.project.fcm.post_service.dtos.responses.CommentResponse;
 import com.project.fcm.post_service.models.Comment;
@@ -57,19 +58,18 @@ public class CommentServiceImplement implements CommentService {
     }
 
     @Override
-    public Page<CommentResponse> findCommentByPostId(UUID postId, int page, int size) {
+    public Page<CommentResponse> getCommentByPostId(UUID postId, int page, int size) {
 
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<Comment> comments = commentRepository.findByPost_PostIdOrderByCreatedAtDesc(postId, pageable);
+        Page<Comment> comments = commentRepository.findByPostComment_PostIdOrderByCreatedAtDesc(postId, pageable);
 
-        List<CommentResponse> commentResponseList = comments.getContent()
-                .stream()
-                .filter(Objects::nonNull)
-                .map(CommentMapper::toResponse)
+        List<CommentResponse> roots = comments.getContent().stream()
+                .filter(c -> c.getParentComment() == null)
+                .map(CommentMapper::toPostResponse)
                 .toList();
 
-        return new PageImpl<>(commentResponseList, pageable, comments.getTotalElements());
+        return new PageImpl<>(roots, pageable, comments.getTotalElements());
     }
 
     @Override
@@ -83,6 +83,25 @@ public class CommentServiceImplement implements CommentService {
         if (request.getContent() == null) throw new RuntimeException("Content can not be null!");
 
         comment.setContent(request.getContent());
+
+        comment = commentRepository.save(comment);
+
+        return CommentMapper.toResponse(comment);
+    }
+
+    @Override
+    public CommentResponse replyComment(ReplyCommentRequest request, UUID userId) {
+
+        Comment parentComment = commentRepository.findById(request.getCommentId())
+                .orElseThrow(() -> new RuntimeException("Comment not found!"));
+
+        if (request.getContent() == null) throw new RuntimeException("Content can not be null!");
+
+        Comment comment = new Comment();
+        comment.setContent(request.getContent());
+        comment.setPostComment(parentComment.getPostComment());
+        comment.setParentComment(parentComment);
+        comment.setUserId(userId);
 
         comment = commentRepository.save(comment);
 

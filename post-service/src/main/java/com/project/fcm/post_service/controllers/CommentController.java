@@ -1,11 +1,11 @@
 package com.project.fcm.post_service.controllers;
 
 import com.project.fcm.post_service.dtos.requests.CreateCommentRequest;
+import com.project.fcm.post_service.dtos.requests.ReplyCommentRequest;
 import com.project.fcm.post_service.dtos.requests.UpdateCommentRequest;
 import com.project.fcm.post_service.dtos.responses.ErrorResponse;
 import com.project.fcm.post_service.services.CommentService;
 import lombok.RequiredArgsConstructor;
-import org.hibernate.sql.Update;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -35,14 +35,14 @@ public class CommentController {
         }
     }
 
-    @GetMapping("/comment")
+    @GetMapping("/comments")
     public ResponseEntity<?> getCommentByPostId(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam UUID postId
     ) {
         try {
-            return ResponseEntity.ok(commentService.findCommentByPostId(postId, page, size));
+            return ResponseEntity.ok(commentService.getCommentByPostId(postId, page, size));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -58,6 +58,21 @@ public class CommentController {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(
                     commentService.updateComment(request, UUID.fromString(userId))
+            );
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse("Create comment failed: " + ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/comment/reply")
+    public ResponseEntity<?> replyComment (Authentication auth,
+                                            @RequestBody ReplyCommentRequest request) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(
+                    commentService.replyComment(request, UUID.fromString(userId))
             );
         } catch (RuntimeException ex) {
             return ResponseEntity
