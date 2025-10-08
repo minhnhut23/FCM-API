@@ -139,8 +139,15 @@ public class PostServiceImplement implements PostService {
         Post post = postRepository.findById(request.getPostId())
                 .orElseThrow(() -> new RuntimeException("Post not found"));
 
-        if (post.getAdmin().getUserId() != userId || post.getClub().getUserId() != userId) {
-            throw new RuntimeException("You cannot edit this post");
+
+        if (post.getAdmin() != null) {
+            if (!post.getAdmin().getUserId().equals(userId)) {
+                throw new RuntimeException("You cannot edit this post");
+            }
+        } else if (post.getClub() != null) {
+            if (!post.getClub().getUserId().equals(userId)) {
+                throw new RuntimeException("You cannot edit this post");
+            }
         }
 
         post.setContent(request.getContent());

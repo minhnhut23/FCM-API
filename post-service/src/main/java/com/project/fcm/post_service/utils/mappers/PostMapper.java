@@ -17,7 +17,6 @@ public class PostMapper {
         res.setCreatedAt(post.getCreatedAt());
 
         if (post.getAdmin() != null) {
-            System.out.println("========================" + post.getAdmin().getUserId());
             res.setUserId(post.getAdmin().getUserId());
         } else if (post.getClub() != null) {
             res.setClubId(post.getClub().getClubId());
