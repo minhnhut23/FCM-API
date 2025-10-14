@@ -17,21 +17,21 @@ public class DataInitializer {
     CommandLineRunner initData(EmojiRepository emojiRepository) {
         return args -> {
 
-//            EmojiData.sampleEmoji().forEach(req -> {
-//                if(emojiRepository.existsByCodeOrIconIgnoreCase(req.getCode(), req.getIcon())) {
-//                    System.out.println("Emoji: " + req.getCode() + " already exists, skipping.");
-//                } else {
-//                    Emoji emoji = new Emoji();
-//                    emoji.setCode(req.getCode());
-//                    emoji.setIcon(req.getIcon());
-//
-//                    emojiRepository.save(emoji);
-//
-//                    System.out.println("Create emoji: " + emoji.getCode() + " successfully!");
-//                }
-//            });
-//
-//            System.out.println("✔ Sample emojis initialized.");
+            EmojiData.sampleEmoji().forEach(req -> {
+                if(emojiRepository.existsByCodeOrIconIgnoreCase(req.getCode(), req.getIcon())) {
+                    System.out.println("Emoji: " + req.getCode() + " already exists, skipping.");
+                } else {
+                    Emoji emoji = new Emoji();
+                    emoji.setCode(req.getCode());
+                    emoji.setIcon(req.getIcon());
+
+                    emojiRepository.save(emoji);
+
+                    System.out.println("Create emoji: " + emoji.getCode() + " successfully!");
+                }
+            });
+
+            System.out.println("✔ Sample emojis initialized.");
 
         };
     }
