@@ -96,4 +96,15 @@ public class ClubController {
         }
         return ResponseEntity.ok(clubSearchService.searchClub(keyword));
     }
+
+    @GetMapping("/name")
+    public ResponseEntity<?> getClubByName(@RequestParam String name) {
+        try {
+            ClubResponse response = clubService.getClubByName(name);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
 }

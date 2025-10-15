@@ -9,4 +9,7 @@ import java.util.UUID;
 
 public interface CommentRepository extends JpaRepository<Comment, UUID> {
     Page<Comment> findByPostComment_PostIdOrderByCreatedAtDesc(UUID postId, Pageable pageable);
+
+    Boolean existsByUserIdAndContentIgnoreCase(UUID userId, String content);
+
 }

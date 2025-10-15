@@ -49,4 +49,13 @@ public class ClubServiceImplement implements ClubService {
                 .toResponse(clubRepository.save(ClubMapper.updateFromRequest(currentInfo, updateInfo)));
     }
 
+    @Override
+    public ClubResponse getClubByName(String name) {
+
+        Club club = clubRepository.findByNameIgnoreCase(name)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        return ClubMapper.toResponse(club);
+    }
+
 }

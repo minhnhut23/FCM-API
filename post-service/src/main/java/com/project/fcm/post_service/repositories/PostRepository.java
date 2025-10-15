@@ -14,4 +14,6 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
 
     Page<Post> findByAdminIsNotNullOrderByCreatedAtDesc(Pageable pageable);
 
+    boolean existsByContentIgnoreCaseAndAdmin_UserId(String content, UUID userId);
+    boolean existsByContentIgnoreCaseAndClub_UserId(String content, UUID userId);
 }
