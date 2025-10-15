@@ -9,3 +9,4 @@
 - [Leave Club API](club-service/LeaveClubAPIDoc.md)
 - [Create Club API](club-service/CreaetClubAPIDoc.md)
 - [Delete Club API](club-service/DeleteClubAPIDoc.md)
+- [Post API](post-service/PostAPIDoc.md)
