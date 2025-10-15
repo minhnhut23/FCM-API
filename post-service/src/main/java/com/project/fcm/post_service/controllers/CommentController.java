@@ -21,7 +21,7 @@ public class CommentController {
     private final CommentService commentService;
 
     @PostMapping("/comment")
-    public ResponseEntity<?> createPost(Authentication auth,
+    public ResponseEntity<?> createComment(Authentication auth,
                                         @RequestBody CreateCommentRequest request) {
         try {
             String userId = (String) auth.getPrincipal();

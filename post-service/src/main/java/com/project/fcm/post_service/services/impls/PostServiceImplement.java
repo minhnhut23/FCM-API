@@ -46,7 +46,7 @@ public class PostServiceImplement implements PostService {
         post.setContent(request.getContent());
         postRepository.save(post);
 
-        if (request.getClubId() != null &&  "ROLE_ADMIN".equalsIgnoreCase(role)) {
+        if (request.getClubId() != null &&  "ROLE_STUDENT".equalsIgnoreCase(role)) {
             MemberResponse member = clubClient.getMemberByUserAndClub(
                     request.getClubId(), userId
             );
