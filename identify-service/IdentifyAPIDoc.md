@@ -178,6 +178,8 @@ Cookie refreshToken=af1eea95-62c1-42fa-bea2-6cd5d062a98e
 
 **Description:** Get all user
 
+**Request Param:** page?=0&size?=10
+
 **Response Body:**
 
 **200 SUCCESS**:
@@ -243,8 +245,11 @@ Cookie refreshToken=af1eea95-62c1-42fa-bea2-6cd5d062a98e
 
 **Description:** Search user by name, code or email
 
-**Response Params:**
-keyword?=a&page?=0&size?=10
+**Request Params:**
+
+- keyword=a
+- page=0
+- size?=10
 
 **Response Body:**
 
@@ -307,7 +312,7 @@ keyword?=a&page?=0&size?=10
 
 #### **2.5 Get user by Id**
 
-**GET**
+**GET** `/users`
 
 **Description:** Get user by Id
 
