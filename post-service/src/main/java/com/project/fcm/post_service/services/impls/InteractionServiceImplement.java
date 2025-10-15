@@ -1,0 +1,78 @@
+package com.project.fcm.post_service.services.impls;
+
+import com.project.fcm.post_service.dtos.requests.ReactPostRequest;
+import com.project.fcm.post_service.dtos.responses.PostReactResponse;
+import com.project.fcm.post_service.models.Emoji;
+import com.project.fcm.post_service.models.Post;
+import com.project.fcm.post_service.models.PostInteraction;
+import com.project.fcm.post_service.repositories.EmojiRepository;
+import com.project.fcm.post_service.repositories.PostInteractionRepository;
+import com.project.fcm.post_service.repositories.PostRepository;
+import com.project.fcm.post_service.services.InteractionService;
+import com.project.fcm.post_service.utils.mappers.InteractionMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class InteractionServiceImplement implements InteractionService {
+
+    private final PostRepository postRepository;
+    private final EmojiRepository emojiRepository;
+    private final PostInteractionRepository interactionRepository;
+
+    @Override
+    public void reactPost(ReactPostRequest request, UUID userId) {
+
+        Emoji emoji = emojiRepository.findById(request.getEmojiId())
+                .orElseThrow(() -> new RuntimeException("Emoji not found!"));
+
+        Post post = postRepository.findById(request.getPostId())
+                .orElseThrow(() -> new RuntimeException("Post not found!"));
+
+        PostInteraction postInteraction = new PostInteraction();
+        postInteraction.setPost(post);
+        postInteraction.setEmoji(emoji);
+        postInteraction.setUserId(userId);
+
+        interactionRepository.save(postInteraction);
+    }
+
+    @Override
+    public void unreactPost(ReactPostRequest request, UUID userId) {
+        PostInteraction interaction = interactionRepository.findByPost_IdAndUserId(request.getPostId(), userId)
+                .orElseThrow(() -> new RuntimeException("You have not react this post yet!"));
+
+        interactionRepository.delete(interaction);
+    }
+
+    @Override
+    public void updateReactPost(ReactPostRequest request, UUID userId) {
+        PostInteraction interaction = interactionRepository.findByPost_IdAndUserId(request.getPostId(), userId)
+                .orElseThrow(() -> new RuntimeException("You have not react this post yet!"));
+
+        Emoji emoji = emojiRepository.findById(request.getEmojiId())
+                .orElseThrow(() -> new RuntimeException("Emoji not found!"));
+
+        interaction.setEmoji(emoji);
+
+        interactionRepository.save(interaction);
+    }
+
+    @Override
+    public PostReactResponse getReactByPostId(UUID postId) {
+
+        List<PostInteraction> interactions = interactionRepository.findByPost_Id(postId);
+
+        return InteractionMapper.toResponse(interactions);
+    }
+
+    @Override
+    public List<Emoji> getAllEmoji() {
+
+        return emojiRepository.findAll();
+    }
+}
