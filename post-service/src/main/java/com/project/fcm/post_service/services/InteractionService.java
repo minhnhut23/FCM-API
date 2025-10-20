@@ -9,7 +9,6 @@ import java.util.UUID;
 
 public interface InteractionService {
     void reactPost(ReactPostRequest request, UUID userId);
-    void unreactPost(ReactPostRequest request, UUID userId);
     void updateReactPost (ReactPostRequest request, UUID userId);
     PostReactResponse getReactByPostId(UUID postId);
     List<Emoji> getAllEmoji();

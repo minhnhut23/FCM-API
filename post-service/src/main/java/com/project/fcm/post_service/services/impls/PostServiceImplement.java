@@ -3,8 +3,10 @@ package com.project.fcm.post_service.services.impls;
 import com.project.fcm.post_service.clients.ClubClient;
 import com.project.fcm.post_service.dtos.requests.CreatePostRequest;
 import com.project.fcm.post_service.dtos.requests.UpdatePostRequest;
+import com.project.fcm.post_service.dtos.responses.ClubFollowResponse;
 import com.project.fcm.post_service.dtos.responses.MemberResponse;
 import com.project.fcm.post_service.dtos.responses.PostResponse;
+import com.project.fcm.post_service.messaging.NotificationSender;
 import com.project.fcm.post_service.models.Post;
 import com.project.fcm.post_service.models.PostAdmin;
 import com.project.fcm.post_service.models.PostClub;
@@ -32,6 +34,8 @@ public class PostServiceImplement implements PostService {
     private final PostAdminRepository postAdminRepository;
     private final PostClubRepository postClubRepository;
     private final ClubClient clubClient;
+    private final NotificationSender notificationSender;
+
 
 
     @Override
@@ -64,6 +68,19 @@ public class PostServiceImplement implements PostService {
                 postClub.setPost(post);
                 postClubRepository.save(postClub);
                 post.setClub(postClub);
+
+                List<ClubFollowResponse> followers = clubClient.getClubFollower(member.getClubId());
+
+                if (!followers.isEmpty()) {
+                    followers.forEach(follower -> {
+                        notificationSender.sendNotification(
+                                follower.getUserId(),
+                                "Club post new post",
+                                ""
+                        );
+                    });
+                }
+
             }
         } else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
             PostAdmin postAdmin = new PostAdmin();

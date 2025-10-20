@@ -16,6 +16,8 @@ public class InteractionMapper {
 
         UUID postId = interactions.get(0).getPost().getId();
 
+        int total = interactions.size();
+
         List<UserEmojiResponse> reactions = interactions.stream()
                 .map(interaction -> new UserEmojiResponse(
                         interaction.getUserId(),
@@ -23,6 +25,6 @@ public class InteractionMapper {
                 ))
                 .collect(Collectors.toList());
 
-        return new PostReactResponse(postId, reactions);
+        return new PostReactResponse(postId, total, reactions);
     }
 }

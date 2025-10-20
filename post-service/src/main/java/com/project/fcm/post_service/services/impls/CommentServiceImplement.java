@@ -4,6 +4,7 @@ import com.project.fcm.post_service.dtos.requests.CreateCommentRequest;
 import com.project.fcm.post_service.dtos.requests.ReplyCommentRequest;
 import com.project.fcm.post_service.dtos.requests.UpdateCommentRequest;
 import com.project.fcm.post_service.dtos.responses.CommentResponse;
+import com.project.fcm.post_service.messaging.NotificationSender;
 import com.project.fcm.post_service.models.Comment;
 import com.project.fcm.post_service.models.Post;
 import com.project.fcm.post_service.models.PostComment;
@@ -20,7 +21,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -30,6 +30,8 @@ public class CommentServiceImplement implements CommentService {
     private final CommentRepository commentRepository;
     private final PostCommentRepository postCommentRepository;
     private final PostRepository postRepository;
+    private final NotificationSender notificationSender;
+
 
     @Override
     public CommentResponse createComment(CreateCommentRequest request, UUID userId) {
@@ -53,6 +55,24 @@ public class CommentServiceImplement implements CommentService {
 
         postCommentRepository.save(pc);
         comment.setPostComment(pc);
+
+        if (post.getClub() != null) {
+            if (post.getClub().getUserId() != userId) {
+                notificationSender.sendNotification(
+                        post.getClub().getUserId(),
+                        "Your post get new comment",
+                        ""
+                );
+            }
+        } else if (post.getAdmin() != null) {
+            if (post.getAdmin().getUserId() != userId) {
+                notificationSender.sendNotification(
+                        post.getAdmin().getUserId(),
+                        "Your post get new comment",
+                        ""
+                );
+            }
+        }
 
         return CommentMapper.toResponse(comment);
     }
@@ -106,6 +126,34 @@ public class CommentServiceImplement implements CommentService {
         comment.setUserId(userId);
 
         comment = commentRepository.save(comment);
+
+        Post post = comment.getPostComment().getPost();
+
+        if (post.getClub() != null) {
+            if (post.getClub().getUserId() != userId) {
+                notificationSender.sendNotification(
+                        post.getClub().getUserId(),
+                        "Your post get new comment",
+                        ""
+                );
+            }
+        } else if (post.getAdmin() != null) {
+            if (post.getAdmin().getUserId() != userId) {
+                notificationSender.sendNotification(
+                        post.getAdmin().getUserId(),
+                        "Your post get new comment",
+                        ""
+                );
+            }
+        }
+
+        if (!comment.getUserId().equals(userId)) {
+            notificationSender.sendNotification(
+                    comment.getUserId(),
+                    "Your comment get new reply",
+                    ""
+            );
+        }
 
         return CommentMapper.toResponse(comment);
     }
