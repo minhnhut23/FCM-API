@@ -3,14 +3,12 @@ package com.project.fcm.post_service.services.impls;
 import com.project.fcm.post_service.clients.ClubClient;
 import com.project.fcm.post_service.dtos.requests.CreatePostRequest;
 import com.project.fcm.post_service.dtos.requests.UpdatePostRequest;
+import com.project.fcm.post_service.dtos.responses.ClubFollowResponse;
 import com.project.fcm.post_service.dtos.responses.MemberResponse;
 import com.project.fcm.post_service.dtos.responses.PostResponse;
-import com.project.fcm.post_service.models.Post;
-import com.project.fcm.post_service.models.PostAdmin;
-import com.project.fcm.post_service.models.PostClub;
-import com.project.fcm.post_service.repositories.PostAdminRepository;
-import com.project.fcm.post_service.repositories.PostClubRepository;
-import com.project.fcm.post_service.repositories.PostRepository;
+import com.project.fcm.post_service.messaging.NotificationSender;
+import com.project.fcm.post_service.models.*;
+import com.project.fcm.post_service.repositories.*;
 import com.project.fcm.post_service.services.PostService;
 import com.project.fcm.post_service.utils.mappers.PostMapper;
 import lombok.RequiredArgsConstructor;
@@ -20,9 +18,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.project.fcm.post_service.utils.PostUtil.extractHashtags;
 
 @Service
 @RequiredArgsConstructor
@@ -32,6 +31,9 @@ public class PostServiceImplement implements PostService {
     private final PostAdminRepository postAdminRepository;
     private final PostClubRepository postClubRepository;
     private final ClubClient clubClient;
+    private final NotificationSender notificationSender;
+    private final HashtagRepository hashtagRepository;
+    private final PostHashtagRepository postHashtagRepository;
 
 
     @Override
@@ -39,12 +41,45 @@ public class PostServiceImplement implements PostService {
 
         Post post = new Post();
 
-        if (request.getContent() == null) {
+        if (request.getContent() == null || request.getContent().isBlank()) {
             throw new RuntimeException("Content can not be null!");
+        }
+        post.setContent(request.getContent());
+        postRepository.save(post);
+
+        List<String> tags = extractHashtags(request.getContent());
+
+        if (!tags.isEmpty()) {
+            List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
+
+            Set<String> existingNames = existingTags.stream()
+                    .map(h -> h.getName().toLowerCase())
+                    .collect(Collectors.toSet());
+
+            List<Hashtag> newTags = tags.stream()
+                    .map(String::toLowerCase)
+                    .filter(name -> !existingNames.contains(name))
+                    .map(name -> {
+                        Hashtag h = new Hashtag();
+                        h.setName(name);
+                        return h;
+                    })
+                    .toList();
+
+            List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
+
+            List<Hashtag> allTags = new ArrayList<>(existingTags);
+            allTags.addAll(savedNewTags);
+
+            for (Hashtag tag : allTags) {
+                PostHashtag ph = new PostHashtag();
+                ph.setPost(post);
+                ph.setHashtag(tag);
+                postHashtagRepository.save(ph);
+            }
         }
 
         post.setContent(request.getContent());
-        postRepository.save(post);
 
         if (request.getClubId() != null &&  "ROLE_STUDENT".equalsIgnoreCase(role)) {
             MemberResponse member = clubClient.getMemberByUserAndClub(
@@ -62,16 +97,32 @@ public class PostServiceImplement implements PostService {
                 postClub.setUserId(member.getUserId());
                 postClub.setClubId(member.getClubId());
                 postClub.setPost(post);
+                postRepository.save(post);
                 postClubRepository.save(postClub);
                 post.setClub(postClub);
+
+                List<ClubFollowResponse> followers = clubClient.getClubFollower(member.getClubId());
+
+                if (!followers.isEmpty()) {
+                    followers.forEach(follower -> {
+                        notificationSender.sendNotification(
+                                follower.getUserId(),
+                                "Club post new post",
+                                ""
+                        );
+                    });
+                }
+
             }
         } else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
             PostAdmin postAdmin = new PostAdmin();
             postAdmin.setUserId(userId);
             postAdmin.setPost(post);
+            postRepository.save(post);
             postAdminRepository.save(postAdmin);
             post.setAdmin(postAdmin);
         }
+
 
 
         return PostMapper.toResponse(post);
@@ -155,6 +206,11 @@ public class PostServiceImplement implements PostService {
         post = postRepository.save(post);
 
         return PostMapper.toResponse(post);
+    }
+
+    @Override
+    public Page<PostResponse> getByHashtag(String hashtag) {
+        return null;
     }
 
 }

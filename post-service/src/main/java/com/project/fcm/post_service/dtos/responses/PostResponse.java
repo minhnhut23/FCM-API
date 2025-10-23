@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -18,6 +19,8 @@ public class PostResponse {
     private UUID clubId;
 
     private String content;
+
+    private List<String> hashtags;
 
     private LocalDateTime createdAt;
 }

@@ -11,10 +11,18 @@ import com.project.fcm.post_service.dtos.responses.UserResponse;
 import com.project.fcm.post_service.models.*;
 import com.project.fcm.post_service.repositories.*;
 import com.project.fcm.post_service.seed.EmojiData;
+import com.project.fcm.post_service.seed.PostData;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static com.project.fcm.post_service.utils.PostUtil.extractHashtags;
 
 
 @AllArgsConstructor
@@ -31,7 +39,9 @@ public class DataInitializer {
                                PostClubRepository clubRepository,
                                CommentRepository commentRepository,
                                PostCommentRepository postCommentRepository,
-                               PostInteractionRepository interactionRepository) {
+                               PostInteractionRepository interactionRepository,
+                               HashtagRepository hashtagRepository,
+                               PostHashtagRepository postHashtagRepository) {
         return args -> {
 
             EmojiData.sampleEmoji().forEach(req -> {
@@ -74,6 +84,39 @@ public class DataInitializer {
 //                }
 //
 //                Post post = new Post();
+//            List<String> tags = extractHashtags(req.getContent());
+//
+//            if (!tags.isEmpty()) {
+//                List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
+//
+//                Set<String> existingNames = existingTags.stream()
+//                        .map(h -> h.getName().toLowerCase())
+//                        .collect(Collectors.toSet());
+//
+//                List<Hashtag> newTags = tags.stream()
+//                        .map(String::toLowerCase)
+//                        .filter(name -> !existingNames.contains(name))
+//                        .map(name -> {
+//                            Hashtag h = new Hashtag();
+//                            h.setName(name);
+//                            return h;
+//                        })
+//                        .toList();
+//
+//                List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
+//
+//                List<Hashtag> allTags = new ArrayList<>(existingTags);
+//                allTags.addAll(savedNewTags);
+//
+//                for (Hashtag tag : allTags) {
+//                    PostHashtag ph = new PostHashtag();
+//                    ph.setPost(post);
+//                    ph.setHashtag(tag);
+//                    postHashtagRepository.save(ph);
+//                }
+//            }
+//
+//
 //                post.setContent(req.getContent());
 //                postRepository.save(post);
 //
@@ -90,7 +133,7 @@ public class DataInitializer {
 //                    req.getInteractions().forEach(rc -> handleReaction(rc, post, emojiRepository, interactionRepository));
 //                }
 //            });
-            System.out.println("✔ Sample post initialized.");
+//            System.out.println("✔ Sample post initialized.");
 
         };
     }

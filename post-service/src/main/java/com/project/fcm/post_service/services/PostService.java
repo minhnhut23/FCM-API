@@ -14,4 +14,5 @@ public interface PostService {
     Page<PostResponse> getPostsByClubId(UUID clubId, int page, int size);
     Page<PostResponse> getPostByAdmin(int page, int size);
     PostResponse updatePost(UpdatePostRequest request, UUID userId);
+    Page<PostResponse> getByHashtag(String hashtag);
 }

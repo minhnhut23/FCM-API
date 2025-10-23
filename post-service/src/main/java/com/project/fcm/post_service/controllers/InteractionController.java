@@ -30,20 +30,6 @@ public class InteractionController {
         }
     }
 
-    @DeleteMapping("/un-react")
-    public ResponseEntity<?> unreactPost(Authentication auth,
-                                          @RequestBody ReactPostRequest request) {
-        try {
-            String userId = (String) auth.getPrincipal();
-
-            interactionService.unreactPost(request, UUID.fromString(userId));
-
-            return ResponseEntity.ok().build();
-        } catch (RuntimeException ex) {
-            throw new RuntimeException(ex.getMessage());
-        }
-    }
-
     @PutMapping("/react")
     public ResponseEntity<?> updateReactPost(Authentication auth,
                                               @RequestBody ReactPostRequest request) {

@@ -12,5 +12,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class PostReactResponse {
     private UUID postId;
+    private int Total;
     List<UserEmojiResponse> reactions;
 }

@@ -2,6 +2,7 @@ package com.project.fcm.post_service.services.impls;
 
 import com.project.fcm.post_service.dtos.requests.ReactPostRequest;
 import com.project.fcm.post_service.dtos.responses.PostReactResponse;
+import com.project.fcm.post_service.messaging.NotificationSender;
 import com.project.fcm.post_service.models.Emoji;
 import com.project.fcm.post_service.models.Post;
 import com.project.fcm.post_service.models.PostInteraction;
@@ -23,6 +24,8 @@ public class InteractionServiceImplement implements InteractionService {
     private final PostRepository postRepository;
     private final EmojiRepository emojiRepository;
     private final PostInteractionRepository interactionRepository;
+    private final NotificationSender notificationSender;
+
 
     @Override
     public void reactPost(ReactPostRequest request, UUID userId) {
@@ -39,14 +42,24 @@ public class InteractionServiceImplement implements InteractionService {
         postInteraction.setUserId(userId);
 
         interactionRepository.save(postInteraction);
-    }
 
-    @Override
-    public void unreactPost(ReactPostRequest request, UUID userId) {
-        PostInteraction interaction = interactionRepository.findByPost_IdAndUserId(request.getPostId(), userId)
-                .orElseThrow(() -> new RuntimeException("You have not react this post yet!"));
-
-        interactionRepository.delete(interaction);
+        if (post.getClub() != null) {
+            if (post.getClub().getUserId() != userId) {
+                notificationSender.sendNotification(
+                        post.getClub().getUserId(),
+                        "You get new interact your post",
+                        ""
+                );
+            }
+        } else if (post.getAdmin() != null) {
+            if (post.getAdmin().getUserId() != userId) {
+                notificationSender.sendNotification(
+                        post.getAdmin().getUserId(),
+                        "You get new interact your post",
+                        ""
+                );
+            }
+        }
     }
 
     @Override
@@ -56,10 +69,15 @@ public class InteractionServiceImplement implements InteractionService {
 
         Emoji emoji = emojiRepository.findById(request.getEmojiId())
                 .orElseThrow(() -> new RuntimeException("Emoji not found!"));
+        if (interaction.getEmoji() != emoji) {
+            interaction.setEmoji(emoji);
 
-        interaction.setEmoji(emoji);
+            interactionRepository.save(interaction);
+        } else {
+            interactionRepository.delete(interaction);
+        }
 
-        interactionRepository.save(interaction);
+
     }
 
     @Override
