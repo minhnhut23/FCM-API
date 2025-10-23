@@ -173,6 +173,28 @@ services:
     networks:
       - app-network
 
+  application-service:
+    build: ./application-service
+    container_name: application-service
+    restart: always
+    ports:
+      - '8086:8086'
+    depends_on:
+      - postgres
+      - redis
+      - elasticsearch
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_application
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 123456
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+      SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+    env_file:
+      - .env
+    networks:
+      - app-network
+
   api-gateway:
     build: ./api-gateway
     container_name: api-gateway
