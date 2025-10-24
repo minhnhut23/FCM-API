@@ -4,7 +4,7 @@
 
 ## Base URL
 
-`http://localhost:8080/api/clubs`
+`http://localhost:8080/clubs`
 
 ---
 
@@ -12,13 +12,13 @@
 
 ### 1. Get all clubs
 
-**GET** `/api/clubs`
+**GET** `/`
 
 **Description:** Get all clubs with pagination
 
 **Request Params:**
 
-- `page?` (integer, default=1) — Page number (1-based)
+- `page?` (integer, default=1) — Page number
 - `size?` (integer, default=10) — Number of clubs per page
 
 **Response Body:**
@@ -191,7 +191,7 @@
 
 ---
 
-### 4. Search clubs
+### 4. Search club
 
 **GET** `/api/clubs/search`
 

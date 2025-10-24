@@ -4,13 +4,13 @@
 
 ## Base URL
 
-`http://localhost:8080/api/clubs/{clubId}/members`
+`http://localhost:8080/clubs/{clubId}/members`
 
 ---
 
 ## Endpoints
 
-### 1. Get members by club
+### 1. Get club's members
 
 **GET** `/api/clubs/{clubId}/members`
 
@@ -59,7 +59,7 @@
 
 ---
 
-### 3. Cancel join request
+### 3. Cancel join club
 
 **DELETE** `/api/clubs/{clubId}/members/cancel?clubId=...`
 

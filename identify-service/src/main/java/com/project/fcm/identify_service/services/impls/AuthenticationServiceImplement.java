@@ -43,7 +43,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     private String CLIENT_SECRET;
     @Value("${jwt.secret}")
     private String SECRET_KEY;
-    private  GoogleIdTokenVerifier verifier;
+    private GoogleIdTokenVerifier verifier;
     private final UserService userService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
@@ -53,12 +53,11 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     public void init() throws Exception {
         verifier = new GoogleIdTokenVerifier.Builder(
                 GoogleNetHttpTransport.newTrustedTransport(),
-                JacksonFactory.getDefaultInstance()
-        )
+                JacksonFactory.getDefaultInstance())
                 .setAudience(Collections.singletonList(CLIENT_ID))
                 .build();
     }
-    
+
     @Override
     public GoogleUser verify(String idTokenString) {
         try {
@@ -66,8 +65,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
             if (idToken != null) {
                 GoogleIdToken.Payload payload = idToken.getPayload();
                 return new GoogleUser(
-                        payload.getEmail()
-                );
+                        payload.getEmail());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -92,8 +90,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
         HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
 
         ResponseEntity<Map> response = restTemplate.postForEntity(
-                "https://oauth2.googleapis.com/token", request, Map.class
-        );
+                "https://oauth2.googleapis.com/token", request, Map.class);
 
         if (!response.getStatusCode().is2xxSuccessful()) {
             res.sendRedirect("http://localhost:666/auth/callback?error=Failed%20to%20exchange%20code");
@@ -208,6 +205,5 @@ public class AuthenticationServiceImplement implements AuthenticationService {
         }
         return Optional.of(token);
     }
-
 
 }
