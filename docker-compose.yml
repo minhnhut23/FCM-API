@@ -63,7 +63,7 @@ services:
     networks:
       - app-network
 
-  identify-service:
+  identity-service:
     build: ./identify-service
     container_name: identify-service
     restart: always
@@ -74,7 +74,7 @@ services:
       - redis
       - elasticsearch
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_identify
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_identity
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
@@ -202,7 +202,7 @@ services:
     ports:
       - '8080:8080'
     depends_on:
-      - identify-service
+      - identity-service
       - club-service
       - notification-service
       - event-service

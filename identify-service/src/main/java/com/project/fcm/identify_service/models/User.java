@@ -35,12 +35,12 @@ public class User extends BaseAuditableEntity {
 
     @Column(columnDefinition = "TEXT")
     private String introduction;
-
-    private String nationality;
-
-    private String ethnicity;
-
-    private String religion;
+//
+//    private String nationality;
+//
+//    private String ethnicity;
+//
+//    private String religion;
 
     @Column(columnDefinition = "TEXT")
     private String avatarURL;

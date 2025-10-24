@@ -1,5 +1,5 @@
-SELECT 'CREATE DATABASE fcm_identify'
-WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'fcm_identify')
+SELECT 'CREATE DATABASE fcm_identity'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'fcm_identity')
 \gexec
 
 SELECT 'CREATE DATABASE fcm_notification'
