@@ -1,17 +1,15 @@
 package com.project.fcm.event_service.models;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 import com.project.fcm.event_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.event_service.models.enums.OrganizerStatus;
 import com.project.fcm.event_service.models.enums.OrganizerType;
-
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+
 @EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true, exclude = "event")
+@ToString(exclude = "event", callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -24,7 +22,7 @@ public class EventOrganizer extends BaseAuditableEntity {
     @JoinColumn(name = "event_id", nullable = false)
     private Event event;
 
-    @Column(name = "club_id")
+    @Column(name = "club_id", nullable = false)
     private UUID clubId;
 
     @Enumerated(EnumType.STRING)
@@ -32,8 +30,7 @@ public class EventOrganizer extends BaseAuditableEntity {
     private OrganizerType organizerType;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "status", nullable = false)
     private OrganizerStatus status;
 
-    private LocalDateTime joinedAt;
 }

@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true, exclude = "event")
+@ToString(exclude = "event", callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

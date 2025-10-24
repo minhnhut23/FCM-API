@@ -5,17 +5,18 @@ import com.project.fcm.event_service.models.enums.EventStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
-@EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true)
+@Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Data
+@EqualsAndHashCode(callSuper = true, exclude = { "organizers", "images", "locations", "plan" })
+@ToString(callSuper = true, exclude = { "organizers", "images", "locations", "plan" })
 @Entity
 @Table(name = "events")
 public class Event extends BaseAuditableEntity {
@@ -28,29 +29,45 @@ public class Event extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String content;
 
-    private String location;
-
-    private LocalDateTime startAt;
-    private LocalDateTime endAt;
+    private LocalDate startDate;
+    private LocalDate endDate;
+    private LocalTime startTime;
+    private LocalTime endTime;
 
     @Enumerated(EnumType.STRING)
     private EventStatus status;
 
-    @Column(name = "club_id", nullable = false)
-    private UUID clubId;
+    @Column(name = "created_by", nullable = false)
+    private UUID createdBy;
+
+    @OneToOne(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    private EventPlan plan;
 
     @Builder.Default
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<EventImage> images = new ArrayList<>();
+    private Set<EventLocation> locations = new HashSet<>();
 
-    // --- Helper methods ---
+    @Builder.Default
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<EventOrganizer> organizers = new HashSet<>();
+
+    @Builder.Default
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<EventImage> images = new HashSet<>();
+
+    public void addOrganizer(EventOrganizer organizer) {
+        organizers.add(organizer);
+        organizer.setEvent(this);
+    }
+
     public void addImage(EventImage image) {
         images.add(image);
         image.setEvent(this);
     }
 
-    public void removeImage(EventImage image) {
-        images.remove(image);
-        image.setEvent(null);
+    public void addEventRoom(EventLocation eventLocation) {
+        locations.add(eventLocation);
+        eventLocation.setEvent(this);
     }
+
 }

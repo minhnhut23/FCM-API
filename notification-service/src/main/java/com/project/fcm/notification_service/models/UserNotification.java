@@ -1,6 +1,5 @@
 package com.project.fcm.notification_service.models;
 
-import com.project.fcm.notification_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.notification_service.models.bases.BaseEntity;
 import jakarta.persistence.*;
 import lombok.Data;

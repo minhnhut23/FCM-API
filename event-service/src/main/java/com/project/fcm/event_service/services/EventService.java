@@ -1,20 +1,24 @@
 package com.project.fcm.event_service.services;
 
-import com.project.fcm.event_service.dtos.requests.EventRequest;
+import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 
-import java.util.List;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import java.util.UUID;
 
 public interface EventService {
 
-    EventResponse createEvent(EventRequest request);
+    Page<EventResponse> getAllEvents(Pageable pageable);
 
-    EventResponse updateEvent(UUID id, EventRequest request);
+    Page<EventResponse> getEventsByClub(UUID clubId, Pageable pageable);
 
-    EventResponse getEventById(UUID id);
+    EventResponse getEventDetail(UUID eventId);
 
-    List<EventResponse> getEventsByClub(UUID clubId);
+    EventResponse createEvent(EventCreateRequest request);
 
-    void deleteEvent(UUID id);
+    EventResponse approveEvent(UUID eventId);
+
+    EventResponse rejectEvent(UUID eventId);
+
 }
