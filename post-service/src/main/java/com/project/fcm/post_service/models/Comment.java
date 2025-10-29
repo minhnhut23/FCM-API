@@ -34,4 +34,7 @@ public class Comment extends BaseAuditableEntity {
 
     @OneToOne(mappedBy = "comment", cascade = CascadeType.ALL, orphanRemoval = true)
     private PostComment postComment;
+
+    @Column(nullable = false)
+    private Boolean isDeleted = false;
 }

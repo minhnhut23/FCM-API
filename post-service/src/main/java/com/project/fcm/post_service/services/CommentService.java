@@ -13,4 +13,5 @@ public interface CommentService {
     Page<CommentResponse> getCommentByPostId(UUID postId, int page, int size);
     CommentResponse updateComment(UpdateCommentRequest request, UUID userId);
     CommentResponse replyComment(ReplyCommentRequest request, UUID userId);
+    void deleteComment(UUID id, UUID userId);
 }

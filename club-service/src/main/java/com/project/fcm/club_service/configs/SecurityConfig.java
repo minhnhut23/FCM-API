@@ -42,6 +42,7 @@ public class SecurityConfig {
                         .authenticated()
                         .requestMatchers("/clubs/*/approve", "/clubs/*/reject").hasAuthority("admin")
                         .requestMatchers("/clubs/*/join").authenticated()
+
                         .anyRequest().permitAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
