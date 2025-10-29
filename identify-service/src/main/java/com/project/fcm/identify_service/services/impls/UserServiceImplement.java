@@ -139,9 +139,9 @@ public class UserServiceImplement implements UserService {
         user.setMajor(request.getMajor());
         user.setGender(request.getGender());
         user.setBirthday(request.getBirthday());
-        user.setNickname(request.getNickname());
-        user.setIntroduction(request.getIntroduction());
-        user.setAvatarURL(request.getAvatarURL());
+//        user.setNickname(request.getNickname());
+//        user.setIntroduction(request.getIntroduction());
+//        user.setAvatarURL(request.getAvatarURL());
 
         Role role = roleRepository.findByName("student")
                 .orElseThrow(() -> new RuntimeException("Role not found"));
@@ -186,9 +186,9 @@ public class UserServiceImplement implements UserService {
             user.setMajor(request.getMajor());
             user.setGender(request.getGender());
             user.setBirthday(request.getBirthday());
-            user.setNickname(request.getNickname());
-            user.setIntroduction(request.getIntroduction());
-            user.setAvatarURL(request.getAvatarURL());
+//            user.setNickname(request.getNickname());
+//            user.setIntroduction(request.getIntroduction());
+//            user.setAvatarURL(request.getAvatarURL());
             user.setRole(studentRole);
 
             users.add(user);

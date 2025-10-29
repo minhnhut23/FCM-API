@@ -98,8 +98,6 @@ public class CommentServiceImplement implements CommentService {
         Comment comment = commentRepository.findById(request.getCommentId())
                 .orElseThrow(() -> new RuntimeException("Comment not found!"));
 
-        System.out.println(comment.getUserId() + " ================ " + userId);
-
         if (!comment.getUserId().equals(userId)) throw new RuntimeException("You cannot edit this comment");
 
         if (request.getContent() == null) throw new RuntimeException("Content can not be null!");
@@ -156,6 +154,17 @@ public class CommentServiceImplement implements CommentService {
         }
 
         return CommentMapper.toResponse(comment);
+    }
+
+    @Override
+    public void deleteComment(UUID id, UUID userId) {
+        Comment comment = commentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Comment not found!"));
+
+        if (!comment.getUserId().equals(userId)) throw new RuntimeException("You cannot edit this comment");
+
+        comment.setIsDeleted(true);
+        commentRepository.save(comment);
     }
 
 }
