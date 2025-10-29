@@ -71,12 +71,17 @@ public class PostServiceImplement implements PostService {
             List<Hashtag> allTags = new ArrayList<>(existingTags);
             allTags.addAll(savedNewTags);
 
+            List<PostHashtag> psh = new ArrayList<>();
+
             for (Hashtag tag : allTags) {
                 PostHashtag ph = new PostHashtag();
                 ph.setPost(post);
                 ph.setHashtag(tag);
-                postHashtagRepository.save(ph);
+                ph = postHashtagRepository.save(ph);
+                psh.add(ph);
             }
+
+            post.setHashtags(psh);
         }
 
         post.setContent(request.getContent());
@@ -147,7 +152,7 @@ public class PostServiceImplement implements PostService {
 
         List<PostResponse> postResponseList = posts.getContent()
                 .stream()
-                .filter(Objects::nonNull)
+                .filter(post -> !Boolean.TRUE.equals(post.getIsDeleted()))
                 .map(PostMapper::toResponse)
                 .toList();
 
@@ -162,7 +167,7 @@ public class PostServiceImplement implements PostService {
 
         List<PostResponse> postResponseList = posts.getContent()
                 .stream()
-                .filter(Objects::nonNull)
+                .filter(post -> !Boolean.TRUE.equals(post.getIsDeleted()))
                 .map(PostMapper::toResponse)
                 .toList();
 
@@ -177,7 +182,7 @@ public class PostServiceImplement implements PostService {
 
         List<PostResponse> postResponseList = posts.getContent()
                 .stream()
-                .filter(Objects::nonNull)
+                .filter(post -> !Boolean.TRUE.equals(post.getIsDeleted()))
                 .map(PostMapper::toResponse)
                 .toList();
 
@@ -209,8 +214,43 @@ public class PostServiceImplement implements PostService {
     }
 
     @Override
-    public Page<PostResponse> getByHashtag(String hashtag) {
-        return null;
+    public Page<PostResponse> getByHashtag(String hashtag, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        List<PostHashtag> postHashtags = postHashtagRepository.findAllByHashtag_NameIgnoreCase(hashtag);
+
+        List<Post> posts = postHashtags.stream()
+                .map(PostHashtag::getPost)
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
+                .toList();
+
+        List<PostResponse> responses = posts.stream()
+                .filter(post -> !Boolean.TRUE.equals(post.getIsDeleted()))
+                .map(PostMapper::toResponse)
+                .toList();
+
+        return new PageImpl<>(responses, pageable, posts.size());
+    }
+
+    @Override
+    public void deletePost(UUID id, UUID userId) {
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not found"));
+
+
+        if (post.getAdmin() != null) {
+            if (!post.getAdmin().getUserId().equals(userId)) {
+                throw new RuntimeException("You cannot delete this post");
+            }
+        } else if (post.getClub() != null) {
+            if (!post.getClub().getUserId().equals(userId)) {
+                throw new RuntimeException("You cannot delete this post");
+            }
+        }
+
+        post.setIsDeleted(true);
+        postRepository.save(post);
     }
 
 }

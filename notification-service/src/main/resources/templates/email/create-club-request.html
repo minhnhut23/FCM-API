@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta charset="UTF-8">
+        <title>Thông báo thành lập CLB mới</title>
+    </head>
+    <body>
+        <h2>Thông báo thành lập CLB mới</h2>
+
+        <p>Sinh viên: <span th:text="${creatorName}">Sender</span></p>
+        <p>Tên CLB: <span th:text="${clubName}">Club Name</span></p>
+        <p>Mô tả: <span th:text="${clubDescription}">Description</span></p>
+
+        <p><strong>Danh sách thành viên đăng ký ban đầu:</strong></p>
+        <p th:each="member : ${members}">
+            <span th:text="${member.code}">Code</span> - <span th:text="${member.name}">Name</span><br/>
+        </p>
+
+        <p>Vui lòng xem xét và duyệt đơn thành lập CLB này.</p>
+        <p>--<br>FPT University – Club Management System</p>
+    </body>
+</html>

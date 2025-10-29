@@ -39,9 +39,9 @@ application: "Web application"
 
 apiGateway: ApiGateway
 AuthenticationController: ":AuthenticationController"
-AuthenticationService: :AuthenticationService
+AuthenticationService: :IAuthenticationService
 AuthenticationServiceImplement: :AuthenticationServiceImplement
-RefreshTokenRepository: :RefreshTokenRepository
+RefreshTokenRepository: :IRefreshTokenRepository
 
 DB: "DB" {
   shape: cylinder
