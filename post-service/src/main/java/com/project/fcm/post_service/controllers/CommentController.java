@@ -80,4 +80,19 @@ public class CommentController {
                     .body(new ErrorResponse("Create comment failed: " + ex.getMessage()));
         }
     }
+
+    @DeleteMapping("/comment")
+    public ResponseEntity<?> deleteComment(Authentication auth, @RequestParam UUID id) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            commentService.deleteComment(id, UUID.fromString(userId));
+
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse("Delete comment failed: " + ex.getMessage()));
+        }
+    }
+
 }

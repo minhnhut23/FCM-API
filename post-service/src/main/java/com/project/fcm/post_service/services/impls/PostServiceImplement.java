@@ -71,17 +71,19 @@ public class PostServiceImplement implements PostService {
             List<Hashtag> allTags = new ArrayList<>(existingTags);
             allTags.addAll(savedNewTags);
 
-            List<PostHashtag> psh = new ArrayList<>();
+            if (post.getHashtags() == null) {
+                post.setHashtags(new ArrayList<>());
+            } else {
+                post.getHashtags().clear();
+            }
 
             for (Hashtag tag : allTags) {
                 PostHashtag ph = new PostHashtag();
                 ph.setPost(post);
                 ph.setHashtag(tag);
-                ph = postHashtagRepository.save(ph);
-                psh.add(ph);
+                postHashtagRepository.save(ph);
+                post.getHashtags().add(ph);
             }
-
-            post.setHashtags(psh);
         }
 
         post.setContent(request.getContent());
@@ -209,6 +211,47 @@ public class PostServiceImplement implements PostService {
         post.setContent(request.getContent());
 
         post = postRepository.save(post);
+
+        List<String> tags = extractHashtags(request.getContent());
+
+        postHashtagRepository.deleteAllByPost(post);
+
+        if (!tags.isEmpty()) {
+            List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
+
+            Set<String> existingNames = existingTags.stream()
+                    .map(h -> h.getName().toLowerCase())
+                    .collect(Collectors.toSet());
+
+            List<Hashtag> newTags = tags.stream()
+                    .map(String::toLowerCase)
+                    .filter(name -> !existingNames.contains(name))
+                    .map(name -> {
+                        Hashtag h = new Hashtag();
+                        h.setName(name);
+                        return h;
+                    })
+                    .toList();
+
+            List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
+
+            List<Hashtag> allTags = new ArrayList<>(existingTags);
+            allTags.addAll(savedNewTags);
+
+            if (post.getHashtags() == null) {
+                post.setHashtags(new ArrayList<>());
+            } else {
+                post.getHashtags().clear();
+            }
+
+            for (Hashtag tag : allTags) {
+                PostHashtag ph = new PostHashtag();
+                ph.setPost(post);
+                ph.setHashtag(tag);
+                postHashtagRepository.save(ph);
+                post.getHashtags().add(ph);
+            }
+        }
 
         return PostMapper.toResponse(post);
     }
