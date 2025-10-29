@@ -1,0 +1,24 @@
+@startuml VerifyToken
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+
+class JwtAuthenticationFilter {
+    - jwtService: JwtService
+    + doFilterInternal(HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain): void
+}
+
+class JwtService {
+    - SECRET_KEY: String
+    - getSigningKey(): KEY
+    + isTokenValid(String token): boolean
+    + extractAllClaims(String token): Claims
+    + extractEmail(String token): String
+    + extractRole(String token): String
+    + extractUserId(String token): String
+}
+
+JwtAuthenticationFilter -- JwtService
+
+@enduml

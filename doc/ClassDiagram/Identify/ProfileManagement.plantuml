@@ -1,4 +1,4 @@
-@startuml login
+@startuml profileManagement
 hide circle
 skinparam classAttributeIconSize 0
 ' skinparam linetype ortho
@@ -9,22 +9,34 @@ class APIGateway {
 class UserController {
     - userService: UserService
     + getUser(Authentication auth): ResponseEntity<?>
+    + updateMe(Authentication auth, @RequestBody UpdateUserRequest request): ResponseEntity<?>
 }
 
-interface UserService<<interface>> {
+interface IUserService<<interface>> {
     + findUserById(UUID userId): UserResponse
+    + updateCurrentUser(UUID userId, UpdateUserRequest request): UserResponse
 }
 
 class UserServiceImplement {
     - userRepository: UserRepository
     + findUserById(UUID userId): UserResponse
+    + updateCurrentUser(UUID userId, UpdateUserRequest request): UserResponse
 }
 
 interface UserRepository <<interface>> {
 }
 
-class UserMapper {
-    + toUser(User user): UserResponse
+class UpdateUserRequest {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: String
 }
 
 class UserResponse {
@@ -70,17 +82,23 @@ class Role {
 
 APIGateway -- UserController
 
-UserController -- UserService
+UserController -- IUserService
 
-UserService <|-- UserServiceImplement
+UserController -- UpdateUserRequest
 
-UserServiceImplement -- UserMapper
+IUserService -- UpdateUserRequest
 
-UserMapper -- UserResponse
+IUserService <|-- UserServiceImplement
+
+IUserService -- UserResponse
+
+UserServiceImplement -- UserResponse
 
 UserServiceImplement -- UserRepository
 
-UserRepository -- User
+UserServiceImplement -- UpdateUserRequest
+
+User --|> UserRepository
 
 User "*"--"1" Role
 

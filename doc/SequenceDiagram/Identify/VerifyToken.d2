@@ -29,20 +29,16 @@ classes: {
 shape: sequence_diagram
 
 JwtAuthenticationFilter: :JwtAuthenticationFilter
-AuthenticationService: :AuthenticationService
-AuthenticationServiceImplement: :AuthenticationServiceImplement
+JwtService: :JwtService
 
-JwtAuthenticationFilter.post -> AuthenticationService.post: "2. Forward request to service"
-AuthenticationService.post -> AuthenticationServiceImplement.post: "3. Forward to service implementation"
+JwtAuthenticationFilter.post -> JwtService.post: "1. Send token to service"
 
 alt: "alt" {
   class: frame
   if token is invalid: "[if token is invalid]" {
-    AuthenticationServiceImplement.post -> AuthenticationService.post: "3.1. Validation failed" {class: return arrow}
-    AuthenticationService.post -> JwtAuthenticationFilter.post: "3.1.1. Return failure" {class: return arrow}
+    JwtService.post -> JwtAuthenticationFilter.post: "2.1. Validation failed" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
-    AuthenticationServiceImplement.post -> AuthenticationService.post: "3.2. Validation success" {class: return arrow}
-    AuthenticationService.post -> JwtAuthenticationFilter.post: "3.2.1. Return success" {class: return arrow}
+    JwtService.post -> JwtAuthenticationFilter.post: "2.2. Validation success" {class: return arrow}
   }
 }
