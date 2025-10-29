@@ -103,4 +103,32 @@ public class PostController {
                     .body(new ErrorResponse(ex.getMessage()));
         }
     }
+
+    @GetMapping("/hashtag")
+    public ResponseEntity<?> getPostByHashtag(
+            @RequestParam String hashtag,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        try {
+            return ResponseEntity.ok(postService.getByHashtag(hashtag, page, size));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @DeleteMapping()
+    public ResponseEntity<?> deletePostById(Authentication auth, @RequestParam UUID id){
+        try {
+            String userId = (String) auth.getPrincipal();
+            postService.deletePost(id, UUID.fromString(userId));
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
 }
