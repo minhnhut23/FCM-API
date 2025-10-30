@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -28,12 +29,12 @@ public class InteractionServiceImplement implements InteractionService {
 
 
     @Override
-    public void reactPost(ReactPostRequest request, UUID userId) {
+    public void reactPost(ReactPostRequest request, UUID postId, UUID userId) {
 
         Emoji emoji = emojiRepository.findById(request.getEmojiId())
                 .orElseThrow(() -> new RuntimeException("Emoji not found!"));
 
-        Post post = postRepository.findById(request.getPostId())
+        Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found!"));
 
         PostInteraction postInteraction = new PostInteraction();
@@ -63,12 +64,21 @@ public class InteractionServiceImplement implements InteractionService {
     }
 
     @Override
-    public void updateReactPost(ReactPostRequest request, UUID userId) {
-        PostInteraction interaction = interactionRepository.findByPost_IdAndUserId(request.getPostId(), userId)
-                .orElseThrow(() -> new RuntimeException("You have not react this post yet!"));
+    public void updateReactPost(ReactPostRequest request, UUID postId, UUID userId) {
 
         Emoji emoji = emojiRepository.findById(request.getEmojiId())
                 .orElseThrow(() -> new RuntimeException("Emoji not found!"));
+
+        Optional<PostInteraction> checkInteraction =
+                interactionRepository.findByPost_IdAndUserId(postId, userId);
+
+        if (checkInteraction.isEmpty()) {
+            reactPost(request, postId, userId);
+            return;
+        }
+
+        PostInteraction interaction = checkInteraction.get();
+
         if (interaction.getEmoji() != emoji) {
             interaction.setEmoji(emoji);
 
@@ -76,7 +86,6 @@ public class InteractionServiceImplement implements InteractionService {
         } else {
             interactionRepository.delete(interaction);
         }
-
 
     }
 

@@ -10,6 +10,5 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ReactPostRequest {
-    private UUID postId;
     private UUID emojiId;
 }

@@ -37,10 +37,10 @@ public class PostController {
         }
     }
 
-    @GetMapping()
-    public ResponseEntity<?> getPostById(@RequestParam UUID id) {
+    @GetMapping("{postId}")
+    public ResponseEntity<?> getPostById(@PathVariable UUID postId) {
         try {
-            return ResponseEntity.ok(postService.getPostById(id));
+            return ResponseEntity.ok(postService.getPostById(postId));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -62,11 +62,11 @@ public class PostController {
         }
     }
 
-    @GetMapping("/club")
+    @GetMapping("/club/{clubId}")
     public ResponseEntity<?> getPostsByClubId(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam UUID clubId
+            @PathVariable UUID clubId
     ) {
         try {
             return ResponseEntity.ok(postService.getPostsByClubId(clubId, page, size));
@@ -91,12 +91,13 @@ public class PostController {
         }
     }
 
-    @PutMapping()
+    @PutMapping("{postId}")
     public ResponseEntity<?> updatePost (Authentication auth,
-                                         @RequestBody UpdatePostRequest request) {
+                                         @RequestBody UpdatePostRequest request,
+                                         @PathVariable UUID postId) {
         try {
             String userId = (String) auth.getPrincipal();
-            return ResponseEntity.ok(postService.updatePost(request, UUID.fromString(userId)));
+            return ResponseEntity.ok(postService.updatePost(request, postId, UUID.fromString(userId)));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -119,11 +120,11 @@ public class PostController {
         }
     }
 
-    @DeleteMapping()
-    public ResponseEntity<?> deletePostById(Authentication auth, @RequestParam UUID id){
+    @DeleteMapping("{postId}")
+    public ResponseEntity<?> deletePostById(Authentication auth, @PathVariable UUID postId){
         try {
             String userId = (String) auth.getPrincipal();
-            postService.deletePost(id, UUID.fromString(userId));
+            postService.deletePost(postId, UUID.fromString(userId));
             return ResponseEntity.ok().build();
         } catch (RuntimeException ex) {
             return ResponseEntity

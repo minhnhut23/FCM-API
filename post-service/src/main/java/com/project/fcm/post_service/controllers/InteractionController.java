@@ -16,13 +16,14 @@ public class InteractionController {
 
     private final InteractionService interactionService;
 
-    @PostMapping("/react")
+    @PostMapping("/{postId}/react")
     public ResponseEntity<?> reactPost(Authentication auth,
+                                       @PathVariable UUID postId,
                                        @RequestBody ReactPostRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
 
-            interactionService.reactPost(request, UUID.fromString(userId));
+            interactionService.reactPost(request, postId, UUID.fromString(userId));
 
             return ResponseEntity.ok().build();
         } catch (RuntimeException ex) {
@@ -30,13 +31,14 @@ public class InteractionController {
         }
     }
 
-    @PutMapping("/react")
+    @PutMapping("/{postId}/react")
     public ResponseEntity<?> updateReactPost(Authentication auth,
+                                              @PathVariable UUID postId,
                                               @RequestBody ReactPostRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
 
-            interactionService.updateReactPost(request, UUID.fromString(userId));
+            interactionService.updateReactPost(request, postId, UUID.fromString(userId));
 
             return ResponseEntity.ok().build();
         } catch (RuntimeException ex) {
@@ -53,8 +55,8 @@ public class InteractionController {
         }
     }
 
-    @GetMapping("/interaction")
-    public ResponseEntity<?> getEmojiByPost(@RequestParam UUID postId) {
+    @GetMapping("/{postId}/interaction")
+    public ResponseEntity<?> getEmojiByPost(@PathVariable UUID postId) {
         try {
             return ResponseEntity.ok(interactionService.getReactByPostId(postId));
         } catch (RuntimeException ex) {

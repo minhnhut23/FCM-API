@@ -46,8 +46,8 @@ class CreatePostRequest {
 }
 
 class UpdatePostRequest {
+    - postId: String
     - content: String
-    - clubId: String
 }
 
 class PostResponse {

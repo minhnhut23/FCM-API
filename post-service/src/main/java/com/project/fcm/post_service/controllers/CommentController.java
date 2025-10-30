@@ -20,13 +20,14 @@ public class CommentController {
 
     private final CommentService commentService;
 
-    @PostMapping("/comment")
+    @PostMapping("/{postId}/comment")
     public ResponseEntity<?> createComment(Authentication auth,
+                                        @PathVariable UUID postId,
                                         @RequestBody CreateCommentRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(
-                    commentService.createComment(request, UUID.fromString(userId))
+                    commentService.createComment(request, postId, UUID.fromString(userId))
             );
         } catch (RuntimeException ex) {
             return ResponseEntity
@@ -35,11 +36,11 @@ public class CommentController {
         }
     }
 
-    @GetMapping("/comments")
+    @GetMapping("/{postId}/comments")
     public ResponseEntity<?> getCommentByPostId(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam UUID postId
+            @PathVariable UUID postId
     ) {
         try {
             return ResponseEntity.ok(commentService.getCommentByPostId(postId, page, size));
@@ -50,14 +51,15 @@ public class CommentController {
         }
     }
 
-    @PutMapping("/comment")
+    @PutMapping("/comment/{commentId}")
     public ResponseEntity<?> updateComment (Authentication auth,
+                                            @PathVariable UUID commentId,
                                             @RequestBody UpdateCommentRequest request) {
 
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(
-                    commentService.updateComment(request, UUID.fromString(userId))
+                    commentService.updateComment(request, commentId, UUID.fromString(userId))
             );
         } catch (RuntimeException ex) {
             return ResponseEntity
@@ -66,13 +68,14 @@ public class CommentController {
         }
     }
 
-    @PostMapping("/comment/reply")
+    @PostMapping("/comment/{commentId}/reply")
     public ResponseEntity<?> replyComment (Authentication auth,
+                                           @PathVariable UUID commentId,
                                             @RequestBody ReplyCommentRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(
-                    commentService.replyComment(request, UUID.fromString(userId))
+                    commentService.replyComment(request, commentId, UUID.fromString(userId))
             );
         } catch (RuntimeException ex) {
             return ResponseEntity
@@ -81,8 +84,8 @@ public class CommentController {
         }
     }
 
-    @DeleteMapping("/comment")
-    public ResponseEntity<?> deleteComment(Authentication auth, @RequestParam UUID id) {
+    @DeleteMapping("/comment/{commentId}")
+    public ResponseEntity<?> deleteComment(Authentication auth, @PathVariable UUID id) {
         try {
             String userId = (String) auth.getPrincipal();
             commentService.deleteComment(id, UUID.fromString(userId));

@@ -86,8 +86,8 @@ public class UserController {
 
     }
 
-    @GetMapping()
-    public ResponseEntity<?> getUser(@RequestParam UUID id) {
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getUser(@PathVariable UUID id) {
         try {
             return ResponseEntity.ok(userService.findUserById(id));
         } catch (RuntimeException ex) {
@@ -98,8 +98,8 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/student")
-    public ResponseEntity<?> updateStudent(@RequestParam UUID studentId, @RequestBody UpdateUserRequest request) {
+    @PutMapping("/student/{studentId}")
+    public ResponseEntity<?> updateStudent(@PathVariable UUID studentId, @RequestBody UpdateUserRequest request) {
         try {
             UserResponse updated = userService.updateStudentUser(studentId, request);
             return ResponseEntity.ok(updated);
