@@ -77,11 +77,11 @@ AuthenticationServiceImplement -- IUserRepository
 
 AuthenticationServiceImplement -- IRefreshTokenRepository
 
-User --|> IUserRepository
+IUserRepository <|-- User
 
 User "*"--"1" Role
 
-RefreshToken --|> IRefreshTokenRepository 
+IRefreshTokenRepository <|-- RefreshToken 
 
 Role --|> BaseEntity
 
