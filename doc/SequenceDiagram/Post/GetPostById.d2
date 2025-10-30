@@ -1,0 +1,75 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+}
+
+application: "Web application"
+
+apiGateway: ApiGateway
+Controller: ":PostController"
+Service: :IPostService
+ServiceImplement: :PostServiceImplement
+Repository: :IPostRepository
+
+DB: "DB" {
+  shape: cylinder
+}
+
+User -> application.get: "1. Send Get Post by Id request"
+application.get -> apiGateway.get: "2. Forward request"
+apiGateway.get -> Controller.get: "3. Forward to controller"
+
+Controller.get -> Service.get: "4. Call service"
+Service.get -> ServiceImplement.get: "5. Call service implementation"
+ServiceImplement.get -> Repository.get: "6. Query post in repository"
+Repository.get -> DB.get: "7. Query post from database"
+DB.get -> Repository.get: "8. Return post data" {class: return arrow}
+Repository.get -> ServiceImplement.get: "9. Return post data" {class: return arrow}
+ServiceImplement.get -> Service.get: "10. Return post data" {class: return arrow}
+Service.get -> Controller.get: "11. Return post data" {class: return arrow}
+
+alt2: {
+  class: frame
+  User not found: "[Post not found]" {
+    Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
+  }
+  User found: "[Post found]" {
+    Controller.get -> apiGateway.get: "4.2.7.2. Return post info to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.7.2.1. Return post info" {class: return arrow}
+    application.get -> User: "4.2.7.2. Display post info" {class: return arrow}
+  }
+}

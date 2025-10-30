@@ -10,6 +10,5 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateCommentRequest {
-    private UUID postId;
     private String content;
 }

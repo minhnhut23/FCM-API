@@ -136,7 +136,7 @@ UserServiceImplement -- UserResponse
 
 UserServiceImplement -- IUserRepository
 
-User --|> IUserRepository
+IUserRepository <|-- User
 
 User "*"--"1" Role
 

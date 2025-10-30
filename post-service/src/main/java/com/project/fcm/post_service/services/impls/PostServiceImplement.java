@@ -192,9 +192,9 @@ public class PostServiceImplement implements PostService {
     }
 
     @Override
-    public PostResponse updatePost(UpdatePostRequest request, UUID userId) {
+    public PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId) {
 
-        Post post = postRepository.findById(request.getPostId())
+        Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
 
 

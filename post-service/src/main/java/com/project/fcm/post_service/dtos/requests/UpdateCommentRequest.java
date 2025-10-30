@@ -10,6 +10,5 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateCommentRequest {
-    private UUID commentId;
     private String content;
 }

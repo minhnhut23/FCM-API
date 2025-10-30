@@ -34,13 +34,13 @@ public class CommentServiceImplement implements CommentService {
 
 
     @Override
-    public CommentResponse createComment(CreateCommentRequest request, UUID userId) {
+    public CommentResponse createComment(CreateCommentRequest request, UUID postId, UUID userId) {
 
         if(request.getContent() == null) {
             throw new RuntimeException("Content can not be null!");
         }
 
-        Post post = postRepository.findById(request.getPostId())
+        Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
 
         Comment comment = new Comment();
@@ -93,9 +93,9 @@ public class CommentServiceImplement implements CommentService {
     }
 
     @Override
-    public CommentResponse updateComment(UpdateCommentRequest request, UUID userId) {
+    public CommentResponse updateComment(UpdateCommentRequest request, UUID commentId, UUID userId) {
 
-        Comment comment = commentRepository.findById(request.getCommentId())
+        Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new RuntimeException("Comment not found!"));
 
         if (!comment.getUserId().equals(userId)) throw new RuntimeException("You cannot edit this comment");
@@ -110,9 +110,9 @@ public class CommentServiceImplement implements CommentService {
     }
 
     @Override
-    public CommentResponse replyComment(ReplyCommentRequest request, UUID userId) {
+    public CommentResponse replyComment(ReplyCommentRequest request, UUID commentId, UUID userId) {
 
-        Comment parentComment = commentRepository.findById(request.getCommentId())
+        Comment parentComment = commentRepository.findById(commentId)
                 .orElseThrow(() -> new RuntimeException("Comment not found!"));
 
         if (request.getContent() == null) throw new RuntimeException("Content can not be null!");

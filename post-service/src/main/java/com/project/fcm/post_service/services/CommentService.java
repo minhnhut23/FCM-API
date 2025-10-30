@@ -9,9 +9,9 @@ import org.springframework.data.domain.Page;
 import java.util.UUID;
 
 public interface CommentService {
-    CommentResponse createComment(CreateCommentRequest request, UUID userId);
+    CommentResponse createComment(CreateCommentRequest request, UUID postId, UUID userId);
     Page<CommentResponse> getCommentByPostId(UUID postId, int page, int size);
-    CommentResponse updateComment(UpdateCommentRequest request, UUID userId);
-    CommentResponse replyComment(ReplyCommentRequest request, UUID userId);
+    CommentResponse updateComment(UpdateCommentRequest request, UUID commentId, UUID userId);
+    CommentResponse replyComment(ReplyCommentRequest request, UUID commentId, UUID userId);
     void deleteComment(UUID id, UUID userId);
 }

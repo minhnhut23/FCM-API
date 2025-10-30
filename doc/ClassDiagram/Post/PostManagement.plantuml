@@ -1,0 +1,132 @@
+@startuml postManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class PostController {
+    - postService: IPostService
+    + createPost(Authentication auth, @RequestBody CreatePostRequest request): ResponseEntity<?>
+    + getPostById(@RequestParam UUID id): ResponseEntity<?>
+    + getAllPost(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+    + updatePost (Authentication auth, @RequestBody UpdatePostRequest request): ResponseEntity<?>
+    + deletePostById(Authentication auth, @RequestParam UUID id): ResponseEntity<?>
+}
+
+interface IPostService<<interface>> {
+    + createPost(CreatePostRequest request, UUID userId, String role): PostResponse
+    + getPostById(UUID postId): PostResponse
+    + getAllPost(int page, int size): Page<PostResponse>
+    + updatePost(UpdatePostRequest request, UUID userId): PostResponse
+    + deletePost(UUID id, UUID userId): void
+}
+
+class PostServiceImplement {
+    - iPostRepository: IPostRepository
+    - iPostAdminRepository: IPostAdminRepository
+    - iPostClubRepository: IPostClubRepository
+    + createPost(CreatePostRequest request, UUID userId, String role): PostResponse
+    + getPostById(UUID postId): PostResponse
+    + getAllPost(int page, int size): Page<PostResponse>
+    + updatePost(UpdatePostRequest request, UUID userId): PostResponse
+    + deletePost(UUID id, UUID userId): void
+}
+
+interface IPostRepository <<interface>> {
+}
+
+interface IPostAdminRepository <<interface>> {
+}
+
+interface IPostClubRepository <<interface>> {
+}
+
+class CreatePostRequest {
+    - content: String
+    - clubId: String
+}
+
+class UpdatePostRequest {
+    - postId: String
+    - content: String
+}
+
+class PostResponse {
+    - postId: UUID
+    - userId: UUID
+    - clubId: UUID
+    - content: String
+    - hashtag: List<String>
+    - createdAt: LocalDateTime
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Post {
+    - content: String
+    - isDeleted: Boolean
+    - admin: PostAdmin
+    - club: PostClub
+}
+
+class PostAdmin {
+    - userId: UUID
+    - post: Post
+}
+
+class PostClub {
+    - userId: UUID
+    - clubId: UUID
+    - post: Post
+}
+
+PostController -- IPostService
+
+PostController -- UpdatePostRequest
+
+PostController -- CreatePostRequest
+
+IPostService -- UpdatePostRequest
+
+IPostService -- CreatePostRequest
+
+IPostService <|-- PostServiceImplement
+
+IPostService -- PostResponse
+
+PostServiceImplement -- PostResponse
+
+PostServiceImplement -- UpdatePostRequest
+
+PostServiceImplement -- CreatePostRequest
+
+PostServiceImplement -- IPostRepository
+
+PostServiceImplement -- IPostAdminRepository
+
+PostServiceImplement -- IPostClubRepository
+
+IPostRepository <|-- Post
+
+IPostAdminRepository <|-- PostAdmin
+
+IPostClubRepository <|-- PostClub
+
+Post -- PostAdmin
+
+Post -- PostClub
+
+Post --|> BaseAuditableEntity
+
+PostClub --|> BaseEntity
+
+PostAdmin --|> BaseEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml
