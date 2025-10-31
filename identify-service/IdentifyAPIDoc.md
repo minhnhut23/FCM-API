@@ -312,13 +312,15 @@ Cookie refreshToken=af1eea95-62c1-42fa-bea2-6cd5d062a98e
 
 #### **2.5 Get user by Id**
 
-**GET** `/users`
+**GET** `/users/{id}`
 
 **Description:** Get user by Id
 
-**Request Param:**
+**Path Variable:**
 
 - id=7977b088-9c20-4d66-8a0b-b570f66de834
+
+- Ex: /users/7977b088-9c20-4d66-8a0b-b570f66de834
 
 **Response Body:**
 
@@ -408,6 +410,12 @@ Cookie refreshToken=af1eea95-62c1-42fa-bea2-6cd5d062a98e
 **PUT** `/users/student/`
 
 **Description:** Update student
+
+**Path Variable:**
+
+- id=7977b088-9c20-4d66-8a0b-b570f66de834
+
+- Ex: /users/student/7977b088-9c20-4d66-8a0b-b570f66de834
 
 **Request Body:**
 

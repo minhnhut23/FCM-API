@@ -70,13 +70,15 @@
 
 #### **1.2 Get post by Id**
 
-**GET** `/posts`
+**GET** `/posts/{postId}`
 
 **Description:** Get post by Id
 
-**Request Param:**
+**Path Variable:**
 
-- id=0d59a1b2-6440-4902-a415-df252c8aa089
+- postId=0d59a1b2-6440-4902-a415-df252c8aa089
+
+- Ex: /posts/0d59a1b2-6440-4902-a415-df252c8aa089
 
 **Response Body:**
 
@@ -104,13 +106,18 @@
 
 #### **1.3 Get post by Club Id**
 
-**GET** `/posts/create`
+**GET** `/posts/club/{clubId}`
 
 **Description:** Get post by Club Id
 
+**Path Variable:**
+
+- clubId=7977b088-9c20-4d66-8a0b-b570f66de834
+
+- Ex: /posts/club/7977b088-9c20-4d66-8a0b-b570f66de834
+
 **Request Param:**
 
-- clubId=
 - page=0
 - size=10
 
@@ -217,7 +224,7 @@
 
 #### **1.5 Create post**
 
-**Postt** `/posts/club`
+**Postt** `/posts/create`
 
 **Description:** Create post
 
@@ -256,15 +263,20 @@
 
 #### **1.6 Update post**
 
-**Put** `/posts`
+**Put** `/posts/{postId}`
 
 **Description:** Update post
+
+**Path Variable:**
+
+- postId=0d59a1b2-6440-4902-a415-df252c8aa089
+
+- Ex: /posts/0d59a1b2-6440-4902-a415-df252c8aa089
 
 **Request Body:**
 
 ```json
 {
-  "postId": "0d59a1b2-6440-4902-a415-df252c8aa089",
   "content": "b"
 }
 ```
@@ -297,15 +309,20 @@
 
 #### **2.1 Create Comment**
 
-**POST** `/posts/comment`
+**POST** `/posts/{postId}/comment`
 
 **Description:** Create comment
+
+**Path Variable:**
+
+- id=0d59a1b2-6440-4902-a415-df252c8aa089
+
+- Ex: /posts/0d59a1b2-6440-4902-a415-df252c8aa089/comment
 
 **Request Body:**
 
 ```json
 {
-  "postId": "0d59a1b2-6440-4902-a415-df252c8aa089",
   "content": "a"
 }
 ```
@@ -337,13 +354,15 @@
 
 #### **2.2 Get Comment By Post Id**
 
-**GET** `/posts/comments`
+**GET** `/posts/{postId}/comments`
 
 **Description:** Get comment by post id
 
-**Request Param:**
+**Path Variable:**
 
 - postId=0d59a1b2-6440-4902-a415-df252c8aa089
+
+- Ex: /posts/0d59a1b2-6440-4902-a415-df252c8aa089/comments
 
 **Response Body:**
 
@@ -402,15 +421,20 @@
 
 #### **2.3 Update Comment**
 
-**Pút** `/posts/comment`
+**Put** `/posts/comment/{commentId}`
 
 **Description:** Update comment
+
+**Path Variable:**
+
+- commentId=3f4c6874-dc2a-4843-9dd0-49e6e13c6656
+
+- Ex: /posts/3f4c6874-dc2a-4843-9dd0-49e6e13c6656/comments
 
 **Request Body:**
 
 ```json
 {
-  "commentId": "3f4c6874-dc2a-4843-9dd0-49e6e13c6656",
   "content": "b"
 }
 ```
@@ -442,15 +466,20 @@
 
 #### **2.4 Reply Comment**
 
-**POST** `/posts/comment/reply`
+**POST** `/posts/comment/{commentId}/reply`
 
 **Description:** Reply comment
+
+**Path Variable:**
+
+- commentId=15e80b44-3eac-4488-a555-79a0c6305fd1
+
+- Ex: /posts/comment/15e80b44-3eac-4488-a555-79a0c6305fd1/reply
 
 **Request Body:**
 
 ```json
 {
-  "commentId": "15e80b44-3eac-4488-a555-79a0c6305fd1",
   "content": "a"
 }
 ```
@@ -565,15 +594,20 @@
 
 #### **3.2 React post**
 
-**POST** `/posts/react`
+**POST** `/posts/{postId}/react`
 
 **Description:** React post
+
+**Path Variable:**
+
+- postId=0d59a1b2-6440-4902-a415-df252c8aa089
+
+- Ex: /posts/0d59a1b2-6440-4902-a415-df252c8aa089/react
 
 **Request Body:**
 
 ```json
 {
-  "postId": "0d59a1b2-6440-4902-a415-df252c8aa089",
   "emojiId": "36b13433-fcc3-4ca2-b480-7bdd18860554"
 }
 ```
@@ -598,40 +632,16 @@
 
 **Description:** update React post
 
-**Request Body:**
+**Path Variable:**
 
-```json
-{
-  "postId": "0d59a1b2-6440-4902-a415-df252c8aa089",
-  "emojiId": "36b13433-fcc3-4ca2-b480-7bdd18860554"
-}
-```
+- postId=0d59a1b2-6440-4902-a415-df252c8aa089
 
-**Response Body:**
-
-**200 SUCCESS**
-
-**400 BAD_REQUEST / 401 UNAUTHORIZED**:
-
-```json
-{
-  "msg": "Missing or invalid Authorization header"
-}
-```
-
----
-
-#### **3.4 Un-React post**
-
-**DELETE** `/posts/un-react`
-
-**Description:** Un-react post
+- Ex: /posts/0d59a1b2-6440-4902-a415-df252c8aa089/react
 
 **Request Body:**
 
 ```json
 {
-  "postId": "0d59a1b2-6440-4902-a415-df252c8aa089",
   "emojiId": "36b13433-fcc3-4ca2-b480-7bdd18860554"
 }
 ```
@@ -652,22 +662,15 @@
 
 #### **3.5 Get Interaction by post**
 
-**GET** `/posts/interaction`
+**GET** `/posts/{postId}/interaction`
 
 **Description:** Get Interaction by post
 
-**Request Param:**
+**Path Variable:**
 
 - postId=0d59a1b2-6440-4902-a415-df252c8aa089
 
-**Request Body:**
-
-```json
-{
-  "postId": "0d59a1b2-6440-4902-a415-df252c8aa089",
-  "emojiId": "36b13433-fcc3-4ca2-b480-7bdd18860554"
-}
-```
+- Ex: /posts/0d59a1b2-6440-4902-a415-df252c8aa089/interaction
 
 **Response Body:**
 
