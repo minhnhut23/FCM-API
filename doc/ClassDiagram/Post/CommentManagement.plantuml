@@ -1,4 +1,4 @@
-@startuml postManagement
+@startuml commentManagement
 hide circle
 skinparam classAttributeIconSize 0
 ' skinparam linetype ortho
@@ -41,17 +41,14 @@ interface IPostCommentRepository <<interface>> {
 }
 
 class CreateCommentRequest {
-    - postId: UUID
     - content: String
 }
 
-class UpdatePostRequest {
-    - commentId: UUID
+class UpdateCommentRequest {
     - content: String
 }
 
 class ReplyCommentRequest {
-    - commentId: UUID
     - content: String
 }
 
@@ -92,47 +89,53 @@ class PostComment {
     - post: Post
 }
 
-PostController -- IPostService
+CommentController -- ICommentService
 
-PostController -- UpdatePostRequest
+CommentController -- UpdateCommentRequest
 
-PostController -- CreatePostRequest
+CommentController -- CreateCommentRequest
 
-IPostService -- UpdatePostRequest
+CommentController -- ReplyCommentRequest
 
-IPostService -- CreatePostRequest
+ICommentService -- ReplyCommentRequest
 
-IPostService <|-- PostServiceImplement
+ICommentService -- UpdateCommentRequest
 
-IPostService -- PostResponse
+ICommentService -- CreateCommentRequest
 
-PostServiceImplement -- PostResponse
+ICommentService <|-- CommentServiceImplement
 
-PostServiceImplement -- UpdatePostRequest
+ICommentService -- CommentResponse
 
-PostServiceImplement -- CreatePostRequest
+CommentServiceImplement -- CommentResponse
 
-PostServiceImplement -- IPostRepository
+CommentServiceImplement -- UpdateCommentRequest
 
-PostServiceImplement -- IPostAdminRepository
+CommentServiceImplement -- CreateCommentRequest
 
-PostServiceImplement -- IPostClubRepository
+CommentServiceImplement -- ReplyCommentRequest
+
+CommentServiceImplement -- IPostRepository
+
+CommentServiceImplement -- ICommentRepository
+
+CommentServiceImplement -- IPostCommentRepository
 
 IPostRepository <|-- Post
 
-IPostAdminRepository <|-- PostAdmin
+ICommentRepository <|-- Comment
 
-IPostClubRepository <|-- PostClub
+IPostCommentRepository <|-- PostComment
 
-Post -- PostAdmin
+Post -- PostComment
 
-Post -- PostClub
+Comment -- PostComment
 
 Post --|> BaseAuditableEntity
 
-PostClub --|> BaseEntity
+Comment --|> BaseAuditableEntity
 
-PostAdmin --|> BaseEntity
+PostComment--|> BaseEntity
 
 BaseAuditableEntity --|> BaseEntity
 @enduml

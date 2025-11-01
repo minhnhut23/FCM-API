@@ -5,18 +5,18 @@
         <title>Thông báo thành lập CLB mới</title>
     </head>
     <body>
-        <h2>Thông báo thành lập CLB mới</h2>
+    <h2>Thông báo thành lập CLB mới</h2>
 
-        <p>Sinh viên: <span th:text="${creatorName}">Sender</span></p>
-        <p>Tên CLB: <span th:text="${clubName}">Club Name</span></p>
-        <p>Mô tả: <span th:text="${clubDescription}">Description</span></p>
+    <p><strong>Sinh viên:</strong> <span th:text="${creatorName}">Sender</span></p>
+    <p><strong>Tên CLB:</strong> <span th:text="${clubName}">Club Name</span></p>
+    <p><strong>Mô tả:</strong> <span th:text="${clubDescription}">Description</span></p>
 
-        <p><strong>Danh sách thành viên đăng ký ban đầu:</strong></p>
-        <p th:each="member : ${members}">
-            <span th:text="${member.code}">Code</span> - <span th:text="${member.name}">Name</span><br/>
-        </p>
+    <p>Vui lòng xem xét và duyệt đơn thành lập CLB này.</p>
+    <p><a href="http://localhost:666/" target="_blank">Xem chi tiết hơn tại trang web quản lý CLB</a></p>
 
-        <p>Vui lòng xem xét và duyệt đơn thành lập CLB này.</p>
-        <p>--<br>FPT University – Club Management System</p>
+    <br>
+    <p><i>Vui lòng không phản hồi email này.</i></p>
+
+    <p>--<br>University – Club Management System</p>
     </body>
 </html>

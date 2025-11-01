@@ -2,6 +2,7 @@ package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
+import com.project.fcm.club_service.messaging.EmailSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.CreateClubForm;
 import com.project.fcm.club_service.models.enums.ClubStatus;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 public class CreateClubServiceImplement implements CreateClubService {
 
     private final CreateClubRepository createClubFormRepository;
+    private final EmailSender emailSender;
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
@@ -56,6 +59,16 @@ public class CreateClubServiceImplement implements CreateClubService {
                 .build();
 
         createClubFormRepository.save(clubForm);
+
+        emailSender.sendEmail(
+                founderId,
+                "Đơn thành lập CLB mới",
+                "create-club-request",
+                Map.of(
+                        "clubName", clubForm.getName(),
+                        "clubDescription", clubForm.getIntroduction()
+                )
+        );
 
         return CreateClubMapper.toResponse(clubForm);
     }

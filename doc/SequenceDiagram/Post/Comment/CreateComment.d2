@@ -1,0 +1,91 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../../image/actor.svg
+}
+
+application: "Web application"
+
+apiGateway: ApiGateway
+Controller: ":CommentController"
+Service: :ICommentService
+ServiceImplement: :CommentServiceImplement
+Repository: :ICommentRepository
+
+DB: "DB" {
+  shape: cylinder
+}
+
+loop: {
+  class: frame
+  User -> application.get: "1. Enter comment create form with token"
+  application.post -> application.post.get: "2. Check empty or \n invalid input"
+  application.get -> User: "3. Show validation message" {class: return arrow}
+}
+application.get -> apiGateway.get: "4. Forward request"
+apiGateway.get -> Controller.get: "5. Forward to controller"
+
+Controller.get."6. Verify token"
+alt1: {
+  class: frame
+  if token is invalid: "[if token is invalid]" {
+    Controller.get -> apiGateway.get: "6.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "6.1.1. Return error" {class: return arrow}
+    application.get -> User: "6.1.2. Display error message" {class: return arrow}
+  }
+  if token is valid: "[if token is valid]" {
+    Controller.get -> Service.get: "6.2. Call service"
+    Service.get -> ServiceImplement.get: "6.2.1. Call service implementation"
+
+    ServiceImplement.get -> Repository.update: "6.2.2. Create new comment in repository"
+    Repository.update -> DB.update: "6.2.3. Create new comment in database"
+    DB.update -> Repository.update: "6.2.4. Return result" {class: return arrow}
+    Repository.update -> ServiceImplement.get: "6.2.5. Return result" {class: return arrow}
+    ServiceImplement.get -> Service.get: "6.2.6. Return result" {class: return arrow}
+    Service.get -> Controller.get: "6.2.7. Return result" {class: return arrow}
+    alt2: {
+      class: frame
+      Update Profile success: "[Create Comment fail]" {
+        Controller.get -> apiGateway.get: "6.2.7.1. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "6.2.7.1.1. Return error" {class: return arrow}
+        application.get -> User: "6.2.7.1.2. Display error message" {class: return arrow}
+      }
+      Update Profile success: "[Create Comment success]" {
+        Controller.get -> apiGateway.get: "6.2.7.2. Return new comment to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "6.2.7.2.1. Return comment" {class: return arrow}
+        application.get -> User: "6.2.7.2.2. Display comment" {class: return arrow}
+      }
+    }
+  }
+}
