@@ -12,12 +12,17 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
     public static final String QUEUE_NOTIFICATIONS = "notifications";
+    public static final String QUEUE_EMAILS = "emails";
 
     @Bean
     public Queue notificationQueue() {
         return new Queue(QUEUE_NOTIFICATIONS, false);
     }
 
+    @Bean
+    public Queue emailQueue() {
+        return new Queue(QUEUE_EMAILS, false);
+    }
 
     @Bean
     public MessageConverter jsonMessageConverter() {

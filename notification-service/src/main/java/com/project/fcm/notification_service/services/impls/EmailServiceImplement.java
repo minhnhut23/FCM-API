@@ -1,5 +1,8 @@
 package com.project.fcm.notification_service.services.impls;
 
+import com.project.fcm.notification_service.clients.UserClient;
+import com.project.fcm.notification_service.dtos.response.UserResponse;
+import com.project.fcm.notification_service.messaging.EmailMessage;
 import com.project.fcm.notification_service.services.EmailService;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Service
@@ -22,25 +26,31 @@ public class EmailServiceImplement implements EmailService {
     @Autowired
     private TemplateEngine templateEngine;
 
-    public void sendEmailFromTemplate(String toEmail, String subject, String templateName, Map<String, Object> variables) {
-        try {
-            Context context = new Context();
-            context.setVariables(variables);
+    private static final String DEFAULT_RECEIVER = "minhnhut23.work@gmail.com";
+    private final UserClient userClient;
 
-            String htmlContent = templateEngine.process("email/" + templateName, context);
+    public void sendEmailFromTemplate(EmailMessage message) {
+        try {
+            UserResponse user = userClient.getUserById(message.getUserId());
+
+            Map<String, Object> vars = new HashMap<>(message.getVariables());
+            vars.put("creatorName", user.getName());
+
+            Context context = new Context();
+            context.setVariables(vars);
+            String htmlContent = templateEngine.process("email/" + message.getTemplateName(), context);
 
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
 
-            helper.setTo(toEmail);
-            helper.setSubject(subject);
+            helper.setTo(DEFAULT_RECEIVER);
+            helper.setCc(user.getEmail());
+            helper.setSubject(message.getSubject());
             helper.setText(htmlContent, true);
-            helper.setFrom("nhuttmce171607@fpt.edu.vn");
+            helper.setFrom("noreply@fcm.edu.vn");
 
             mailSender.send(mimeMessage);
-            System.out.println("✅ Sent email to " + toEmail + " using template: " + templateName);
         } catch (Exception e) {
-            System.err.println("❌ Failed to send email: " + e.getMessage());
             e.printStackTrace();
         }
     }
