@@ -46,4 +46,7 @@ public class Club extends BaseAuditableEntity {
     @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ClubFollow> followers = new ArrayList<>();
 
+    @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<VoteQuestion> votes = new ArrayList<>();
+
 }
