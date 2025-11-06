@@ -12,7 +12,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.data.domain.*;
@@ -109,18 +108,6 @@ public class MemberController {
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ErrorResponse("Update role failed: " + ex.getMessage()));
-        }
-    }
-
-    @GetMapping("/{memberId}")
-    public ResponseEntity<?> getMemberByUserAndClub(
-            @PathVariable UUID clubId,
-            @PathVariable UUID memberId) {
-        try {
-            return ResponseEntity.ok(memberService.getMemberByUserIdAndClubId(memberId, clubId));
-        } catch (NoSuchElementException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("Get member failed: " + ex.getMessage()));
         }
     }
 

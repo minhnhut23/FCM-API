@@ -1,6 +1,5 @@
 package com.project.fcm.club_service.utils.mappers;
 
-import com.project.fcm.club_service.dtos.responses.MemberClubResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.Member;
 
