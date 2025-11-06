@@ -17,6 +17,7 @@ public class ClubSearchResponse {
     private String introduction;
     private ClubStatus status;
     private int numberOfMember;
+    private int numberOfFollower;
     private String avatarURL;
     private String backgroundURL;
     private LocalDateTime createdAt;
