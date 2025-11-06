@@ -4,7 +4,7 @@
 
 ## Base URL
 
-`http://localhost:8080/clubs`
+`http://localhost:8080`
 
 ---
 
@@ -12,18 +12,18 @@
 
 ### 1. Get all clubs
 
-**GET** `/`
+**GET** `/clubs`
 
 **Description:** Get all clubs with pagination
 
 **Request Params:**
 
-- `page?` (integer, default=1) — Page number
-- `size?` (integer, default=10) — Number of clubs per page
+- `page?` — Page number (default 1)
+- `size?` — Number of clubs per page (default 10)
 
 **Response Body:**
 
-**200 SUCCESS:**
+- **200 SUCCESS:**
 
 ```json
 {
@@ -68,7 +68,7 @@
 }
 ```
 
-**500 INTERNAL_SERVER_ERROR:**
+- **500 INTERNAL_SERVER_ERROR:**
 
 ```json
 {

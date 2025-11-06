@@ -22,6 +22,8 @@ public class ClubMapper {
         res.setNumberOfMember(club.getNumberOfMember());
         res.setAvatarUrl(club.getAvatarURL());
         res.setBackgroundUrl(club.getBackgroundURL());
+        res.setCreatedAt(club.getCreatedAt());
+
         return res;
     }
 
@@ -36,12 +38,25 @@ public class ClubMapper {
             club.setIntroduction(req.getIntroduction());
         if (req.getRule() != null)
             club.setRule(req.getRule());
-        if (req.getAvatarURL() != null)
-            club.setAvatarURL(req.getAvatarURL());
-        if (req.getBackgroundURL() != null)
-            club.setBackgroundURL(req.getBackgroundURL());
 
         return club;
+    }
+
+    // Dành riêng cho dữ liệu lấy từ Elasticsearch
+    public static ClubResponse toResponseFromSearch(ClubSearchResponse searchRes) {
+        if (searchRes == null)
+            return null;
+
+        ClubResponse res = new ClubResponse();
+        res.setId(searchRes.getId());
+        res.setName(searchRes.getName());
+        res.setIntroduction(searchRes.getIntroduction());
+        res.setNumberOfMember(searchRes.getNumberOfMember());
+        res.setAvatarUrl(searchRes.getAvatarURL());
+        res.setBackgroundUrl(searchRes.getBackgroundURL());
+        res.setCreatedAt(searchRes.getCreatedAt());
+        res.setNumberOfFollowers(searchRes.getNumberOfFollower());
+        return res;
     }
 
     public static ClubResponse fromSearchResponse(ClubSearchResponse searchRes) {
