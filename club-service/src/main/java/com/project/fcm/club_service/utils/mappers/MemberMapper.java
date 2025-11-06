@@ -6,14 +6,15 @@ import com.project.fcm.club_service.models.Member;
 public class MemberMapper {
 
     public static MemberResponse toResponse(Member member) {
-        if (member == null) {
-            return null;
-        }
         return MemberResponse.builder()
                 .id(member.getId())
-                .userId(member.getUserId()) // chỉ giữ userId
-                .status(member.getStatus().name())
-                .roleName(member.getClubRole().getName())
+                .userId(member.getUserId())
+                .name(member.getName())
+                .code(member.getCode())
+                .clubRole(member.getClubRole() != null ? member.getClubRole().getName() : null)
+                .status(member.getStatus() != null ? member.getStatus().name() : null)
+                .createdAt(member.getCreatedAt())
                 .build();
     }
+
 }

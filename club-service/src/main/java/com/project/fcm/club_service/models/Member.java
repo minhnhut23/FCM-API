@@ -17,16 +17,22 @@ import lombok.*;
 public class Member extends BaseAuditableEntity {
 
     @Column(name = "user_id", nullable = false)
-    private UUID userId; 
+    private UUID userId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "club_id", nullable = false)
-    private Club club; 
+    private Club club;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "club_role_id", nullable = false)
-    private ClubRole clubRole; 
+    private ClubRole clubRole;
 
     @Enumerated(EnumType.STRING)
     private MemberStatus status;
+
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "code")
+    private String code;
 }
