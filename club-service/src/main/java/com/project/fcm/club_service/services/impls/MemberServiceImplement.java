@@ -12,13 +12,14 @@ import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.MemberService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,10 +30,9 @@ public class MemberServiceImplement implements MemberService {
     private final ClubRoleRepository clubRoleRepository;
 
     @Override
-    public List<MemberResponse> getMembersByClubId(UUID clubId) {
-        return memberRepository.findAllByClubId(clubId).stream()
-                .map(MemberMapper::toResponse)
-                .collect(Collectors.toList());
+    public Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable) {
+        Page<Member> members = memberRepository.findByClubWithFilter(clubId, status, search, pageable);
+        return members.map(MemberMapper::toResponse);
     }
 
     @Override

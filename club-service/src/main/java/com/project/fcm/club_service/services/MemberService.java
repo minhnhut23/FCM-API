@@ -4,13 +4,13 @@ import com.project.fcm.club_service.dtos.responses.MemberClubResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.MemberStatus;
-
-import java.util.List;
-import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 
 public interface MemberService {
-    List<MemberResponse> getMembersByClubId(UUID clubId);
+
+    Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable);
 
     void joinClub(UUID userId, UUID clubId);
 
