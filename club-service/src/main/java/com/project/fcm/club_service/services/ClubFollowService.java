@@ -15,5 +15,5 @@ public interface ClubFollowService {
 
     List<ClubFollowResponse> getFollowersByClub(UUID clubId);
 
-    // boolean isFollowed(UUID clubId);
+   
 }
