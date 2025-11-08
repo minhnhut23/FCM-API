@@ -10,6 +10,7 @@ import com.project.fcm.identify_service.models.User;
 import com.project.fcm.identify_service.models.enums.Gender;
 import com.project.fcm.identify_service.repositories.RoleRepository;
 import com.project.fcm.identify_service.repositories.UserRepository;
+import com.project.fcm.identify_service.services.CloudinaryService;
 import com.project.fcm.identify_service.services.UserService;
 import com.project.fcm.identify_service.utils.EmailValidator;
 import com.project.fcm.identify_service.utils.ImportExcel;
@@ -41,7 +42,7 @@ public class UserServiceImplement implements UserService {
     private final UserRepository userRepository;
     private final NotificationSender notificationSender;
     private final RoleRepository roleRepository;
-
+    private final CloudinaryService cloudinaryService;
 
     @Override
     public User findUserByEmail(String email) {
@@ -62,6 +63,17 @@ public class UserServiceImplement implements UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         UserMapper.updateFromRequest(user, request);
+
+        if (user.getAvatarURL() != null) {
+            String oldPublicId = cloudinaryService.extractPublicIdFromUrl(user.getAvatarURL());
+            if (oldPublicId != null)
+                cloudinaryService.deleteImage(oldPublicId);
+        }
+
+        if (request.getAvatar() != null && !request.getAvatar().isEmpty()) {
+            String newAvatarUrl = cloudinaryService.uploadImage(request.getAvatar());
+            user.setAvatarURL(newAvatarUrl);
+        }
 
         userRepository.save(user);
 

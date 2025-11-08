@@ -44,8 +44,8 @@ public class UserController {
         }
     }
 
-    @PutMapping("/me")
-    public ResponseEntity<?> updateMe(Authentication auth, @RequestBody UpdateUserRequest request) {
+    @PutMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> updateMe(Authentication auth, @ModelAttribute UpdateUserRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             UserResponse updated = userService.updateCurrentUser(UUID.fromString(userId), request);

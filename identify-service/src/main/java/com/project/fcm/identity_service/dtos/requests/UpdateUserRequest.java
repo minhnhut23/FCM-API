@@ -2,6 +2,7 @@ package com.project.fcm.identify_service.dtos.requests;
 
 import com.project.fcm.identify_service.models.enums.Gender;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 
@@ -17,5 +18,5 @@ public class UpdateUserRequest {
 //    private String nationality;
 //    private String ethnicity;
 //    private String religion;
-    private String avatarURL;
+    private MultipartFile avatar;
 }

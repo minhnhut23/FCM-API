@@ -44,7 +44,5 @@ public class UserMapper {
                 // if (request.getEthnicity() != null)
                 // user.setEthnicity(request.getEthnicity());
                 // if (request.getReligion() != null) user.setReligion(request.getReligion());
-                if (request.getAvatarURL() != null)
-                        user.setAvatarURL(request.getAvatarURL());
         }
 }
