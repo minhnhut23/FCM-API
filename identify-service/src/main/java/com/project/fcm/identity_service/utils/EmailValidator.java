@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.utils;
+package com.project.fcm.identity_service.utils;
 
 import java.util.regex.Pattern;
 

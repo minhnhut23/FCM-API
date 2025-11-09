@@ -1,10 +1,10 @@
-package com.project.fcm.identify_service.configs;
+package com.project.fcm.identity_service.configs;
 
-import com.project.fcm.identify_service.models.Role;
-import com.project.fcm.identify_service.models.User;
-import com.project.fcm.identify_service.repositories.RoleRepository;
-import com.project.fcm.identify_service.repositories.UserRepository;
-import com.project.fcm.identify_service.seed.UserData;
+import com.project.fcm.identity_service.models.Role;
+import com.project.fcm.identity_service.models.User;
+import com.project.fcm.identity_service.repositories.RoleRepository;
+import com.project.fcm.identity_service.repositories.UserRepository;
+import com.project.fcm.identity_service.seed.UserData;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;

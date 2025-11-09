@@ -1,14 +1,13 @@
-package com.project.fcm.identify_service.controllers;
+package com.project.fcm.identity_service.controllers;
 
-import com.project.fcm.identify_service.dtos.requests.CreateListUserRequest;
-import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
-import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
-import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
-import com.project.fcm.identify_service.dtos.responses.ImportResponse;
-import com.project.fcm.identify_service.dtos.responses.UserResponse;
-import com.project.fcm.identify_service.services.UserService;
-import com.project.fcm.identify_service.utils.mappers.UserMapper;
-import jakarta.servlet.http.HttpServletResponse;
+import com.project.fcm.identity_service.dtos.requests.CreateListUserRequest;
+import com.project.fcm.identity_service.dtos.requests.CreateUserRequest;
+import com.project.fcm.identity_service.dtos.requests.UpdateUserRequest;
+import com.project.fcm.identity_service.dtos.responses.ErrorResponse;
+import com.project.fcm.identity_service.dtos.responses.ImportResponse;
+import com.project.fcm.identity_service.dtos.responses.UserResponse;
+import com.project.fcm.identity_service.services.UserService;
+import com.project.fcm.identity_service.utils.mappers.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.http.HttpHeaders;
@@ -20,7 +19,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.UUID;
@@ -44,7 +42,7 @@ public class UserController {
         }
     }
 
-    @PutMapping(value = "/me", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/me", consumes = { "multipart/form-data" })
     public ResponseEntity<?> updateMe(Authentication auth, @ModelAttribute UpdateUserRequest request) {
         try {
             String userId = (String) auth.getPrincipal();

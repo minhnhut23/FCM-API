@@ -22,8 +22,6 @@ public class VoteQuestion extends BaseAuditableEntity {
     @Column(nullable = false, columnDefinition = "boolean default true")
     private Boolean isActive;
 
-    private Boolean isElection;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "club_id")
     private Club club;

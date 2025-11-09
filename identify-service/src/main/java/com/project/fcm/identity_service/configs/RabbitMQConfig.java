@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.configs;
+package com.project.fcm.identity_service.configs;
 
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.amqp.core.Queue;

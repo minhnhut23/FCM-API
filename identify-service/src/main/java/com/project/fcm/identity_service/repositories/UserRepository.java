@@ -1,7 +1,7 @@
-package com.project.fcm.identify_service.repositories;
+package com.project.fcm.identity_service.repositories;
 
-import com.project.fcm.identify_service.models.Role;
-import com.project.fcm.identify_service.models.User;
+import com.project.fcm.identity_service.models.Role;
+import com.project.fcm.identity_service.models.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

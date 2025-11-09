@@ -16,4 +16,11 @@ public class CreatePostDataRequest {
     private String email;
     private List<CreateCommentDataRequest> comments;
     private List<CreatePostInteractionDataRequest> interactions;
+
+    public CreatePostDataRequest(String content, String clubName, String email, List<CreatePostInteractionDataRequest> interactions) {
+        this.content = content;
+        this.clubName = clubName;
+        this.email = email;
+        this.interactions = interactions;
+    }
 }

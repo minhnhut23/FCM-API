@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.dtos.requests;
+package com.project.fcm.identity_service.dtos.requests;
 
 import lombok.Data;
 

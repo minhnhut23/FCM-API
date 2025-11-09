@@ -1,10 +1,8 @@
-package com.project.fcm.identify_service.configs;
+package com.project.fcm.identity_service.configs;
 
-import com.project.fcm.identify_service.services.AuthenticationService;
-import com.project.fcm.identify_service.services.UserService;
-import com.project.fcm.identify_service.utils.BlacklistService;
+import com.project.fcm.identity_service.utils.BlacklistService;
 
-import com.project.fcm.identify_service.utils.JwtService;
+import com.project.fcm.identity_service.utils.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

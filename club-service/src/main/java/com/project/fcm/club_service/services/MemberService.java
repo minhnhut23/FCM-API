@@ -20,4 +20,5 @@ public interface MemberService {
 
     boolean hasRole(UUID userId, UUID clubId, String roleName);
 
+    MemberResponse getMemberById(UUID clubId, UUID memberId);
 }

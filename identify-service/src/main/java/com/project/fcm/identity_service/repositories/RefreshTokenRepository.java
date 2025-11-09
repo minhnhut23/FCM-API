@@ -1,6 +1,6 @@
-package com.project.fcm.identify_service.repositories;
+package com.project.fcm.identity_service.repositories;
 
-import com.project.fcm.identify_service.models.RefreshToken;
+import com.project.fcm.identity_service.models.RefreshToken;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

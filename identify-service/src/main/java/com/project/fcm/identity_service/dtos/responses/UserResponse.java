@@ -1,6 +1,6 @@
-package com.project.fcm.identify_service.dtos.responses;
+package com.project.fcm.identity_service.dtos.responses;
 
-import com.project.fcm.identify_service.models.enums.Gender;
+import com.project.fcm.identity_service.models.enums.Gender;
 import lombok.Data;
 
 import java.time.LocalDate;

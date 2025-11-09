@@ -1,6 +1,6 @@
-package com.project.fcm.identify_service.models;
+package com.project.fcm.identity_service.models;
 
-import com.project.fcm.identify_service.models.bases.BaseEntity;
+import com.project.fcm.identity_service.models.bases.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 

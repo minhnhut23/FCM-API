@@ -1,7 +1,7 @@
-package com.project.fcm.identify_service.seed;
+package com.project.fcm.identity_service.seed;
 
-import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
-import com.project.fcm.identify_service.models.enums.Gender;
+import com.project.fcm.identity_service.dtos.requests.CreateUserRequest;
+import com.project.fcm.identity_service.models.enums.Gender;
 
 import java.time.LocalDate;
 import java.util.List;

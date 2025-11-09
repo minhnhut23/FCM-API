@@ -1,17 +1,17 @@
-package com.project.fcm.identify_service.services.impls;
+package com.project.fcm.identity_service.services.impls;
 
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
-import com.project.fcm.identify_service.dtos.GoogleUser;
-import com.project.fcm.identify_service.models.RefreshToken;
-import com.project.fcm.identify_service.models.User;
-import com.project.fcm.identify_service.repositories.RefreshTokenRepository;
-import com.project.fcm.identify_service.services.AuthenticationService;
+import com.project.fcm.identity_service.dtos.GoogleUser;
+import com.project.fcm.identity_service.models.RefreshToken;
+import com.project.fcm.identity_service.models.User;
+import com.project.fcm.identity_service.repositories.RefreshTokenRepository;
+import com.project.fcm.identity_service.services.AuthenticationService;
 import com.google.api.client.json.jackson2.JacksonFactory;
-import com.project.fcm.identify_service.services.UserService;
-import com.project.fcm.identify_service.utils.BlacklistService;
-import com.project.fcm.identify_service.utils.JwtService;
+import com.project.fcm.identity_service.services.UserService;
+import com.project.fcm.identity_service.utils.BlacklistService;
+import com.project.fcm.identity_service.utils.JwtService;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;

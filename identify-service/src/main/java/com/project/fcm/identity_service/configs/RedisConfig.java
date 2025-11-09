@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.configs;
+package com.project.fcm.identity_service.configs;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

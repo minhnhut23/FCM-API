@@ -6,12 +6,15 @@ import com.project.fcm.post_service.dtos.responses.ErrorResponse;
 import com.project.fcm.post_service.services.PostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -20,9 +23,9 @@ import java.util.UUID;
 public class PostController {
     private final PostService postService;
 
-    @PostMapping("/create")
+    @PostMapping(value = "/create", consumes = { "multipart/form-data" } )
     public ResponseEntity<?> createPost(Authentication auth,
-                                        @RequestBody CreatePostRequest request) {
+                                        @ModelAttribute CreatePostRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             Collection<? extends GrantedAuthority> authorities = auth.getAuthorities();
@@ -37,7 +40,7 @@ public class PostController {
         }
     }
 
-    @GetMapping("{postId}")
+    @GetMapping("/{postId}")
     public ResponseEntity<?> getPostById(@PathVariable UUID postId) {
         try {
             return ResponseEntity.ok(postService.getPostById(postId));
@@ -91,13 +94,14 @@ public class PostController {
         }
     }
 
-    @PutMapping("{postId}")
+    @PutMapping("/{postId}")
     public ResponseEntity<?> updatePost (Authentication auth,
-                                         @RequestBody UpdatePostRequest request,
-                                         @PathVariable UUID postId) {
+                                         @RequestPart("data") UpdatePostRequest request,
+                                         @PathVariable UUID postId,
+                                         @RequestPart(value = "images", required = false) List<MultipartFile> images) {
         try {
             String userId = (String) auth.getPrincipal();
-            return ResponseEntity.ok(postService.updatePost(request, postId, UUID.fromString(userId)));
+            return ResponseEntity.ok(postService.updatePost(request, postId, UUID.fromString(userId), images));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -120,7 +124,7 @@ public class PostController {
         }
     }
 
-    @DeleteMapping("{postId}")
+    @DeleteMapping("/{postId}")
     public ResponseEntity<?> deletePostById(Authentication auth, @PathVariable UUID postId){
         try {
             String userId = (String) auth.getPrincipal();

@@ -1,6 +1,6 @@
-package com.project.fcm.identify_service.messaging;
+package com.project.fcm.identity_service.messaging;
 
-import com.project.fcm.identify_service.configs.RabbitMQConfig;
+import com.project.fcm.identity_service.configs.RabbitMQConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;

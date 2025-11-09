@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.clients;
+package com.project.fcm.identity_service.clients;
 
 
 import org.springframework.cloud.openfeign.FeignClient;

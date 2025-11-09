@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.models.bases;
+package com.project.fcm.identity_service.models.bases;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;

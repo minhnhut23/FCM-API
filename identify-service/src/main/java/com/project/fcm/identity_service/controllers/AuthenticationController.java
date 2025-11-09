@@ -1,7 +1,7 @@
-package com.project.fcm.identify_service.controllers;
+package com.project.fcm.identity_service.controllers;
 
-import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
-import com.project.fcm.identify_service.services.AuthenticationService;
+import com.project.fcm.identity_service.dtos.responses.ErrorResponse;
+import com.project.fcm.identity_service.services.AuthenticationService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

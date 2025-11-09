@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.models.enums;
+package com.project.fcm.identity_service.models.enums;
 
 public enum Gender {
     MALE,

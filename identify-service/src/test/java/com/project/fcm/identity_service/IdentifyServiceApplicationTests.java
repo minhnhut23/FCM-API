@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service;
+package com.project.fcm.identity_service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

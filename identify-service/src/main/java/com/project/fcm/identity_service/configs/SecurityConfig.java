@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.configs;
+package com.project.fcm.identity_service.configs;
 
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;

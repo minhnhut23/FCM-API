@@ -103,4 +103,13 @@ public class MemberServiceImplement implements MemberService {
                 .orElse(false);
     }
 
+    @Override
+    public MemberResponse getMemberById(UUID clubId, UUID memberId) {
+
+        Member member = memberRepository.findByUserIdAndClubId(memberId, clubId)
+                .orElseThrow(() -> new RuntimeException("Student not in club"));
+
+        return MemberMapper.toResponse(member);
+    }
+
 }

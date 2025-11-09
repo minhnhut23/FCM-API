@@ -1,8 +1,8 @@
-package com.project.fcm.identify_service.services;
+package com.project.fcm.identity_service.services;
 
-import com.project.fcm.identify_service.dtos.GoogleUser;
-import com.project.fcm.identify_service.models.RefreshToken;
-import com.project.fcm.identify_service.models.User;
+import com.project.fcm.identity_service.dtos.GoogleUser;
+import com.project.fcm.identity_service.models.RefreshToken;
+import com.project.fcm.identity_service.models.User;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;

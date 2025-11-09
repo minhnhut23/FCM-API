@@ -95,10 +95,6 @@ public class PostData {
                         "clone.vyvy.2@gmail.com",
                         List.of(
                                 new CreateCommentDataRequest(
-                                        "",
-                                        ""
-                                ),
-                                new CreateCommentDataRequest(
                                         "clone.vyvy.10@gmail.com",
                                         "Em muốn tham gia ạ",
                                         List.of(
@@ -138,22 +134,6 @@ public class PostData {
 
                         "F-JPC",
                         "clone.vyvy.2@gmail.com",
-                        List.of(
-                                new CreateCommentDataRequest(
-                                        "",
-                                        ""
-                                ),
-                                new CreateCommentDataRequest(
-                                        "",
-                                        "",
-                                        List.of(
-                                                new CreateCommentDataRequest(
-                                                        "",
-                                                        ""
-                                                )
-                                        )
-                                )
-                        ),
                         List.of(
                                 new CreatePostInteractionDataRequest(
                                         "clone.vyvy.2@gmail.com",

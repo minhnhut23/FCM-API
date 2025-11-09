@@ -111,4 +111,18 @@ public class MemberController {
         }
     }
 
+    @GetMapping("/{memberId}")
+    public ResponseEntity<?> getMember(
+            @PathVariable UUID clubId,
+            @PathVariable UUID memberId) {
+        try {
+            memberService.getMemberById(clubId, memberId);
+            return ResponseEntity.ok().build();
+        } catch (NoSuchElementException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse("Get member failed: " + ex.getMessage()));
+        }
+
+    }
+
 }

@@ -1,6 +1,6 @@
-package com.project.fcm.identify_service.dtos.requests;
+package com.project.fcm.identity_service.dtos.requests;
 
-import com.project.fcm.identify_service.models.enums.Gender;
+import com.project.fcm.identity_service.models.enums.Gender;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

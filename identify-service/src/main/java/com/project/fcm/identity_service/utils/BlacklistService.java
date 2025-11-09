@@ -1,7 +1,6 @@
-package com.project.fcm.identify_service.utils;
+package com.project.fcm.identity_service.utils;
 
 import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 

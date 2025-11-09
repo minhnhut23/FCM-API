@@ -1,4 +1,4 @@
-package com.project.fcm.identify_service.messaging;
+package com.project.fcm.identity_service.messaging;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

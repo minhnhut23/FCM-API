@@ -3,6 +3,7 @@ package com.project.fcm.club_service.controllers;
 import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
+import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.services.ClubService;
 import com.project.fcm.club_service.services.MemberService;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.access.AccessDeniedException;
@@ -90,4 +92,14 @@ public class ClubController {
         return ResponseEntity.ok(clubSearchService.searchClub(keyword));
     }
 
+    @GetMapping("/name")
+    public ResponseEntity<?> getClubByName(@RequestParam String name) {
+        try {
+            return ResponseEntity.ok(clubService.getClubByName(name));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
 }

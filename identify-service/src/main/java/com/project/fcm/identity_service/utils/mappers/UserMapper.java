@@ -1,8 +1,8 @@
-package com.project.fcm.identify_service.utils.mappers;
+package com.project.fcm.identity_service.utils.mappers;
 
-import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
-import com.project.fcm.identify_service.dtos.responses.UserResponse;
-import com.project.fcm.identify_service.models.User;
+import com.project.fcm.identity_service.dtos.requests.UpdateUserRequest;
+import com.project.fcm.identity_service.dtos.responses.UserResponse;
+import com.project.fcm.identity_service.models.User;
 
 public class UserMapper {
         public static UserResponse toUser(User user) {

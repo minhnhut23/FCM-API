@@ -1,7 +1,7 @@
-package com.project.fcm.identify_service.models;
+package com.project.fcm.identity_service.models;
 
-import com.project.fcm.identify_service.models.bases.BaseAuditableEntity;
-import com.project.fcm.identify_service.models.enums.Gender;
+import com.project.fcm.identity_service.models.bases.BaseAuditableEntity;
+import com.project.fcm.identity_service.models.enums.Gender;
 import jakarta.persistence.*;
 import lombok.*;
 
