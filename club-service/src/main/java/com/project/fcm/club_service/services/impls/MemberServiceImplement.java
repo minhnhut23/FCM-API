@@ -104,6 +104,15 @@ public class MemberServiceImplement implements MemberService {
     }
 
     @Override
+    public MemberResponse getMemberById(UUID clubId, UUID memberId) {
+
+        Member member = memberRepository.findByUserIdAndClubId(memberId, clubId)
+                .orElseThrow(() -> new RuntimeException("Student not in club"));
+
+        return MemberMapper.toResponse(member);
+    }
+
+    @Override
     public void deleteMember(UUID memberId) {
         if (!memberRepository.existsById(memberId)) {
             throw new NoSuchElementException("Member not found");

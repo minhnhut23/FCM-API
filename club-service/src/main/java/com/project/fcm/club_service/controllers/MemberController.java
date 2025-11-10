@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.controllers;
 
+import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.data.domain.*;
 
+import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @RestController
@@ -113,6 +115,20 @@ public class MemberController {
         KickMemberResponse response = memberService.kickMember(memberId, clubId, userId, reason);
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{memberId}")
+    public ResponseEntity<?> getMember(
+            @PathVariable UUID clubId,
+            @PathVariable UUID memberId) {
+        try {
+            memberService.getMemberById(clubId, memberId);
+            return ResponseEntity.ok().build();
+        } catch (NoSuchElementException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse("Get member failed: " + ex.getMessage()));
+        }
+
     }
 
 }

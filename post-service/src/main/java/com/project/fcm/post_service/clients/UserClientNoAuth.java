@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @FeignClient(
-        name = "identify-service-noauth",
-        url = "${identify.service.url}",
+        name = "identity-service-noauth",
+        url = "${identity.service.url}",
         configuration = NoAuthFeignConfig.class
 )
 public interface UserClientNoAuth {

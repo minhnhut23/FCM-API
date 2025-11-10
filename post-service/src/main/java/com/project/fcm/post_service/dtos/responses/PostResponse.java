@@ -3,6 +3,7 @@ package com.project.fcm.post_service.dtos.responses;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,6 +20,8 @@ public class PostResponse {
     private UUID clubId;
 
     private String content;
+
+    private List<String> imagesUrl;
 
     private List<String> hashtags;
 

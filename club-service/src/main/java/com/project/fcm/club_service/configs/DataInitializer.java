@@ -62,6 +62,8 @@ public class DataInitializer {
                             member.setClub(club);
                             member.setUserId(user.getId());
                             member.setClubRole(role);
+                            member.setName(user.getName());
+                            member.setCode(user.getCode());
                             member.setStatus(MemberStatus.ACTIVE);
 
                             memberRepository.save(member);
