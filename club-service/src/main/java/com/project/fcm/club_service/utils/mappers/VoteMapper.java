@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.utils.mappers;
 
+import com.project.fcm.club_service.dtos.responses.GetVoteResponse;
 import com.project.fcm.club_service.dtos.responses.VoteResponse;
 import com.project.fcm.club_service.dtos.responses.VoteResultResponse;
 import com.project.fcm.club_service.models.VoteOption;
@@ -25,6 +26,14 @@ public class VoteMapper {
                 .collect(Collectors.toList());
 
         response.setResults(results);
+        return response;
+    }
+
+    public static GetVoteResponse toResponse(VoteQuestion voteQuestion) {
+        GetVoteResponse response = new GetVoteResponse();
+        response.setId(voteQuestion.getId());
+        response.setName(voteQuestion.getName());
+        response.setIsActive(voteQuestion.getIsActive());
         return response;
     }
 }

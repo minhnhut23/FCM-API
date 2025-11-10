@@ -24,12 +24,23 @@ public class VoteController {
                                         @PathVariable UUID clubId) {
         try {
             String userId = (String) auth.getPrincipal();
-            System.out.println("userId = " + userId);
-            System.out.println("clubId = " + clubId);
-            System.out.println("request = " + request);
             return ResponseEntity.ok(voteService.createVote(request, UUID.fromString(userId), clubId));
         } catch (RuntimeException ex) {
-            ex.printStackTrace();
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping
+    public ResponseEntity<?> getAllVotesByClub(Authentication auth,
+                                               @PathVariable UUID clubId,
+                                               @RequestParam(defaultValue = "0") int page,
+                                               @RequestParam(defaultValue = "10") int size) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(voteService.getAllVotesByClub(page, size, UUID.fromString(userId), clubId));
+        } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(ex.getMessage()));

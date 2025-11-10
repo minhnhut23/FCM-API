@@ -1,15 +1,19 @@
 package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.CreateVoteRequest;
+import com.project.fcm.club_service.dtos.responses.GetVoteResponse;
 import com.project.fcm.club_service.dtos.responses.VoteResponse;
 import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.repositories.*;
 import com.project.fcm.club_service.services.VoteService;
 import com.project.fcm.club_service.utils.mappers.VoteMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -35,20 +39,27 @@ public class VoteServiceResponse implements VoteService {
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new RuntimeException("Club not found!"));
 
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        if(member.getClubRole().getName().equals("member")) {
+            throw new RuntimeException("Role invalid!");
+        }
+
         VoteQuestion voteQuestion = new VoteQuestion();
         voteQuestion.setName(request.getName());
         voteQuestion.setClub(club);
         voteQuestion.setIsActive(true);
 
-        List<VoteOption> voteOptions = new ArrayList<>();
+        List<VoteOption> voteOptions;
 
         if(request.getIsElection()) {
             List<Member> members = memberRepository.findByClub(club);
 
             voteOptions = members.stream()
-                    .map(member -> {
+                    .map(mem -> {
                         VoteOption option = new VoteOption();
-                        option.setName(member.getName());
+                        option.setName(mem.getName());
                         option.setQuestion(voteQuestion);
                         return option;
                     })
@@ -78,5 +89,26 @@ public class VoteServiceResponse implements VoteService {
         voteOptions = voteOptionRepository.saveAll(voteOptions);
 
         return VoteMapper.toVoteResponse(voteQuestion, voteOptions);
+    }
+
+    @Override
+    public Page<GetVoteResponse> getAllVotesByClub(int page, int size, UUID userId, UUID clubId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<VoteQuestion> votes = voteQuestionRepository.findAllByClubOrderByCreatedAtDesc(club, pageable);
+
+        List<GetVoteResponse> voteResponseList = votes
+                .stream()
+                .map(VoteMapper::toResponse)
+                .toList();
+
+        return new PageImpl<>(voteResponseList, pageable, votes.getTotalElements());
     }
 }
