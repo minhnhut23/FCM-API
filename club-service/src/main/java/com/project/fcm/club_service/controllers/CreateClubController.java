@@ -27,7 +27,7 @@ public class CreateClubController {
 
     @PostMapping
     public ResponseEntity<CreateClubResponse> createClub(
-            @Valid @RequestBody CreateClubRequest request) {
+            @Valid @ModelAttribute CreateClubRequest request) {
         return ResponseEntity.ok(createClubService.createClub(request));
     }
 

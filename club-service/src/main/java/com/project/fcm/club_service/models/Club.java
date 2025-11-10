@@ -24,13 +24,8 @@ public class Club extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String introduction;
 
-    @Column(columnDefinition = "TEXT")
-    private String rule;
-
     @Enumerated(EnumType.STRING)
     private ClubStatus status;
-
-    private int numberOfMember;
 
     @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarURL;
@@ -45,5 +40,4 @@ public class Club extends BaseAuditableEntity {
     @Builder.Default
     @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ClubFollow> followers = new ArrayList<>();
-
 }

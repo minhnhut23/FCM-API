@@ -1,7 +1,10 @@
 package com.project.fcm.identify_service.utils;
 
 import lombok.AllArgsConstructor;
+<<<<<<< HEAD
 import lombok.NoArgsConstructor;
+=======
+>>>>>>> feature/club-information-management
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 

@@ -1,8 +1,5 @@
 package com.project.fcm.event_service.configs;
 
-import com.project.fcm.event_service.dtos.GoogleUser;
-import com.project.fcm.event_service.utils.BlacklistService;
-
 import com.project.fcm.event_service.utils.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -65,7 +62,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
 
-        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userId, token,
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userId, null,
                 authorities);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);

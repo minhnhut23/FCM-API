@@ -1,9 +1,11 @@
 package com.project.fcm.identify_service.controllers;
 
 import com.project.fcm.identify_service.dtos.requests.CreateListUserRequest;
+import com.project.fcm.identify_service.dtos.requests.CreateListUserRequest;
 import com.project.fcm.identify_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identify_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identify_service.dtos.responses.ErrorResponse;
+import com.project.fcm.identify_service.dtos.responses.ImportResponse;
 import com.project.fcm.identify_service.dtos.responses.ImportResponse;
 import com.project.fcm.identify_service.dtos.responses.UserResponse;
 import com.project.fcm.identify_service.services.UserService;
@@ -12,7 +14,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.http.HttpHeaders;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -88,6 +93,9 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getUser(@PathVariable UUID id) {
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getUser(@PathVariable UUID id) {
         try {
             return ResponseEntity.ok(userService.findUserById(id));
         } catch (RuntimeException ex) {
@@ -98,6 +106,9 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/student/{studentId}")
+    public ResponseEntity<?> updateStudent(@PathVariable UUID studentId, @RequestBody UpdateUserRequest request) {
+
     @PutMapping("/student/{studentId}")
     public ResponseEntity<?> updateStudent(@PathVariable UUID studentId, @RequestBody UpdateUserRequest request) {
         try {
@@ -153,7 +164,7 @@ public class UserController {
     @GetMapping("/student/export-template")
     public ResponseEntity<?> exportStudentTemplate() {
         try (Workbook workbook = userService.exportStudentTemplate();
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
             workbook.write(out);
 
@@ -178,7 +189,7 @@ public class UserController {
     @GetMapping("/student/export")
     public ResponseEntity<?> exportStudent() {
         try (Workbook workbook = userService.exportStudents();
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
             workbook.write(out);
 
