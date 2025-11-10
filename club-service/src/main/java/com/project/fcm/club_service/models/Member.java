@@ -7,11 +7,14 @@ import com.project.fcm.club_service.models.enums.MemberStatus;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.Builder;
 
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @Data
 @NoArgsConstructor
+@Builder
+@AllArgsConstructor
 @Entity
 @Table(name = "members")
 public class Member extends BaseAuditableEntity {

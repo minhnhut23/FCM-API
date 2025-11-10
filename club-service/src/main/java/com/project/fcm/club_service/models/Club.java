@@ -24,13 +24,8 @@ public class Club extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String introduction;
 
-    @Column(columnDefinition = "TEXT")
-    private String rule;
-
     @Enumerated(EnumType.STRING)
     private ClubStatus status;
-
-    private int numberOfMember;
 
     @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarURL;

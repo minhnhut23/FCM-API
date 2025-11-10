@@ -18,7 +18,7 @@ public class ClubResponse {
     private UUID id;
     private String name;
     private String introduction;
-    private String rule;
+    private String purpose;
     private String avatarUrl;
     private String backgroundUrl;
     private ClubStatus status;

@@ -17,9 +17,7 @@ public class ClubMapper {
         res.setId(club.getId());
         res.setName(club.getName());
         res.setIntroduction(club.getIntroduction());
-        res.setRule(club.getRule());
         res.setStatus(club.getStatus());
-        res.setNumberOfMember(club.getNumberOfMember());
         res.setAvatarUrl(club.getAvatarURL());
         res.setBackgroundUrl(club.getBackgroundURL());
         res.setCreatedAt(club.getCreatedAt());
@@ -36,8 +34,6 @@ public class ClubMapper {
             club.setName(req.getName());
         if (req.getIntroduction() != null)
             club.setIntroduction(req.getIntroduction());
-        if (req.getRule() != null)
-            club.setRule(req.getRule());
 
         return club;
     }
@@ -80,7 +76,6 @@ public class ClubMapper {
         doc.setId(club.getId());
         doc.setName(club.getName());
         doc.setIntroduction(club.getIntroduction());
-        doc.setNumberOfMember(club.getNumberOfMember());
         doc.setAvatarURL(club.getAvatarURL());
         doc.setBackgroundURL(club.getBackgroundURL());
         return doc;

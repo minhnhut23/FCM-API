@@ -2,7 +2,6 @@ package com.project.fcm.club_service.dtos.requests;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data

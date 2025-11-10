@@ -151,7 +151,7 @@ public class UserController {
     @GetMapping("/student/export-template")
     public ResponseEntity<?> exportStudentTemplate() {
         try (Workbook workbook = userService.exportStudentTemplate();
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
             workbook.write(out);
 
@@ -176,7 +176,7 @@ public class UserController {
     @GetMapping("/student/export")
     public ResponseEntity<?> exportStudent() {
         try (Workbook workbook = userService.exportStudents();
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
             workbook.write(out);
 

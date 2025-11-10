@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.services;
 
+import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 import org.springframework.data.domain.Page;
@@ -21,4 +22,9 @@ public interface MemberService {
     boolean hasRole(UUID userId, UUID clubId, String roleName);
 
     MemberResponse getMemberById(UUID clubId, UUID memberId);
+    
+    void deleteMember(UUID memberId);
+
+    KickMemberResponse kickMember(UUID memberId, UUID clubId, UUID kickedById, String reason);
+
 }

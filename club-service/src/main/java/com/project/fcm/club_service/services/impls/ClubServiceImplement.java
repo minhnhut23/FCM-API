@@ -5,7 +5,6 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.search.ClubSearchResponse;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.ClubService;
 import com.project.fcm.club_service.utils.mappers.ClubMapper;
@@ -19,10 +18,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
-import org.springframework.data.elasticsearch.client.elc.NativeQuery;
-import org.springframework.data.elasticsearch.client.elc.NativeQueryBuilder;
-import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -37,7 +32,6 @@ public class ClubServiceImplement implements ClubService {
 
     private final ClubRepository clubRepository;
     private final CloudinaryService cloudinaryService;
-    private final ElasticsearchTemplate elasticsearchTemplate;
 
     @Override
     public Page<ClubResponse> getAllClubs(Pageable pageable, ClubFilter filter) {
