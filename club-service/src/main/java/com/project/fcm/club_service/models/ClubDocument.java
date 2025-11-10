@@ -7,7 +7,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true, exclude = "club")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
