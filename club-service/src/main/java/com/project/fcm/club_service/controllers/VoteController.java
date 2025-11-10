@@ -1,6 +1,7 @@
 package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.CreateVoteRequest;
+import com.project.fcm.club_service.dtos.requests.VoteRequest;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.VoteService;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +55,21 @@ public class VoteController {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(voteService.getVoteById(UUID.fromString(userId), clubId, voteId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/{voteId}/voting")
+    public ResponseEntity<?> voting(Authentication auth,
+                                    @PathVariable UUID clubId,
+                                    @PathVariable UUID voteId,
+                                    @RequestBody VoteRequest request) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(voteService.voting(UUID.fromString(userId), clubId, voteId, request.getOptionId()));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)

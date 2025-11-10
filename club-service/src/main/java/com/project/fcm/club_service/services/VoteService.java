@@ -13,4 +13,6 @@ public interface VoteService {
     Page<GetVoteResponse> getAllVotesByClub(int page, int size, UUID userId, UUID clubId);
 
     VoteResponse getVoteById(UUID userId, UUID clubId, UUID voteId);
+
+    VoteResponse voting(UUID userId, UUID clubId, UUID voteId, UUID optionId);
 }

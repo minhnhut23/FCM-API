@@ -59,7 +59,7 @@ public class VoteServiceResponse implements VoteService {
             voteOptions = members.stream()
                     .map(mem -> {
                         VoteOption option = new VoteOption();
-                        option.setName(mem.getName());
+                        option.setName(mem.getName() + " - " + mem.getCode());
                         option.setQuestion(voteQuestion);
                         return option;
                     })
@@ -123,6 +123,35 @@ public class VoteServiceResponse implements VoteService {
 
         VoteQuestion voteQue = voteQuestionRepository.findByIdAndClubId(voteId, clubId)
                 .orElseThrow(() -> new RuntimeException("VoteQuestion not found!"));
+
+        return VoteMapper.mapToVoteResponse(voteQue);
+    }
+
+    @Override
+    public VoteResponse voting(UUID userId, UUID clubId, UUID voteId, UUID optionId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        VoteQuestion voteQue = voteQuestionRepository.findByIdAndClubId(voteId, clubId)
+                .orElseThrow(() -> new RuntimeException("Vote Question not found!"));
+
+        VoteOption option = voteOptionRepository.findById(optionId)
+                .orElseThrow(() -> new RuntimeException("Vote Option not found!"));
+
+        if(!option.getQuestion().equals(voteQue)) {
+            throw new RuntimeException("This Option not below to this Question");
+        }
+
+        Vote vote = new Vote();
+
+        vote.setVotedBy(userId);
+        vote.setOption(option);
+
+        voteRepository.save(vote);
 
         return VoteMapper.mapToVoteResponse(voteQue);
     }
