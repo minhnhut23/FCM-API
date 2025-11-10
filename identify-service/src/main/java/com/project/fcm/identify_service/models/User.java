@@ -28,19 +28,19 @@ public class User extends BaseAuditableEntity {
 
     private LocalDate birthday;
 
-    @Column(columnDefinition = "TEXT")
-    private String address;
+//    @Column(columnDefinition = "TEXT")
+//    private String address;
 
     private String nickname;
 
     @Column(columnDefinition = "TEXT")
     private String introduction;
-
-    private String nationality;
-
-    private String ethnicity;
-
-    private String religion;
+//
+//    private String nationality;
+//
+//    private String ethnicity;
+//
+//    private String religion;
 
     @Column(columnDefinition = "TEXT")
     private String avatarURL;

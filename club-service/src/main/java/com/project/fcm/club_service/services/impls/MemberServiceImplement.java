@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.services.impls;
 
+import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.utils.mappers.MemberMapper;
 import com.project.fcm.club_service.models.Club;
@@ -101,4 +102,40 @@ public class MemberServiceImplement implements MemberService {
                         member.getClubRole().getName().equalsIgnoreCase(roleName))
                 .orElse(false);
     }
+
+    @Override
+    public void deleteMember(UUID memberId) {
+        if (!memberRepository.existsById(memberId)) {
+            throw new NoSuchElementException("Member not found");
+        }
+        memberRepository.deleteById(memberId);
+    }
+
+    @Override
+    public KickMemberResponse kickMember(UUID memberId, UUID clubId, UUID kickedById, String reason) {
+        var member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new NoSuchElementException("Member not found"));
+
+        if (!member.getClub().getId().equals(clubId)) {
+            throw new IllegalArgumentException("Member does not belong to this club");
+        }
+
+        // Cập nhật trạng thái
+        member.setStatus(MemberStatus.OUT);
+        memberRepository.save(member);
+
+        // TODO Gửi notify (fire-and-forget)
+
+        // Build MemberResponse
+        MemberResponse memberResp = MemberMapper.toResponse(member);
+
+        // Build KickMemberResponse
+        return KickMemberResponse.builder()
+                .message("Member kicked successfully")
+                .member(memberResp)
+                .reason(reason)
+                .kickedById(kickedById)
+                .build();
+    }
+
 }

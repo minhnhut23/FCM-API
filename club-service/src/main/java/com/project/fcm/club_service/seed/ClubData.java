@@ -9,7 +9,7 @@ public class ClubData {
     public static List<CreateClubSampleRequest> sampleClubs() {
         return List.of(
                 new CreateClubSampleRequest(
-                        "F-Code",
+                        "F-Coder",
                         "Coder",
                         List.of(
                                 new CreateMemberSampleRequest(
@@ -84,7 +84,7 @@ public class ClubData {
                                 )
                         )
                 ),  new CreateClubSampleRequest(
-                        "F-JP",
+                        "F-JPC",
                         "Wibu ye yeah",
                         List.of(
                                 new CreateMemberSampleRequest(

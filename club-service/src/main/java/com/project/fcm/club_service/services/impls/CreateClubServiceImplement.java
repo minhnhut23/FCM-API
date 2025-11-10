@@ -1,19 +1,28 @@
 package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
+import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
 import com.project.fcm.club_service.models.Club;
+import com.project.fcm.club_service.models.ClubDocument;
 import com.project.fcm.club_service.models.CreateClubForm;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
+import com.project.fcm.club_service.repositories.ClubRepository;
+import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.CreateClubRepository;
+import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.CreateClubService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.CreateClubMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -22,48 +31,100 @@ import java.util.stream.Collectors;
 public class CreateClubServiceImplement implements CreateClubService {
 
     private final CreateClubRepository createClubFormRepository;
+    private final ClubRepository clubRepository;
+    private final ClubRoleRepository clubRoleRepository;
+    private final CloudinaryService cloudinaryService;
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
-        // Check trùng tên
+        // --- Kiểm tra tên club trùng ---
         if (createClubFormRepository.existsByName(request.getName())) {
             throw new IllegalArgumentException("Club name already exists");
         }
 
-        // Lấy founderId từ context thay vì controller truyền vào
+        // --- Lấy user hiện tại ---
         UUID founderId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new RuntimeException("User chưa đăng nhập"));
+                .orElseThrow(() -> new RuntimeException("User is not logged in"));
 
-        // Tạo club ảo (draft)
-        Club draftClub = Club.builder()
+        // --- Validate membersJson trước khi tạo club ---
+        List<MemberRequest> draftMembers = CreateClubMapper.jsonToMemberRequests(request.getMembersJson());
+
+        // --- Validate List<MemberRequest> ---
+        validateDraftMembers(draftMembers, founderId);
+
+        // --- Upload avatar & background ---
+        String avatarUrl = null;
+        if (request.getAvatarFile() != null) {
+            avatarUrl = cloudinaryService.uploadImage(request.getAvatarFile());
+        }
+        String backgroundUrl = null;
+        if (request.getBackgroundFile() != null) {
+            backgroundUrl = cloudinaryService.uploadImage(request.getBackgroundFile());
+        }
+
+        // --- Tạo Club (DRAFT) ---
+        Club club = Club.builder()
                 .name(request.getName())
                 .status(ClubStatus.DRAFT)
-                .numberOfMember(0)
                 .introduction(request.getIntroduction())
+                .avatarURL(avatarUrl)
+                .backgroundURL(backgroundUrl)
                 .build();
+        clubRepository.save(club);
 
-        // Tạo CreateClubForm
-        CreateClubForm clubForm = CreateClubForm.builder()
-                .name(request.getName())
-                .introduction(request.getIntroduction())
-                .purpose(request.getPurpose())
-                .rule(request.getRule())
-                .plan(request.getRule())
-                .avatarUrl(request.getAvatarUrl())
-                .status(CreateClubStatus.PENDING)
-                .founderId(founderId) // lấy từ SecurityUtil
-                .club(draftClub)
-                .build();
+        // --- Tạo CreateClubForm, lưu trực tiếp membersJson ---
+        CreateClubForm clubForm = CreateClubMapper.fromRequest(
+                request,
+                founderId,
+                club,
+                new ArrayList<>(), // documents sẽ thêm sau
+                avatarUrl,
+                backgroundUrl);
 
+        // --- Upload tài liệu ---
+        List<ClubDocument> documents = new ArrayList<>();
+        if (request.getFiles() != null && request.getFiles().length > 0) {
+            documents.addAll(Arrays.stream(request.getFiles())
+                    .map(file -> {
+                        String fileUrl = cloudinaryService.uploadImage(file);
+                        return ClubDocument.builder()
+                                .fileName(file.getOriginalFilename())
+                                .fileURL(fileUrl)
+                                .fileType(file.getContentType())
+                                .createClubForm(clubForm)
+                                .build();
+                    }).toList());
+        }
+
+        // --- Upload signature (nếu có) ---
+        if (request.getSignature() != null) {
+            String signatureUrl = cloudinaryService.uploadImage(request.getSignature());
+            ClubDocument signatureDoc = ClubDocument.builder()
+                    .fileName(request.getSignature().getOriginalFilename())
+                    .fileURL(signatureUrl)
+                    .fileType(request.getSignature().getContentType())
+                    .createClubForm(clubForm)
+                    .build();
+            documents.add(signatureDoc);
+        }
+
+        // --- Gán documents cho form ---
+        clubForm.setDocuments(documents);
+
+        // --- Lưu form ---
         createClubFormRepository.save(clubForm);
 
+        // --- Trả về response ---
         return CreateClubMapper.toResponse(clubForm);
     }
 
     @Override
     public CreateClubResponse getProposalById(UUID id) {
+        // --- Lấy CreateClubForm từ database ---
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
+
+        // --- Mapper sẽ tự đọc draftMembersJson sang danh sách member ---
         return CreateClubMapper.toResponse(proposal);
     }
 
@@ -104,4 +165,37 @@ public class CreateClubServiceImplement implements CreateClubService {
         }
         createClubFormRepository.deleteById(id);
     }
+
+    private void validateDraftMembers(List<MemberRequest> draftMembers, UUID founderId) {
+        if (draftMembers == null || draftMembers.isEmpty()) {
+            throw new IllegalArgumentException("Members list cannot be empty");
+        }
+
+        Set<UUID> userIds = new HashSet<>();
+        boolean founderIsPresident = false;
+
+        for (MemberRequest m : draftMembers) {
+            // Kiểm tra userId trùng
+            if (!userIds.add(m.getUserId())) {
+                throw new IllegalArgumentException("Duplicate userId: " + m.getUserId());
+            }
+
+            // Kiểm tra role tồn tại
+            if (m.getRoleId() != null && !clubRoleRepository.existsById(m.getRoleId())) {
+                throw new IllegalArgumentException("Role not found: " + m.getRoleId());
+            }
+
+            // Founder phải có role president
+            if (m.getUserId().equals(founderId)) {
+                founderIsPresident = clubRoleRepository.findById(m.getRoleId())
+                        .map(r -> r.getName().equalsIgnoreCase("president"))
+                        .orElse(false);
+            }
+        }
+
+        if (!founderIsPresident) {
+            throw new IllegalArgumentException("Founder must have president role");
+        }
+    }
+
 }

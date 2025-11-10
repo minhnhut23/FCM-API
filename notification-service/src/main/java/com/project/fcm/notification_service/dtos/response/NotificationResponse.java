@@ -1,8 +1,5 @@
 package com.project.fcm.notification_service.dtos.response;
 
-import com.project.fcm.notification_service.models.Notification;
-import com.project.fcm.notification_service.models.UserNotification;
-import jakarta.persistence.Column;
 import lombok.Data;
 
 import java.time.LocalDateTime;
