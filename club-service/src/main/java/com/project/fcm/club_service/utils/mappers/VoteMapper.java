@@ -36,4 +36,22 @@ public class VoteMapper {
         response.setIsActive(voteQuestion.getIsActive());
         return response;
     }
+
+    public static VoteResponse mapToVoteResponse(VoteQuestion question) {
+        VoteResponse response = new VoteResponse();
+        response.setId(question.getId());
+        response.setName(question.getName());
+        response.setActive(question.getIsActive());
+
+        List<VoteResultResponse> results = question.getOptions().stream()
+                .map(opt -> new VoteResultResponse(
+                        opt.getId(),
+                        opt.getName(),
+                        opt.getVote() != null ? opt.getVote().size() : 0
+                ))
+                .collect(Collectors.toList());
+
+        response.setResults(results);
+        return response;
+    }
 }

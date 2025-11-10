@@ -111,4 +111,19 @@ public class VoteServiceResponse implements VoteService {
 
         return new PageImpl<>(voteResponseList, pageable, votes.getTotalElements());
     }
+
+    @Override
+    public VoteResponse getVoteById(UUID userId, UUID clubId, UUID voteId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        VoteQuestion voteQue = voteQuestionRepository.findByIdAndClubId(voteId, clubId)
+                .orElseThrow(() -> new RuntimeException("VoteQuestion not found!"));
+
+        return VoteMapper.mapToVoteResponse(voteQue);
+    }
 }

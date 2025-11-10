@@ -46,4 +46,18 @@ public class VoteController {
                     .body(new ErrorResponse(ex.getMessage()));
         }
     }
+
+    @GetMapping("/{voteId}")
+    public ResponseEntity<?> getVoteById(Authentication auth,
+                                         @PathVariable UUID clubId,
+                                         @PathVariable UUID voteId) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(voteService.getVoteById(UUID.fromString(userId), clubId, voteId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
 }
