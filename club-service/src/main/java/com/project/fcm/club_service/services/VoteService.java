@@ -1,6 +1,7 @@
 package com.project.fcm.club_service.services;
 
 import com.project.fcm.club_service.dtos.requests.CreateVoteRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateVoteRequest;
 import com.project.fcm.club_service.dtos.responses.GetVoteResponse;
 import com.project.fcm.club_service.dtos.responses.VoteResponse;
 import org.springframework.data.domain.Page;
@@ -15,4 +16,6 @@ public interface VoteService {
     VoteResponse getVoteById(UUID userId, UUID clubId, UUID voteId);
 
     VoteResponse voting(UUID userId, UUID clubId, UUID voteId, UUID optionId);
+
+    VoteResponse updateVoteOption(UUID userId, UUID clubId, UUID voteId, UpdateVoteRequest request);
 }

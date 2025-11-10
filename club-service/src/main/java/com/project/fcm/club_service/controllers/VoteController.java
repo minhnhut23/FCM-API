@@ -1,6 +1,7 @@
 package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.CreateVoteRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateVoteRequest;
 import com.project.fcm.club_service.dtos.requests.VoteRequest;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.VoteService;
@@ -76,4 +77,20 @@ public class VoteController {
                     .body(new ErrorResponse(ex.getMessage()));
         }
     }
+
+    @PutMapping("/{voteId}")
+    public ResponseEntity<?> updateVoteQuestion(Authentication auth,
+                                                @PathVariable UUID clubId,
+                                                @PathVariable UUID voteId,
+                                                @RequestBody UpdateVoteRequest request) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(voteService.updateVoteOption(UUID.fromString(userId), clubId, voteId, request));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
 }
