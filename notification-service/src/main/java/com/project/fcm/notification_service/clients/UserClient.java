@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.UUID;
 
-@FeignClient(name = "identify-service", url = "${identify.service.url}")
+@FeignClient(name = "identity-service", url = "${identity.service.url}")
 public interface UserClient {
     @GetMapping("/users/{id}")
     UserResponse getUserById(@PathVariable UUID id);
