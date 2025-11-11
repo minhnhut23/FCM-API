@@ -19,12 +19,7 @@ import com.project.fcm.club_service.utils.mappers.CreateClubMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,6 +30,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final ClubRepository clubRepository;
     private final ClubRoleRepository clubRoleRepository;
     private final CloudinaryService cloudinaryService;
+    private final EmailSender emailSender;
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
@@ -95,6 +91,8 @@ public class CreateClubServiceImplement implements CreateClubService {
                                 .createClubForm(clubForm)
                                 .build();
                     }).toList());
+
+
         }
 
         // --- Upload signature (nếu có) ---
@@ -114,6 +112,18 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         // --- Lưu form ---
         createClubFormRepository.save(clubForm);
+
+        // --- Gửi email ---
+        Map<String, Object> variables = Map.of(
+                "clubName", clubForm.getName(),
+                "clubDescription", clubForm.getIntroduction()
+        );
+
+        emailSender.sendEmail(founderId,
+                "Thông báo thành lập CLB mới",
+                "create-club-request",
+                variables
+                );
 
         // --- Trả về response ---
         return CreateClubMapper.toResponse(clubForm);
