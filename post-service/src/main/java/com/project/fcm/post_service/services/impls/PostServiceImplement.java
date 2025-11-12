@@ -9,6 +9,7 @@ import com.project.fcm.post_service.dtos.responses.PostResponse;
 import com.project.fcm.post_service.messaging.NotificationSender;
 import com.project.fcm.post_service.models.*;
 import com.project.fcm.post_service.repositories.*;
+import com.project.fcm.post_service.services.CloudinaryService;
 import com.project.fcm.post_service.services.PostService;
 import com.project.fcm.post_service.utils.mappers.PostMapper;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -34,7 +36,8 @@ public class PostServiceImplement implements PostService {
     private final NotificationSender notificationSender;
     private final HashtagRepository hashtagRepository;
     private final PostHashtagRepository postHashtagRepository;
-
+    private final CloudinaryService cloudinaryService;
+    private final PostImageRepository postImageRepository;
 
     @Override
     public PostResponse createPost(CreatePostRequest request, UUID userId, String role) {
@@ -84,6 +87,23 @@ public class PostServiceImplement implements PostService {
                 postHashtagRepository.save(ph);
                 post.getHashtags().add(ph);
             }
+        }
+
+        if (request.getImages() != null && !request.getImages().isEmpty()) {
+            List<PostImage> imageEntities = new ArrayList<>();
+
+            for (MultipartFile file : request.getImages()) {
+                String imageUrl = cloudinaryService.uploadImage(file);
+
+                PostImage img = new PostImage();
+                img.setUrl(imageUrl);
+                img.setPost(post);
+
+                imageEntities.add(img);
+            }
+
+            postImageRepository.saveAll(imageEntities);
+            post.setImages(imageEntities);
         }
 
         post.setContent(request.getContent());
@@ -192,7 +212,7 @@ public class PostServiceImplement implements PostService {
     }
 
     @Override
-    public PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId) {
+    public PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId, List<MultipartFile> images) {
 
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
@@ -251,6 +271,35 @@ public class PostServiceImplement implements PostService {
                 postHashtagRepository.save(ph);
                 post.getHashtags().add(ph);
             }
+        }
+
+        try {
+            if (images != null && !images.isEmpty()) {
+                // Xóa ảnh cũ
+                for (PostImage oldImg : post.getImages()) {
+                    String oldPublicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
+                    if (oldPublicId != null) {
+                        cloudinaryService.deleteImage(oldPublicId);
+                    }
+                }
+                postImageRepository.deleteAll(post.getImages());
+
+                // Upload ảnh mới
+                List<PostImage> newImages = new ArrayList<>();
+                for (MultipartFile file : images) {
+                    String imageUrl = cloudinaryService.uploadImage(file);
+
+                    PostImage newImg = new PostImage();
+                    newImg.setUrl(imageUrl);
+                    newImg.setPost(post);
+                    newImages.add(newImg);
+                }
+
+                post.setImages(newImages);
+                postImageRepository.saveAll(newImages);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error while updating images: " + e.getMessage());
         }
 
         return PostMapper.toResponse(post);

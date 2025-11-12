@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -17,9 +18,11 @@ public class ClubResponse {
     private UUID id;
     private String name;
     private String introduction;
-    private String rule;
+    private String purpose;
     private String avatarUrl;
     private String backgroundUrl;
     private ClubStatus status;
     private int numberOfMember;
+    private int numberOfFollowers;
+    private LocalDateTime createdAt;
 }

@@ -7,26 +7,35 @@ import com.project.fcm.club_service.models.enums.MemberStatus;
 
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.Builder;
 
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @Data
 @NoArgsConstructor
+@Builder
+@AllArgsConstructor
 @Entity
 @Table(name = "members")
 public class Member extends BaseAuditableEntity {
 
     @Column(name = "user_id", nullable = false)
-    private UUID userId; 
+    private UUID userId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "club_id", nullable = false)
-    private Club club; 
+    private Club club;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "club_role_id", nullable = false)
-    private ClubRole clubRole; 
+    private ClubRole clubRole;
 
     @Enumerated(EnumType.STRING)
     private MemberStatus status;
+
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "code")
+    private String code;
 }

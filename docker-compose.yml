@@ -15,6 +15,12 @@ services:
       - app-network
     mem_limit: 1g
     cpus: '1.0'
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -62,10 +68,19 @@ services:
       - '9200:9200'
     networks:
       - app-network
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'curl -s http://localhost:9200 >/dev/null || exit 1',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   identity-service:
     build: ./identify-service
-    container_name: identify-service
+    container_name: identity-service
     restart: always
     ports:
       - '8081:8081'
@@ -82,6 +97,18 @@ services:
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
     env_file:
       - .env
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'curl -f http://localhost:8081/actuator/health || exit 1',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - app-network
 
@@ -94,7 +121,15 @@ services:
     depends_on:
       - postgres
       - redis
+      - identity-service
       - elasticsearch
+    command: >
+      sh -c "
+        echo 'Waiting for other service...';
+        sleep 40;
+        echo 'Starting club-service';
+        java -jar /app/club-service.jar
+      "
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_club
       SPRING_DATASOURCE_USERNAME: postgres
@@ -139,6 +174,13 @@ services:
       - postgres
       - redis
       - elasticsearch
+    command: >
+      sh -c "
+        echo 'Waiting for other service...';
+        sleep 40;
+        echo 'Starting club-service';
+        java -jar /app/club-service.jar
+      "
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_event
       SPRING_DATASOURCE_USERNAME: postgres
@@ -160,7 +202,16 @@ services:
     depends_on:
       - postgres
       - redis
+      - identity-service
       - elasticsearch
+      - club-service
+    command: >
+      sh -c "
+        echo 'Waiting for other service...';
+        sleep 50;
+        echo 'Starting post-service';
+        java -jar /app/post-service.jar
+      "
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_post
       SPRING_DATASOURCE_USERNAME: postgres

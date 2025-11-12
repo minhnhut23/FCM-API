@@ -4,12 +4,11 @@ import com.project.fcm.post_service.clients.ClubClient;
 import com.project.fcm.post_service.dtos.responses.PostResponse;
 import com.project.fcm.post_service.models.Hashtag;
 import com.project.fcm.post_service.models.Post;
+import com.project.fcm.post_service.models.PostImage;
 
 import java.util.UUID;
 
 public class PostMapper {
-
-    private ClubClient clubClient;
 
     public static PostResponse toResponse(Post post) {
         PostResponse res = new PostResponse();
@@ -28,6 +27,15 @@ public class PostMapper {
                     post.getHashtags()
                             .stream()
                             .map(ph -> ph.getHashtag().getName())
+                            .toList()
+            );
+        }
+
+        if (post.getImages() != null) {
+            res.setImagesUrl(
+                    post.getImages()
+                            .stream()
+                            .map(PostImage::getUrl)
                             .toList()
             );
         }
