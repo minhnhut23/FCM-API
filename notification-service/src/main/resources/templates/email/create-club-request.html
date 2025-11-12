@@ -1,22 +1,61 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.w3.org/1999/xhtml">
-    <head>
-        <meta charset="UTF-8">
-        <title>Thông báo thành lập CLB mới</title>
-    </head>
-    <body>
-    <h2>Thông báo thành lập CLB mới</h2>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'[FCM SYSTEM] Xin phép phê duyệt thành lập CLB ' + ${clubName} + ' - Năm học ' + ${schoolYear}"></title>
+    <style>
+        /* CSS tối thiểu để dễ đọc */
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .footer { font-size: 10px; color: #777; margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px; }
+        .section-title { font-size: 16px; font-weight: bold; margin-top: 15px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
 
-    <p><strong>Sinh viên:</strong> <span th:text="${creatorName}">Sender</span></p>
-    <p><strong>Tên CLB:</strong> <span th:text="${clubName}">Club Name</span></p>
-    <p><strong>Mô tả:</strong> <span th:text="${clubDescription}">Description</span></p>
+<h2>[FCM SYSTEM] Xin phép phê duyệt thành lập CLB <span th:text="${clubName}">[TÊN CLB]</span> - Năm học <span th:text="${schoolYear}">[NĂM]</span></h2>
 
-    <p>Vui lòng xem xét và duyệt đơn thành lập CLB này.</p>
-    <p><a href="http://localhost:666/" target="_blank">Xem chi tiết hơn tại trang web quản lý CLB</a></p>
+<p><strong>Kính gửi: Phòng Công tác Sinh viên</strong></p>
 
-    <br>
-    <p><i>Vui lòng không phản hồi email này.</i></p>
+<i style="color: #888;">Thông báo này được gửi tự động từ Hệ thống Quản lý Câu lạc bộ (FCM).</i>
 
-    <p>--<br>University – Club Management System</p>
-    </body>
+<p>
+    CLB <strong><span th:text="${clubName}">[Tên CLB]</span></strong> trân trọng trình bày Hồ sơ và Kế hoạch hoạt động năm học <strong><span th:text="${schoolYear}">[Năm Học]</span></strong>, kính mong Nhà trường xem xét và cho phép hoạt động chính thức.
+</p>
+
+<div class="section-title">1. Thông tin Tổ chức:</div>
+<ul>
+    <li><strong>Tên chính thức:</strong> <span th:text="${clubName}">[Tên CLB]</span></li>
+    <li><strong>Đại diện (Chủ nhiệm):</strong> <span th:text="${userName}">[Họ Tên]</span> - MSSV: <span th:text="${code}">[MSSV]</span></li>
+</ul>
+
+<div class="section-title">2. Các thông tin chi tiết tại web gồm:</div>
+<ul>
+    <li>Điều lệ Hoạt động của CLB.</li>
+    <li>Kế hoạch hoạt động tổng thể năm học <span th:text="${schoolYear}">[Năm Học]</span>.</li>
+    <li>Danh sách Ban Chủ nhiệm và Thành viên.</li>
+</ul>
+
+<p style="margin-top: 20px;">
+    Quý Thầy Cô vui lòng xem xét và xác nhận tại:
+</p>
+
+<!-- Confirmation Link -->
+<p>
+    <a th:href="${confirmationLink}" target="_blank" >
+        Truy cập hệ thống FCM
+    </a>
+</p>
+
+<p style="margin-top: 20px;">
+    Kính mong nhận được sự xem xét và phản hồi sớm từ Quý Thầy Cô. CLB cam kết tuân thủ nghiêm túc các quy định của Nhà trường trong suốt quá trình hoạt động.
+</p>
+
+<p style="font-weight: bold;">Trân trọng,</p>
+<p>Hệ thống Quản lý CLB (FCM)</p>
+
+<div class="footer">
+    Email tự động bởi Hệ thống quản lý CLB, vui lòng không phản hồi qua địa chỉ email này.
+</div>
+</body>
 </html>

@@ -60,6 +60,8 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         createClubFormRepository.save(clubForm);
 
+        System.out.println("======================= save club");
+
         emailSender.sendEmail(
                 founderId,
                 "Đơn thành lập CLB mới",
