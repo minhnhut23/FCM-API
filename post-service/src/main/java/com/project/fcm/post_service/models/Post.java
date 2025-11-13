@@ -38,4 +38,7 @@ public class Post extends BaseAuditableEntity {
 
     @Column(nullable = false)
     private Boolean isDeleted = false;
+
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PostImage> images = new ArrayList<>();
 }

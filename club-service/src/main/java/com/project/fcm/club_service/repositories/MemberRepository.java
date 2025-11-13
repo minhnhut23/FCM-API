@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.repositories;
 
+import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,5 +40,7 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
         boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
 
         int countByClubId(UUID clubId);
+
+    List<Member> findByClub(Club club);
 
 }

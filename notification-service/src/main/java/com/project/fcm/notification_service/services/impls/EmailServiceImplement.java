@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -34,7 +35,9 @@ public class EmailServiceImplement implements EmailService {
             UserResponse user = userClient.getUserById(message.getUserId());
 
             Map<String, Object> vars = new HashMap<>(message.getVariables());
-            vars.put("creatorName", user.getName());
+            vars.put("userName", user.getName());
+            vars.put("code", user.getCode());
+            vars.put("schoolYear", Calendar.getInstance().get(Calendar.YEAR));
 
             Context context = new Context();
             context.setVariables(vars);
