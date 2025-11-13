@@ -1,11 +1,11 @@
 package com.project.fcm.club_service.services.impls;
 
-import com.project.fcm.club_service.dtos.responses.ClubFollowResponse;
+import com.project.fcm.club_service.dtos.responses.FollowerResponse;
 import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.ClubFollow;
-import com.project.fcm.club_service.repositories.ClubFollowRepository;
+import com.project.fcm.club_service.models.Follower;
+import com.project.fcm.club_service.repositories.FollowerRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.services.ClubFollowService;
+import com.project.fcm.club_service.services.FollowerService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,31 +18,31 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class ClubFollowServiceImplement implements ClubFollowService {
+public class FollowerServiceImplement implements FollowerService {
 
-        private final ClubFollowRepository clubFollowRepository;
+        private final FollowerRepository followerRepository;
         private final ClubRepository clubRepository;
 
         @Override
         @Transactional
-        public ClubFollowResponse followClub(UUID clubId) {
+        public FollowerResponse followClub(UUID clubId) {
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new RuntimeException("User not login"));
 
-                if (clubFollowRepository.existsByUserIdAndClubId(userId, clubId)) {
+                if (followerRepository.existsByUserIdAndClubId(userId, clubId)) {
                         throw new RuntimeException("Already Followed");
                 }
 
                 Club club = clubRepository.findById(clubId)
                                 .orElseThrow(() -> new RuntimeException("Club not found"));
 
-                ClubFollow follow = new ClubFollow();
+                Follower follow = new Follower();
                 follow.setUserId(userId);
                 follow.setClub(club);
                 follow.setCreatedAt(LocalDateTime.now());
-                ClubFollow saved = clubFollowRepository.save(follow);
+                Follower saved = followerRepository.save(follow);
 
-                return ClubFollowResponse.builder()
+                return FollowerResponse.builder()
                                 .userId(saved.getUserId())
                                 .clubId(saved.getClub().getId())
                                 .followAt(saved.getCreatedAt())
@@ -55,20 +55,20 @@ public class ClubFollowServiceImplement implements ClubFollowService {
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new RuntimeException("User not login"));
 
-                if (!clubFollowRepository.existsByUserIdAndClubId(userId, clubId)) {
+                if (!followerRepository.existsByUserIdAndClubId(userId, clubId)) {
                         throw new RuntimeException("Not Followed Yet");
                 }
 
-                clubFollowRepository.deleteByUserIdAndClubId(userId, clubId);
+                followerRepository.deleteByUserIdAndClubId(userId, clubId);
         }
 
         @Override
-        public List<ClubFollowResponse> getMyFollowedClubs() {
+        public List<FollowerResponse> getMyFollowedClubs() {
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new RuntimeException("User not login"));
 
-                return clubFollowRepository.findAllByUserId(userId).stream()
-                                .map(f -> ClubFollowResponse.builder()
+                return followerRepository.findAllByUserId(userId).stream()
+                                .map(f -> FollowerResponse.builder()
                                                 .clubId(f.getClub().getId())
                                                 .followAt(f.getCreatedAt())
                                                 .build())
@@ -76,9 +76,9 @@ public class ClubFollowServiceImplement implements ClubFollowService {
         }
 
         @Override
-        public List<ClubFollowResponse> getFollowersByClub(UUID clubId) {
-                return clubFollowRepository.findAllByClubId(clubId).stream()
-                                .map(f -> ClubFollowResponse.builder()
+        public List<FollowerResponse> getFollowersByClub(UUID clubId) {
+                return followerRepository.findAllByClubId(clubId).stream()
+                                .map(f -> FollowerResponse.builder()
                                                 .userId(f.getUserId())
                                                 .followAt(f.getCreatedAt())
                                                 .build())

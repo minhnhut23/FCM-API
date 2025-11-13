@@ -15,26 +15,28 @@ import java.util.UUID;
 
 public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecificationExecutor<Member> {
 
-    @Query("""
-            SELECT m
-            FROM Member m
-            WHERE m.club.id = :clubId
-              AND (:status IS NULL OR m.status = :status)
-              AND (
-                    :search IS NULL
-                    OR CAST(:search AS string) = ''
-                    OR LOWER(m.name) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
-                    OR LOWER(m.code) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
-                  )
-            """)
-    Page<Member> findByClubWithFilter(
-            @Param("clubId") UUID clubId,
-            @Param("status") MemberStatus status,
-            @Param("search") String search,
-            Pageable pageable);
+        @Query("""
+                        SELECT m
+                        FROM Member m
+                        WHERE m.club.id = :clubId
+                          AND (:status IS NULL OR m.status = :status)
+                          AND (
+                                :search IS NULL
+                                OR CAST(:search AS string) = ''
+                                OR LOWER(m.name) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
+                                OR LOWER(m.code) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
+                              )
+                        """)
+        Page<Member> findByClubWithFilter(
+                        @Param("clubId") UUID clubId,
+                        @Param("status") MemberStatus status,
+                        @Param("search") String search,
+                        Pageable pageable);
 
-    Optional<Member> findByUserIdAndClubId(UUID userId, UUID clubId);
+        Optional<Member> findByUserIdAndClubId(UUID userId, UUID clubId);
 
-    boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
+        boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
+
+        int countByClubId(UUID clubId);
 
 }

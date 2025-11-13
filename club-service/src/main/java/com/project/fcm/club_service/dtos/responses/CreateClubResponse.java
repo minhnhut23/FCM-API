@@ -17,7 +17,6 @@ public class CreateClubResponse {
     private String plan;
 
     private String avatarUrl;
-    private String backgroundUrl;
 
     private String status;
     private UUID founderId;

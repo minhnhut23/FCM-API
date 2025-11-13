@@ -12,7 +12,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ClubFollowResponse {
+public class FollowerResponse {
     private UUID userId;
     private UUID clubId;
     private LocalDateTime followAt;

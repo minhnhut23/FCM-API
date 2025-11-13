@@ -37,9 +37,6 @@ public class CreateClubForm extends BaseAuditableEntity {
     @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarURL;
 
-    @Column(name = "background_url", columnDefinition = "TEXT")
-    private String backgroundURL;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CreateClubStatus status;

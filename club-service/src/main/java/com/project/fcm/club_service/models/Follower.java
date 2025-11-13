@@ -11,8 +11,8 @@ import java.util.UUID;
 @Data
 @NoArgsConstructor
 @Entity
-@Table(name = "club_follows", uniqueConstraints = @UniqueConstraint(columnNames = { "user_id", "club_id" }))
-public class ClubFollow extends BaseAuditableEntity {
+@Table(name = "followers", uniqueConstraints = @UniqueConstraint(columnNames = { "user_id", "club_id" }))
+public class Follower extends BaseAuditableEntity {
 
     @Column(name = "user_id", nullable = false)
     private UUID userId;
