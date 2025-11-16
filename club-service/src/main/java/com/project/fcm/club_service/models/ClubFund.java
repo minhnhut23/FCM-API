@@ -1,11 +1,9 @@
 package com.project.fcm.club_service.models;
 
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
-import com.project.fcm.club_service.models.bases.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,16 +16,6 @@ import java.util.List;
 @Table(name = "club_fund")
 public class ClubFund extends BaseAuditableEntity {
 
-    @Column(nullable = false)
-    private BigDecimal currentBalance;
-
-    @Column(nullable = false)
-    private BigDecimal totalIncomePeriod;
-
-    @Column(nullable = false)
-    private BigDecimal totalExpensePeriod;
-
-    @Column(nullable = false)
     private Integer totalUnpaidMembers;
 
     @OneToOne(fetch = FetchType.LAZY)

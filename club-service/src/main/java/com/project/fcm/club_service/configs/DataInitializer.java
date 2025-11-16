@@ -3,10 +3,12 @@ package com.project.fcm.club_service.configs;
 import com.project.fcm.club_service.clients.UserClientNoAuth;
 import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.models.Club;
+import com.project.fcm.club_service.models.ClubFund;
 import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.MemberStatus;
+import com.project.fcm.club_service.repositories.ClubFundRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
@@ -25,7 +27,10 @@ public class DataInitializer {
     private final UserClientNoAuth userClient;
 
     @Bean
-    CommandLineRunner initData(ClubRoleRepository roleRepository, ClubRepository clubRepository, MemberRepository memberRepository) {
+    CommandLineRunner initData(ClubRoleRepository roleRepository,
+                               ClubRepository clubRepository,
+                               MemberRepository memberRepository,
+                               ClubFundRepository clubFundRepository) {
         return args -> {
             List<String> defaultRoles = List.of(
                     "president", "vice_President", "treasurer", "member");
@@ -48,6 +53,9 @@ public class DataInitializer {
                     club.setStatus(ClubStatus.ACTIVE);
 
                     clubRepository.save(club);
+                    ClubFund fund = new ClubFund();
+                    fund.setClub(club);
+                    clubFundRepository.save(fund);
 
                     System.out.println("Create Club Successfully!");
 
