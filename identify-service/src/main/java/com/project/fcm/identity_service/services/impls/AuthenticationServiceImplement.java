@@ -117,7 +117,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
                     .claim("email", user.getEmail())
                     .claim("role", user.getRole().getName())
                     .setIssuedAt(new Date())
-                    .setExpiration(new Date(System.currentTimeMillis() + 3600000)) // 1 ngày
+                    .setExpiration(new Date(System.currentTimeMillis() + Duration.ofDays(1).toMillis())) // 1 ngày
                     .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
                     .compact();
 

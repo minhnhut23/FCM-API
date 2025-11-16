@@ -31,4 +31,30 @@ public class FundController {
                     .body(new ErrorResponse(ex.getMessage()));
         }
     }
+
+    @GetMapping()
+    public ResponseEntity<?> getFund(@PathVariable UUID clubId) {
+        try {
+            return ResponseEntity.ok(fundService.getFund(clubId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/transaction")
+    public ResponseEntity<?> getTransaction(@PathVariable UUID clubId,
+                                            @RequestParam(defaultValue = "0") int page,
+                                            @RequestParam(defaultValue = "10") int size) {
+        try {
+            return ResponseEntity.ok(fundService.getTransaction(page, size, clubId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+
 }
