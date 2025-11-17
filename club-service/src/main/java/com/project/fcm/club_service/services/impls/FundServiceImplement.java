@@ -2,6 +2,7 @@ package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
 import com.project.fcm.club_service.dtos.requests.UpdateTransactionRequest;
+import com.project.fcm.club_service.dtos.responses.AuditLogResponse;
 import com.project.fcm.club_service.dtos.responses.FundResponse;
 import com.project.fcm.club_service.dtos.responses.MoneyParseResponse;
 import com.project.fcm.club_service.dtos.responses.TransactionResponse;
@@ -174,6 +175,20 @@ public class FundServiceImplement implements FundService {
 
         saveAudit(transaction, null, AuditAction.DELETE);
 
+    }
+
+    @Override
+    public Page<AuditLogResponse> getAuditLog(int page, int size, UUID clubId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+
+        Page<FundTransactionAudit> audits = auditRepository.findByTransaction_Fund_ClubOrderByCreatedAtDesc(club, pageable);
+
+
+        return audits.map(FundMapper::toAuditResponse);
     }
 
     private void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {
