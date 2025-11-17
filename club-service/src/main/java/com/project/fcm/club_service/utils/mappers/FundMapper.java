@@ -25,7 +25,7 @@ public class FundMapper {
             response.setType(TransactionType.INCOME);
         }
 
-        response.setCreatedAt(transaction.getCreatedAt());
+        response.setCreatedAt(transaction.getUpdatedAt());
 
         return response;
     }

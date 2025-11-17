@@ -1,6 +1,7 @@
 package com.project.fcm.club_service.services;
 
 import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateTransactionRequest;
 import com.project.fcm.club_service.dtos.responses.FundResponse;
 import com.project.fcm.club_service.dtos.responses.TransactionResponse;
 import org.springframework.data.domain.Page;
@@ -11,4 +12,5 @@ public interface FundService {
     TransactionResponse createTransaction(CreateTransactionRequest request, UUID clubId, UUID userId);
     FundResponse getFund(UUID clubId);
     Page<TransactionResponse> getTransaction(int page, int size, UUID clubId);
+    TransactionResponse updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId, UUID transactionId);
 }

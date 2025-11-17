@@ -1,13 +1,12 @@
 package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateTransactionRequest;
 import com.project.fcm.club_service.dtos.responses.FundResponse;
 import com.project.fcm.club_service.dtos.responses.MoneyParseResponse;
 import com.project.fcm.club_service.dtos.responses.TransactionResponse;
-import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.ClubFund;
-import com.project.fcm.club_service.models.FundTransaction;
-import com.project.fcm.club_service.models.Member;
+import com.project.fcm.club_service.models.*;
+import com.project.fcm.club_service.models.enums.AuditAction;
 import com.project.fcm.club_service.models.enums.TransactionType;
 import com.project.fcm.club_service.repositories.*;
 import com.project.fcm.club_service.services.FundService;
@@ -72,7 +71,9 @@ public class FundServiceImplement implements FundService {
             transaction.setAmount(money.getAmount());
         }
 
-        transactionRepository.save(transaction);
+        transaction = transactionRepository.save(transaction);
+
+        saveAudit(null, transaction, AuditAction.CREATE);
 
         return FundMapper.toTransactionResponse(transaction);
     }
@@ -114,5 +115,92 @@ public class FundServiceImplement implements FundService {
         Page<FundTransaction> paged = transactionRepository.findByFund(fund, pageable);
 
         return paged.map(FundMapper::toTransactionResponse);
+    }
+
+    @Override
+    public TransactionResponse updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId, UUID transactionId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+
+        if (!member.getClubRole().getName().equals("treasurer")) {
+            throw new RuntimeException("Invalid Role");
+        }
+
+
+
+        FundTransaction oldTransaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found!"));
+
+        FundTransaction newTransaction = oldTransaction;
+        if (!request.getMoneyInput().isEmpty()) {
+            MoneyParseResponse money = MoneyFormatUtil.parseMoneyInput(request.getMoneyInput());
+            newTransaction.setContent(request.getContent());
+            if(money.getSign().equals("-")) {
+                newTransaction.setType(TransactionType.EXPENSE);
+                newTransaction.setAmount(money.getAmount());
+            }
+            if (money.getSign().equals("+")) {
+                newTransaction.setType(TransactionType.INCOME);
+                newTransaction.setAmount(money.getAmount());
+            }
+        }
+        if (!request.getContent().isEmpty()) newTransaction.setContent(request.getContent());
+
+        transactionRepository.save(newTransaction);
+
+        saveAudit(oldTransaction, newTransaction, AuditAction.UPDATE);
+
+        return FundMapper.toTransactionResponse(newTransaction);
+    }
+
+    private void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {
+
+        FundTransactionAudit audit = new FundTransactionAudit();
+
+        if (action.equals(AuditAction.CREATE)) {
+
+            audit.setTransaction(newTransaction);
+
+            audit.setNewAmount(newTransaction.getAmount());
+            audit.setNewContent(newTransaction.getContent());
+            audit.setNewType(newTransaction.getType());
+
+            audit.setAction(action);
+
+            auditRepository.save(audit);
+
+        } else if (action.equals(AuditAction.UPDATE)) {
+
+            audit.setTransaction(newTransaction);
+
+            audit.setNewAmount(newTransaction.getAmount());
+            audit.setNewContent(newTransaction.getContent());
+            audit.setNewType(newTransaction.getType());
+
+            audit.setOldAmount(oldTransaction.getAmount());
+            audit.setOldContent(oldTransaction.getContent());
+            audit.setOldType(oldTransaction.getType());
+
+            audit.setAction(action);
+
+            auditRepository.save(audit);
+
+        } else if (action.equals(AuditAction.DELETE)) {
+            audit.setTransaction(newTransaction);
+
+            audit.setOldAmount(oldTransaction.getAmount());
+            audit.setOldContent(oldTransaction.getContent());
+            audit.setOldType(oldTransaction.getType());
+
+            audit.setAction(action);
+
+            auditRepository.save(audit);
+        }
+
     }
 }

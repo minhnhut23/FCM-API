@@ -1,6 +1,7 @@
 package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateTransactionRequest;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.FundService;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +50,21 @@ public class FundController {
                                             @RequestParam(defaultValue = "10") int size) {
         try {
             return ResponseEntity.ok(fundService.getTransaction(page, size, clubId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PutMapping("/transaction/{transactionId}")
+    public ResponseEntity<?> updateTransaction(Authentication auth,
+                                               @RequestBody UpdateTransactionRequest request,
+                                               @PathVariable UUID clubId,
+                                               @PathVariable UUID transactionId) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(fundService.updateTransaction(request, clubId, UUID.fromString(userId), transactionId));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
