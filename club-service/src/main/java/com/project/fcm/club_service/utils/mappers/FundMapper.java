@@ -1,10 +1,12 @@
 package com.project.fcm.club_service.utils.mappers;
 
+import com.project.fcm.club_service.dtos.responses.AuditLogResponse;
 import com.project.fcm.club_service.dtos.responses.FundResponse;
 import com.project.fcm.club_service.dtos.responses.TransactionResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubFund;
 import com.project.fcm.club_service.models.FundTransaction;
+import com.project.fcm.club_service.models.FundTransactionAudit;
 import com.project.fcm.club_service.models.enums.TransactionType;
 
 import java.math.BigDecimal;
@@ -26,7 +28,7 @@ public class FundMapper {
             response.setType(TransactionType.INCOME);
         }
 
-        response.setCreatedAt(transaction.getUpdatedAt());
+        response.setCreatedAt(transaction.getCreatedAt());
 
         return response;
     }
@@ -77,5 +79,24 @@ public class FundMapper {
                 totalExpense,
                 monthExpense
         );
+    }
+
+    public static AuditLogResponse toAuditResponse(FundTransactionAudit a) {
+        AuditLogResponse res = new AuditLogResponse();
+        res.setId(a.getId());
+        res.setTransactionId(a.getTransaction().getId());
+        res.setAction(a.getAction());
+
+        res.setOldAmount(a.getOldAmount());
+        res.setOldContent(a.getOldContent());
+        res.setOldType(a.getOldType());
+
+        res.setNewAmount(a.getNewAmount());
+        res.setNewContent(a.getNewContent());
+        res.setNewType(a.getNewType());
+
+        res.setUpdatedAt(a.getUpdatedAt());
+
+        return res;
     }
 }
