@@ -41,7 +41,6 @@ public class FundServiceImplement implements FundService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-
         if (!member.getClubRole().getName().equals("treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
@@ -81,7 +80,6 @@ public class FundServiceImplement implements FundService {
     @Override
     public FundResponse getFund(UUID clubId) {
 
-
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new RuntimeException("Club not found"));
 
@@ -112,7 +110,7 @@ public class FundServiceImplement implements FundService {
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
-        Page<FundTransaction> paged = transactionRepository.findByFund(fund, pageable);
+        Page<FundTransaction> paged = transactionRepository.findByFundAndIsDeletedFalse(fund, pageable);
 
         return paged.map(FundMapper::toTransactionResponse);
     }
@@ -126,12 +124,9 @@ public class FundServiceImplement implements FundService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-
         if (!member.getClubRole().getName().equals("treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
-
-
 
         FundTransaction oldTransaction = transactionRepository.findById(transactionId)
                 .orElseThrow(() -> new RuntimeException("Transaction not found!"));
@@ -156,6 +151,29 @@ public class FundServiceImplement implements FundService {
         saveAudit(oldTransaction, newTransaction, AuditAction.UPDATE);
 
         return FundMapper.toTransactionResponse(newTransaction);
+    }
+
+    @Override
+    public void deleteTransaction(UUID clubId, UUID userId, UUID transactionId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        if (!member.getClubRole().getName().equals("treasurer")) {
+            throw new RuntimeException("Invalid Role");
+        }
+
+        FundTransaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found!"));
+
+        transaction.setIsDeleted(true);
+
+        transactionRepository.save(transaction);
+
+        saveAudit(transaction, null, AuditAction.DELETE);
+
     }
 
     private void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {
@@ -191,7 +209,7 @@ public class FundServiceImplement implements FundService {
             auditRepository.save(audit);
 
         } else if (action.equals(AuditAction.DELETE)) {
-            audit.setTransaction(newTransaction);
+            audit.setTransaction(oldTransaction);
 
             audit.setOldAmount(oldTransaction.getAmount());
             audit.setOldContent(oldTransaction.getContent());

@@ -31,6 +31,9 @@ public class FundTransaction extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
+    @Column(nullable = false)
+    private Boolean isDeleted = false;
+
     @OneToMany(mappedBy = "transaction", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FundTransactionAudit> audit = new ArrayList<>();
 }

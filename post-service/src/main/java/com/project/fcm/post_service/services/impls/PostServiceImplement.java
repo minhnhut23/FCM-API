@@ -170,15 +170,9 @@ public class PostServiceImplement implements PostService {
 
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<Post> posts = postRepository.findAllByOrderByCreatedAtDesc(pageable);
+        Page<Post> posts = postRepository.findByIsDeletedFalseOrderByCreatedAtDesc(pageable);
 
-        List<PostResponse> postResponseList = posts.getContent()
-                .stream()
-                .filter(post -> !Boolean.TRUE.equals(post.getIsDeleted()))
-                .map(PostMapper::toResponse)
-                .toList();
-
-        return new PageImpl<>(postResponseList, pageable, posts.getTotalElements());
+        return posts.map(PostMapper::toResponse);
     }
 
     @Override

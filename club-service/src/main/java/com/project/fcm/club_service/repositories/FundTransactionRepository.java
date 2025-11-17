@@ -11,6 +11,6 @@ import java.util.List;
 
 public interface FundTransactionRepository extends JpaRepository<FundTransaction, UUID> {
     List<FundTransaction> findByFundOrderByCreatedAtDesc(ClubFund fund);
-    Page<FundTransaction> findByFund(ClubFund fund, Pageable pageable);
+    Page<FundTransaction> findByFundAndIsDeletedFalse(ClubFund fund, Pageable pageable);
 
 }

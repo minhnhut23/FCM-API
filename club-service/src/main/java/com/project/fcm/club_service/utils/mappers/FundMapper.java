@@ -15,6 +15,7 @@ import java.util.List;
 public class FundMapper {
     public static TransactionResponse toTransactionResponse(FundTransaction transaction) {
         TransactionResponse response = new TransactionResponse();
+        response.setId(transaction.getId());
         response.setContent(transaction.getContent());
 
         if (transaction.getType().equals(TransactionType.EXPENSE)){

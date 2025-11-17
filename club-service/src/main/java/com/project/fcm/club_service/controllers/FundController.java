@@ -57,7 +57,7 @@ public class FundController {
         }
     }
 
-    @PutMapping("/transaction/{transactionId}")
+    @PutMapping("/{transactionId}")
     public ResponseEntity<?> updateTransaction(Authentication auth,
                                                @RequestBody UpdateTransactionRequest request,
                                                @PathVariable UUID clubId,
@@ -72,5 +72,19 @@ public class FundController {
         }
     }
 
+    @DeleteMapping("/{transactionId}")
+    public ResponseEntity<?> deleteTransaction(Authentication auth,
+                                               @PathVariable UUID clubId,
+                                               @PathVariable UUID transactionId) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            fundService.deleteTransaction(clubId, UUID.fromString(userId), transactionId);
+            return ResponseEntity.ok("Delete successfully!");
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
 
 }

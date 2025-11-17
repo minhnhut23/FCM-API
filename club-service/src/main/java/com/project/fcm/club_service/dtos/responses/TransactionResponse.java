@@ -6,11 +6,13 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @AllArgsConstructor
 @RequiredArgsConstructor
 public class TransactionResponse {
+    private UUID id;
     private String content;
     private String money;
     private TransactionType type;
