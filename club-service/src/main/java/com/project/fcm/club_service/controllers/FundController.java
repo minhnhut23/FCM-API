@@ -1,0 +1,90 @@
+package com.project.fcm.club_service.controllers;
+
+import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateTransactionRequest;
+import com.project.fcm.club_service.dtos.responses.ErrorResponse;
+import com.project.fcm.club_service.services.FundService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/clubs/{clubId}/fund")
+@RequiredArgsConstructor
+public class FundController {
+
+    private final FundService fundService;
+
+    @PostMapping("/create")
+    public ResponseEntity<?> createTransaction(Authentication auth,
+                                               @RequestBody CreateTransactionRequest request,
+                                               @PathVariable UUID clubId) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(fundService.createTransaction(request, clubId, UUID.fromString(userId)));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping()
+    public ResponseEntity<?> getFund(@PathVariable UUID clubId) {
+        try {
+            return ResponseEntity.ok(fundService.getFund(clubId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/transaction")
+    public ResponseEntity<?> getTransaction(@PathVariable UUID clubId,
+                                            @RequestParam(defaultValue = "0") int page,
+                                            @RequestParam(defaultValue = "10") int size) {
+        try {
+            return ResponseEntity.ok(fundService.getTransaction(page, size, clubId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PutMapping("/{transactionId}")
+    public ResponseEntity<?> updateTransaction(Authentication auth,
+                                               @RequestBody UpdateTransactionRequest request,
+                                               @PathVariable UUID clubId,
+                                               @PathVariable UUID transactionId) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(fundService.updateTransaction(request, clubId, UUID.fromString(userId), transactionId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{transactionId}")
+    public ResponseEntity<?> deleteTransaction(Authentication auth,
+                                               @PathVariable UUID clubId,
+                                               @PathVariable UUID transactionId) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            fundService.deleteTransaction(clubId, UUID.fromString(userId), transactionId);
+            return ResponseEntity.ok("Delete successfully!");
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+}

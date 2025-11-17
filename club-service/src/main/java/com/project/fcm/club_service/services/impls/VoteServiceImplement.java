@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class VoteServiceResponse implements VoteService {
+public class VoteServiceImplement implements VoteService {
 
     private final VoteRepository voteRepository;
     private final VoteQuestionRepository voteQuestionRepository;
