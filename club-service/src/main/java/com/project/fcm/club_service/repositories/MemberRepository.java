@@ -41,6 +41,6 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
 
         int countByClubId(UUID clubId);
 
-    List<Member> findByClub(Club club);
+        List<Member> findByClub(Club club);
 
 }

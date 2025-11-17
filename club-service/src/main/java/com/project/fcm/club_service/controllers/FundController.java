@@ -86,12 +86,27 @@ public class FundController {
                     .body(new ErrorResponse(ex.getMessage()));
         }
     }
+
     @GetMapping("/audit-log")
     public ResponseEntity<?> getAuditLog(@PathVariable UUID clubId,
                                             @RequestParam(defaultValue = "0") int page,
                                             @RequestParam(defaultValue = "10") int size) {
         try {
             return ResponseEntity.ok(fundService.getAuditLog(page, size, clubId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PostMapping("/notify")
+    public ResponseEntity<?> notifyFund(@PathVariable UUID clubId,
+                                         Authentication auth) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            fundService.notifyFund(clubId, UUID.fromString(userId));
+            return ResponseEntity.ok().build();
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)

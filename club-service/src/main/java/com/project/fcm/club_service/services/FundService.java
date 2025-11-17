@@ -16,4 +16,5 @@ public interface FundService {
     TransactionResponse updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId, UUID transactionId);
     void deleteTransaction(UUID clubId, UUID userId, UUID transactionId);
     Page<AuditLogResponse> getAuditLog(int page, int size, UUID clubId);
+    void notifyFund(UUID clubId, UUID userId);
 }

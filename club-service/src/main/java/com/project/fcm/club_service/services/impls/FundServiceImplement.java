@@ -6,6 +6,7 @@ import com.project.fcm.club_service.dtos.responses.AuditLogResponse;
 import com.project.fcm.club_service.dtos.responses.FundResponse;
 import com.project.fcm.club_service.dtos.responses.MoneyParseResponse;
 import com.project.fcm.club_service.dtos.responses.TransactionResponse;
+import com.project.fcm.club_service.messaging.NotificationSender;
 import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.AuditAction;
 import com.project.fcm.club_service.models.enums.TransactionType;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.UUID;
 import java.util.List;
 
@@ -32,6 +34,9 @@ public class FundServiceImplement implements FundService {
     private final FundTransactionAuditRepository auditRepository;
     private final ClubRepository clubRepository;
     private final MemberRepository memberRepository;
+    private final ClubSemesterNotificationRepository notificationRepository;
+    private final NotificationSender notificationSender;
+
 
     @Override
     public TransactionResponse createTransaction(CreateTransactionRequest request, UUID clubId, UUID userId) {
@@ -191,6 +196,41 @@ public class FundServiceImplement implements FundService {
         return audits.map(FundMapper::toAuditResponse);
     }
 
+    @Override
+    public void notifyFund(UUID clubId, UUID userId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        if (!member.getClubRole().getName().equals("treasurer")) {
+            throw new RuntimeException("Invalid Role");
+        }
+
+        String semester = currentSemester();
+        int year = LocalDate.now().getYear();
+
+        if (notificationRepository.existsByClubAndSemesterAndYear(club, semester, year)) {
+            throw new RuntimeException("This semester has already been notified.");
+        } else {
+            List<Member> members = memberRepository.findByClub(club);
+            for (Member m : members) {
+                notificationSender.sendNotification(
+                        m.getUserId(),
+                        "Thông báo đóng quỹ kỳ " + semester + year,
+                        ""
+                );
+            }
+
+            ClubSemesterNotification notification = new ClubSemesterNotification();
+            notification.setClub(club);
+            notification.setSemester(semester);
+            notification.setYear(year);
+            notificationRepository.save(notification);
+        }
+    }
+
     private void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {
 
         FundTransactionAudit audit = new FundTransactionAudit();
@@ -235,5 +275,16 @@ public class FundServiceImplement implements FundService {
             auditRepository.save(audit);
         }
 
+    }
+
+    private String currentSemester() {
+        int month = LocalDate.now().getMonthValue();
+        if (month >= 1 && month <= 4) {
+            return "Spring";
+        } else if (month <= 8)  {
+            return "Summer";
+        } else {
+            return "Fall";
+        }
     }
 }

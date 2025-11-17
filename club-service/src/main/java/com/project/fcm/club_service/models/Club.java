@@ -46,4 +46,7 @@ public class Club extends BaseAuditableEntity {
 
     @OneToOne(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private ClubFund fund;
+
+    @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ClubSemesterNotification> notifications = new ArrayList<>();
 }
