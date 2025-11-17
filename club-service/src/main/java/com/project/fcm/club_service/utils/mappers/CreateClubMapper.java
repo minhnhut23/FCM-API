@@ -102,7 +102,7 @@ public class CreateClubMapper {
         // ----- CREATE CLUB -----
         public static CreateClubForm fromRequest(CreateClubRequest request, UUID founderId, Club club,
                         List<ClubDocument> documents,
-                        String avatarUrl, String backgroundUrl) {
+                        String avatarUrl) {
 
                 // lưu trực tiếp member JSON
                 String membersJson = request.getMembersJson();
@@ -114,7 +114,6 @@ public class CreateClubMapper {
                                 .rule(request.getRule())
                                 .plan(request.getPlan())
                                 .avatarURL(avatarUrl)
-                                .backgroundURL(backgroundUrl)
                                 .status(CreateClubStatus.PENDING) // set trạng thái sau
                                 .founderId(founderId)
                                 .club(club)
@@ -134,7 +133,6 @@ public class CreateClubMapper {
                                 .rule(form.getRule())
                                 .plan(form.getPlan())
                                 .avatarUrl(form.getAvatarURL())
-                                .backgroundUrl(form.getBackgroundURL())
                                 .status(form.getStatus() != null ? form.getStatus().name() : null)
                                 .founderId(form.getFounderId())
                                 .clubId(form.getClub() != null ? form.getClub().getId() : null)

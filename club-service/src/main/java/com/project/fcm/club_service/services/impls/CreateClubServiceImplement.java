@@ -3,7 +3,6 @@ package com.project.fcm.club_service.services.impls;
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
-import com.project.fcm.club_service.messaging.EmailSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubDocument;
 import com.project.fcm.club_service.models.ClubFund;
@@ -57,10 +56,6 @@ public class CreateClubServiceImplement implements CreateClubService {
         if (request.getAvatarFile() != null) {
             avatarUrl = cloudinaryService.uploadImage(request.getAvatarFile());
         }
-        String backgroundUrl = null;
-        if (request.getBackgroundFile() != null) {
-            backgroundUrl = cloudinaryService.uploadImage(request.getBackgroundFile());
-        }
 
         // --- Tạo Club (DRAFT) ---
         Club club = Club.builder()
@@ -68,7 +63,6 @@ public class CreateClubServiceImplement implements CreateClubService {
                 .status(ClubStatus.DRAFT)
                 .introduction(request.getIntroduction())
                 .avatarURL(avatarUrl)
-                .backgroundURL(backgroundUrl)
                 .build();
         clubRepository.save(club);
 
@@ -78,8 +72,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 founderId,
                 club,
                 new ArrayList<>(), // documents sẽ thêm sau
-                avatarUrl,
-                backgroundUrl);
+                avatarUrl);
 
         // --- Upload tài liệu ---
         List<ClubDocument> documents = new ArrayList<>();

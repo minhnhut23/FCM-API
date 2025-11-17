@@ -14,7 +14,6 @@ public class CreateClubRequest {
     private String plan;
 
     private MultipartFile avatarFile;
-    private MultipartFile backgroundFile;
 
     private String membersJson;;
     private MultipartFile[] files;

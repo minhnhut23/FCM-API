@@ -21,7 +21,8 @@ public class ClubMapper {
         res.setAvatarUrl(club.getAvatarURL());
         res.setBackgroundUrl(club.getBackgroundURL());
         res.setCreatedAt(club.getCreatedAt());
-
+        res.setNumberOfMember(club.getMembers() != null ? club.getMembers().size() : 0);
+        res.setNumberOfFollowers(club.getFollowers() != null ? club.getFollowers().size() : 0);
         return res;
     }
 

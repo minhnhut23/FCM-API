@@ -1,6 +1,6 @@
 package com.project.fcm.club_service.models;
 
-import com.project.fcm.club_service.models.bases.BaseEntity;
+import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +15,7 @@ import lombok.Builder;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Table(name = "club_roles")
-public class ClubRole extends BaseEntity {
+public class ClubRole extends BaseAuditableEntity {
 
     @Column(nullable = false, unique = true)
     private String name;

@@ -4,13 +4,13 @@ import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
+import com.project.fcm.club_service.repositories.FollowerRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
+import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.ClubService;
 import com.project.fcm.club_service.utils.mappers.ClubMapper;
 
-import co.elastic.clients.elasticsearch._types.SortOptions;
-import co.elastic.clients.elasticsearch._types.SortOrder;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -24,7 +24,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -59,9 +58,12 @@ public class ClubServiceImplement implements ClubService {
         // ⚙️ Query DB bằng JPA (bỏ ElasticSearch)
         Page<Club> page = clubRepository.findAll(spec, sortedPageable);
 
-        // 🧩 Map sang response
+        // 🧩 Map sang response và thêm member/follower count
         List<ClubResponse> responses = page.getContent().stream()
-                .map(ClubMapper::toResponse)
+                .map(club -> {
+                    ClubResponse res = ClubMapper.toResponse(club);
+                    return res;
+                })
                 .toList();
 
         return new PageImpl<>(responses, sortedPageable, page.getTotalElements());

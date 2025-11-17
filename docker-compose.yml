@@ -1,23 +1,22 @@
 services:
   postgres:
-    image: 'postgres:15.13'
+    image: "postgres:15.13"
     container_name: postgres
     restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 123456
     ports:
-      - '5432:5432'
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init-scripts:/docker-entrypoint-initdb.d
     networks:
       - app-network
     mem_limit: 1g
-    cpus: '1.0'
+    cpus: "1.0"
     healthcheck:
-      test:
-        ['CMD-SHELL', 'pg_isready -U postgres']
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -30,7 +29,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin123
     ports:
-      - '4444:80' # Access pgAdmin at http://localhost:4444
+      - "4444:80" # Access pgAdmin at http://localhost:4444
     volumes:
       - pgadmin_data:/var/lib/pgadmin
     networks:
@@ -41,7 +40,7 @@ services:
     container_name: redis
     restart: always
     ports:
-      - '6379:6379'
+      - "6379:6379"
     networks:
       - app-network
 
@@ -49,8 +48,8 @@ services:
     image: rabbitmq:3-management
     container_name: rabbitmq
     ports:
-      - '5673:5672'
-      - '15673:15672'
+      - "5673:5672"
+      - "15673:15672"
     environment:
       RABBITMQ_DEFAULT_USER: admin
       RABBITMQ_DEFAULT_PASS: admin
@@ -65,15 +64,11 @@ services:
       - discovery.type=single-node
       - xpack.security.enabled=false
     ports:
-      - '9200:9200'
+      - "9200:9200"
     networks:
       - app-network
     healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'curl -s http://localhost:9200 >/dev/null || exit 1',
-        ]
+      test: ["CMD-SHELL", "curl -s http://localhost:9200 >/dev/null || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -83,13 +78,13 @@ services:
     container_name: identity-service
     restart: always
     ports:
-      - '8081:8081'
+      - "8081:8081"
     depends_on:
       - postgres
       - redis
       - elasticsearch
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_identity
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_identify
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
@@ -99,10 +94,7 @@ services:
       - .env
     healthcheck:
       test:
-        [
-          'CMD-SHELL',
-          'curl -f http://localhost:8081/actuator/health || exit 1',
-        ]
+        ["CMD-SHELL", "curl -f http://localhost:8081/actuator/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -117,7 +109,7 @@ services:
     container_name: club-service
     restart: always
     ports:
-      - '8082:8082'
+      - "8082:8082"
     depends_on:
       - postgres
       - redis
@@ -147,7 +139,7 @@ services:
     container_name: notification-service
     restart: always
     ports:
-      - '8083:8083'
+      - "8083:8083"
     depends_on:
       - postgres
       - redis
@@ -169,7 +161,7 @@ services:
     container_name: event-service
     restart: always
     ports:
-      - '8084:8084'
+      - "8084:8084"
     depends_on:
       - postgres
       - redis
@@ -198,7 +190,7 @@ services:
     container_name: post-service
     restart: always
     ports:
-      - '8085:8085'
+      - "8085:8085"
     depends_on:
       - postgres
       - redis
@@ -229,7 +221,7 @@ services:
     container_name: application-service
     restart: always
     ports:
-      - '8086:8086'
+      - "8086:8086"
     depends_on:
       - postgres
       - redis
@@ -251,7 +243,7 @@ services:
     container_name: api-gateway
     restart: always
     ports:
-      - '8080:8080'
+      - "8080:8080"
     depends_on:
       - identity-service
       - club-service
