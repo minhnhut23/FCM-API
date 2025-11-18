@@ -1,5 +1,6 @@
 package com.project.fcm.identity_service.services;
 
+import com.project.fcm.identity_service.dtos.requests.BanUserRequest;
 import com.project.fcm.identity_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identity_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identity_service.dtos.responses.ImportResponse;
@@ -35,5 +36,9 @@ public interface UserService {
     Workbook exportStudentTemplate() throws IOException;
 
     Workbook exportStudents();
+
+    void banUser(BanUserRequest request, UUID userId);
+
+    void unbanUser(UUID userId, UUID adminId);
 
 }
