@@ -1,8 +1,6 @@
 package com.project.fcm.identity_service.controllers;
 
-import com.project.fcm.identity_service.dtos.requests.CreateListUserRequest;
-import com.project.fcm.identity_service.dtos.requests.CreateUserRequest;
-import com.project.fcm.identity_service.dtos.requests.UpdateUserRequest;
+import com.project.fcm.identity_service.dtos.requests.*;
 import com.project.fcm.identity_service.dtos.responses.ErrorResponse;
 import com.project.fcm.identity_service.dtos.responses.ImportResponse;
 import com.project.fcm.identity_service.dtos.responses.UserResponse;
@@ -191,6 +189,36 @@ public class UserController {
                     .body(out.toByteArray());
 
         } catch (IOException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/ban")
+    public ResponseEntity<?> banUser(Authentication auth,
+                                     @RequestBody BanUserRequest request) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            userService.banUser(request, UUID.fromString(userId));
+            return ResponseEntity.ok().build();
+        }  catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/unban")
+    public ResponseEntity<?> unbanUser(Authentication auth,
+                                       @RequestBody UnbanUserRequest request) {
+        try {
+            String adminId = (String) auth.getPrincipal();
+            userService.unbanUser(request.getUserId(), UUID.fromString(adminId));
+            return ResponseEntity.ok().build();
+        }  catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(ex.getMessage()));

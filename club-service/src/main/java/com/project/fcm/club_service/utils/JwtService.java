@@ -53,4 +53,12 @@ public class JwtService {
         return extractAllClaims(token).getExpiration();
     }
 
+    public boolean extractIsBanned(String token) {
+        return extractAllClaims(token).get("isBanned", Boolean.class);
+    }
+
+    public String extractBannedUntil(String token) {
+        return extractAllClaims(token).get("bannedUntil", String.class);
+    }
+
 }
