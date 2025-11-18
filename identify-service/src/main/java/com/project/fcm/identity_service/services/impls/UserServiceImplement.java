@@ -1,5 +1,6 @@
 package com.project.fcm.identity_service.services.impls;
 
+import com.project.fcm.identity_service.dtos.requests.BanUserRequest;
 import com.project.fcm.identity_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identity_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identity_service.dtos.responses.ImportResponse;
@@ -7,8 +8,10 @@ import com.project.fcm.identity_service.dtos.responses.UserResponse;
 import com.project.fcm.identity_service.messaging.NotificationSender;
 import com.project.fcm.identity_service.models.Role;
 import com.project.fcm.identity_service.models.User;
+import com.project.fcm.identity_service.models.UserBanRecord;
 import com.project.fcm.identity_service.models.enums.Gender;
 import com.project.fcm.identity_service.repositories.RoleRepository;
+import com.project.fcm.identity_service.repositories.UserBanRecordRepository;
 import com.project.fcm.identity_service.repositories.UserRepository;
 import com.project.fcm.identity_service.services.CloudinaryService;
 import com.project.fcm.identity_service.services.UserService;
@@ -28,11 +31,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Duration;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.time.LocalDateTime;
+import java.util.*;
 
 
 @Service
@@ -43,6 +45,7 @@ public class UserServiceImplement implements UserService {
     private final NotificationSender notificationSender;
     private final RoleRepository roleRepository;
     private final CloudinaryService cloudinaryService;
+    private final UserBanRecordRepository banRecordRepository;
 
     @Override
     public User findUserByEmail(String email) {
@@ -341,5 +344,68 @@ public class UserServiceImplement implements UserService {
         }
 
         return workbook;
+    }
+
+    @Override
+    public void banUser(BanUserRequest request, UUID userId) {
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        User admin = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if(!user.getRole().getName().equals("student")) {
+            throw new RuntimeException("You cannot ban this user");
+        }
+
+        Optional<UserBanRecord> activeBan = banRecordRepository
+                .findFirstByUserIdAndBannedUntilAfterOrderByBannedUntilDesc(
+                        userId, LocalDateTime.now()
+                );
+
+        if (activeBan.isPresent()) {
+            throw new RuntimeException("User is already banned until " + activeBan.get().getBannedUntil());
+        }
+
+        List<UserBanRecord> history = banRecordRepository.findByUserIdOrderByCreatedAtDesc(userId);
+
+        int violationCount = history.size() + 1;
+
+        LocalDateTime bannedUntil = LocalDateTime.now().plus(getBanDuration(violationCount));
+
+        UserBanRecord record = new UserBanRecord();
+        record.setUser(user);
+        record.setBannedBy(admin);
+        record.setReason(request.getReason());
+        record.setBannedUntil(bannedUntil);
+
+        banRecordRepository.save(record);
+    }
+
+    @Override
+    public void unbanUser(UUID userId, UUID adminId) {
+        Optional<UserBanRecord> activeBan =
+                banRecordRepository.findFirstByUserIdAndBannedUntilAfterOrderByBannedUntilDesc(
+                        userId, LocalDateTime.now()
+                );
+
+        if (activeBan.isEmpty()) {
+            return;
+        }
+
+        UserBanRecord record = activeBan.get();
+        record.setBannedUntil(LocalDateTime.now());
+        record.setReason(record.getReason() + " | Unbanned manually");
+
+        banRecordRepository.save(record);
+    }
+
+    private Duration getBanDuration(int violationCount) {
+        return switch (violationCount) {
+            case 1 -> Duration.ofDays(1);   // lần 1
+            case 2 -> Duration.ofDays(3);   // lần 2
+            case 3 -> Duration.ofDays(7);   // lần 3
+            default -> Duration.ofDays(30); // lần 4+
+        };
     }
 }
