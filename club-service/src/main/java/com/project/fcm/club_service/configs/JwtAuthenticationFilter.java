@@ -17,9 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -28,27 +26,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final BlacklistService blacklistService;
 
-    private static final Map<String, List<String>> WHITELIST_BY_METHOD = Map.of(
-            "GET", List.of(
-                    "/users/me",
-                    "/users"
-            ),
-            "POST", List.of(
-                    "/auth/login",
-                    "/auth/logout",
-                    "/auth/refresh-token"
-            ),
-            "PUT", List.of(
-                    "/users/me"
-            )
-    );
-
-
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    @NonNull HttpServletResponse response,
-                                    @NonNull FilterChain filterChain)
-
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain)
             throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
@@ -80,36 +61,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String userId = jwtService.extractUserId(token);
         String role = jwtService.extractRole(token);
-        boolean isBanned = jwtService.extractIsBanned(token);
-        String bannedUntilStr = jwtService.extractBannedUntil(token);
 
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
 
-        if (isBanned && bannedUntilStr != null) {
-            LocalDateTime bannedUntil = LocalDateTime.parse(bannedUntilStr);
-            if (bannedUntil.isBefore(LocalDateTime.now())) {
-                isBanned = false;
-            }
-        }
-
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userId, token,
                 authorities);
-
-        if (isBanned) {
-            String path = request.getServletPath();
-            String method = request.getMethod();
-
-            List<String> allowedPaths = WHITELIST_BY_METHOD.getOrDefault(method, List.of());
-
-            boolean allowed = allowedPaths.stream().anyMatch(path::startsWith);
-
-            if (!allowed) {
-                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                response.setContentType("application/json");
-                response.getWriter().write("{\"error\": \"You are banned until " + bannedUntilStr + "\"}");
-                return;
-            }
-        }
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 

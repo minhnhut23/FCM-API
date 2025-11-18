@@ -22,9 +22,10 @@ public interface MemberService {
     boolean hasRole(UUID userId, UUID clubId, String roleName);
 
     MemberResponse getMemberById(UUID clubId, UUID memberId);
-    
+
     void deleteMember(UUID memberId);
 
     KickMemberResponse kickMember(UUID memberId, UUID clubId, UUID kickedById, String reason);
 
+    String getJoinStatus(UUID userId, UUID clubId);
 }
