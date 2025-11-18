@@ -2,10 +2,8 @@ package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
 import com.project.fcm.club_service.dtos.requests.UpdateTransactionRequest;
-import com.project.fcm.club_service.dtos.responses.AuditLogResponse;
-import com.project.fcm.club_service.dtos.responses.FundResponse;
-import com.project.fcm.club_service.dtos.responses.MoneyParseResponse;
-import com.project.fcm.club_service.dtos.responses.TransactionResponse;
+import com.project.fcm.club_service.dtos.requests.UpdateTreasurerBankInfoRequest;
+import com.project.fcm.club_service.dtos.responses.*;
 import com.project.fcm.club_service.messaging.NotificationSender;
 import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.AuditAction;
@@ -21,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.List;
@@ -36,6 +35,7 @@ public class FundServiceImplement implements FundService {
     private final MemberRepository memberRepository;
     private final ClubSemesterNotificationRepository notificationRepository;
     private final NotificationSender notificationSender;
+    private final TreasurerBankInfoRepository bankInfoRepository;
 
 
     @Override
@@ -229,6 +229,53 @@ public class FundServiceImplement implements FundService {
             notification.setYear(year);
             notificationRepository.save(notification);
         }
+    }
+
+    @Override
+    public TreasurerBankInfoResponse updateBankInfo(UpdateTreasurerBankInfoRequest request, UUID clubId, UUID userId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        if (!member.getClubRole().getName().equals("treasurer")) {
+            throw new RuntimeException("Invalid Role");
+        }
+
+        TreasurerBankInfo bankInfo = bankInfoRepository
+                .findByTreasurer(member)
+                .orElseGet(() -> {
+                    TreasurerBankInfo info = new TreasurerBankInfo();
+                    info.setTreasurer(member);
+                    return info;
+                });
+
+        if(!request.getBank().isEmpty()) bankInfo.setBank(request.getBank());
+        if(!request.getAccountName().isEmpty()) bankInfo.setAccountName(request.getAccountName());
+        if(!request.getAccountNumber().isEmpty()) bankInfo.setAccountNumber(request.getAccountNumber());
+        if(request.getMoney() != null && request.getMoney().compareTo(BigDecimal.ZERO) > 0) bankInfo.setMoney(request.getMoney());
+
+        TreasurerBankInfo saved = bankInfoRepository.save(bankInfo);
+
+        return FundMapper.toBankInfoResponse(saved, null);
+    }
+
+    @Override
+    public TreasurerBankInfoResponse getBankInfo(UUID clubId, UUID userId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+
+        TreasurerBankInfo bankInfo = bankInfoRepository
+                .findByTreasurer_Club(club)
+                .orElse(null);
+
+        return FundMapper.toBankInfoResponse(bankInfo, club.getName() + " - " + member.getName() + " - " +member.getCode());
     }
 
     private void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {

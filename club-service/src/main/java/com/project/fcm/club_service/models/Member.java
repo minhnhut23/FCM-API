@@ -38,4 +38,7 @@ public class Member extends BaseAuditableEntity {
 
     @Column(name = "code")
     private String code;
+
+    @OneToOne(mappedBy = "treasurer", fetch = FetchType.LAZY)
+    private TreasurerBankInfo bankInfo;
 }

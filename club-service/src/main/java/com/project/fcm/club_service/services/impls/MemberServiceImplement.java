@@ -2,6 +2,8 @@ package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
+import com.project.fcm.club_service.models.TreasurerBankInfo;
+import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
 import com.project.fcm.club_service.utils.mappers.MemberMapper;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubRole;
@@ -28,6 +30,7 @@ public class MemberServiceImplement implements MemberService {
     private final MemberRepository memberRepository;
     private final ClubRepository clubRepository;
     private final ClubRoleRepository clubRoleRepository;
+    private final TreasurerBankInfoRepository bankInfoRepository;
 
     @Override
     public Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable) {
@@ -81,6 +84,18 @@ public class MemberServiceImplement implements MemberService {
         member.setStatus(MemberStatus.ACTIVE);
 
         memberRepository.save(member);
+
+        if (newRole.getName().equals("treasurer")) {
+            TreasurerBankInfo bankInfo = bankInfoRepository
+                    .findByTreasurer(member)
+                    .orElseGet(() -> {
+                        TreasurerBankInfo info = new TreasurerBankInfo();
+                        info.setTreasurer(member);
+                        return info;
+                    });
+
+            bankInfoRepository.save(bankInfo);
+        }
     }
 
     @Override
