@@ -1,7 +1,9 @@
 package com.project.fcm.club_service.services.impls;
 
+import com.project.fcm.club_service.clients.UserClient;
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
+import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.utils.mappers.MemberMapper;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubRole;
@@ -28,6 +30,7 @@ public class MemberServiceImplement implements MemberService {
     private final MemberRepository memberRepository;
     private final ClubRepository clubRepository;
     private final ClubRoleRepository clubRoleRepository;
+    private final UserClient userClient;
 
     @Override
     public Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable) {
@@ -53,10 +56,16 @@ public class MemberServiceImplement implements MemberService {
 
         ClubRole defaultRole = clubRoleRepository.findByNameIgnoreCase("MEMBER")
                 .orElseThrow(() -> new NoSuchElementException("Default club role not found"));
+        UserResponse user = userClient.getUserById(userId);
 
+        if (user == null) {
+            throw new IllegalStateException("Cannot fetch user info from identify-service.");
+        }
         Member member = new Member();
         member.setUserId(userId);
         member.setClub(club);
+        member.setName(user.getName());
+        member.setCode(user.getCode());
         member.setClubRole(defaultRole);
         member.setStatus(MemberStatus.PENDING);
 
