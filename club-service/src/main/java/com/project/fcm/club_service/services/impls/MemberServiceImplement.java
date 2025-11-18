@@ -37,9 +37,16 @@ public class MemberServiceImplement implements MemberService {
 
     @Override
     public void joinClub(UUID userId, UUID clubId) {
-        if (memberRepository.existsByUserIdAndClubId(userId, clubId)) {
-            throw new IllegalArgumentException("User already registered in this club.");
-        }
+        memberRepository.findByUserIdAndClubId(userId, clubId)
+                .ifPresent(member -> {
+                    if (member.getStatus() == MemberStatus.PENDING) {
+                        throw new IllegalStateException(
+                                "You have already requested to join. Please wait for approval.");
+                    } else if (member.getStatus() == MemberStatus.ACTIVE) {
+                        throw new IllegalStateException(
+                                "You are already a member of this club.");
+                    }
+                });
 
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club not found"));
@@ -145,6 +152,13 @@ public class MemberServiceImplement implements MemberService {
                 .reason(reason)
                 .kickedById(kickedById)
                 .build();
+    }
+
+    @Override
+    public String getJoinStatus(UUID userId, UUID clubId) {
+        return memberRepository.findByUserIdAndClubId(userId, clubId)
+                .map(member -> member.getStatus().name()) // giả sử status là enum ACTIVE / PENDING
+                .orElse("NONE"); // chưa tham gia
     }
 
 }
