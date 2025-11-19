@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/clubs/{clubId}/roles")
+@RequestMapping("/clubs/roles")
 @RequiredArgsConstructor
 public class ClubRoleController {
 

@@ -1,4 +1,4 @@
-package com.project.fcm.club_service.utils;
+package com.project.fcm.form_service.utils;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

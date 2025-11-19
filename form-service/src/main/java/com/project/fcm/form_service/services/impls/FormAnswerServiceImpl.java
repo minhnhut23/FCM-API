@@ -24,77 +24,78 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FormAnswerServiceImpl implements FormAnswerService {
 
-    private final FormRepository formRepository;
-    private final FormQuestionRepository questionRepository;
-    private final FormAnswerRecordRepository recordRepository;
-    private final FormAnswerRepository answerRepository;
+        private final FormRepository formRepository;
+        private final FormQuestionRepository questionRepository;
+        private final FormAnswerRecordRepository recordRepository;
+        private final FormAnswerRepository answerRepository;
 
-    @Override
-    @Transactional
-    public FormAnswerRecordResponse submitAnswer(FormAnswerRecordRequest request) {
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new RuntimeException("User not authenticated"));
+        @Override
+        @Transactional
+        public FormAnswerRecordResponse submitAnswer(FormAnswerRecordRequest request) {
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new RuntimeException("User not authenticated"));
 
-        Form form = formRepository.findById(request.getFormId())
-                .orElseThrow(() -> new RuntimeException("Form not found"));
+                Form form = formRepository.findById(request.getFormId())
+                                .orElseThrow(() -> new RuntimeException("Form not found"));
 
-        FormAnswerRecord record = FormAnswerRecord.builder()
-                .form(form)
-                .userId(userId)
-                .status(request.getStatus())
-                .build();
+                FormAnswerRecord record = FormAnswerRecord.builder()
+                                .form(form)
+                                .userId(userId)
+                                .status(request.getStatus())
+                                .build();
 
-        // map từng câu trả lời
-        Set<FormAnswer> items = request.getAnswers().stream()
-                .map(q -> {
-                    FormQuestion question = questionRepository.findById(q.getQuestionId())
-                            .orElseThrow(() -> new RuntimeException("Question not found: " + q.getQuestionId()));
-                    return FormAnswer.builder()
-                            .record(record)
-                            .question(question)
-                            .value(q.getValue())
-                            .build();
-                })
-                .collect(Collectors.toSet());
+                // map từng câu trả lời
+                Set<FormAnswer> items = request.getAnswers().stream()
+                                .map(q -> {
+                                        FormQuestion question = questionRepository.findById(q.getQuestionId())
+                                                        .orElseThrow(() -> new RuntimeException(
+                                                                        "Question not found: " + q.getQuestionId()));
+                                        return FormAnswer.builder()
+                                                        .record(record)
+                                                        .question(question)
+                                                        .value(q.getValue())
+                                                        .build();
+                                })
+                                .collect(Collectors.toSet());
 
-        record.setAnswers(items);
-        recordRepository.save(record);
+                record.setAnswers(items);
+                recordRepository.save(record);
 
-        return FormAnswerMapper.toResponse(record);
-    }
+                return FormAnswerMapper.toResponse(record);
+        }
 
-    @Override
-    public List<FormAnswerRecordResponse> getAnswersByFormId(UUID formId) {
-        return recordRepository.findAllByFormId(formId).stream()
-                .map(FormAnswerMapper::toResponse)
-                .collect(Collectors.toList());
-    }
+        @Override
+        public List<FormAnswerRecordResponse> getAnswersByFormId(UUID formId) {
+                return recordRepository.findAllByFormId(formId).stream()
+                                .map(FormAnswerMapper::toResponse)
+                                .collect(Collectors.toList());
+        }
 
-    @Override
-    public List<FormAnswerRecordResponse> getAnswersByUserId(UUID userId) {
-        return recordRepository.findAllByUserId(userId).stream()
-                .map(FormAnswerMapper::toResponse)
-                .collect(Collectors.toList());
-    }
+        @Override
+        public List<FormAnswerRecordResponse> getAnswersByUserId(UUID userId) {
+                return recordRepository.findAllByUserId(userId).stream()
+                                .map(FormAnswerMapper::toResponse)
+                                .collect(Collectors.toList());
+        }
 
-    @Override
-    public FormAnswerRecordResponse getAnswerByFormIdAndUserId(UUID formId, UUID userId) {
-        return recordRepository.findAllByFormIdAndUserId(formId, userId).stream()
-                .findFirst()
-                .map(FormAnswerMapper::toResponse)
-                .orElse(null);
-    }
+        @Override
+        public FormAnswerRecordResponse getAnswerByFormIdAndUserId(UUID formId, UUID userId) {
+                return recordRepository.findAllByFormIdAndUserId(formId, userId).stream()
+                                .findFirst()
+                                .map(FormAnswerMapper::toResponse)
+                                .orElse(null);
+        }
 
-    @Override
-    @Transactional
-    public void deleteAnswer(UUID recordId) {
-        recordRepository.deleteById(recordId);
-    }
+        @Override
+        @Transactional
+        public void deleteAnswer(UUID recordId) {
+                recordRepository.deleteById(recordId);
+        }
 
-    @Override
-    public List<FormAnswerResponse> getAnswersByQuestionId(UUID questionId) {
-        return answerRepository.findAllByQuestionId(questionId).stream()
-                .map(FormAnswerMapper::toItemResponse)
-                .collect(Collectors.toList());
-    }
+        @Override
+        public List<FormAnswerResponse> getAnswersByQuestionId(UUID questionId) {
+                return answerRepository.findAllByQuestionId(questionId).stream()
+                                .map(FormAnswerMapper::toItemResponse)
+                                .collect(Collectors.toList());
+        }
 }

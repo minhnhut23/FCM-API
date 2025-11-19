@@ -1,4 +1,4 @@
-package com.project.fcm.application_service.configs;
+package com.project.fcm.form_service.configs;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;

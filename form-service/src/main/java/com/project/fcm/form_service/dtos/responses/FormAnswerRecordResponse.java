@@ -8,11 +8,11 @@ import java.util.UUID;
 
 @Data
 @Builder
-public class FormAnswerResponse {
+public class FormAnswerRecordResponse {
 
     private UUID id;
     private UUID formId;
     private UUID userId;
     private String status;
-    private List<FormAnswerItemResponse> answers;
+    private List<FormAnswerResponse> answers;
 }

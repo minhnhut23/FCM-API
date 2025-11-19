@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Data
 @Builder
-public class FormAnswerItemResponse {
+public class FormAnswerResponse {
 
     private UUID id;
     private UUID questionId;

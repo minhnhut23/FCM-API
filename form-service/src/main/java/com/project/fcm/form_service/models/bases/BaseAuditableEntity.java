@@ -1,4 +1,4 @@
-package com.project.fcm.club_service.models.bases;
+package com.project.fcm.form_service.models.bases;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
