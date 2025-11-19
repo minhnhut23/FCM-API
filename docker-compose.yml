@@ -170,8 +170,8 @@ services:
       sh -c "
         echo 'Waiting for other service...';
         sleep 40;
-        echo 'Starting club-service';
-        java -jar /app/club-service.jar
+        echo 'Starting event-service';
+        java -jar /app/event-service.jar
       "
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_event
@@ -216,16 +216,18 @@ services:
     networks:
       - app-network
 
-  application-service:
-    build: ./application-service
-    container_name: application-service
+  form-service:
+    build: ./form-service
+    container_name: form-service
     restart: always
     ports:
       - "8086:8086"
     depends_on:
       - postgres
       - redis
-      - elasticsearch
+      - identity-service
+      - club-service
+
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_application
       SPRING_DATASOURCE_USERNAME: postgres
@@ -237,6 +239,7 @@ services:
       - .env
     networks:
       - app-network
+    command: sh -c "./wait-for-it.sh redis:6379 -- java -jar /app/form-service.jar"
 
   api-gateway:
     build: ./api-gateway
