@@ -185,12 +185,23 @@ public class AuthenticationServiceImplement implements AuthenticationService {
 
         User user = refreshToken.getUser();
 
-        return Jwts.builder()
+        Optional<UserBanRecord> activeBan = banRecordRepository
+                .findFirstByUserIdAndBannedUntilAfterOrderByBannedUntilDesc(
+                        user.getId(), LocalDateTime.now());
+
+        boolean isBanned = activeBan.isPresent();
+        String bannedUntilString = activeBan
+                .map(ban -> ban.getBannedUntil().toString())
+                .orElse(null);
+
+        String jwt = Jwts.builder()
                 .setSubject(user.getId().toString())
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().getName())
+                .claim("isBanned", isBanned)
+                .claim("bannedUntil", bannedUntilString)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 3600000)) // 1h
+                .setExpiration(new Date(System.currentTimeMillis() + Duration.ofDays(1).toMillis())) // 1 ngày
                 .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
                 .compact();
     }
