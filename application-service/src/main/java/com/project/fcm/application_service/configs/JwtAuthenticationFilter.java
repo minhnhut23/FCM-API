@@ -98,9 +98,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String path = request.getServletPath();
             String method = request.getMethod();
 
-            List<String> allowedPaths = WHITELIST_BY_METHOD.getOrDefault(method, List.of());
+            List<String> allowedPatterns = WHITELIST_BY_METHOD.getOrDefault(method, List.of());
 
-            boolean allowed = allowedPaths.stream().anyMatch(path::startsWith);
+            boolean allowed = allowedPatterns.stream().anyMatch(path::matches);
 
             if (!allowed) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);

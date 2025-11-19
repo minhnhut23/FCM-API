@@ -29,16 +29,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Map<String, List<String>> WHITELIST_BY_METHOD = Map.of(
             "GET", List.of(
-                    "/users/me",
-                    "/users"
-            ),
-            "POST", List.of(
-                    "/auth/login",
-                    "/auth/logout",
-                    "/auth/refresh-token"
-            ),
-            "PUT", List.of(
-                    "/users/me"
+                    "/posts/.*",
+                    "/posts/.*/comments",
+                    "/posts/emoji"
             )
     );
 
@@ -98,9 +91,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String path = request.getServletPath();
             String method = request.getMethod();
 
-            List<String> allowedPaths = WHITELIST_BY_METHOD.getOrDefault(method, List.of());
+            List<String> allowedPatterns = WHITELIST_BY_METHOD.getOrDefault(method, List.of());
 
-            boolean allowed = allowedPaths.stream().anyMatch(path::startsWith);
+            boolean allowed = allowedPatterns.stream().anyMatch(path::matches);
 
             if (!allowed) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
