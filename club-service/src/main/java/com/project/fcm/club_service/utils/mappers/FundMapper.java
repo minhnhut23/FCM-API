@@ -1,9 +1,6 @@
 package com.project.fcm.club_service.utils.mappers;
 
-import com.project.fcm.club_service.dtos.responses.AuditLogResponse;
-import com.project.fcm.club_service.dtos.responses.FundResponse;
-import com.project.fcm.club_service.dtos.responses.TransactionResponse;
-import com.project.fcm.club_service.dtos.responses.TreasurerBankInfoResponse;
+import com.project.fcm.club_service.dtos.responses.*;
 import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.TransactionType;
 
@@ -11,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.UUID;
 
 public class FundMapper {
     public static TransactionResponse toTransactionResponse(FundTransaction transaction) {
@@ -18,7 +16,7 @@ public class FundMapper {
         response.setId(transaction.getId());
         response.setContent(transaction.getContent());
 
-        if (transaction.getType().equals(TransactionType.EXPENSE)){
+        if (transaction.getType().equals(TransactionType.EXPENSE)) {
             response.setMoney("-" + transaction.getAmount().toString());
             response.setType(TransactionType.EXPENSE);
         } else if (transaction.getType().equals(TransactionType.INCOME)) {
@@ -110,6 +108,26 @@ public class FundMapper {
         res.setAccountNumber(t.getAccountNumber());
         res.setMoney(t.getMoney());
         res.setContent(content);
+        return res;
+    }
+
+    public static MemberFundStatusResponse toMemberFundStatusResponse(FundSemesterMemberStatus st,
+                                                              Member m,
+                                                              UUID clubId,
+                                                              BigDecimal amount) {
+        MemberFundStatusResponse res = new MemberFundStatusResponse();
+
+        res.setId(st.getId());
+        res.setClubId(clubId);
+        res.setUserId(m.getUserId());
+        res.setUserName(m.getName());
+        res.setCode(m.getCode());
+
+        res.setAmount(amount != null ? "+" + amount.toString() : "0");
+        res.setIsRequested(st.getRequested());
+        res.setIsConfirm(st.getConfirmed());
+        res.setConfirmDate(st.getCreatedAt());
+
         return res;
     }
 }

@@ -19,7 +19,7 @@ public class MoneyFormatUtil {
         }
 
         // Validate format
-        if (!raw.matches("^[+-]\\d+$")) {
+        if (!raw.matches("^[+-]?\\d+(\\.\\d+)?$")) {
             throw new RuntimeException("Money input must be a number with optional + or -");
         }
 

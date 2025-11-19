@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.controllers;
 
+import com.project.fcm.club_service.dtos.requests.ConfirmMemberFundRequest;
 import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
 import com.project.fcm.club_service.dtos.requests.UpdateTransactionRequest;
 import com.project.fcm.club_service.dtos.requests.UpdateTreasurerBankInfoRequest;
@@ -135,6 +136,50 @@ public class FundController {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(fundService.getBankInfo(clubId, UUID.fromString(userId)));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PutMapping("/request-confirm")
+    public ResponseEntity<?> requestConfirmFund(@PathVariable UUID clubId,
+                                                Authentication auth) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            fundService.sendConfirmationFundRequest(clubId, UUID.fromString(userId));
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/members")
+    public ResponseEntity<?> getMemberFundStatus(@PathVariable UUID clubId,
+                                                 Authentication auth,
+                                                 @RequestParam(defaultValue = "0") int page,
+                                                 @RequestParam(defaultValue = "10") int size) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(fundService.getMemberFundStatus(page, size, clubId, UUID.fromString(userId)));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @PutMapping("/confirm")
+    public ResponseEntity<?> confirmFund(@PathVariable UUID clubId,
+                                         Authentication auth,
+                                         @RequestBody ConfirmMemberFundRequest request){
+        try {
+            String userId = (String) auth.getPrincipal();
+            fundService.confirmFund(clubId, UUID.fromString(userId), request.getFundMemberId());
+            return ResponseEntity.ok().build();
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)

@@ -13,16 +13,15 @@ import com.project.fcm.club_service.services.FundService;
 import com.project.fcm.club_service.utils.MoneyFormatUtil;
 import com.project.fcm.club_service.utils.mappers.FundMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -36,7 +35,7 @@ public class FundServiceImplement implements FundService {
     private final ClubSemesterNotificationRepository notificationRepository;
     private final NotificationSender notificationSender;
     private final TreasurerBankInfoRepository bankInfoRepository;
-
+    private final FundSemesterMemberStatusRepository fundStatusRepository;
 
     @Override
     public TransactionResponse createTransaction(CreateTransactionRequest request, UUID clubId, UUID userId) {
@@ -67,7 +66,7 @@ public class FundServiceImplement implements FundService {
         FundTransaction transaction = new FundTransaction();
         transaction.setFund(fund);
         transaction.setContent(request.getContent());
-        if(money.getSign().equals("-")) {
+        if (money.getSign().equals("-")) {
             transaction.setType(TransactionType.EXPENSE);
             transaction.setAmount(money.getAmount());
         }
@@ -141,7 +140,7 @@ public class FundServiceImplement implements FundService {
         if (!request.getMoneyInput().isEmpty()) {
             MoneyParseResponse money = MoneyFormatUtil.parseMoneyInput(request.getMoneyInput());
             newTransaction.setContent(request.getContent());
-            if(money.getSign().equals("-")) {
+            if (money.getSign().equals("-")) {
                 newTransaction.setType(TransactionType.EXPENSE);
                 newTransaction.setAmount(money.getAmount());
             }
@@ -208,6 +207,10 @@ public class FundServiceImplement implements FundService {
             throw new RuntimeException("Invalid Role");
         }
 
+        TreasurerBankInfo bankInfo = bankInfoRepository
+                .findByTreasurer(member)
+                .orElseThrow(() -> new RuntimeException("You need to update your bank info before notify to the other"));
+
         String semester = currentSemester();
         int year = LocalDate.now().getYear();
 
@@ -221,6 +224,22 @@ public class FundServiceImplement implements FundService {
                         "Thông báo đóng quỹ kỳ " + semester + year,
                         ""
                 );
+
+                FundSemesterMemberStatus status = fundStatusRepository
+                        .findByClubAndMemberAndSemesterAndYear(club, m, semester, year)
+                        .orElseGet(() -> {
+                                    FundSemesterMemberStatus st = new FundSemesterMemberStatus();
+                                    st.setClub(club);
+                                    st.setMember(m);
+                                    st.setSemester(semester);
+                                    st.setYear(year);
+                                    st.setRequested(false);
+                                    st.setConfirmed(false);
+                                    return st;
+                                }
+
+                        );
+                fundStatusRepository.save(status);
             }
 
             ClubSemesterNotification notification = new ClubSemesterNotification();
@@ -252,10 +271,11 @@ public class FundServiceImplement implements FundService {
                     return info;
                 });
 
-        if(!request.getBank().isEmpty()) bankInfo.setBank(request.getBank());
-        if(!request.getAccountName().isEmpty()) bankInfo.setAccountName(request.getAccountName());
-        if(!request.getAccountNumber().isEmpty()) bankInfo.setAccountNumber(request.getAccountNumber());
-        if(request.getMoney() != null && request.getMoney().compareTo(BigDecimal.ZERO) > 0) bankInfo.setMoney(request.getMoney());
+        if (!request.getBank().isEmpty()) bankInfo.setBank(request.getBank());
+        if (!request.getAccountName().isEmpty()) bankInfo.setAccountName(request.getAccountName());
+        if (!request.getAccountNumber().isEmpty()) bankInfo.setAccountNumber(request.getAccountNumber());
+        if (request.getMoney() != null && request.getMoney().compareTo(BigDecimal.ZERO) > 0)
+            bankInfo.setMoney(request.getMoney());
 
         TreasurerBankInfo saved = bankInfoRepository.save(bankInfo);
 
@@ -275,7 +295,137 @@ public class FundServiceImplement implements FundService {
                 .findByTreasurer_Club(club)
                 .orElse(null);
 
-        return FundMapper.toBankInfoResponse(bankInfo, club.getName() + " - " + member.getName() + " - " +member.getCode());
+        return FundMapper.toBankInfoResponse(bankInfo, club.getName() + " - " + member.getName() + " - " + member.getCode());
+    }
+
+    @Override
+    public void sendConfirmationFundRequest(UUID clubId, UUID userId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        String semester = currentSemester();
+        int year = LocalDate.now().getYear();
+
+        FundSemesterMemberStatus status = fundStatusRepository.findByClubAndMemberAndSemesterAndYear(club, member, semester, year)
+                .orElseThrow(() -> new RuntimeException("Your club's treasurer has not notify yet!"));
+
+        if(status.getConfirmed()) {
+            throw new RuntimeException("You already have paid the fund");
+        }
+
+        if(status.getRequested()) {
+            throw new RuntimeException("You already have sent request to confirm");
+        }
+
+        status.setRequested(true);
+        fundStatusRepository.save(status);
+
+        Member treasurer = memberRepository.findByClubAndClubRole_Name(club, "treasurer")
+                .orElseThrow(() -> new RuntimeException("There is no treasurer in your club"));
+
+        notificationSender.sendNotification(
+                treasurer.getUserId(),
+                member.getName() + " yêu cầu xác nhận đóng quỹ - " + club.getName(),
+                ""
+        );
+
+    }
+
+    @Override
+    public void confirmFund(UUID clubId, UUID userId, UUID fundStatusId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member treasurer = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        if (!treasurer.getClubRole().getName().equals("treasurer")) {
+            throw new RuntimeException("Invalid Role");
+        }
+
+        FundSemesterMemberStatus fundStatus = fundStatusRepository.findById(fundStatusId)
+                .orElseThrow(() -> new RuntimeException("Member's fund not found!"));
+
+        fundStatus.setConfirmed(true);
+        fundStatusRepository.save(fundStatus);
+
+        ClubFund fund = fundRepository.findByClub(club)
+                .orElseGet(() -> {
+                    ClubFund newFund = new ClubFund();
+                    newFund.setClub(club);
+                    return fundRepository.save(newFund);
+                });
+
+        TreasurerBankInfo bankInfo = bankInfoRepository
+                .findByTreasurer(treasurer)
+                .orElseThrow(() -> new RuntimeException("You need to update your bank info"));
+
+
+        System.out.println("=============================== " + bankInfo.getMoney().toString());
+        MoneyParseResponse money = MoneyFormatUtil.parseMoneyInput(bankInfo.getMoney().toString());
+
+        FundTransaction transaction = new FundTransaction();
+        transaction.setFund(fund);
+        transaction.setContent(fundStatus.getMember().getName() + " đóng tiền quỹ");
+        if (money.getSign().equals("-")) {
+            transaction.setType(TransactionType.EXPENSE);
+            transaction.setAmount(money.getAmount());
+        }
+        if (money.getSign().equals("+")) {
+            transaction.setType(TransactionType.INCOME);
+            transaction.setAmount(money.getAmount());
+        }
+
+        transaction = transactionRepository.save(transaction);
+
+        saveAudit(null, transaction, AuditAction.CREATE);
+    }
+
+    @Override
+    public Page<MemberFundStatusResponse> getMemberFundStatus(int page, int size, UUID clubId, UUID userId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member treasurer = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        if (!"treasurer".equals(treasurer.getClubRole().getName())) {
+            throw new RuntimeException("Invalid Role");
+        }
+
+        String semester = currentSemester(); // bạn đã có hàm này
+        int year = LocalDate.now().getYear();
+
+        List<Member> members = memberRepository.findByClub(club);
+
+        List<FundSemesterMemberStatus> statuses =
+                fundStatusRepository.findByClubAndSemesterAndYear(club, semester, year);
+
+        Map<UUID, FundSemesterMemberStatus> statusMap = statuses.stream()
+                .collect(Collectors.toMap(
+                        s -> s.getMember().getId(),
+                        s -> s
+                ));
+
+        TreasurerBankInfo bankInfo = bankInfoRepository
+                .findByTreasurer(treasurer)
+                .orElseThrow(() -> new RuntimeException("You need to update your bank info"));
+
+        List<MemberFundStatusResponse> list = members.stream()
+                .map(m -> FundMapper.toMemberFundStatusResponse(
+                        statusMap.get(m.getId()),
+                        m,
+                        clubId,
+                        bankInfo.getMoney()
+                ))
+                .collect(Collectors.toList());
+
+        Pageable pageable = PageRequest.of(page, size);
+        return new PageImpl<>(list, pageable, list.size());
     }
 
     private void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {
@@ -328,7 +478,7 @@ public class FundServiceImplement implements FundService {
         int month = LocalDate.now().getMonthValue();
         if (month >= 1 && month <= 4) {
             return "Spring";
-        } else if (month <= 8)  {
+        } else if (month <= 8) {
             return "Summer";
         } else {
             return "Fall";

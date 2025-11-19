@@ -1,5 +1,7 @@
 package com.project.fcm.club_service.models;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
@@ -41,4 +43,7 @@ public class Member extends BaseAuditableEntity {
 
     @OneToOne(mappedBy = "treasurer", fetch = FetchType.LAZY)
     private TreasurerBankInfo bankInfo;
+
+    @OneToMany(mappedBy = "member", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<FundSemesterMemberStatus> fundStatus = new ArrayList<>();
 }
