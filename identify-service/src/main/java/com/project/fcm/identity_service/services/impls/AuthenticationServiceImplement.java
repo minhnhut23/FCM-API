@@ -194,7 +194,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
                 .map(ban -> ban.getBannedUntil().toString())
                 .orElse(null);
 
-        String jwt = Jwts.builder()
+        return Jwts.builder()
                 .setSubject(user.getId().toString())
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().getName())
