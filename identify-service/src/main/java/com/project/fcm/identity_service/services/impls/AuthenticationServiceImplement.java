@@ -53,7 +53,6 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     private final BlacklistService blacklistService;
     private final UserBanRecordRepository banRecordRepository;
 
-
     @PostConstruct
     public void init() throws Exception {
         verifier = new GoogleIdTokenVerifier.Builder(

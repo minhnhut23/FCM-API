@@ -16,8 +16,8 @@ import java.util.UUID;
 public class LeaveClubForm extends BaseAuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "student_club_id", nullable = false)
-    private Member studentClub;
+    @JoinColumn(name = "member_id", nullable = false)
+    private Member member;
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String reason;
@@ -26,6 +26,5 @@ public class LeaveClubForm extends BaseAuditableEntity {
     @Column(nullable = false)
     private LeaveClubStatus status = LeaveClubStatus.PENDING;
 
-    private UUID updatedBy;
-
+    private UUID processedBy;
 }
