@@ -1,0 +1,43 @@
+package com.project.fcm.form_service.controllers;
+
+import com.project.fcm.form_service.dtos.requests.FormAnswerRecordRequest;
+import com.project.fcm.form_service.dtos.responses.FormAnswerRecordResponse;
+import com.project.fcm.form_service.services.FormAnswerService;
+import com.project.fcm.form_service.utils.SecurityUtil;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/forms")
+@RequiredArgsConstructor
+public class FormAnswerController {
+
+    private final FormAnswerService answerService;
+
+    // Submit answer cho form
+    @PostMapping("/{formId}/answers")
+    public FormAnswerRecordResponse submitAnswer(
+            @RequestBody FormAnswerRecordRequest request) {
+        return answerService.submitAnswer(request);
+    }
+
+    @GetMapping("/{formId}/answers")
+    public List<FormAnswerRecordResponse> getAnswersByForm(@PathVariable UUID formId) {
+        return answerService.getAnswersByFormId(formId);
+    }
+
+    @GetMapping("/{formId}/answers/current")
+    public FormAnswerRecordResponse getAnswerByFormAndCurrentUser(@PathVariable UUID formId) {
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not authenticated"));
+        return answerService.getAnswerByFormIdAndUserId(formId, userId);
+    }
+
+    @DeleteMapping("/answers/{answerId}")
+    public void deleteAnswer(@PathVariable UUID answerId) {
+        answerService.deleteAnswer(answerId);
+    }
+}

@@ -1,22 +1,22 @@
 package com.project.fcm.club_service.services.impls;
 
+import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
+import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
+import com.project.fcm.club_service.models.LeaveClubForm;
+import com.project.fcm.club_service.models.Member;
+import com.project.fcm.club_service.models.enums.LeaveClubStatus;
+import com.project.fcm.club_service.repositories.LeaveClubRepository;
+import com.project.fcm.club_service.repositories.MemberRepository;
+import com.project.fcm.club_service.services.LeaveClubService;
+import com.project.fcm.club_service.utils.SecurityUtil;
+import com.project.fcm.club_service.utils.mappers.LeaveClubFormMapper;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
-
-import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
-import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
-import com.project.fcm.club_service.models.LeaveClubForm;
-import com.project.fcm.club_service.models.enums.LeaveClubStatus;
-import com.project.fcm.club_service.models.Member;
-import com.project.fcm.club_service.repositories.LeaveClubRepository;
-import com.project.fcm.club_service.repositories.MemberRepository;
-import com.project.fcm.club_service.services.LeaveClubService;
-import com.project.fcm.club_service.utils.mappers.LeaveClubFormMapper;
 
 import java.time.LocalDateTime;
 import java.util.NoSuchElementException;
@@ -31,20 +31,20 @@ public class LeaveClubServiceImplement implements LeaveClubService {
 
     @Override
     @Transactional
-    public LeaveClubFormResponse createRequestLeave(UUID clubId, LeaveClubFormRequest request, UUID currentUserId) {
-        Member member = memberRepository.findById(request.getStudentClubId())
-                .orElseThrow(() -> new NoSuchElementException("Member not found"));
+    public LeaveClubFormResponse createRequestLeave(LeaveClubFormRequest request) {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User chưa đăng nhập"));
 
-        if (!member.getClub().getId().equals(clubId)) {
-            throw new IllegalArgumentException("Member does not belong to the specified club");
-        }
+        Member member = memberRepository.findByUserIdAndClubId(currentUserId, request.getClubId())
+                .orElseThrow(() -> new NoSuchElementException("Member does not belong to the specified club"));
 
-        if (!member.getUserId().equals(currentUserId)) { // check bằng userId
-            throw new AccessDeniedException("You cannot submit a request on behalf of others.");
+        if (leaveClubRepository.existsByMember_IdAndMember_Club_IdAndStatus(member.getId(), request.getClubId(),
+                LeaveClubStatus.PENDING)) {
+            throw new IllegalStateException("You already have a pending leave request for this club");
         }
 
         LeaveClubForm form = new LeaveClubForm();
-        form.setStudentClub(member);
+        form.setMember(member);
         form.setReason(request.getReason());
         form.setStatus(LeaveClubStatus.PENDING);
         form.setCreatedAt(LocalDateTime.now());
@@ -55,7 +55,7 @@ public class LeaveClubServiceImplement implements LeaveClubService {
 
     @Override
     public Page<LeaveClubFormResponse> getAllRequestsByClubId(UUID clubId, Pageable pageable) {
-        return leaveClubRepository.findByStudentClub_Club_Id(clubId, pageable)
+        return leaveClubRepository.findByMember_Club_Id(clubId, pageable)
                 .map(LeaveClubFormMapper::toResponse);
     }
 
@@ -81,7 +81,7 @@ public class LeaveClubServiceImplement implements LeaveClubService {
 
     @Override
     @Transactional
-    public LeaveClubFormResponse processRequest(UUID requestId, boolean approved, UUID updatedById) {
+    public LeaveClubFormResponse processRequest(UUID requestId, boolean approved, UUID processedById) {
         LeaveClubForm form = leaveClubRepository.findById(requestId)
                 .orElseThrow(() -> new NoSuchElementException("Leave request not found"));
 
@@ -89,12 +89,16 @@ public class LeaveClubServiceImplement implements LeaveClubService {
             throw new IllegalStateException("Request already processed.");
         }
 
-        form.setUpdatedBy(updatedById); // chỉ set UUID thôi, không check user service
-
-        LeaveClubStatus newStatus = approved ? LeaveClubStatus.APPROVED : LeaveClubStatus.REJECTED;
-        form.setStatus(newStatus);
+        form.setProcessedBy(processedById);
+        form.setStatus(approved ? LeaveClubStatus.APPROVED : LeaveClubStatus.REJECTED);
 
         LeaveClubForm savedForm = leaveClubRepository.save(form);
         return LeaveClubFormMapper.toResponse(savedForm);
+    }
+
+    @Override
+    public boolean hasPendingRequest(UUID memberId, UUID clubId) {
+        return leaveClubRepository.existsByMember_IdAndMember_Club_IdAndStatus(memberId, clubId,
+                LeaveClubStatus.PENDING);
     }
 }

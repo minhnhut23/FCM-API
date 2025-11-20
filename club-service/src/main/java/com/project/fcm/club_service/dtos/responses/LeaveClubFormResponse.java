@@ -10,10 +10,11 @@ import com.project.fcm.club_service.models.enums.LeaveClubStatus;
 @Data
 public class LeaveClubFormResponse {
     private UUID id;
-    private UUID studentClubId;
+    private UUID memberId;
+    private UUID clubId;
     private String reason;
     private LeaveClubStatus status;
+    private UUID processedBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private UUID updatedBy;
 }

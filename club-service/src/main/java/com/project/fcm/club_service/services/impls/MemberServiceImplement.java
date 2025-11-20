@@ -1,7 +1,12 @@
 package com.project.fcm.club_service.services.impls;
 
+import com.project.fcm.club_service.clients.UserClient;
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
+import com.project.fcm.club_service.dtos.responses.UserResponse;
+import com.project.fcm.club_service.messaging.ConversationSender;
+import com.project.fcm.club_service.models.TreasurerBankInfo;
+import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
 import com.project.fcm.club_service.utils.mappers.MemberMapper;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubRole;
@@ -28,6 +33,9 @@ public class MemberServiceImplement implements MemberService {
     private final MemberRepository memberRepository;
     private final ClubRepository clubRepository;
     private final ClubRoleRepository clubRoleRepository;
+    private final TreasurerBankInfoRepository bankInfoRepository;
+    private final UserClient userClient;
+    private final ConversationSender conversationSender;
 
     @Override
     public Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable) {
@@ -37,19 +45,32 @@ public class MemberServiceImplement implements MemberService {
 
     @Override
     public void joinClub(UUID userId, UUID clubId) {
-        if (memberRepository.existsByUserIdAndClubId(userId, clubId)) {
-            throw new IllegalArgumentException("User already registered in this club.");
-        }
+        memberRepository.findByUserIdAndClubId(userId, clubId)
+                .ifPresent(member -> {
+                    if (member.getStatus() == MemberStatus.PENDING) {
+                        throw new IllegalStateException(
+                                "You have already requested to join. Please wait for approval.");
+                    } else if (member.getStatus() == MemberStatus.ACTIVE) {
+                        throw new IllegalStateException(
+                                "You are already a member of this club.");
+                    }
+                });
 
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club not found"));
 
         ClubRole defaultRole = clubRoleRepository.findByNameIgnoreCase("MEMBER")
                 .orElseThrow(() -> new NoSuchElementException("Default club role not found"));
+        UserResponse user = userClient.getUserById(userId);
 
+        if (user == null) {
+            throw new IllegalStateException("Cannot fetch user info from identify-service.");
+        }
         Member member = new Member();
         member.setUserId(userId);
         member.setClub(club);
+        member.setName(user.getName());
+        member.setCode(user.getCode());
         member.setClubRole(defaultRole);
         member.setStatus(MemberStatus.PENDING);
 
@@ -81,6 +102,18 @@ public class MemberServiceImplement implements MemberService {
         member.setStatus(MemberStatus.ACTIVE);
 
         memberRepository.save(member);
+
+        if (newRole.getName().equals("treasurer")) {
+            TreasurerBankInfo bankInfo = bankInfoRepository
+                    .findByTreasurer(member)
+                    .orElseGet(() -> {
+                        TreasurerBankInfo info = new TreasurerBankInfo();
+                        info.setTreasurer(member);
+                        return info;
+                    });
+
+            bankInfoRepository.save(bankInfo);
+        }
     }
 
     @Override
@@ -93,6 +126,11 @@ public class MemberServiceImplement implements MemberService {
 
         memberRepository.save(member);
         // TODO: gửi event/message nếu cần
+        conversationSender.sendAddUserToConversation(
+                member.getClub().getName(),
+                member.getUserId()
+        );
+
     }
 
     @Override
@@ -138,6 +176,11 @@ public class MemberServiceImplement implements MemberService {
         // Build MemberResponse
         MemberResponse memberResp = MemberMapper.toResponse(member);
 
+        conversationSender.sendDeleteUserConversation(
+                member.getClub().getName(),
+                member.getUserId()
+        );
+
         // Build KickMemberResponse
         return KickMemberResponse.builder()
                 .message("Member kicked successfully")
@@ -145,6 +188,13 @@ public class MemberServiceImplement implements MemberService {
                 .reason(reason)
                 .kickedById(kickedById)
                 .build();
+    }
+
+    @Override
+    public String getJoinStatus(UUID userId, UUID clubId) {
+        return memberRepository.findByUserIdAndClubId(userId, clubId)
+                .map(member -> member.getStatus().name()) // giả sử status là enum ACTIVE / PENDING
+                .orElse("NONE"); // chưa tham gia
     }
 
 }

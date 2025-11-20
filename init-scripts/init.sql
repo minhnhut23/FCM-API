@@ -21,3 +21,7 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'fcm_post')
 SELECT 'CREATE DATABASE fcm_application'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'fcm_application')
 \gexec
+
+SELECT 'CREATE DATABASE fcm_conversation'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'fcm_conversation')
+\gexec

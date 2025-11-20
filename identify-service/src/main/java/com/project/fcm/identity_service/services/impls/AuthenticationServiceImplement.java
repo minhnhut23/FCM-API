@@ -6,7 +6,9 @@ import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.project.fcm.identity_service.dtos.GoogleUser;
 import com.project.fcm.identity_service.models.RefreshToken;
 import com.project.fcm.identity_service.models.User;
+import com.project.fcm.identity_service.models.UserBanRecord;
 import com.project.fcm.identity_service.repositories.RefreshTokenRepository;
+import com.project.fcm.identity_service.repositories.UserBanRecordRepository;
 import com.project.fcm.identity_service.services.AuthenticationService;
 import com.google.api.client.json.jackson2.JacksonFactory;
 import com.project.fcm.identity_service.services.UserService;
@@ -31,6 +33,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -48,6 +51,7 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
     private final BlacklistService blacklistService;
+    private final UserBanRecordRepository banRecordRepository;
 
     @PostConstruct
     public void init() throws Exception {
@@ -112,10 +116,21 @@ public class AuthenticationServiceImplement implements AuthenticationService {
                 return;
             }
 
+            Optional<UserBanRecord> activeBan = banRecordRepository
+                    .findFirstByUserIdAndBannedUntilAfterOrderByBannedUntilDesc(
+                            user.getId(), LocalDateTime.now());
+
+            boolean isBanned = activeBan.isPresent();
+            String bannedUntilString = activeBan
+                    .map(ban -> ban.getBannedUntil().toString())
+                    .orElse(null);
+
             String jwt = Jwts.builder()
                     .setSubject(user.getId().toString())
                     .claim("email", user.getEmail())
                     .claim("role", user.getRole().getName())
+                    .claim("isBanned", isBanned)
+                    .claim("bannedUntil", bannedUntilString)
                     .setIssuedAt(new Date())
                     .setExpiration(new Date(System.currentTimeMillis() + Duration.ofDays(1).toMillis())) // 1 ngày
                     .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
@@ -169,12 +184,23 @@ public class AuthenticationServiceImplement implements AuthenticationService {
 
         User user = refreshToken.getUser();
 
+        Optional<UserBanRecord> activeBan = banRecordRepository
+                .findFirstByUserIdAndBannedUntilAfterOrderByBannedUntilDesc(
+                        user.getId(), LocalDateTime.now());
+
+        boolean isBanned = activeBan.isPresent();
+        String bannedUntilString = activeBan
+                .map(ban -> ban.getBannedUntil().toString())
+                .orElse(null);
+
         return Jwts.builder()
                 .setSubject(user.getId().toString())
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().getName())
+                .claim("isBanned", isBanned)
+                .claim("bannedUntil", bannedUntilString)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 3600000)) // 1h
+                .setExpiration(new Date(System.currentTimeMillis() + Duration.ofDays(1).toMillis())) // 1 ngày
                 .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)
                 .compact();
     }

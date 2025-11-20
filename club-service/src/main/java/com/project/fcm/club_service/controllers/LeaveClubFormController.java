@@ -2,98 +2,68 @@ package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
 import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
-import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.LeaveClubService;
-import com.project.fcm.club_service.utils.SecurityUtil;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/leave-club/{clubId}/leave-requests")
+@RequestMapping("/clubs/{clubId}/leave-clubs")
 @RequiredArgsConstructor
 public class LeaveClubFormController {
 
     private final LeaveClubService leaveClubService;
 
+    // Tạo yêu cầu rời khỏi CLB
     @PostMapping
-    public ResponseEntity<?> requestLeave(@PathVariable UUID clubId, @RequestBody LeaveClubFormRequest request) {
-        UUID currentUserId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new RuntimeException("User chưa đăng nhập"));
-
-        try {
-            LeaveClubFormResponse response = leaveClubService.createRequestLeave(clubId, request, currentUserId);
-            return ResponseEntity.ok(response);
-        } catch (NoSuchElementException | IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (AccessDeniedException e) {
-            return ResponseEntity.status(403).body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Failed to submit leave request.");
-        }
+    public LeaveClubFormResponse requestLeave(
+            @PathVariable UUID clubId,
+            @RequestBody LeaveClubFormRequest request) {
+        request.setClubId(clubId);
+        return leaveClubService.createRequestLeave(request);
     }
 
+    // Lấy tất cả leave requests của CLB
     @GetMapping
-    public ResponseEntity<?> getAllLeaveRequests(@PathVariable UUID clubId, Pageable pageable) {
-        try {
-            Page<LeaveClubFormResponse> page = leaveClubService.getAllRequestsByClubId(clubId, pageable);
-            return ResponseEntity.ok(page);
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Failed to retrieve leave requests: " + ex.getMessage()));
-        }
+    public ResponseEntity<Page<LeaveClubFormResponse>> getAllLeaveRequests(
+            @PathVariable UUID clubId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDic) {
+
+        Sort.Direction sortDirection = sortDic.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(sortDirection, sortBy));
+
+        Page<LeaveClubFormResponse> result = leaveClubService.getAllRequestsByClubId(clubId, pageable);
+        return ResponseEntity.ok(result);
     }
 
+    // Lấy thông tin leave request theo requestId
     @GetMapping("/{requestId}")
-    public ResponseEntity<?> getLeaveRequest(@PathVariable UUID clubId, @PathVariable UUID requestId) {
-        try {
-            LeaveClubFormResponse response = leaveClubService.getRequestById(requestId);
-            return ResponseEntity.ok(response);
-        } catch (NoSuchElementException ex) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("Leave request not found with id: " + requestId));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Failed to fetch leave request: " + ex.getMessage()));
-        }
+    public LeaveClubFormResponse getLeaveRequest(@PathVariable UUID requestId) {
+        return leaveClubService.getRequestById(requestId);
     }
 
+    // Hủy leave request
     @DeleteMapping("/{requestId}")
-    public ResponseEntity<?> cancelLeaveRequest(@PathVariable UUID requestId) {
-        try {
-            leaveClubService.cancelRequest(requestId);
-            return ResponseEntity.ok("Leave request canceled successfully.");
-        } catch (IllegalStateException | NoSuchElementException ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse(ex.getMessage()));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Failed to cancel request: " + ex.getMessage()));
-        }
+    public String cancelLeaveRequest(@PathVariable UUID requestId) {
+        leaveClubService.cancelRequest(requestId);
+        return "Leave request canceled successfully.";
     }
 
-    @PutMapping("/{requestId}/process")
-    public ResponseEntity<?> processLeaveRequest(
+    // Duyệt (accept/reject) leave request
+    @PutMapping("/{requestId}/action")
+    public LeaveClubFormResponse actionLeaveRequest(
             @PathVariable UUID requestId,
-            @RequestParam boolean approved,
-            @RequestParam(required = false) UUID updatedById) {
-        try {
-            LeaveClubFormResponse response = leaveClubService.processRequest(requestId, approved, updatedById);
-            return ResponseEntity.ok(response);
-        } catch (IllegalStateException | NoSuchElementException ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse(ex.getMessage()));
-        } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ErrorResponse("Failed to process leave request: " + ex.getMessage()));
-        }
+            @RequestParam boolean accept,
+            @RequestParam(required = false) UUID processedById) {
+        return leaveClubService.processRequest(requestId, accept, processedById);
     }
 }

@@ -2,6 +2,7 @@ package com.project.fcm.club_service.configs;
 
 import com.project.fcm.club_service.clients.UserClientNoAuth;
 import com.project.fcm.club_service.dtos.responses.UserResponse;
+import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubFund;
 import com.project.fcm.club_service.models.ClubRole;
@@ -19,6 +20,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Configuration
@@ -30,7 +33,8 @@ public class DataInitializer {
     CommandLineRunner initData(ClubRoleRepository roleRepository,
                                ClubRepository clubRepository,
                                MemberRepository memberRepository,
-                               ClubFundRepository clubFundRepository) {
+                               ClubFundRepository clubFundRepository,
+                               ConversationSender conversationSender) {
         return args -> {
             List<String> defaultRoles = List.of(
                     "president", "vice_President", "treasurer", "member");
@@ -78,6 +82,18 @@ public class DataInitializer {
                             System.out.println("Add user " + user.getName() + " to club " + club.getName() + " successfully!");
                         }
                     });
+
+                    List<UUID> userIds = memberRepository.findByClub(club)
+                            .stream()
+                            .map(Member::getUserId)
+                            .collect(Collectors.toList());
+
+                    conversationSender.sendCreateConversationRequest(
+                            club.getName(),
+                            club.getAvatarURL(),
+                            userIds
+                    );
+
                 }
             });
 

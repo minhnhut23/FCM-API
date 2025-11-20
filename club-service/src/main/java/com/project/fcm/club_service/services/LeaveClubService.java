@@ -1,15 +1,15 @@
 package com.project.fcm.club_service.services;
 
-import java.util.UUID;
-
+import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
+import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
-import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
+import java.util.UUID;
 
 public interface LeaveClubService {
-    LeaveClubFormResponse createRequestLeave(UUID clubId, LeaveClubFormRequest request, UUID currentUserId);
+
+    LeaveClubFormResponse createRequestLeave(LeaveClubFormRequest request);
 
     Page<LeaveClubFormResponse> getAllRequestsByClubId(UUID clubId, Pageable pageable);
 
@@ -17,5 +17,7 @@ public interface LeaveClubService {
 
     void cancelRequest(UUID requestId);
 
-    LeaveClubFormResponse processRequest(UUID requestId, boolean approved, UUID updatedById);
+    LeaveClubFormResponse processRequest(UUID requestId, boolean approved, UUID processedById);
+
+    boolean hasPendingRequest(UUID memberId, UUID clubId);
 }

@@ -3,12 +3,13 @@ package com.project.fcm.club_service.services.impls;
 import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
+import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.repositories.FollowerRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.ClubService;
+import com.project.fcm.club_service.services.MemberService;
+import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.ClubMapper;
 
 import lombok.RequiredArgsConstructor;
@@ -31,9 +32,13 @@ public class ClubServiceImplement implements ClubService {
 
     private final ClubRepository clubRepository;
     private final CloudinaryService cloudinaryService;
+    private final MemberService memberService;
+    private final ConversationSender conversationSender;
 
     @Override
     public Page<ClubResponse> getAllClubs(Pageable pageable, ClubFilter filter) {
+
+        UUID currentUserId = SecurityUtil.getCurrentUserId().orElse(null);
 
         // 🧠 Tạo Specification để lọc theo keyword nếu có
         Specification<Club> spec = (root, query, cb) -> {
@@ -55,13 +60,19 @@ public class ClubServiceImplement implements ClubService {
 
         Pageable sortedPageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
 
-        // ⚙️ Query DB bằng JPA (bỏ ElasticSearch)
+        // ⚙️ Query DB bằng JPA
         Page<Club> page = clubRepository.findAll(spec, sortedPageable);
 
-        // 🧩 Map sang response và thêm member/follower count
+        // 🧩 Map sang response và thêm joinedStatus
         List<ClubResponse> responses = page.getContent().stream()
                 .map(club -> {
                     ClubResponse res = ClubMapper.toResponse(club);
+                    if (currentUserId != null) {
+                        String joinedStatus = memberService.getJoinStatus(currentUserId, club.getId());
+                        res.setJoinedStatus(joinedStatus);
+                    } else {
+                        res.setJoinedStatus("NONE");
+                    }
                     return res;
                 })
                 .toList();
@@ -118,6 +129,12 @@ public class ClubServiceImplement implements ClubService {
 
         // --- Cập nhật thông tin còn lại ---
         Club updated = ClubMapper.updateFromRequest(currentInfo, updateInfo);
+
+        conversationSender.sendUpdateConversationRequest(
+                currentInfo.getName(),
+                updated.getName(),
+                currentInfo.getAvatarURL());
+
         return ClubMapper.toResponse(clubRepository.save(updated));
     }
 
