@@ -53,7 +53,6 @@ public class AuthenticationServiceImplement implements AuthenticationService {
     private final BlacklistService blacklistService;
     private final UserBanRecordRepository banRecordRepository;
 
-
     @PostConstruct
     public void init() throws Exception {
         verifier = new GoogleIdTokenVerifier.Builder(
@@ -185,10 +184,21 @@ public class AuthenticationServiceImplement implements AuthenticationService {
 
         User user = refreshToken.getUser();
 
+        boolean isBanned = banRecordRepository
+                .findFirstByUserIdAndBannedUntilAfterOrderByBannedUntilDesc(user.getId(), LocalDateTime.now())
+                .isPresent();
+
+        String bannedUntilString = banRecordRepository
+                .findFirstByUserIdAndBannedUntilAfterOrderByBannedUntilDesc(user.getId(), LocalDateTime.now())
+                .map(ban -> ban.getBannedUntil().toString())
+                .orElse(null);
+
         return Jwts.builder()
                 .setSubject(user.getId().toString())
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().getName())
+                .claim("isBanned", isBanned)
+                .claim("bannedUntil", bannedUntilString)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + 3600000)) // 1h
                 .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()), SignatureAlgorithm.HS256)

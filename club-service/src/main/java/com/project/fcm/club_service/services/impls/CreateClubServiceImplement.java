@@ -8,12 +8,15 @@ import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubDocument;
 import com.project.fcm.club_service.models.ClubFund;
 import com.project.fcm.club_service.models.CreateClubForm;
+import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
+import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.repositories.ClubFundRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.CreateClubRepository;
+import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.CreateClubService;
 import com.project.fcm.club_service.utils.SecurityUtil;
@@ -34,6 +37,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final CloudinaryService cloudinaryService;
     private final EmailSender emailSender;
     private final ClubFundRepository clubFundRepository;
+    private final MemberRepository memberRepository;
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
@@ -89,7 +93,6 @@ public class CreateClubServiceImplement implements CreateClubService {
                                 .build();
                     }).toList());
 
-
         }
 
         // --- Upload signature (nếu có) ---
@@ -113,14 +116,12 @@ public class CreateClubServiceImplement implements CreateClubService {
         // --- Gửi email ---
         Map<String, Object> variables = Map.of(
                 "clubName", clubForm.getName(),
-                "clubDescription", clubForm.getIntroduction()
-        );
+                "clubDescription", clubForm.getIntroduction());
 
         emailSender.sendEmail(founderId,
                 "Thông báo thành lập CLB mới",
                 "create-club-request",
-                variables
-                );
+                variables);
 
         // --- Trả về response ---
         return CreateClubMapper.toResponse(clubForm);
@@ -150,6 +151,12 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         proposal.setStatus(CreateClubStatus.ACCEPTED);
         proposal.getClub().setStatus(ClubStatus.ACTIVE); // club ảo thành active
+
+        List<Member> members = CreateClubMapper.toDraftMemberList(
+                CreateClubMapper.jsonToMemberRequests(proposal.getDraftMembersJson()),
+                proposal.getClub());
+        members.forEach(m -> m.setStatus(MemberStatus.ACTIVE));
+        memberRepository.saveAll(members);
         createClubFormRepository.save(proposal);
 
         ClubFund fund = new ClubFund();

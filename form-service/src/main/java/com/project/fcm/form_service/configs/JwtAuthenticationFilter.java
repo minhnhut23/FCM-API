@@ -79,7 +79,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String bannedUntilStr = jwtService.extractBannedUntil(token);
 
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
 
         if (isBanned && bannedUntilStr != null) {
             LocalDateTime bannedUntil = LocalDateTime.parse(bannedUntilStr);
