@@ -4,6 +4,7 @@ import com.project.fcm.club_service.clients.UserClient;
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.dtos.responses.UserResponse;
+import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.TreasurerBankInfo;
 import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
 import com.project.fcm.club_service.utils.mappers.MemberMapper;
@@ -34,6 +35,7 @@ public class MemberServiceImplement implements MemberService {
     private final ClubRoleRepository clubRoleRepository;
     private final TreasurerBankInfoRepository bankInfoRepository;
     private final UserClient userClient;
+    private final ConversationSender conversationSender;
 
     @Override
     public Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable) {
@@ -124,6 +126,11 @@ public class MemberServiceImplement implements MemberService {
 
         memberRepository.save(member);
         // TODO: gửi event/message nếu cần
+        conversationSender.sendAddUserToConversation(
+                member.getClub().getName(),
+                member.getUserId()
+        );
+
     }
 
     @Override
@@ -168,6 +175,11 @@ public class MemberServiceImplement implements MemberService {
 
         // Build MemberResponse
         MemberResponse memberResp = MemberMapper.toResponse(member);
+
+        conversationSender.sendDeleteUserConversation(
+                member.getClub().getName(),
+                member.getUserId()
+        );
 
         // Build KickMemberResponse
         return KickMemberResponse.builder()

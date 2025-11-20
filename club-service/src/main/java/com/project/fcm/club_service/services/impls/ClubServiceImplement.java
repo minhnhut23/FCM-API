@@ -3,6 +3,7 @@ package com.project.fcm.club_service.services.impls;
 import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
+import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.services.CloudinaryService;
@@ -32,6 +33,7 @@ public class ClubServiceImplement implements ClubService {
     private final ClubRepository clubRepository;
     private final CloudinaryService cloudinaryService;
     private final MemberService memberService;
+    private final ConversationSender conversationSender;
 
     @Override
     public Page<ClubResponse> getAllClubs(Pageable pageable, ClubFilter filter) {
@@ -127,6 +129,12 @@ public class ClubServiceImplement implements ClubService {
 
         // --- Cập nhật thông tin còn lại ---
         Club updated = ClubMapper.updateFromRequest(currentInfo, updateInfo);
+
+        conversationSender.sendUpdateConversationRequest(
+                currentInfo.getName(),
+                updated.getName(),
+                currentInfo.getAvatarURL());
+
         return ClubMapper.toResponse(clubRepository.save(updated));
     }
 

@@ -3,11 +3,9 @@ package com.project.fcm.club_service.services.impls;
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
+import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.messaging.EmailSender;
-import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.ClubDocument;
-import com.project.fcm.club_service.models.ClubFund;
-import com.project.fcm.club_service.models.CreateClubForm;
+import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
 import com.project.fcm.club_service.repositories.ClubFundRepository;
@@ -34,6 +32,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final CloudinaryService cloudinaryService;
     private final EmailSender emailSender;
     private final ClubFundRepository clubFundRepository;
+    private final ConversationSender conversationSender;
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
@@ -155,6 +154,17 @@ public class CreateClubServiceImplement implements CreateClubService {
         ClubFund fund = new ClubFund();
         fund.setClub(proposal.getClub());
         clubFundRepository.save(fund);
+
+        List<UUID> memberIds = proposal.getClub().getMembers()
+                .stream()
+                .map(Member::getUserId)
+                .toList();
+
+        conversationSender.sendCreateConversationRequest(
+                proposal.getClub().getName(),
+                proposal.getClub().getAvatarURL(),
+                memberIds
+        );
 
         return CreateClubMapper.toResponse(proposal);
     }

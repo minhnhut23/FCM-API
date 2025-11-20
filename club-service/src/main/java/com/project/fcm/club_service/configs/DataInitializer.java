@@ -91,7 +91,6 @@ public class DataInitializer {
                     conversationSender.sendCreateConversationRequest(
                             club.getName(),
                             club.getAvatarURL(),
-                            "CLUB",
                             userIds
                     );
 

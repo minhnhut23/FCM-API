@@ -1,6 +1,7 @@
 package com.project.fcm.conversation_service.models;
 
 import com.project.fcm.conversation_service.models.bases.BaseEntity;
+import com.project.fcm.conversation_service.utils.MessageFileListener;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -12,6 +13,7 @@ import lombok.ToString;
 @Data
 @NoArgsConstructor
 @Entity
+@EntityListeners(MessageFileListener.class)
 @Table(name = "message_file")
 public class MessageFile extends BaseEntity {
 

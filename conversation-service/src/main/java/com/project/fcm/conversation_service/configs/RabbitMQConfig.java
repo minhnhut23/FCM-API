@@ -14,6 +14,8 @@ public class RabbitMQConfig {
     public static final String QUEUE_NOTIFICATIONS = "notifications";
     public static final String QUEUE_CREATE_CONVERSATION = "create-conversation";
     public static final String QUEUE_UPDATE_CONVERSATION = "update-conversation";
+    public static final String QUEUE_ADD_USER_TO_CONVERSATION = "add-user-to-conversation";
+    public static final String QUEUE_DELETE_USER_CONVERSATION = "delete-user-conversation";
 
     @Bean
     public Queue notificationQueue() {
@@ -28,6 +30,16 @@ public class RabbitMQConfig {
     @Bean
     public Queue updateConversationQueue() {
         return new Queue(QUEUE_UPDATE_CONVERSATION, false);
+    }
+
+    @Bean
+    public Queue addUserToConversationQueue() {
+        return new Queue(QUEUE_ADD_USER_TO_CONVERSATION, false);
+    }
+
+    @Bean
+    public Queue deleteUserConversationQueue() {
+        return new Queue(QUEUE_DELETE_USER_CONVERSATION, false);
     }
 
     @Bean

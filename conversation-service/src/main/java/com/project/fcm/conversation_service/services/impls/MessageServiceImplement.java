@@ -91,10 +91,6 @@ public class MessageServiceImplement implements MessageService {
             }
 
             fileRepository.saveAll(imageEntities);
-            message.setFiles(imageEntities);
         }
-
-        messageRepository.save(message);
-
     }
 }

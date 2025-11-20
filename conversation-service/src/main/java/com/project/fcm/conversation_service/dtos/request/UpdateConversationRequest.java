@@ -1,10 +1,13 @@
 package com.project.fcm.conversation_service.dtos.request;
 
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.UUID;
 
 @Data
 public class UpdateConversationRequest {
-    private String clubOldName;
+    private UUID conversationId;
     private String conversationName;
-    private String imageUrl;
+    private MultipartFile image;
 }
