@@ -60,7 +60,7 @@ Repository.get -> ServiceImplement.get: "9. Return club data" {class: return arr
 ServiceImplement.get -> Service.get: "10. Return club data" {class: return arrow}
 Service.get -> Controller.get: "11. Return club data" {class: return arrow}
 
-alt2: {
+alt1: {
   class: frame
   User not found: "[Club not found]" {
     Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
