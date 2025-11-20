@@ -33,11 +33,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**", "/users/email").permitAll()
-                        .requestMatchers("/auth/logout").authenticated()
-                        .requestMatchers("/users/me").authenticated()
-                        .requestMatchers("/users/student/**").hasRole("ADMIN")
-                        .requestMatchers("/users/ban").hasRole("ADMIN")
-                        .requestMatchers("/users/unban").hasRole("ADMIN")
+                        .requestMatchers("/chat/**").authenticated()
                         .anyRequest().permitAll()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -19,6 +19,11 @@ import java.util.List;
 @Table(name = "conversations")
 public class Conversation extends BaseAuditableEntity {
 
+    private String name;
+
+    @Column(columnDefinition = "TEXT")
+    private String imageUrl;
+
     @Enumerated(EnumType.STRING)
     private ConversationType type;
 

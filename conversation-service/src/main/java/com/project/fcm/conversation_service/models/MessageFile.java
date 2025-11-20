@@ -15,6 +15,9 @@ import lombok.ToString;
 @Table(name = "message_file")
 public class MessageFile extends BaseEntity {
 
+    @Column(columnDefinition = "TEXT")
+    private String fileUrl;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "message_id")
     private Message message;

@@ -12,10 +12,22 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
     public static final String QUEUE_NOTIFICATIONS = "notifications";
+    public static final String QUEUE_CREATE_CONVERSATION = "create-conversation";
+    public static final String QUEUE_UPDATE_CONVERSATION = "update-conversation";
 
     @Bean
     public Queue notificationQueue() {
         return new Queue(QUEUE_NOTIFICATIONS, false);
+    }
+
+    @Bean
+    public Queue createConversationQueue() {
+        return new Queue(QUEUE_CREATE_CONVERSATION, false);
+    }
+
+    @Bean
+    public Queue updateConversationQueue() {
+        return new Queue(QUEUE_UPDATE_CONVERSATION, false);
     }
 
     @Bean

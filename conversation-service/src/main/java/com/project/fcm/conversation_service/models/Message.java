@@ -25,9 +25,10 @@ public class Message extends BaseAuditableEntity {
 
     private UUID senderId;
 
+    @Column(columnDefinition = "TEXT")
     private String content;
 
     @OneToMany(mappedBy = "message", fetch = FetchType.LAZY)
-    private List<MessageFile> message = new ArrayList<>();
+    private List<MessageFile> files = new ArrayList<>();
 
 }

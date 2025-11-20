@@ -260,7 +260,7 @@ services:
       - redis
       - elasticsearch
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_notification
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_conversation
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_REDIS_HOST: redis
@@ -283,6 +283,7 @@ services:
       - notification-service
       - event-service
       - post-service
+      - form-service
       - conversation-service
     networks:
       - app-network
