@@ -1,0 +1,22 @@
+package com.project.fcm.conversation_service.models;
+
+import com.project.fcm.conversation_service.models.bases.BaseEntity;
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+@Data
+@NoArgsConstructor
+@Entity
+@Table(name = "message_file")
+public class MessageFile extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "message_id")
+    private Message message;
+
+}
