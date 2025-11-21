@@ -12,4 +12,4 @@
 - [Identity API](identify-service/IdentifyAPIDoc.md)
 - [Conversation API](conversation-service/ConservationAPIDoc.md)
 - [Vote API](club-service/VoteAPIDoc.md)
-- [Fund APIT](club-service/FundAPIDoc.md)
+- [Fund API](club-service/FundAPIDoc.md)
