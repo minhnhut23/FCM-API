@@ -129,19 +129,15 @@ Cookie refreshToken=af1eea95-62c1-42fa-bea2-6cd5d062a98e
 
 **Description:** Update current user
 
-**Request Body:**
+**Request Body (Form-data):**
 
-```json
-{
-  "name"?: "Tran Minh Nhut",
-  "major"?: "System",
-  "gender"?: "MALE",
-  "birthday"?: "2000-01-01",
-  "nickname"?: null,
-  "introduction"?: null,
-  "avatarURL"?: null
-}
-```
+- name: Nguyen Van A
+- major: Computer Science
+- gender: MALE
+- birthday: 2001-07-15
+- nickname: NinjaCoder
+- introduction: Hello! I love coding.
+- avatarURL: file
 
 **Response Body:**
 
