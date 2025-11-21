@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,6 +35,7 @@ public class MessageServiceImplement implements MessageService {
     private final MessageRepository messageRepository;
     private final CloudinaryService cloudinaryService;
     private final MessageFileRepository fileRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Override
     public Page<MessageResponse> getMessage(int page, int size, UUID conversationId, UUID userId) {
@@ -92,5 +94,18 @@ public class MessageServiceImplement implements MessageService {
 
             fileRepository.saveAll(imageEntities);
         }
+
+        MessageResponse messageResponse = MessageMapper.toMessageResponse(message);
+
+        List<UUID> participantIds = userRepository.findAllUserIdsByConversation(cv);
+
+        for (UUID participantId : participantIds) {
+            messagingTemplate.convertAndSendToUser(
+                    participantId.toString(),
+                    "/queue/messages",
+                    messageResponse
+            );
+        }
+
     }
 }

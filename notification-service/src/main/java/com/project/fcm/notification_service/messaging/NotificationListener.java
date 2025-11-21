@@ -23,14 +23,6 @@ public class NotificationListener {
 
     @RabbitListener(queues = RabbitMQConfig.QUEUE_NOTIFICATIONS)
     public void handleNotification(NotificationMessage message) {
-        Notification noti = notificationService.addNotification(message);
-        UserNotification un = userNotificationService.addUserNotification(message.getUserId(), noti.getId());
-        NotificationResponse res =  NotificationMapper.toNotification(noti, un);
-
-        messagingTemplate.convertAndSendToUser(
-                message.getUserId().toString(),
-                "/queue/notifications",
-                res
-        );
+        notificationService.addNotification(message);
     }
 }
