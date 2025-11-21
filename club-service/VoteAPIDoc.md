@@ -93,11 +93,16 @@
 
 **Description:** Get All Votes By Clubs
 
+**Request Params:**
+
+- page=0
+- size=10
+
 **Path Variable:**
 
 - clubId=3f9d9d2c-1234-4f5b-9876-abcdef123456
 
-- Ex: /clubs/3f9d9d2c-1234-4f5b-9876-abcdef123456/votes
+- Ex: /clubs/3f9d9d2c-1234-4f5b-9876-abcdef123456/votes?page=0&size=10
 
 **Response Body:**
 
