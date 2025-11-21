@@ -67,7 +67,7 @@ public class UserServiceImplement implements UserService {
 
         UserMapper.updateFromRequest(user, request);
 
-        if (request.getAvatar() != null && !request.getAvatar().isEmpty() && user.getAvatarURL() != null) {
+        if (request.getAvatar() != null && !request.getAvatar().isEmpty()) {
             String oldPublicId = cloudinaryService.extractPublicIdFromUrl(user.getAvatarURL());
             if (oldPublicId != null){
                 cloudinaryService.deleteImage(oldPublicId);
