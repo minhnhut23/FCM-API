@@ -74,14 +74,14 @@ alt1: {
     Repository.update -> ServiceImplement.get: "6.2.5. Return result" {class: return arrow}
     ServiceImplement.get -> Service.get: "6.2.6. Return result" {class: return arrow}
     Service.get -> Controller.get: "6.2.7. Return result" {class: return arrow}
-    alt3: {
+    alt2: {
       class: frame
-      Update Profile success: "[Send Create Club Request fail]" {
+      Update Profile fail: "[Create Club Request fail]" {
         Controller.get -> apiGateway.get: "6.2.7.1. Return error to frontend" {class: return arrow}
         apiGateway.get -> application.get: "6.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "6.2.7.1.2. Display error message" {class: return arrow}
       }
-      Update Profile success: "[Send Create Club Request]" {
+      Update Profile success: "[Create Club Request]" {
         Controller.get -> apiGateway.get: "6.2.7.2. Return request to admin and status to student" {class: return arrow}
         apiGateway.get -> application.get: "6.2.7.2.1. Return request" {class: return arrow}
         application.get -> User: "6.2.7.2.2. Display request" {class: return arrow}
