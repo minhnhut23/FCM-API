@@ -137,7 +137,7 @@ Cookie refreshToken=af1eea95-62c1-42fa-bea2-6cd5d062a98e
 - birthday: 2001-07-15
 - nickname: NinjaCoder
 - introduction: Hello! I love coding.
-- avatarURL: file
+- avatar: file
 
 **Response Body:**
 
