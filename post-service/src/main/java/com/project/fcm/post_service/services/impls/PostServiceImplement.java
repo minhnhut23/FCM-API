@@ -117,7 +117,7 @@ public class PostServiceImplement implements PostService {
                     && "ACTIVE".equalsIgnoreCase(member.getStatus())
                     && (
                     "president".equalsIgnoreCase(member.getRoleName()) ||
-                            "vice_president".equalsIgnoreCase(member.getRoleName())
+                            "vice president".equalsIgnoreCase(member.getRoleName())
             )) {
                 post.setContent(request.getContent());
                 PostClub postClub = new PostClub();
