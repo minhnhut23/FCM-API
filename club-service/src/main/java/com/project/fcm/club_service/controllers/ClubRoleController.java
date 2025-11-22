@@ -33,21 +33,23 @@ public class ClubRoleController {
         return ResponseEntity.ok(ClubRoleMapper.toResponse(role));
     }
 
-    @PostMapping
-    public ResponseEntity<ClubRoleResponse> createRole(@RequestBody ClubRoleResponse dto) {
-        ClubRole created = clubRoleService.createRole(dto);
-        return ResponseEntity.ok(ClubRoleMapper.toResponse(created));
-    }
+    // @PostMapping
+    // public ResponseEntity<ClubRoleResponse> createRole(@RequestBody
+    // ClubRoleResponse dto) {
+    // ClubRole created = clubRoleService.createRole(dto);
+    // return ResponseEntity.ok(ClubRoleMapper.toResponse(created));
+    // }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ClubRoleResponse> updateRole(@PathVariable UUID id, @RequestBody ClubRoleResponse dto) {
-        ClubRole updated = clubRoleService.updateRole(id, dto);
-        return ResponseEntity.ok(ClubRoleMapper.toResponse(updated));
-    }
+    // @PutMapping("/{id}")
+    // public ResponseEntity<ClubRoleResponse> updateRole(@PathVariable UUID id,
+    // @RequestBody ClubRoleResponse dto) {
+    // ClubRole updated = clubRoleService.updateRole(id, dto);
+    // return ResponseEntity.ok(ClubRoleMapper.toResponse(updated));
+    // }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteRole(@PathVariable UUID id) {
-        clubRoleService.deleteRole(id);
-        return ResponseEntity.noContent().build();
-    }
+    // @DeleteMapping("/{id}")
+    // public ResponseEntity<Void> deleteRole(@PathVariable UUID id) {
+    // clubRoleService.deleteRole(id);
+    // return ResponseEntity.noContent().build();
+    // }
 }

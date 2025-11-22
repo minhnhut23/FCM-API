@@ -12,67 +12,73 @@
 
 ### 1. Get all clubs
 
-**GET** `/clubs`
+**GET** `/clubs` (`http://localhost:8080/clubs`)
 
 **Description:** Get all clubs with pagination
 
 **Request Params:**
 
-- `page?` — Page number (default 1)
-- `size?` — Number of clubs per page (default 10)
+- `page?` — Vị trí trang hiện tại (Mặc định 1)
+- `size?` — Số lượng club hiện trên 1 trang (Mặc định 10)
+- `keyword?` — Từ khóa tìm kiếm theo name hoặc intro
+- `sortBy?` — sort theo các tên cột response đưa ra ( xem ở dưới response )
+- `direction?` — asc | desc ( Theo thứ tự tăng / giảm dần )
 
-**Response Body:**
-
+- **Response Body:**
+- Example : `http://localhost:8080/clubs?page=1&size=10&keyword=W&sortBy=name&direction=asc`
 - **200 SUCCESS:**
 
 ```json
 {
-  "content": [
-    {
-      "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-      "name": "Chess Club",
-      "introduction": "A club for chess enthusiasts",
-      "status": "ACTIVE",
-      "numberOfMember": 25,
-      "avatarURL": "https://example.com/avatar.png",
-      "backgroundURL": "https://example.com/background.png",
-      "createdAt": "2025-08-21T16:00:00",
-      "updatedAt": "2025-08-21T16:00:00"
-    }
-  ],
-  "pageable": {
-    "pageNumber": 1,
-    "pageSize": 10,
-    "sort": {
-      "sorted": false,
-      "unsorted": true,
-      "empty": true
+    "content": [
+        {
+            "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+            "name": "F-JPC",
+            "introduction": "Wibu ye yeah",
+            "avatarUrl": null,
+            "backgroundUrl": null,
+            "status": "ACTIVE", (gồm: DRAFT, TRIAL, ACTIVE, REJECTED, DELETED - User chỉ hiện mỗi ACTIVE, admin thấy đc hết)
+            "numberOfMember": 9,
+            "numberOfFollowers": 0,
+            "createdAt": "2025-11-18T11:47:38.946102",
+            "joinedStatus": "ACTIVE" (gồm: PENDING, ACTIVE, NONE - User không đăng nhập mặc định NONE)
+        }
+    ],
+    "pageable": {
+        "pageNumber": 0,
+        "pageSize": 10,
+        "sort": [
+            {
+                "direction": "ASC",
+                "property": "name",
+                "ignoreCase": false,
+                "nullHandling": "NATIVE",
+                "descending": false,
+                "ascending": true
+            }
+        ],
+        "offset": 0,
+        "unpaged": false,
+        "paged": true
     },
-    "offset": 0,
-    "paged": true,
-    "unpaged": false
-  },
-  "last": true,
-  "totalPages": 1,
-  "totalElements": 1,
-  "first": true,
-  "numberOfElements": 1,
-  "size": 10,
-  "number": 0,
-  "sort": {
-    "sorted": false,
-    "unsorted": true,
-    "empty": true
-  },
-  "empty": false
-}
-```
-
-- **500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to get clubs: <error_message>"
+    "last": true,
+    "totalPages": 1,
+    "totalElements": 1,
+    "numberOfElements": 1,
+    "first": true,
+    "size": 10,
+    "number": 0,
+    "sort": [
+        {
+            "direction": "ASC",
+            "property": "name",
+            "ignoreCase": false,
+            "nullHandling": "NATIVE",
+            "descending": false,
+            "ascending": true
+        }
+    ],
+    "empty": false
 }
 ```
 
@@ -80,45 +86,27 @@
 
 ### 2. Get club detail
 
-**GET** `/api/clubs/{id}`
+**GET** `/clubs/{id}` (`http://localhost:8080/clubs/id`)
 
 **Description:** Get detailed information of a specific club by UUID
 
-**Request Param:**
-
-- `id` (UUID) — Club ID
-
 **Response Body:**
 
-**200 SUCCESS:**
+- Example: `http://localhost:8080/clubs/e7306fd0-72e1-4448-b0e2-6`
+- **200 SUCCESS:**
 
 ```json
-{
-  "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-  "name": "Chess Club",
-  "introduction": "A club for chess enthusiasts",
-  "status": "ACTIVE",
-  "numberOfMember": 25,
-  "avatarURL": "https://example.com/avatar.png",
-  "backgroundURL": "https://example.com/background.png",
-  "createdAt": "2025-08-21T16:00:00",
-  "updatedAt": "2025-08-21T16:00:00"
-}
-```
-
-**404 NOT_FOUND:**
-
-```json
-{
-  "msg": "Club not found with id: <id>"
-}
-```
-
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to get club introduction: <error_message>"
+{{
+    "id": "e7306fd0-72e1-4448-b0e2-607f8ce050ad",
+    "name": "F-Art",
+    "introduction": "cook comm",
+    "avatarUrl": null,
+    "backgroundUrl": null,
+    "status": "ACTIVE", (gồm: DRAFT, TRIAL, ACTIVE, REJECTED, DELETED - User chỉ hiện mỗi ACTIVE, admin thấy đc hết)
+    "numberOfMember": 8,
+    "numberOfFollowers": 0,
+    "createdAt": "2025-11-18T11:47:38.771581",
+    "joinedStatus": "NONE" (gồm: PENDING, ACTIVE, NONE - User không đăng nhập mặc định NONE)
 }
 ```
 
@@ -126,66 +114,34 @@
 
 ### 3. Update club
 
-**PUT** `/api/clubs/{id}`
+**PUT** `/clubs/{id}` (`http://localhost:8080/clubs/id`)
 
 **Description:** Update a club's information
 
-**Request Param:**
+**Request Body:** (Sử dụng Body -> form-data vì cần gắn File)
 
-- `id` (UUID) — Club ID
-
-**Request Body:**
-
-```json
-{
-  "name": "Chess Club",
-  "introduction": "Updated description",
-  "status": "ACTIVE",
-  "numberOfMember": 30,
-  "avatarURL": "https://example.com/avatar.png",
-  "backgroundURL": "https://example.com/background.png"
-}
-```
+- name: New Name,
+- introduction: Updated description,
+- rule: abc\ndef, ( chuyển từ text về json vì nó chỉ nhận TEXT
+- avatarUrl: avatar.png,
+- backgroundUrl: background.png
 
 **Response Body:**
 
-**200 SUCCESS:**
+- **200 SUCCESS:**
 
 ```json
 {
-  "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-  "name": "Chess Club",
-  "introduction": "Updated description",
+  "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+  "name": "NEW NAME",
+  "introduction": "Wibu ye yeah",
+  "avatarUrl": null,
+  "backgroundUrl": null,
   "status": "ACTIVE",
-  "numberOfMember": 30,
-  "avatarURL": "https://example.com/avatar.png",
-  "backgroundURL": "https://example.com/background.png",
-  "createdAt": "2025-08-21T16:00:00",
-  "updatedAt": "2025-08-21T16:30:00"
-}
-```
-
-**400 BAD_REQUEST:**
-
-```json
-{
-  "msg": "Invalid request: <error_message>"
-}
-```
-
-**404 NOT_FOUND:**
-
-```json
-{
-  "msg": "Club not found to update: <id>"
-}
-```
-
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to update club: <error_message>"
+  "numberOfMember": 9,
+  "numberOfFollowers": 0,
+  "createdAt": "2025-11-18T11:47:38.946102",
+  "joinedStatus": null
 }
 ```
 
@@ -193,38 +149,56 @@
 
 ### 4. Search club
 
-**GET** `/api/clubs/search`
+**GET** `/clubs/search`
 
 **Description:** Search clubs by keyword in name
 
 **Request Params:**
 
-- `keyword` (string) — Search term
+- `keyword` — Từ khóa tìm theo name và intro
 
 **Response Body:**
-
+-Example: `http://localhost:8080/clubs/search?keyword=Nh`
 **200 SUCCESS:**
 
 ```json
 [
   {
-    "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-    "name": "Chess Club",
-    "introduction": "A club for chess enthusiasts",
+    "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+    "name": "CLB Nhật Bản",
+    "introduction": "Wibu ye yeah",
     "status": "ACTIVE",
-    "numberOfMember": 25,
-    "avatarURL": "https://example.com/avatar.png",
-    "backgroundURL": "https://example.com/background.png",
-    "createdAt": "2025-08-21T16:00:00",
-    "updatedAt": "2025-08-21T16:00:00"
+    "numberOfMember": 9,
+    "numberOfFollower": 0,
+    "avatarURL": null,
+    "backgroundURL": null
   }
 ]
 ```
 
-**500 INTERNAL_SERVER_ERROR:**
+---
+
+### 5. Delete club
+
+**DELETE** `/clubs/{id}` (`http://localhost:8080/clubs/id`)
+
+**Description:** Admin delete clubs ( set status to DELETED )
+
+**Response Body:**
+-Example: `http://localhost:8080/clubs/3e062279-5d59-474d-a477-8e2101f7d048`
+**200 SUCCESS:**
 
 ```json
-{
-  "msg": "Failed to search clubs: <error_message>"
-}
+[
+  {
+    "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+    "name": "CLB Nhật Bản",
+    "introduction": "Wibu ye yeah",
+    "status": "DELETED",
+    "numberOfMember": 9,
+    "numberOfFollower": 0,
+    "avatarURL": null,
+    "backgroundURL": null
+  }
+]
 ```

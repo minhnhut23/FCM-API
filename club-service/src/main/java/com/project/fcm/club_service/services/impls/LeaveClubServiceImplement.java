@@ -8,6 +8,7 @@ import com.project.fcm.club_service.models.enums.LeaveClubStatus;
 import com.project.fcm.club_service.repositories.LeaveClubRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.LeaveClubService;
+import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.LeaveClubFormMapper;
 
@@ -28,6 +29,7 @@ public class LeaveClubServiceImplement implements LeaveClubService {
 
     private final LeaveClubRepository leaveClubRepository;
     private final MemberRepository memberRepository;
+    private final MemberService memberService;
 
     @Override
     @Transactional
@@ -81,7 +83,10 @@ public class LeaveClubServiceImplement implements LeaveClubService {
 
     @Override
     @Transactional
-    public LeaveClubFormResponse processRequest(UUID requestId, boolean approved, UUID processedById) {
+    public LeaveClubFormResponse processRequest(UUID requestId, boolean approved) {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User is not logged in"));
+
         LeaveClubForm form = leaveClubRepository.findById(requestId)
                 .orElseThrow(() -> new NoSuchElementException("Leave request not found"));
 
@@ -89,9 +94,23 @@ public class LeaveClubServiceImplement implements LeaveClubService {
             throw new IllegalStateException("Request already processed.");
         }
 
-        form.setProcessedBy(processedById);
-        form.setStatus(approved ? LeaveClubStatus.APPROVED : LeaveClubStatus.REJECTED);
+        UUID clubId = form.getMember().getClub().getId();
+        Member currentMember = memberRepository.findByUserIdAndClubId(currentUserId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not a member of this club"));
+        if (!currentMember.getClubRole().getName().equalsIgnoreCase("president")) {
+            throw new AccessDeniedException("Only president can process leave requests");
+        }
 
+        form.setProcessedBy(currentUserId);
+        if (approved) {
+            memberService.kickMember(
+                    form.getMember().getId(),
+                    form.getMember().getClub().getId(),
+                    "Approved leave request");
+            form.setStatus(LeaveClubStatus.APPROVED);
+        } else {
+            form.setStatus(LeaveClubStatus.REJECTED);
+        }
         LeaveClubForm savedForm = leaveClubRepository.save(form);
         return LeaveClubFormMapper.toResponse(savedForm);
     }

@@ -1,9 +1,9 @@
 package com.project.fcm.club_service.models.enums;
 
 public enum DocumentType {
-    LAW,
+    RULE,
     SIGNATURE,
-    CREATE_CLUB,
+    PLAN,
     REPORT,
     OTHER
 }

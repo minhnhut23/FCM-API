@@ -12,9 +12,9 @@ public interface ClubRoleService {
 
     ClubRole getRoleById(UUID id);
 
-    ClubRole createRole(ClubRoleResponse dto);
+    // ClubRole createRole(ClubRoleResponse dto);
 
-    ClubRole updateRole(UUID id, ClubRoleResponse dto);
+    // ClubRole updateRole(UUID id, ClubRoleResponse dto);
 
-    void deleteRole(UUID id);
+    // void deleteRole(UUID id);
 }

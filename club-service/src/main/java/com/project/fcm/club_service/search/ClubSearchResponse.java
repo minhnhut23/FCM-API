@@ -5,10 +5,11 @@ import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.elasticsearch.annotations.Document;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.Builder;
 
 @Data
+@Builder
 @Document(indexName = "clubs") // index trong Elasticsearch
 public class ClubSearchResponse {
     @Id
@@ -20,6 +21,4 @@ public class ClubSearchResponse {
     private int numberOfFollower;
     private String avatarURL;
     private String backgroundURL;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 }

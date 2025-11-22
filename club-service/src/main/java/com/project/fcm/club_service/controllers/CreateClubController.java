@@ -2,19 +2,15 @@ package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
-import com.project.fcm.club_service.models.User;
 import com.project.fcm.club_service.services.CreateClubService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.logging.Logger;
 
 @RestController
 @RequestMapping("/clubs/create")
@@ -23,7 +19,6 @@ import java.util.logging.Logger;
 public class CreateClubController {
 
     private final CreateClubService createClubService;
-    private final Logger logger = Logger.getLogger(CreateClubController.class.getName());
 
     @PostMapping
     public ResponseEntity<CreateClubResponse> createClub(
@@ -44,37 +39,19 @@ public class CreateClubController {
     }
 
     @PutMapping("/{id}/approve")
-    public ResponseEntity<CreateClubResponse> approveClub(
-            @PathVariable UUID id,
-            Authentication auth) {
-        User user = (User) auth.getPrincipal();
-        if (!"admin".equalsIgnoreCase(user.getRole().getName())) {
-            throw new AccessDeniedException("Only admin can approve club proposals");
-        }
+    public ResponseEntity<CreateClubResponse> approveClub(@PathVariable UUID id) {
         CreateClubResponse response = createClubService.approveProposal(id);
-        logger.info("Admin " + user.getEmail() + " approved club proposal id: " + id);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}/reject")
-    public ResponseEntity<CreateClubResponse> rejectClub(
-            @PathVariable UUID id,
-            Authentication auth) {
-        User user = (User) auth.getPrincipal();
-        if (!"admin".equalsIgnoreCase(user.getRole().getName())) {
-            throw new AccessDeniedException("Only admin can reject club proposals");
-        }
+    public ResponseEntity<CreateClubResponse> rejectClub(@PathVariable UUID id) {
         CreateClubResponse response = createClubService.rejectProposal(id);
-        logger.info("Admin " + user.getEmail() + " rejected club proposal id: " + id);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> cancelProposal(
-            @PathVariable UUID id,
-            Authentication auth) {
-        User user = (User) auth.getPrincipal();
-        logger.info("User " + user.getEmail() + " cancelled club proposal id: " + id);
+    public ResponseEntity<Void> cancelProposal(@PathVariable UUID id) {
         createClubService.cancelProposal(id);
         return ResponseEntity.noContent().build();
     }

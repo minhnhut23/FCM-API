@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.data.domain.*;
 
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
@@ -29,7 +30,7 @@ public class MemberController {
     public ResponseEntity<?> getMembersByClubId(
             @PathVariable UUID clubId,
             @RequestParam(required = false) MemberStatus status,
-            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
@@ -40,25 +41,22 @@ public class MemberController {
 
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
-        Page<MemberResponse> members = memberService.getMembersByClubId(clubId, status, search, pageable);
+        Page<MemberResponse> members = memberService.getMembersByClubId(clubId, status, keyword, pageable);
 
         return ResponseEntity.ok(members);
     }
 
     @PostMapping("/join")
     public ResponseEntity<?> joinClub(@PathVariable UUID clubId) {
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new RuntimeException("User is not logged in"));
-        memberService.joinClub(userId, clubId);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        memberService.joinClub(clubId);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Map.of("message", "You have successfully joined the club."));
     }
 
     @DeleteMapping("/cancel")
     public ResponseEntity<?> cancelJoinClub(@PathVariable UUID clubId) {
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new RuntimeException("User is not logged in"));
-        memberService.cancelJoinClub(userId, clubId);
-        return ResponseEntity.noContent().build();
+        memberService.cancelJoinClub(clubId);
+        return ResponseEntity.ok(Map.of("message", "Your join request has been cancelled."));
     }
 
     @PutMapping("/{memberId}/accept")
@@ -73,7 +71,11 @@ public class MemberController {
         }
 
         memberService.updateMemberStatus(memberId, MemberStatus.ACTIVE);
-        return ResponseEntity.ok("Member accepted successfully");
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Member accepted successfully",
+                "memberId", memberId,
+                "status", "ACTIVE"));
     }
 
     @PutMapping("/{memberId}/reject")
@@ -88,7 +90,11 @@ public class MemberController {
         }
 
         memberService.deleteMember(memberId);
-        return ResponseEntity.ok("Member rejected successfully");
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Member rejected successfully",
+                "memberId", memberId,
+                "status", "REJECTED"));
     }
 
     @PutMapping("/{memberId}/role")
@@ -105,15 +111,7 @@ public class MemberController {
             @PathVariable UUID memberId,
             @RequestParam(required = false) String reason) {
 
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new RuntimeException("User is not logged in"));
-
-        if (!memberService.hasRole(userId, clubId, "president")) {
-            throw new AccessDeniedException("Only president can kick members");
-        }
-
-        KickMemberResponse response = memberService.kickMember(memberId, clubId, userId, reason);
-
+        KickMemberResponse response = memberService.kickMember(memberId, clubId, reason);
         return ResponseEntity.ok(response);
     }
 
@@ -129,6 +127,11 @@ public class MemberController {
                     .body(new ErrorResponse("Get member failed: " + ex.getMessage()));
         }
 
+    }
+
+    @PutMapping("/cleanup-out-members")
+    public String cleanUpOutMembers(@PathVariable UUID clubId) {
+        return memberService.cleanUpOutMembers(clubId);
     }
 
 }

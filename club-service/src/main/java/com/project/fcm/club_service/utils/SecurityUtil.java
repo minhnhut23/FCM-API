@@ -41,14 +41,15 @@ public class SecurityUtil {
                 .findFirst()
                 .orElse(null);
     }
-    // public static UUID getCurrentUserId() {
-    // Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    // if (auth == null || !(auth.getPrincipal() instanceof User)) {
-    // throw new IllegalStateException("No authenticated user found");
-    // }
-    // User user = (User) auth.getPrincipal();
-    // return user.getId();
-    // }
+
+    public static boolean isCurrentUserAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getAuthorities() == null)
+            return false;
+
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()));
+    }
 
     public static String getCurrentUserEmail() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

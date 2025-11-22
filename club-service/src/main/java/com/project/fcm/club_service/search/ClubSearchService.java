@@ -27,20 +27,24 @@ public class ClubSearchService {
         clubSearchRepository.deleteById(id);
     }
 
-    public List<ClubSearchResponse> searchClub(String keyword) {
-        // sync DB -> ES
+    private void syncDbToEsIfEmpty() {
         if (clubSearchRepository.count() == 0) {
-            List<ClubSearchResponse> item = clubRepository.findAll()
-                    .stream()
-                    .map(ClubMapper::toDocument)
+            List<ClubSearchResponse> items = clubRepository.findAll().stream()
+                    .map(ClubMapper::toSearchResponse)
                     .collect(Collectors.toList());
-            clubSearchRepository.saveAll(item);
+            clubSearchRepository.saveAll(items);
         }
-        // search
+    }
+
+    public List<ClubSearchResponse> searchClub(String keyword) {
+        // --- Bước đồng bộ ---
+        syncDbToEsIfEmpty();
+
+        // --- Thực hiện tìm kiếm ---
         List<ClubSearchResponse> byName = clubSearchRepository.findByNameContainingIgnoreCase(keyword);
         List<ClubSearchResponse> byIntro = clubSearchRepository.findByIntroductionContainingIgnoreCase(keyword);
 
-        // Merge, tránh trùng
+        // --- Merge, tránh trùng ---
         List<ClubSearchResponse> merged = new ArrayList<>();
         Set<UUID> seen = new HashSet<>();
         for (ClubSearchResponse club : byName)
@@ -49,6 +53,7 @@ public class ClubSearchService {
         for (ClubSearchResponse club : byIntro)
             if (seen.add(club.getId()))
                 merged.add(club);
+
         return merged;
     }
 

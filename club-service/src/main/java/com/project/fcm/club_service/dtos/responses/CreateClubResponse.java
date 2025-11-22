@@ -12,9 +12,7 @@ public class CreateClubResponse {
     private UUID id;
     private String name;
     private String introduction;
-    private String purpose;
     private String rule;
-    private String plan;
 
     private String avatarUrl;
 
