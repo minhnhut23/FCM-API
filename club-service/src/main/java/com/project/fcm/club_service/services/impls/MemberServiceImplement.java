@@ -6,6 +6,7 @@ import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.models.TreasurerBankInfo;
 import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
+import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.MemberMapper;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubRole;
@@ -19,9 +20,11 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
@@ -42,7 +45,13 @@ public class MemberServiceImplement implements MemberService {
     }
 
     @Override
-    public void joinClub(UUID userId, UUID clubId) {
+    public void joinClub(UUID clubId) {
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new IllegalStateException("User is not logged in"));
+        String role = SecurityUtil.getCurrentUserRole();
+        if (!"STUDENT".equalsIgnoreCase(role)) {
+            throw new IllegalStateException("Only STUDENT role can join clubs. Admins cannot join.");
+        }
         memberRepository.findByUserIdAndClubId(userId, clubId)
                 .ifPresent(member -> {
                     if (member.getStatus() == MemberStatus.PENDING) {
@@ -59,11 +68,12 @@ public class MemberServiceImplement implements MemberService {
 
         ClubRole defaultRole = clubRoleRepository.findByNameIgnoreCase("MEMBER")
                 .orElseThrow(() -> new NoSuchElementException("Default club role not found"));
-        UserResponse user = userClient.getUserById(userId);
 
+        UserResponse user = userClient.getUserById(userId);
         if (user == null) {
             throw new IllegalStateException("Cannot fetch user info from identify-service.");
         }
+
         Member member = new Member();
         member.setUserId(userId);
         member.setClub(club);
@@ -76,7 +86,10 @@ public class MemberServiceImplement implements MemberService {
     }
 
     @Override
-    public void cancelJoinClub(UUID userId, UUID clubId) {
+    public void cancelJoinClub(UUID clubId) {
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new IllegalStateException("User is not logged in"));
+
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new NoSuchElementException("User not part of this club"));
 
@@ -152,7 +165,18 @@ public class MemberServiceImplement implements MemberService {
     }
 
     @Override
-    public KickMemberResponse kickMember(UUID memberId, UUID clubId, UUID kickedById, String reason) {
+    public KickMemberResponse kickMember(UUID memberId, UUID clubId, String reason) {
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new IllegalStateException("User is not logged in"));
+
+        if (!hasRole(userId, clubId, "president")) {
+            throw new AccessDeniedException("Only president can kick members");
+        }
+
+        if (reason == null || reason.isBlank()) {
+            reason = "No reason provided";
+        }
+
         var member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new NoSuchElementException("Member not found"));
 
@@ -160,21 +184,16 @@ public class MemberServiceImplement implements MemberService {
             throw new IllegalArgumentException("Member does not belong to this club");
         }
 
-        // Cập nhật trạng thái
         member.setStatus(MemberStatus.OUT);
         memberRepository.save(member);
 
-        // TODO Gửi notify (fire-and-forget)
+        MemberResponse memResponse = MemberMapper.toResponse(member);
 
-        // Build MemberResponse
-        MemberResponse memberResp = MemberMapper.toResponse(member);
-
-        // Build KickMemberResponse
         return KickMemberResponse.builder()
                 .message("Member kicked successfully")
-                .member(memberResp)
+                .member(memResponse)
                 .reason(reason)
-                .kickedById(kickedById)
+                .kickedById(userId)
                 .build();
     }
 
@@ -183,6 +202,33 @@ public class MemberServiceImplement implements MemberService {
         return memberRepository.findByUserIdAndClubId(userId, clubId)
                 .map(member -> member.getStatus().name()) // giả sử status là enum ACTIVE / PENDING
                 .orElse("NONE"); // chưa tham gia
+    }
+
+    @Override
+    @Transactional
+    public String cleanUpOutMembers(UUID clubId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new NoSuchElementException("Club not found with id: " + clubId));
+
+        List<Member> members = memberRepository.findByClub(club);
+
+        List<Member> outMembers = members.stream()
+                .filter(m -> m.getStatus() == MemberStatus.OUT)
+                .toList();
+
+        if (!outMembers.isEmpty()) {
+            memberRepository.deleteAll(outMembers);
+
+            // Lấy danh sách tên member đã xóa
+            List<String> names = outMembers.stream()
+                    .map(Member::getName)
+                    .toList();
+
+            return "Removed " + outMembers.size() + " member(s) from club '" + club.getName() + "': "
+                    + String.join(", ", names);
+        } else {
+            return "No members to remove in club: " + club.getName();
+        }
     }
 
 }

@@ -22,6 +22,7 @@ public class ClubFund extends BaseAuditableEntity {
     @JoinColumn(name = "club_id")
     private Club club;
 
+    @Builder.Default
     @OneToMany(mappedBy = "fund", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FundTransaction> transactions = new ArrayList<>();
 }

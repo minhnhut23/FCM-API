@@ -10,6 +10,7 @@ import com.project.fcm.club_service.dtos.responses.DocumentResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
+import com.project.fcm.club_service.models.enums.MemberStatus;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,14 +47,13 @@ public class CreateClubMapper {
                                         return Member.builder()
                                                         .userId(r.getUserId())
                                                         .clubRole(role)
-                                                        .status(null) // trạng thái sẽ được set sau khi duyệt
+                                                        .status(MemberStatus.DRAFT)
                                                         .club(club)
                                                         .build();
                                 })
                                 .collect(Collectors.toList());
         }
 
-        // ----- HELPER JSON -----
         public static String membersToJson(List<MemberRequest> memberRequests) {
                 try {
                         return objectMapper.writeValueAsString(memberRequests);
@@ -112,7 +112,6 @@ public class CreateClubMapper {
                                 .introduction(request.getIntroduction())
                                 .purpose(request.getPurpose())
                                 .rule(request.getRule())
-                                .plan(request.getPlan())
                                 .avatarURL(avatarUrl)
                                 .status(CreateClubStatus.PENDING) // set trạng thái sau
                                 .founderId(founderId)
@@ -129,9 +128,7 @@ public class CreateClubMapper {
                                 .id(form.getId())
                                 .name(form.getName())
                                 .introduction(form.getIntroduction())
-                                .purpose(form.getPurpose())
                                 .rule(form.getRule())
-                                .plan(form.getPlan())
                                 .avatarUrl(form.getAvatarURL())
                                 .status(form.getStatus() != null ? form.getStatus().name() : null)
                                 .founderId(form.getFounderId())

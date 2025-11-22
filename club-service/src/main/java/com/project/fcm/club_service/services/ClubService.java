@@ -17,5 +17,5 @@ public interface ClubService {
 
     ClubResponse updateClub(UUID clubId, UpdateClubRequest updated);
 
-    ClubResponse getClubByName(String name);
+    ClubResponse deleteClub(UUID clubId);
 }

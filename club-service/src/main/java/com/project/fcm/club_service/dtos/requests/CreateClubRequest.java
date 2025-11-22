@@ -11,7 +11,6 @@ public class CreateClubRequest {
     private String introduction;
     private String purpose;
     private String rule;
-    private String plan;
 
     private MultipartFile avatarFile;
 

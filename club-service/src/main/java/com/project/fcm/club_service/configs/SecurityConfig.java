@@ -11,16 +11,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.security.core.Authentication;
-
-import com.project.fcm.club_service.models.User;
-
 import java.util.List;
 
 @Configuration
@@ -38,10 +33,24 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/clubs/{clubId}/members").authenticated()
-                        .requestMatchers("/clubs/*/approve", "/clubs/*/reject").hasAuthority("admin")
-                        .requestMatchers("/clubs/*/join").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/clubs/*").authenticated()
+                        // ===== CLUB UPDATE & DELETE =====
+                        .requestMatchers(HttpMethod.PUT, "/clubs/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/clubs/*").hasAuthority("ADMIN")
+
+                        // ===== CLUB MEMBER MANAGEMENT=====
+                        .requestMatchers("/clubs/{clubId}/members/**").authenticated()
+
+                        // === CREATE CLUB PROPOSAL ===
+                        .requestMatchers(HttpMethod.POST, "/clubs/create").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/clubs/create").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/clubs/create/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/clubs/create/**/approve").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/clubs/create/**/reject").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/clubs/create/**").authenticated()
+
+                        // ===== MEMBER MANAGEMENT =====
+
+                        // ===== PUBLIC ROUTES =====
                         .anyRequest().permitAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
@@ -57,31 +66,13 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:666")); // Cho phép FE
+        configuration.setAllowedOrigins(List.of("http://localhost:666"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setAllowCredentials(true); // Quan trọng nếu gửi cookie hoặc Authorization header
+        configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
-    }
-
-    public static String getCurrentUserEmail() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof User)) {
-            throw new IllegalStateException("No authenticated user found");
-        }
-        User user = (User) auth.getPrincipal();
-        return user.getEmail();
-    }
-
-    public static String getCurrentUserRole() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof User)) {
-            throw new IllegalStateException("No authenticated user found");
-        }
-        User user = (User) auth.getPrincipal();
-        return user.getRole().getName();
     }
 }

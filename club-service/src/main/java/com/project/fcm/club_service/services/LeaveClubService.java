@@ -17,7 +17,7 @@ public interface LeaveClubService {
 
     void cancelRequest(UUID requestId);
 
-    LeaveClubFormResponse processRequest(UUID requestId, boolean approved, UUID processedById);
+    LeaveClubFormResponse processRequest(UUID requestId, boolean approved);
 
     boolean hasPendingRequest(UUID memberId, UUID clubId);
 }

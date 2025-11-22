@@ -3,7 +3,6 @@ package com.project.fcm.club_service.controllers;
 import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
-import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.ClubService;
 import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.search.ClubSearchService;
@@ -14,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.access.AccessDeniedException;
@@ -42,12 +41,11 @@ public class ClubController {
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String direction) {
 
-        Pageable pageable = PageRequest.of(page - 1, size);
+        Sort sort = Sort.by(direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC, sortBy);
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
 
         ClubFilter filter = new ClubFilter();
         filter.setKeyword(keyword);
-        filter.setSortBy(sortBy);
-        filter.setDirection(direction);
 
         return ResponseEntity.ok(clubService.getAllClubs(pageable, filter));
     }
@@ -69,7 +67,7 @@ public class ClubController {
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("Please log in to continue."));
 
-        boolean isAdmin = SecurityUtil.getCurrentUserRole().equals("ROLE_ADMIN");
+        boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
         boolean isPresident = memberService.hasRole(currentUserId, id, "PRESIDENT");
 
         if (!isAdmin && !isPresident) {
@@ -89,14 +87,18 @@ public class ClubController {
         return ResponseEntity.ok(clubSearchService.searchClub(keyword));
     }
 
-    @GetMapping("/name")
-    public ResponseEntity<?> getClubByName(@RequestParam String name) {
-        try {
-            return ResponseEntity.ok(clubService.getClubByName(name));
-        } catch (RuntimeException ex) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse(ex.getMessage()));
+    // ================= Delete Club =================
+    @DeleteMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ClubResponse> deleteClub(@PathVariable UUID id) {
+
+        if (!SecurityUtil.isCurrentUserAdmin()) {
+            throw new AccessDeniedException("Only admin can delete club");
         }
+
+        ClubResponse deletedClub = clubService.deleteClub(id);
+
+        return ResponseEntity.ok(deletedClub);
     }
+
 }
