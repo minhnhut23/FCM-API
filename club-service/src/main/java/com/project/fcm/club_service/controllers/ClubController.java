@@ -20,6 +20,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -99,6 +100,16 @@ public class ClubController {
         ClubResponse deletedClub = clubService.deleteClub(id);
 
         return ResponseEntity.ok(deletedClub);
+    }
+
+    @GetMapping("/my")
+    public List<ClubResponse> getMyClubs() {
+        return clubService.getMyClubs();
+    }
+
+    @GetMapping("/my-managed")
+    public List<ClubResponse> getMyManagedClubs() {
+        return clubService.getManagedClubs();
     }
 
 }

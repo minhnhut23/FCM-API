@@ -45,4 +45,5 @@ public interface ClubRepository extends JpaRepository<Club, UUID>, JpaSpecificat
 
         Page<Club> findByIdInAndStatus(List<UUID> ids, ClubStatus status, Pageable pageable);
 
+        List<Club> findByIdInAndStatus(List<UUID> ids, ClubStatus status);
 }

@@ -25,10 +25,11 @@
 
 - `name` — Tên club
 - `introduction` — Mô tả club
+- `purpose` — Lí do tạo clb
+- `rule` — Rule dạng text (Cần có hoặc text ở đây, hoặc file tên Rule ở dưới)
 - `membersJson` — JSON danh sách thành viên draft
-- `rule` — Rule dạng text
-- `files[]` — Files rule/plan
-- `avatarFile` — Ảnh avatar (tuỳ chọn)
+- `files[]` — Files rule/plan ( Yêu cầu có file tên bao gồm 'Rule' và file tên 'Plan' - ex: MyClubRuleA.pdf, MyPlanForClub.doc)
+- `avatarFile` — Ảnh avatar (tuỳ chọn) ( <100mb)
 - `signature` — File chữ ký (nếu có)
 
 **Response Body (200 SUCCESS):**
@@ -38,6 +39,7 @@
   "id": "3e062279-5d59-474d-a477-8e2101f7d048",
   "name": "F-JPC",
   "introduction": "Wibu ye yeah",
+  "purpose": "Wibu ye yeah",
   "rule": "abc\ndef",
   "avatarUrl": "https://res.cloudinary.com/demo/image/upload/avatar.png",
   "status": "DRAFT",

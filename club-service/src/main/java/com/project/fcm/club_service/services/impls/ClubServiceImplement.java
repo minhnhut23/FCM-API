@@ -5,8 +5,10 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.Club;
+import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
+import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.search.ClubSearchResponse;
 import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.services.CloudinaryService;
@@ -35,6 +37,7 @@ public class ClubServiceImplement implements ClubService {
     private final CloudinaryService cloudinaryService;
     private final MemberService memberService;
     private final ClubSearchService clubSearchService;
+    private final MemberRepository memberRepository;
 
     @Override
     public Page<ClubResponse> getAllClubs(Pageable pageable, ClubFilter filter) {
@@ -163,4 +166,54 @@ public class ClubServiceImplement implements ClubService {
 
         return ClubMapper.toResponse(saved);
     }
+
+    @Override
+    public List<ClubResponse> getMyClubs() {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+        List<UUID> myClubIds = memberService.getClubIdsUserJoined(currentUserId);
+
+        if (myClubIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<Club> clubs = clubRepository.findByIdInAndStatus(myClubIds, ClubStatus.ACTIVE);
+
+        return clubs.stream()
+                .map(club -> {
+                    ClubResponse res = ClubMapper.toResponse(club);
+                    res.setJoinedStatus(memberService.getJoinStatus(currentUserId, club.getId()));
+                    return res;
+                })
+                .toList();
+    }
+
+    @Override
+    public List<ClubResponse> getManagedClubs() {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+        // Lấy danh sách Member mà user là quản trị (không phải MEMBER)
+        List<Member> managedMembers = memberRepository.findByUserIdAndClubRole_NameNot(currentUserId, "MEMBER");
+
+        if (managedMembers.isEmpty()) {
+            return List.of();
+        }
+
+        // Lấy danh sách Club từ Member
+        List<Club> clubs = managedMembers.stream()
+                .map(Member::getClub)
+                .filter(club -> club.getStatus() == ClubStatus.ACTIVE)
+                .toList();
+
+        return clubs.stream()
+                .map(club -> {
+                    ClubResponse res = ClubMapper.toResponse(club);
+                    res.setJoinedStatus(memberService.getJoinStatus(currentUserId, club.getId()));
+                    return res;
+                })
+                .toList();
+    }
+
 }

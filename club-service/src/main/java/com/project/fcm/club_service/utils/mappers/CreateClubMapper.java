@@ -81,6 +81,7 @@ public class CreateClubMapper {
                                 .map(mr -> MemberResponse.builder()
                                                 .userId(mr.getUserId())
                                                 .clubRole(mr.getRoleId() != null ? mr.getRoleId().toString() : null)
+                                                .status(MemberStatus.DRAFT.name())
                                                 .build())
                                 .collect(Collectors.toList());
         }
@@ -135,6 +136,25 @@ public class CreateClubMapper {
                                 .clubId(form.getClub() != null ? form.getClub().getId() : null)
                                 .documents(toDocumentResponses(form.getDocuments()))
                                 .members(toMemberResponses(memberRequests))
+                                .createdAt(form.getCreatedAt())
+                                .updatedAt(form.getUpdatedAt())
                                 .build();
         }
+
+        public static CreateClubResponse toBasicResponse(CreateClubForm form) {
+                return CreateClubResponse.builder()
+                                .id(form.getId())
+                                .name(form.getName())
+                                .introduction(form.getIntroduction())
+                                .rule(form.getRule())
+                                .avatarUrl(form.getAvatarURL())
+                                .purpose(form.getPurpose())
+                                .status(form.getStatus() != null ? form.getStatus().name() : null)
+                                .founderId(form.getFounderId())
+                                .clubId(form.getClub() != null ? form.getClub().getId() : null)
+                                .createdAt(form.getCreatedAt())
+                                .updatedAt(form.getUpdatedAt())
+                                .build();
+        }
+
 }

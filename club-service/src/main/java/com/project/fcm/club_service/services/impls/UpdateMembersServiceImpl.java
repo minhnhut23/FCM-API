@@ -1,12 +1,15 @@
 package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.UpdateMembersRequest;
+import com.project.fcm.club_service.dtos.responses.MemberUpdateItemResponse;
 import com.project.fcm.club_service.dtos.requests.MemberUpdateItemRequest;
+import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.UpdateMemberItem;
 import com.project.fcm.club_service.models.UpdateMembersRecord;
 import com.project.fcm.club_service.models.enums.RequestStatus;
 import com.project.fcm.club_service.repositories.UpdateMembersRecordRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
+import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.services.UpdateMembersService;
 import com.project.fcm.club_service.utils.SecurityUtil;
@@ -27,6 +30,8 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
     private final MemberService memberService;
     private final UpdateMembersRecordRepository recordRepository;
     private final ClubRoleRepository clubRoleRepository;
+    private final MemberRepository memberRepository;
+    private final ClubRoleRepository roleRepository;
 
     /**
      * President gửi yêu cầu update roles cho member.
@@ -75,41 +80,85 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
      */
     @Override
     @Transactional
-    public List<MemberUpdateItemRequest> approveUpdateMembersRequest(UUID requestId) {
-        UUID adminId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new IllegalStateException("User not logged in"));
+    public List<MemberUpdateItemResponse> approveUpdateMembersRequest(UUID requestId) {
 
         if (!SecurityUtil.isCurrentUserAdmin()) {
             throw new AccessDeniedException("Only admin can approve requests");
         }
 
         UpdateMembersRecord record = recordRepository.findById(requestId)
-                .orElseThrow(() -> new NoSuchElementException("UpdateMembersRequest not found: " + requestId));
+                .orElseThrow(() -> new NoSuchElementException("Request not found"));
 
         if (record.getStatus() != RequestStatus.PENDING) {
-            throw new IllegalStateException("Request is already processed: " + record.getStatus());
+            throw new IllegalStateException("Request already processed");
         }
 
         UUID clubId = record.getClubId();
 
-        // 1. Lấy tất cả member hiện tại trong club có role khác MEMBER
-        List<UUID> requestedMemberIds = record.getItems().stream()
-                .map(UpdateMemberItem::getMemberId)
-                .toList();
+        // Lấy tất cả member hiện tại trong club
+        List<Member> currentMembers = memberRepository.findByClubId(clubId);
 
-        // 2. Cập nhật role cho các member có trong request
-        for (UpdateMemberItem item : record.getItems()) {
-            memberService.updateMemberRole(item.getMemberId(), item.getRoleId());
+        // Convert request items → Map(memberId → newRoleId)
+        Map<UUID, UUID> requestRoleMap = record.getItems().stream()
+                .collect(Collectors.toMap(
+                        UpdateMemberItem::getMemberId,
+                        UpdateMemberItem::getRoleId));
+
+        // Lấy role MEMBER ID để downgrade
+        UUID memberRoleId = roleRepository.findByNameIgnoreCase("MEMBER")
+                .orElseThrow(() -> new RuntimeException("MEMBER role not found"))
+                .getId();
+
+        List<MemberUpdateItemResponse> results = new ArrayList<>();
+
+        for (Member member : currentMembers) {
+
+            UUID oldRoleId = member.getClubRole().getId();
+            UUID newRoleId = requestRoleMap.get(member.getId());
+            if (newRoleId != null) {
+                // CASE 1: Nằm trong request → UPDATE role
+                if (!oldRoleId.equals(newRoleId)) {
+                    memberService.updateMemberRole(member.getId(), newRoleId);
+
+                    results.add(MemberUpdateItemResponse.builder()
+                            .memberId(member.getId())
+                            .oldRoleId(oldRoleId)
+                            .newRoleId(newRoleId)
+                            .action("UPDATE")
+                            .build());
+                } else {
+                    // CASE 2: Role giữ nguyên → KEEP (trừ MEMBER)
+                    if (!oldRoleId.equals(memberRoleId)) {
+                        results.add(MemberUpdateItemResponse.builder()
+                                .memberId(member.getId())
+                                .oldRoleId(oldRoleId)
+                                .newRoleId(oldRoleId)
+                                .action("KEEP")
+                                .build());
+                    }
+                }
+
+            } else {
+                // CASE 3: Không có trong request → DOWNGRADE về MEMBER
+                if (!oldRoleId.equals(memberRoleId)) {
+                    memberService.updateMemberRole(member.getId(), memberRoleId);
+
+                    results.add(MemberUpdateItemResponse.builder()
+                            .memberId(member.getId())
+                            .oldRoleId(oldRoleId)
+                            .newRoleId(memberRoleId)
+                            .action("DOWNGRADE")
+                            .build());
+                }
+                // CASE 4: đang MEMBER và giữ nguyên → KHÔNG GHI
+            }
         }
 
-        // 3. Downgrade các member còn lại không nằm trong danh sách request về MEMBER
-        List<MemberUpdateItemRequest> updatedList = UpdateMembersMapper.toResponseList(record);
-
-        // 4. Update status request
+        // Đổi trạng thái request
         record.setStatus(RequestStatus.APPROVED);
         recordRepository.save(record);
 
-        return updatedList;
+        return results;
     }
 
     /**

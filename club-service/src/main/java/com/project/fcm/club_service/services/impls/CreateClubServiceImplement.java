@@ -1,13 +1,16 @@
 package com.project.fcm.club_service.services.impls;
 
+import com.project.fcm.club_service.clients.UserClient;
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
+import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.messaging.EmailSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubDocument;
 import com.project.fcm.club_service.models.ClubFund;
+import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.CreateClubForm;
 import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.*;
@@ -45,6 +48,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final ClubFundRepository clubFundRepository;
     private final ConversationSender conversationSender;
     private final MemberRepository memberRepository;
+    private final UserClient userClient;
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
@@ -110,7 +114,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                     .fileName(request.getSignature().getOriginalFilename())
                     .fileURL(signatureUrl)
                     .fileType(request.getSignature().getContentType())
-                    .type(DocumentType.OTHER)
+                    .type(DocumentType.SIGNATURE)
                     .createClubForm(clubForm)
                     .build();
             documents.add(signatureDoc);
@@ -159,14 +163,12 @@ public class CreateClubServiceImplement implements CreateClubService {
         boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
         if (isAdmin) {
-            // Admin xem tất cả proposals
             return createClubFormRepository.findAll().stream()
-                    .map(CreateClubMapper::toResponse)
+                    .map(CreateClubMapper::toBasicResponse)
                     .collect(Collectors.toList());
         } else if (currentUserId != null) {
-            // User bình thường chỉ xem proposal do mình tạo
             return createClubFormRepository.findByFounderId(currentUserId).stream()
-                    .map(CreateClubMapper::toResponse)
+                    .map(CreateClubMapper::toBasicResponse)
                     .collect(Collectors.toList());
         } else {
             throw new AccessDeniedException("You are not allowed to view proposals");
@@ -185,12 +187,28 @@ public class CreateClubServiceImplement implements CreateClubService {
         proposal.setStatus(CreateClubStatus.ACCEPTED);
         proposal.getClub().setStatus(ClubStatus.ACTIVE);
 
-        List<Member> members = CreateClubMapper.toDraftMemberList(
-                CreateClubMapper.jsonToMemberRequests(proposal.getDraftMembersJson()),
-                proposal.getClub());
-        members.forEach(m -> m.setStatus(MemberStatus.ACTIVE));
-        memberRepository.saveAll(members);
+        List<MemberRequest> memberRequests = CreateClubMapper.jsonToMemberRequests(proposal.getDraftMembersJson());
 
+        List<Member> members = memberRequests.stream()
+                .map(mr -> {
+                    UserResponse user = userClient.getUserById(mr.getUserId());
+                    ClubRole role = null;
+                    if (mr.getRoleId() != null) {
+                        role = new ClubRole();
+                        role.setId(mr.getRoleId());
+                    }
+                    return Member.builder()
+                            .userId(mr.getUserId())
+                            .name(user.getName())
+                            .code(user.getCode())
+                            .clubRole(role)
+                            .status(MemberStatus.ACTIVE)
+                            .club(proposal.getClub())
+                            .build();
+                })
+                .collect(Collectors.toList());
+
+        memberRepository.saveAll(members);
         createClubFormRepository.save(proposal);
 
         ClubFund fund = new ClubFund();
@@ -205,8 +223,7 @@ public class CreateClubServiceImplement implements CreateClubService {
         conversationSender.sendCreateConversationRequest(
                 proposal.getClub().getName(),
                 proposal.getClub().getAvatarURL(),
-                memberIds
-        );
+                memberIds);
 
         return CreateClubMapper.toResponse(proposal);
     }
@@ -305,7 +322,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 String lowerName = file.getOriginalFilename().toLowerCase();
                 DocumentType type = DocumentType.OTHER;
 
-                if (lowerName.contains("rule") && (clubForm.getRule() == null || clubForm.getRule().isBlank())) {
+                if (lowerName.contains("rule")) {
                     type = DocumentType.RULE;
                 } else if (lowerName.contains("plan")) {
                     type = DocumentType.PLAN;
