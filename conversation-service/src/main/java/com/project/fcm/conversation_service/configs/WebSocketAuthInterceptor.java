@@ -2,8 +2,6 @@ package com.project.fcm.conversation_service.configs;
 
 import com.project.fcm.conversation_service.utils.BlacklistService;
 import com.project.fcm.conversation_service.utils.JwtService;
-import com.project.fcm.notification_service.utils.BlacklistService;
-import com.project.fcm.notification_service.utils.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;

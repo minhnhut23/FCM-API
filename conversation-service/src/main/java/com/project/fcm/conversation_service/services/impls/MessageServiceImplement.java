@@ -97,11 +97,13 @@ public class MessageServiceImplement implements MessageService {
 
         MessageResponse messageResponse = MessageMapper.toMessageResponse(message);
 
-        List<UUID> participantIds = userRepository.findAllUserIdsByConversation(cv);
+        List<ConversationUser> participants = userRepository.findAllByConversation(cv);
 
-        for (UUID participantId : participantIds) {
+        for (ConversationUser participant : participants) {
+            String participantId = participant.getUserId().toString();
+
             messagingTemplate.convertAndSendToUser(
-                    participantId.toString(),
+                    participantId,
                     "/queue/messages",
                     messageResponse
             );
