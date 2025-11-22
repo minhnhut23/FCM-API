@@ -1,6 +1,8 @@
 package com.project.fcm.club_service.services;
 
+import com.project.fcm.club_service.dtos.requests.MemberUpdateItemRequest;
 import com.project.fcm.club_service.dtos.requests.UpdateMembersRequest;
+import com.project.fcm.club_service.dtos.responses.MemberUpdateItemResponse;
 import com.project.fcm.club_service.models.UpdateMembersRecord;
 import com.project.fcm.club_service.models.enums.RequestStatus;
 
@@ -16,13 +18,13 @@ public interface UpdateMembersService {
      * - Phải có đủ role bắt buộc (president, treasurer, vice-president)
      * - Chỉ 1 người cho president và treasurer, vice-president có thể nhiều.
      */
-    List<?> sendUpdateMembersRequest(UUID clubId, UpdateMembersRequest request);
+    List<MemberUpdateItemRequest> sendUpdateMembersRequest(UUID clubId, UpdateMembersRequest request);
 
     /**
      * Admin approve request.
      * Trả về danh sách member đã cập nhật role.
      */
-    List<?> approveUpdateMembersRequest(UUID requestId);
+    List<MemberUpdateItemResponse> approveUpdateMembersRequest(UUID requestId);
 
     /**
      * Admin reject request.

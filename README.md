@@ -6,7 +6,7 @@
 - [Member API](club-service/MemberAPIDoc.md)
 - [Follow Club API](club-service/FollowlubAPIDoc.md)
 - [Leave Club API](club-service/LeaveClubAPIDoc.md)
-- [Create Club API](club-service/CreaetClubAPIDoc.md)
+- [Create Club API](club-service/CreateClubAPIDoc.md)
 - [Delete Club API](club-service/DeleteClubAPIDoc.md)
 - [Post API](post-service/PostAPIDoc.md)
 - [Identity API](identify-service/IdentifyAPIDoc.md)

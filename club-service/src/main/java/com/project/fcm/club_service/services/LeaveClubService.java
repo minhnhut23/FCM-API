@@ -20,4 +20,5 @@ public interface LeaveClubService {
     LeaveClubFormResponse processRequest(UUID requestId, boolean approved);
 
     boolean hasPendingRequest(UUID memberId, UUID clubId);
+
 }

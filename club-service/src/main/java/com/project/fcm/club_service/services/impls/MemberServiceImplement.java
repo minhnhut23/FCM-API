@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -48,10 +49,9 @@ public class MemberServiceImplement implements MemberService {
     public void joinClub(UUID clubId) {
         UUID userId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new IllegalStateException("User is not logged in"));
-        String role = SecurityUtil.getCurrentUserRole();
-        if (!"STUDENT".equalsIgnoreCase(role)) {
-            throw new IllegalStateException("Only STUDENT role can join clubs. Admins cannot join.");
-        }
+        if (!SecurityUtil.hasRole("STUDENT"))
+            throw new IllegalStateException("Only student can join club");
+
         memberRepository.findByUserIdAndClubId(userId, clubId)
                 .ifPresent(member -> {
                     if (member.getStatus() == MemberStatus.PENDING) {
@@ -229,6 +229,14 @@ public class MemberServiceImplement implements MemberService {
         } else {
             return "No members to remove in club: " + club.getName();
         }
+    }
+
+    @Override
+    public List<UUID> getClubIdsUserJoined(UUID userId) {
+        return memberRepository.findByUserIdAndStatus(userId, MemberStatus.ACTIVE)
+                .stream()
+                .map(m -> m.getClub().getId())
+                .collect(Collectors.toList());
     }
 
 }
