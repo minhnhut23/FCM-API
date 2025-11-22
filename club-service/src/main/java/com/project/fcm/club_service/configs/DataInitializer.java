@@ -37,7 +37,7 @@ public class DataInitializer {
                                ConversationSender conversationSender) {
         return args -> {
             List<String> defaultRoles = List.of(
-                    "president", "vice_President", "treasurer", "member");
+                    "President", "Vice President", "Treasurer", "Member");
 
             for (String roleName : defaultRoles) {
                 roleRepository.findByNameIgnoreCase(roleName)

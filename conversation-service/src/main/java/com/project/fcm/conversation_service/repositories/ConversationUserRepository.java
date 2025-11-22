@@ -12,4 +12,6 @@ public interface ConversationUserRepository extends JpaRepository<ConversationUs
     List<ConversationUser> findByUserIdOrderByConversation_CreatedAtDesc(UUID userId);
 
     Optional<ConversationUser> findByUserIdAndConversation(UUID userId, Conversation conversation);
+
+    List<ConversationUser> findAllByConversation(Conversation conversation);
 }

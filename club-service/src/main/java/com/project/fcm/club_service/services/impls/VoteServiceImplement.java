@@ -182,7 +182,7 @@ public class VoteServiceImplement implements VoteService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if(member.getClubRole().getName().equals("member")) {
+        if(member.getClubRole().getName().equalsIgnoreCase("member")) {
             throw new RuntimeException("Role invalid!");
         }
 
