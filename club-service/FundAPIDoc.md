@@ -30,13 +30,15 @@
 
 ```json
 {
-  "clubId": "3f9d9d2c-1234-4f5b-9876-abcdef123456",
-  "fundId": "7a2bdc0e-9c41-41a7-bdf1-0b15c1f8e222",
-  "currentBalance": 12500000.0,
-  "totalExpense": 5000000.0,
-  "totalIncomePeriod": 5000000.0,
-  "totalExpensePeriod": 2000000.0,
-  "monthExpensePeriod": 750000.0
+  "clubId": "b2c0fb42-9a13-4a98-9b5d-19c4a7612b11",
+  "fundId": "1a3d097c-4e6a-4c57-a4ab-f0e0a0f514dd",
+  "membersNotPayYet": 7,
+  "percentageMembersNotPayYet": 35.5,
+  "currentBalance": 1250000,
+  "totalExpense": 450000,
+  "totalIncomeSemester": 900000,
+  "totalExpenseSemester": 450000,
+  "monthExpenseSemester": 120000
 }
 ```
 
@@ -47,8 +49,6 @@
   "msg": "Invalid login credentials"
 }
 ```
-
----
 
 ---
 
