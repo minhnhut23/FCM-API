@@ -97,13 +97,13 @@ public class MemberController {
                 "status", "REJECTED"));
     }
 
-    @PutMapping("/{memberId}/role")
-    public ResponseEntity<?> updateMemberRole(
-            @PathVariable UUID memberId,
-            @RequestParam UUID newClubRoleId) {
-        memberService.updateMemberRole(memberId, newClubRoleId);
-        return ResponseEntity.ok().build();
-    }
+    // @PutMapping("/{memberId}/role")
+    // public ResponseEntity<?> updateMemberRole(
+    // @PathVariable UUID memberId,
+    // @RequestParam UUID newClubRoleId) {
+    // memberService.updateMemberRole(memberId, newClubRoleId);
+    // return ResponseEntity.ok().build();
+    // }
 
     @PutMapping("/{memberId}/kick")
     public ResponseEntity<KickMemberResponse> kickMember(
@@ -126,7 +126,6 @@ public class MemberController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ErrorResponse("Get member failed: " + ex.getMessage()));
         }
-
     }
 
     @PutMapping("/cleanup-out-members")

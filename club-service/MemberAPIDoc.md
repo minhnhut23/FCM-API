@@ -151,7 +151,7 @@
 
 ---
 
-### 55. Reject member request (PRESIDENT)
+### 5. Reject member request (PRESIDENT)
 
 **PUT** `/clubs/{clubId}/members/{memberId}/reject` (`http://localhost:8080/clubs/...clubid.../members/...memberid.../reject`)
 
@@ -181,6 +181,36 @@
 **Response Body:**
 
 - Example: `http://localhost:8080/clubs/b2d6a40e-31d5-4454-b15e-dd86f621e750/members/5946fd36-d673-42c9-98e0-15fcd5e296b6/kick`
+- **200 SUCCESS:**
+
+```json
+{
+  "message": "Member kicked successfully",
+  "member": {
+    "id": "5946fd36-d673-42c9-98e0-15fcd5e296b6",
+    "userId": "f47a7ec1-dc0a-4d10-b613-c78d9c875d6c",
+    "name": "Tran Minh Nhut",
+    "code": "ADMIN001",
+    "clubRole": "member",
+    "status": "OUT",
+    "createdAt": "2025-11-21T12:23:34.814006"
+  },
+  "reason": null,
+  "kickedById": "f8c4cea0-f0c1-4ef1-9c24-3734c2fe4fe3"
+}
+```
+
+---
+
+### 7. Clean OUT member
+
+**PUT** `/clubs/{club_id}/members/cleanup-out-members` (`http://localhost:8080/clubs/...clubid.../cleanup-out-members`)
+
+**Description:** dọn các thành viên ở status OUT
+
+**Response Body:**
+
+- Example: `http://localhost:8080/clubs/b2d6a40e-31d5-4454-b15e-dd86f621e750/members/cleanup-out-members`
 - **200 SUCCESS:**
 
 ```json

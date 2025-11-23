@@ -13,7 +13,6 @@ import com.project.fcm.club_service.models.ClubFund;
 import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.CreateClubForm;
 import com.project.fcm.club_service.models.Member;
-import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
 import com.project.fcm.club_service.models.enums.DocumentType;
@@ -185,7 +184,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
         proposal.setStatus(CreateClubStatus.ACCEPTED);
-        proposal.getClub().setStatus(ClubStatus.ACTIVE);
+        proposal.getClub().setStatus(ClubStatus.TRIAL);
 
         List<MemberRequest> memberRequests = CreateClubMapper.jsonToMemberRequests(proposal.getDraftMembersJson());
 
