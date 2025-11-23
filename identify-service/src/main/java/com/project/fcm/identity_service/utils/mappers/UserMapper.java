@@ -3,6 +3,7 @@ package com.project.fcm.identity_service.utils.mappers;
 import com.project.fcm.identity_service.dtos.requests.UpdateUserRequest;
 import com.project.fcm.identity_service.dtos.responses.UserResponse;
 import com.project.fcm.identity_service.models.User;
+import com.project.fcm.identity_service.utils.InputValidator;
 
 public class UserMapper {
         public static UserResponse toUser(User user) {
@@ -32,8 +33,12 @@ public class UserMapper {
                         user.setMajor(request.getMajor());
                 if (request.getGender() != null)
                         user.setGender(request.getGender());
-                if (request.getBirthday() != null)
+                if (request.getBirthday() != null) {
+                        if(InputValidator.isValidBirthday(request.getBirthday(), 18)) {
+                                throw new RuntimeException("Invalid Birthday");
+                        }
                         user.setBirthday(request.getBirthday());
+                }
                 // if (request.getAddress() != null) user.setAddress(request.getAddress());
                 if (request.getNickname() != null)
                         user.setNickname(request.getNickname());
