@@ -78,9 +78,9 @@ alt1: {
         application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
       }
       Update Profile success: "[Ban User success]" {
-        Controller.get -> apiGateway.get: "4.2.7.2. Return new comment to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.7.2.1. Return comment" {class: return arrow}
-        application.get -> User: "4.2.7.2.2. Display comment" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.7.2. Return success status to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.7.2.1. Return success status" {class: return arrow}
+        application.get -> User: "4.2.7.2.2. Display success status" {class: return arrow}
       }
     }
   }

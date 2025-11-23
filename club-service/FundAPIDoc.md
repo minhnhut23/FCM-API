@@ -33,6 +33,7 @@
   "clubId": "3f9d9d2c-1234-4f5b-9876-abcdef123456",
   "fundId": "7a2bdc0e-9c41-41a7-bdf1-0b15c1f8e222",
   "currentBalance": 12500000.0,
+  "totalExpense": 5000000.0,
   "totalIncomePeriod": 5000000.0,
   "totalExpensePeriod": 2000000.0,
   "monthExpensePeriod": 750000.0

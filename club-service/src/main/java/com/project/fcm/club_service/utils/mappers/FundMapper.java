@@ -71,6 +71,7 @@ public class FundMapper {
                 club.getId(),
                 fund.getId(),
                 currentBalance,
+                totalExpense,
                 totalIncome,
                 totalExpense,
                 monthExpense
