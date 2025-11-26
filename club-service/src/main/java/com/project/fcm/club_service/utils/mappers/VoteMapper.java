@@ -6,6 +6,7 @@ import com.project.fcm.club_service.dtos.responses.VoteResultResponse;
 import com.project.fcm.club_service.models.VoteOption;
 import com.project.fcm.club_service.models.VoteQuestion;
 
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.List;
 
@@ -37,18 +38,27 @@ public class VoteMapper {
         return response;
     }
 
-    public static VoteResponse mapToVoteResponse(VoteQuestion question) {
+    public static VoteResponse mapToVoteResponse(VoteQuestion question, UUID userId) {
         VoteResponse response = new VoteResponse();
         response.setId(question.getId());
         response.setName(question.getName());
         response.setActive(question.getIsActive());
 
         List<VoteResultResponse> results = question.getOptions().stream()
-                .map(opt -> new VoteResultResponse(
-                        opt.getId(),
-                        opt.getName(),
-                        opt.getVote() != null ? opt.getVote().size() : 0
-                ))
+                .map(opt -> {
+                    int voteCount = opt.getVote() != null ? opt.getVote().size() : 0;
+
+                    boolean selected = opt.getVote()
+                            .stream()
+                            .anyMatch(v -> v.getVotedBy().equals(userId));
+
+                    return new VoteResultResponse(
+                            opt.getId(),
+                            opt.getName(),
+                            voteCount,
+                            selected
+                    );
+                })
                 .collect(Collectors.toList());
 
         response.setResults(results);

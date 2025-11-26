@@ -34,4 +34,5 @@ public interface MemberService {
     String cleanUpOutMembers(UUID clubId);
 
     List<UUID> getClubIdsUserJoined(UUID userId);
+
 }

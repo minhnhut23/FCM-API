@@ -218,4 +218,11 @@ public class ClubServiceImplement implements ClubService {
                 .toList();
     }
 
+    @Override
+    public ClubResponse getClubByName(String name) {
+
+        return ClubMapper.toResponse(clubRepository.findByName(name)
+                .orElseThrow(() -> new RuntimeException("Club not found")));
+    }
+
 }

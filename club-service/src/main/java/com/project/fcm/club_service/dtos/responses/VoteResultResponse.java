@@ -13,4 +13,5 @@ public class VoteResultResponse {
     private UUID id;
     private String name;
     private int sum;
+    private Boolean selected;
 }

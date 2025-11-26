@@ -100,7 +100,7 @@ public class VoteServiceImplement implements VoteService {
 
         voteOptions = voteOptionRepository.saveAll(voteOptions);
 
-        return VoteMapper.mapToVoteResponse(voteQuestion);
+        return VoteMapper.mapToVoteResponse(voteQuestion, userId);
     }
 
     @Override
@@ -136,7 +136,7 @@ public class VoteServiceImplement implements VoteService {
         VoteQuestion voteQue = voteQuestionRepository.findByIdAndClubId(voteId, clubId)
                 .orElseThrow(() -> new RuntimeException("VoteQuestion not found!"));
 
-        return VoteMapper.mapToVoteResponse(voteQue);
+        return VoteMapper.mapToVoteResponse(voteQue, userId);
     }
 
     @Override
@@ -169,7 +169,7 @@ public class VoteServiceImplement implements VoteService {
 
         voteRepository.save(vote);
 
-        return VoteMapper.mapToVoteResponse(voteQue);
+        return VoteMapper.mapToVoteResponse(voteQue, userId);
     }
 
     @Override
@@ -240,6 +240,6 @@ public class VoteServiceImplement implements VoteService {
 
         voteQuestionRepository.save(voteQue);
 
-        return VoteMapper.mapToVoteResponse(voteQue);
+        return VoteMapper.mapToVoteResponse(voteQue, userId);
     }
 }
