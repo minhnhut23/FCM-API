@@ -6,7 +6,6 @@ import com.project.fcm.post_service.dtos.responses.MemberResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.UUID;
 
@@ -16,10 +15,10 @@ import java.util.UUID;
         configuration = NoAuthFeignConfig.class
 )
 public interface ClubClientNoAuth {
-    @GetMapping("/clubs/name")
-    ClubResponse getClubByName(@RequestParam String name);
+    @GetMapping("/clubs/name/{name}")
+    ClubResponse getClubByName(@PathVariable String name);
 
-    @GetMapping("/clubs/{clubId}/members/{memberId}")
+    @GetMapping("/clubs/{clubId}/members/data/{memberId}")
     MemberResponse getMemberByUserAndClub(
             @PathVariable UUID clubId,
             @PathVariable UUID memberId);

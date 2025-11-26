@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -41,5 +42,7 @@ public interface ClubRepository extends JpaRepository<Club, UUID>, JpaSpecificat
         Page<Club> findByIdInAndStatusIn(List<UUID> ids, List<ClubStatus> statuses, Pageable pageable);
 
         List<Club> findByIdInAndStatusIn(List<UUID> ids, List<ClubStatus> statuses);
+
+        Optional<Club> findByName(String name);
 
 }
