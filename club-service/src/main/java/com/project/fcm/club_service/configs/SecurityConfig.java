@@ -42,7 +42,6 @@ public class SecurityConfig {
 
                         // === CREATE CLUB PROPOSAL ===
                         .requestMatchers(HttpMethod.POST, "/clubs/create").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/clubs/create").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/clubs/create/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/clubs/create/**/approve").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/clubs/create/**/reject").hasRole("ADMIN")

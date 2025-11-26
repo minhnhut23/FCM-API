@@ -9,16 +9,12 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface ClubRepository extends JpaRepository<Club, UUID>, JpaSpecificationExecutor<Club> {
 
         // ================= Basic find =================
-        List<Club> findByNameContainingIgnoreCase(String name);
-
-        Optional<Club> findByNameIgnoreCase(String name);
 
         Boolean existsByNameIgnoreCase(String name);
 
@@ -38,12 +34,12 @@ public interface ClubRepository extends JpaRepository<Club, UUID>, JpaSpecificat
                         ClubStatus status2, String introKeyword,
                         Pageable pageable);
 
-        // User thường: lấy tất cả ACTIVE
-        Page<Club> findByStatus(ClubStatus status, Pageable pageable);
+        Page<Club> findByStatusIn(List<ClubStatus> statuses, Pageable pageable);
 
         Page<Club> findByIdIn(List<UUID> ids, Pageable pageable);
 
-        Page<Club> findByIdInAndStatus(List<UUID> ids, ClubStatus status, Pageable pageable);
+        Page<Club> findByIdInAndStatusIn(List<UUID> ids, List<ClubStatus> statuses, Pageable pageable);
 
-        List<Club> findByIdInAndStatus(List<UUID> ids, ClubStatus status);
+        List<Club> findByIdInAndStatusIn(List<UUID> ids, List<ClubStatus> statuses);
+
 }
