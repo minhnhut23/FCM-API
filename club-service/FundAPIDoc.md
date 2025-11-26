@@ -276,6 +276,7 @@
 ```json
 {
   "bank": "ABC Bank",
+  "bankCode": "abc",
   "accountNumber": "123456789",
   "accountName": "Nguyen Van A",
   "money": 1500000.0,
@@ -310,6 +311,7 @@
 ```json
 {
   "bank": "ABC Bank",
+  "bankCode": "abc",
   "accountName": "Nguyen Van A",
   "accountNumber": "123456789",
   "money": 1500000.0
