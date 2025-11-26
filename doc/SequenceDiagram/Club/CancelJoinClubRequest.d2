@@ -38,17 +38,16 @@ User: {
 application: "Web application"
 
 apiGateway: ApiGateway
-Controller: ":ClubController"
-Service: :IClubService
-ServiceImplement: :ClubServiceImplement
-Repository: :IClubRepository
+Controller: ":MemberController"
+Service: :IMemberService
+ServiceImplement: :MemberServiceImplement
+Repository: :IMemberRepository
 
 DB: "DB" {
   shape: cylinder
 }
 
-
-User -> application.get: "1. Send cancel join club request form with token" 
+User -> application.get: "1. Send cancel join club request form with token"
 application.get -> apiGateway.get: "2. Forward request"
 apiGateway.get -> Controller.get: "3. Forward to controller"
 
@@ -77,7 +76,7 @@ alt1: {
         apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
       }
-      Update Profile success: "[Send Cancel Join Create Club Request]" {  
+      Update Profile success: "[Send Cancel Join Create Club Request]" {
         Controller.get -> apiGateway.get: "4.2.7.2. Return status to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.2.1. Return status" {class: return arrow}
         application.get -> User: "4.2.7.2.2. Display status" {class: return arrow}
