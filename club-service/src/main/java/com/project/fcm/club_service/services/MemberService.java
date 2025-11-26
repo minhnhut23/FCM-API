@@ -5,15 +5,17 @@ import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
+import java.util.List;
 import java.util.UUID;
 
 public interface MemberService {
 
     Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable);
 
-    void joinClub(UUID userId, UUID clubId);
+    void joinClub(UUID clubId);
 
-    void cancelJoinClub(UUID userId, UUID clubId);
+    void cancelJoinClub(UUID clubId);
 
     void updateMemberRole(UUID memberId, UUID newRoleId);
 
@@ -25,7 +27,11 @@ public interface MemberService {
 
     void deleteMember(UUID memberId);
 
-    KickMemberResponse kickMember(UUID memberId, UUID clubId, UUID kickedById, String reason);
+    KickMemberResponse kickMember(UUID memberId, UUID clubId, String reason);
 
     String getJoinStatus(UUID userId, UUID clubId);
+
+    String cleanUpOutMembers(UUID clubId);
+
+    List<UUID> getClubIdsUserJoined(UUID userId);
 }

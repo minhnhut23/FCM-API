@@ -1,404 +1,301 @@
-# FCM-API Club Service
+# FCM-API Create Club Service
 
 ---
 
 ## Base URL
 
-`http://localhost:8080/clubs`
+`http://localhost:8080`
 
 ---
 
 ## Endpoints
 
-### 1. Create Club
+---
 
-**GET** `/`
+### 1. Create Club Proposal
 
-**Description:** Get all clubs with pagination
+<details>
+<summary><strong>Chi tiết</strong></summary>
 
-**Request Params:**
+**POST** `/create-club` (`http://localhost:8080/create-club`)
 
-- `page?` (integer, default=1) — Page number
-- `size?` (integer, default=10) — Number of clubs per page
+**Description:** Tạo yêu cầu thành lập CLB mới. Hỗ trợ upload file avatar, rule, plan nếu có.
 
-**Response Body:**
+**Request Body:** (Sử dụng `form-data` để upload file)
 
-**200 SUCCESS:**
+- `name` — Tên club
+- `introduction` — Mô tả club
+- `purpose` — Lí do tạo clb
+- `rule` — Rule dạng text (Cần có hoặc text ở đây, hoặc file tên Rule ở dưới)
+- `membersJson` — JSON danh sách thành viên draft
+- `files[]` — Files rule/plan ( Yêu cầu có file tên bao gồm 'Rule' và file tên 'Plan' - ex: MyClubRuleA.pdf, MyPlanForClub.doc)
+- `avatarFile` — Ảnh avatar (tuỳ chọn) ( <100mb)
+- `signature` — File chữ ký (nếu có)
+
+**Response Body (200 SUCCESS):**
 
 ```json
 {
-  "content": [
+  "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+  "name": "F-JPC",
+  "introduction": "Wibu ye yeah",
+  "purpose": "Wibu ye yeah",
+  "rule": "abc\ndef",
+  "avatarUrl": "https://res.cloudinary.com/demo/image/upload/avatar.png",
+  "status": "DRAFT",
+  "founderId": "uuid-founder-1234",
+  "clubId": "uuid-club-5678",
+  "members": [
     {
-      "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-      "name": "Chess Club",
-      "introduction": "A club for chess enthusiasts",
-      "status": "ACTIVE",
-      "numberOfMember": 25,
-      "avatarURL": "https://example.com/avatar.png",
-      "backgroundURL": "https://example.com/background.png",
-      "createdAt": "2025-08-21T16:00:00",
-      "updatedAt": "2025-08-21T16:00:00"
+      "userId": "uuid-1",
+      "roleId": "uuid-role-1",
+      "status": "PENDING"
     }
   ],
-  "pageable": {
-    "pageNumber": 1,
-    "pageSize": 10,
-    "sort": {
-      "sorted": false,
-      "unsorted": true,
-      "empty": true
-    },
-    "offset": 0,
-    "paged": true,
-    "unpaged": false
-  },
-  "last": true,
-  "totalPages": 1,
-  "totalElements": 1,
-  "first": true,
-  "numberOfElements": 1,
-  "size": 10,
-  "number": 0,
-  "sort": {
-    "sorted": false,
-    "unsorted": true,
-    "empty": true
-  },
-  "empty": false
-}
-```
-
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to get clubs: <error_message>"
-}
-```
-
----
-
-### 2. Edit Club's Proposals
-
-**GET** `/`
-
-**Description:** Get all clubs with pagination
-
-**Request Params:**
-
-- `page?` (integer, default=1) — Page number
-- `size?` (integer, default=10) — Number of clubs per page
-
-**Response Body:**
-
-**200 SUCCESS:**
-
-```json
-{
-  "content": [
+  "documents": [
     {
-      "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-      "name": "Chess Club",
-      "introduction": "A club for chess enthusiasts",
-      "status": "ACTIVE",
-      "numberOfMember": 25,
-      "avatarURL": "https://example.com/avatar.png",
-      "backgroundURL": "https://example.com/background.png",
-      "createdAt": "2025-08-21T16:00:00",
-      "updatedAt": "2025-08-21T16:00:00"
+      "fileName": "rule.txt",
+      "fileURL": "https://res.cloudinary.com/demo/image/upload/rule.txt",
+      "type": "RULE"
+    },
+    {
+      "fileName": "plan.pdf",
+      "fileURL": "https://res.cloudinary.com/demo/image/upload/plan.pdf",
+      "type": "PLAN"
     }
   ],
-  "pageable": {
-    "pageNumber": 1,
-    "pageSize": 10,
-    "sort": {
-      "sorted": false,
-      "unsorted": true,
-      "empty": true
-    },
-    "offset": 0,
-    "paged": true,
-    "unpaged": false
-  },
-  "last": true,
-  "totalPages": 1,
-  "totalElements": 1,
-  "first": true,
-  "numberOfElements": 1,
-  "size": 10,
-  "number": 0,
-  "sort": {
-    "sorted": false,
-    "unsorted": true,
-    "empty": true
-  },
-  "empty": false
+  "createdAt": "2025-11-20T12:00:00",
+  "updatedAt": "2025-11-20T12:10:00"
 }
 ```
 
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to get clubs: <error_message>"
-}
-```
+</details>
 
 ---
 
-### 3. Cancel Create Club
+### 2. Get Club Proposal by ID
 
-**GET** `/`
+<details>
+<summary><strong>Chi tiết</strong></summary>
 
-**Description:** Get all clubs with pagination
+**GET** `/clubs/create/{id}` (`http://localhost:8080/clubs/create/{id}`)
 
-**Request Params:**
+**Description:** Lấy thông tin chi tiết của một đề xuất thành lập CLB theo ID.
 
-- `page?` (integer, default=1) — Page number
-- `size?` (integer, default=10) — Number of clubs per page
+**Path Parameters:**
 
-**Response Body:**
+- `id` — UUID của proposal
 
-**200 SUCCESS:**
+**Response Body (200 SUCCESS):**
 
 ```json
 {
-  "content": [
+  "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+  "name": "F-JPC",
+  "introduction": "Wibu ye yeah",
+  "avatarUrl": "https://res.cloudinary.com/demo/image/upload/avatar.png",
+  "status": "DRAFT",
+  "documents": [
     {
-      "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-      "name": "Chess Club",
-      "introduction": "A club for chess enthusiasts",
-      "status": "ACTIVE",
-      "numberOfMember": 25,
-      "avatarURL": "https://example.com/avatar.png",
-      "backgroundURL": "https://example.com/background.png",
-      "createdAt": "2025-08-21T16:00:00",
-      "updatedAt": "2025-08-21T16:00:00"
+      "fileName": "rule.txt",
+      "fileURL": "https://res.cloudinary.com/demo/image/upload/rule.txt",
+      "type": "RULE"
+    },
+    {
+      "fileName": "plan.pdf",
+      "fileURL": "https://res.cloudinary.com/demo/image/upload/plan.pdf",
+      "type": "PLAN"
     }
   ],
-  "pageable": {
-    "pageNumber": 1,
-    "pageSize": 10,
-    "sort": {
-      "sorted": false,
-      "unsorted": true,
-      "empty": true
-    },
-    "offset": 0,
-    "paged": true,
-    "unpaged": false
-  },
-  "last": true,
-  "totalPages": 1,
-  "totalElements": 1,
-  "first": true,
-  "numberOfElements": 1,
-  "size": 10,
-  "number": 0,
-  "sort": {
-    "sorted": false,
-    "unsorted": true,
-    "empty": true
-  },
-  "empty": false
+  "draftMembers": [
+    {
+      "userId": "uuid-1",
+      "roleId": "uuid-role-1"
+    }
+  ],
+  "createdAt": "2025-11-20T12:00:00"
 }
 ```
 
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to get clubs: <error_message>"
-}
-```
+</details>
 
 ---
 
-### 4. Get All Clubs's Proposals
+### 3. Get All Club Proposals
 
-**GET** `/api/clubs/{id}`
+<details>
+<summary><strong>Chi tiết</strong></summary>
 
-**Description:** Get detailed information of a specific club by UUID
+**GET** `/clubs/create` (`http://localhost:8080/clubs/create`)
 
-**Request Param:**
+**Description:** Lấy danh sách tất cả các proposal tạo CLB.
 
-- `id` (UUID) — Club ID
-
-**Response Body:**
-
-**200 SUCCESS:**
-
-```json
-{
-  "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-  "name": "Chess Club",
-  "introduction": "A club for chess enthusiasts",
-  "status": "ACTIVE",
-  "numberOfMember": 25,
-  "avatarURL": "https://example.com/avatar.png",
-  "backgroundURL": "https://example.com/background.png",
-  "createdAt": "2025-08-21T16:00:00",
-  "updatedAt": "2025-08-21T16:00:00"
-}
-```
-
-**404 NOT_FOUND:**
-
-```json
-{
-  "msg": "Club not found with id: <id>"
-}
-```
-
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to get club introduction: <error_message>"
-}
-```
-
----
-
-### 5. Get Clubs's Proposal Detail
-
-**PUT** `/api/clubs/{id}`
-
-**Description:** Update a club's information
-
-**Request Param:**
-
-- `id` (UUID) — Club ID
-
-**Request Body:**
-
-```json
-{
-  "name": "Chess Club",
-  "introduction": "Updated description",
-  "status": "ACTIVE",
-  "numberOfMember": 30,
-  "avatarURL": "https://example.com/avatar.png",
-  "backgroundURL": "https://example.com/background.png"
-}
-```
-
-**Response Body:**
-
-**200 SUCCESS:**
-
-```json
-{
-  "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-  "name": "Chess Club",
-  "introduction": "Updated description",
-  "status": "ACTIVE",
-  "numberOfMember": 30,
-  "avatarURL": "https://example.com/avatar.png",
-  "backgroundURL": "https://example.com/background.png",
-  "createdAt": "2025-08-21T16:00:00",
-  "updatedAt": "2025-08-21T16:30:00"
-}
-```
-
-**400 BAD_REQUEST:**
-
-```json
-{
-  "msg": "Invalid request: <error_message>"
-}
-```
-
-**404 NOT_FOUND:**
-
-```json
-{
-  "msg": "Club not found to update: <id>"
-}
-```
-
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to update club: <error_message>"
-}
-```
-
----
-
-### 6. Approve Club's Proposal
-
-**GET** `/api/clubs/search`
-
-**Description:** Search clubs by keyword in name
-
-**Request Params:**
-
-- `keyword` (string) — Search term
-
-**Response Body:**
-
-**200 SUCCESS:**
+**Response Body (200 SUCCESS):**
 
 ```json
 [
   {
-    "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-    "name": "Chess Club",
-    "introduction": "A club for chess enthusiasts",
-    "status": "ACTIVE",
-    "numberOfMember": 25,
-    "avatarURL": "https://example.com/avatar.png",
-    "backgroundURL": "https://example.com/background.png",
-    "createdAt": "2025-08-21T16:00:00",
-    "updatedAt": "2025-08-21T16:00:00"
+    "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+    "name": "F-JPC",
+    "introduction": "Wibu ye yeah",
+    "rule": "abc\ndef",
+    "avatarUrl": "https://res.cloudinary.com/demo/image/upload/avatar.png",
+    "status": "DRAFT",
+    "founderId": "uuid-founder-1234",
+    "clubId": "uuid-club-5678",
+    "members": [
+      {
+        "userId": "uuid-1",
+        "roleId": "uuid-role-1",
+        "status": "PENDING"
+      }
+    ],
+    "documents": [
+      {
+        "fileName": "rule.txt",
+        "fileURL": "https://res.cloudinary.com/demo/image/upload/rule.txt",
+        "type": "RULE"
+      },
+      {
+        "fileName": "plan.pdf",
+        "fileURL": "https://res.cloudinary.com/demo/image/upload/plan.pdf",
+        "type": "PLAN"
+      }
+    ],
+    "createdAt": "2025-11-20T12:00:00",
+    "updatedAt": "2025-11-20T12:10:00"
   }
 ]
 ```
 
-**500 INTERNAL_SERVER_ERROR:**
+</details>
+
+---
+
+### 4. Approve Club Proposal
+
+<details>
+<summary><strong>Chi tiết</strong></summary>
+
+**PUT** `/clubs/create/{id}/approve`  
+_(http://localhost:8080/clubs/create/{id}/approve)_
+
+**Description:**  
+Admin duyệt proposal. Status đổi sang **ACCEPTED** và club tương ứng thành **ACTIVE**.
+
+**Path Parameters:**
+
+- `id` — UUID của proposal
+
+**Headers:**
+
+- Authorization — Bearer token (admin)
+
+**Response Body (200 SUCCESS):**
 
 ```json
 {
-  "msg": "Failed to search clubs: <error_message>"
+  "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+  "name": "F-JPC",
+  "introduction": "Wibu ye yeah",
+  "rule": "abc\ndef",
+  "avatarUrl": "https://res.cloudinary.com/demo/image/upload/avatar.png",
+  "status": "ACCEPTED",
+  "founderId": "uuid-founder-1234",
+  "clubId": "uuid-club-5678",
+  "members": [
+    {
+      "userId": "uuid-1",
+      "roleId": "uuid-role-1",
+      "status": "ACTIVE"
+    }
+  ],
+  "documents": [
+    {
+      "fileName": "rule.txt",
+      "fileURL": "https://res.cloudinary.com/demo/image/upload/rule.txt",
+      "type": "RULE"
+    },
+    {
+      "fileName": "plan.pdf",
+      "fileURL": "https://res.cloudinary.com/demo/image/upload/plan.pdf",
+      "type": "PLAN"
+    }
+  ],
+  "createdAt": "2025-11-20T12:00:00",
+  "updatedAt": "2025-11-20T12:10:00"
 }
 ```
 
-### 7. Reject Club's Proposal
+</details>
 
-**GET** `/api/clubs/search`
+---
 
-**Description:** Search clubs by keyword in name
+### 5. Reject Club Proposal
 
-**Request Params:**
+<details>
+<summary><strong>Chi tiết</strong></summary>
 
-- `keyword` (string) — Search term
+**PUT** `/clubs/create/{id}/reject`  
+_(http://localhost:8080/clubs/create/{id}/reject)_
 
-**Response Body:**
+**Description:**  
+Admin từ chối proposal. Status chuyển thành **REJECTED**.
 
-**200 SUCCESS:**
+**Path Parameters:**
 
-```json
-[
-  {
-    "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-    "name": "Chess Club",
-    "introduction": "A club for chess enthusiasts",
-    "status": "ACTIVE",
-    "numberOfMember": 25,
-    "avatarURL": "https://example.com/avatar.png",
-    "backgroundURL": "https://example.com/background.png",
-    "createdAt": "2025-08-21T16:00:00",
-    "updatedAt": "2025-08-21T16:00:00"
-  }
-]
-```
+- `id` — UUID
 
-**500 INTERNAL_SERVER_ERROR:**
+**Headers:**
+
+- Authorization — Bearer token (admin)
+
+**Response Body (200 SUCCESS):**
 
 ```json
 {
-  "msg": "Failed to search clubs: <error_message>"
+  "id": "3e062279-5d59-474d-a477-8e2101f7d048",
+  "name": "F-JPC",
+  "introduction": "Wibu ye yeah",
+  "rule": "abc\ndef",
+  "avatarUrl": "https://res.cloudinary.com/demo/image/upload/avatar.png",
+  "status": "REJECTED",
+  "founderId": "uuid-founder-1234",
+  "clubId": null,
+  "members": [],
+  "documents": [],
+  "createdAt": "2025-11-20T12:00:00",
+  "updatedAt": "2025-11-20T12:15:00"
 }
 ```
+
+</details>
+
+---
+
+### 6. Cancel Club Proposal
+
+<details>
+<summary><strong>Chi tiết</strong></summary>
+
+**DELETE** `/clubs/create/{id}`  
+_(http://localhost:8080/clubs/create/{id})_
+
+**Description:**  
+Founder hoặc admin huỷ proposal — xoá hoàn toàn.
+
+**Path Parameters:**
+
+- `id` — UUID proposal
+
+**Headers:**
+
+- Authorization — Bearer token
+
+**Response Body (204 NO CONTENT):**
+
+```
+<empty>
+```
+
+</details>

@@ -62,8 +62,7 @@ public class LeaveClubFormController {
     @PutMapping("/{requestId}/action")
     public LeaveClubFormResponse actionLeaveRequest(
             @PathVariable UUID requestId,
-            @RequestParam boolean accept,
-            @RequestParam(required = false) UUID processedById) {
-        return leaveClubService.processRequest(requestId, accept, processedById);
+            @RequestParam boolean accept) {
+        return leaveClubService.processRequest(requestId, accept);
     }
 }

@@ -14,17 +14,13 @@ public class CreateClubResponse {
     private String introduction;
     private String purpose;
     private String rule;
-    private String plan;
-
     private String avatarUrl;
-
+    private String signatureUrl;
     private String status;
     private UUID founderId;
     private UUID clubId;
-
     private List<MemberResponse> members;
     private List<DocumentResponse> documents;
-
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

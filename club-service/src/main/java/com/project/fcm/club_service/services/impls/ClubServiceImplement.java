@@ -5,7 +5,12 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.Club;
+import com.project.fcm.club_service.models.Member;
+import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
+import com.project.fcm.club_service.repositories.MemberRepository;
+import com.project.fcm.club_service.search.ClubSearchResponse;
+import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.ClubService;
 import com.project.fcm.club_service.services.MemberService;
@@ -14,13 +19,11 @@ import com.project.fcm.club_service.utils.mappers.ClubMapper;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -33,129 +36,184 @@ public class ClubServiceImplement implements ClubService {
     private final ClubRepository clubRepository;
     private final CloudinaryService cloudinaryService;
     private final MemberService memberService;
-    private final ConversationSender conversationSender;
+    private final ClubSearchService clubSearchService;
+    private final MemberRepository memberRepository;
 
     @Override
     public Page<ClubResponse> getAllClubs(Pageable pageable, ClubFilter filter) {
-
         UUID currentUserId = SecurityUtil.getCurrentUserId().orElse(null);
+        boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
-        // 🧠 Tạo Specification để lọc theo keyword nếu có
-        Specification<Club> spec = (root, query, cb) -> {
-            if (filter.getKeyword() != null && !filter.getKeyword().isBlank()) {
-                String pattern = "%" + filter.getKeyword().toLowerCase() + "%";
-                return cb.or(
-                        cb.like(cb.lower(root.get("name")), pattern),
-                        cb.like(cb.lower(root.get("introduction")), pattern));
+        Page<Club> page;
+
+        // =========== 1. Không có keyword => xử lý y như cũ ===========
+        if (filter.getKeyword() == null || filter.getKeyword().isBlank()) {
+            page = isAdmin
+                    ? clubRepository.findAll(pageable)
+                    : clubRepository.findByStatus(ClubStatus.ACTIVE, pageable);
+        }
+
+        // =========== 2. Có keyword => dùng ES + DB filter ===========
+        else {
+            String keyword = filter.getKeyword();
+
+            // 🔥 dùng ElasticSearch để lấy danh sách CLB phù hợp keyword
+            List<ClubSearchResponse> esResults = clubSearchService.searchClub(keyword);
+
+            List<UUID> ids = esResults.stream()
+                    .map(ClubSearchResponse::getId)
+                    .toList();
+
+            if (ids.isEmpty()) {
+                return Page.empty(pageable);
             }
-            return cb.conjunction();
-        };
 
-        // 🧩 Tạo Sort
-        Sort sort = Sort.by(
-                filter.getDirection().equalsIgnoreCase("asc")
-                        ? Sort.Direction.ASC
-                        : Sort.Direction.DESC,
-                filter.getSortBy());
+            // 🔥 admin → trả về tất cả club matching keyword
+            if (isAdmin) {
+                page = clubRepository.findByIdIn(ids, pageable);
+            }
+            // 🔥 user thường → chỉ trả về ACTIVE
+            else {
+                page = clubRepository.findByIdInAndStatus(ids, ClubStatus.ACTIVE, pageable);
+            }
+        }
 
-        Pageable sortedPageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
-
-        // ⚙️ Query DB bằng JPA
-        Page<Club> page = clubRepository.findAll(spec, sortedPageable);
-
-        // 🧩 Map sang response và thêm joinedStatus
+        // Mapping user có vào clb chưa
         List<ClubResponse> responses = page.getContent().stream()
                 .map(club -> {
                     ClubResponse res = ClubMapper.toResponse(club);
-                    if (currentUserId != null) {
-                        String joinedStatus = memberService.getJoinStatus(currentUserId, club.getId());
-                        res.setJoinedStatus(joinedStatus);
-                    } else {
-                        res.setJoinedStatus("NONE");
-                    }
+                    res.setJoinedStatus(
+                            currentUserId != null
+                                    ? memberService.getJoinStatus(currentUserId, club.getId())
+                                    : "NONE");
                     return res;
-                })
-                .toList();
+                }).toList();
 
-        return new PageImpl<>(responses, sortedPageable, page.getTotalElements());
+        return new PageImpl<>(responses, pageable, page.getTotalElements());
     }
 
     @Override
     public ClubResponse getClubById(UUID clubId) {
-        return clubRepository.findById(clubId)
-                .map(ClubMapper::toResponse)
+        UUID currentUserId = SecurityUtil.getCurrentUserId().orElse(null);
+        boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
+
+        Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club with ID " + clubId + " not found"));
+
+        if (!isAdmin && club.getStatus() != ClubStatus.ACTIVE) {
+            throw new NoSuchElementException("Club with ID " + clubId + " not found");
+        }
+
+        ClubResponse res = ClubMapper.toResponse(club);
+        res.setJoinedStatus(currentUserId != null ? memberService.getJoinStatus(currentUserId, club.getId()) : "NONE");
+        return res;
     }
 
     @Override
     public ClubResponse updateClub(UUID clubId, UpdateClubRequest updateInfo) {
-        Club currentInfo = clubRepository.findById(clubId)
+        Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("The requested club could not be found."));
 
-        boolean isDuplicate = clubRepository.existsByNameIgnoreCaseAndIdNot(updateInfo.getName(), clubId);
-        if (isDuplicate) {
+        if (updateInfo.getName() != null &&
+                clubRepository.existsByNameIgnoreCaseAndIdNot(updateInfo.getName(), clubId)) {
             throw new IllegalArgumentException("Club name '" + updateInfo.getName() + "' already exists.");
         }
 
-        // --- Xử lý ảnh ---
+        club.setAvatarURL(processImage(club.getAvatarURL(), updateInfo.getAvatarUrl()));
+        club.setBackgroundURL(processImage(club.getBackgroundURL(), updateInfo.getBackgroundUrl()));
+
+        if (updateInfo.getName() != null)
+            club.setName(updateInfo.getName());
+        if (updateInfo.getIntroduction() != null)
+            club.setIntroduction(updateInfo.getIntroduction());
+
+        Club saved = clubRepository.save(club);
+        return ClubMapper.toResponse(saved);
+    }
+
+    private String processImage(String oldUrl, MultipartFile newBase64) {
+        if (newBase64 == null || newBase64.isEmpty())
+            return oldUrl;
         try {
-            // Upload avatar mới nếu có
-            if (updateInfo.getAvatarUrl() != null && !updateInfo.getAvatarUrl().isEmpty()) {
-                // Xóa avatar cũ nếu có
-                if (currentInfo.getAvatarURL() != null) {
-                    String oldPublicId = extractPublicIdFromUrl(currentInfo.getAvatarURL());
-                    cloudinaryService.deleteImage(oldPublicId);
-                }
-                // Upload avatar mới
-                String newAvatarUrl = cloudinaryService.uploadImage(updateInfo.getAvatarUrl());
-                currentInfo.setAvatarURL(newAvatarUrl);
+            if (oldUrl != null) {
+                String oldPublicId = extractPublicIdFromUrl(oldUrl);
+                cloudinaryService.deleteImage(oldPublicId);
             }
-
-            // Upload background mới nếu có
-            if (updateInfo.getBackgroundUrl() != null && !updateInfo.getBackgroundUrl().isEmpty()) {
-                // Xóa background cũ nếu có
-                if (currentInfo.getBackgroundURL() != null) {
-                    String oldPublicId = extractPublicIdFromUrl(currentInfo.getBackgroundURL());
-                    cloudinaryService.deleteImage(oldPublicId);
-                }
-                // Upload background mới
-                String newBackgroundUrl = cloudinaryService.uploadImage(updateInfo.getBackgroundUrl());
-                currentInfo.setBackgroundURL(newBackgroundUrl);
-            }
-
+            return cloudinaryService.uploadImage(newBase64);
         } catch (Exception e) {
-            throw new RuntimeException("Error while processing images: " + e.getMessage(), e);
+            throw new RuntimeException("Error processing image: " + e.getMessage(), e);
         }
-
-        // --- Cập nhật thông tin còn lại ---
-        Club updated = ClubMapper.updateFromRequest(currentInfo, updateInfo);
-
-        conversationSender.sendUpdateConversationRequest(
-                currentInfo.getName(),
-                updated.getName(),
-                currentInfo.getAvatarURL());
-
-        return ClubMapper.toResponse(clubRepository.save(updated));
     }
 
     private String extractPublicIdFromUrl(String imageUrl) {
         try {
-            // https://res.cloudinary.com/ddpjrgmfw/image/upload/v1730393123/clubs/abc123.jpg
             String[] parts = imageUrl.split("/");
-            String fileName = parts[parts.length - 1]; // abc123.jpg
-            return fileName.substring(0, fileName.lastIndexOf('.')); // abc123
+            String fileName = parts[parts.length - 1];
+            return fileName.substring(0, fileName.lastIndexOf('.'));
         } catch (Exception e) {
             return null;
         }
     }
 
     @Override
-    public ClubResponse getClubByName(String name) {
+    @Transactional
+    public ClubResponse deleteClub(UUID clubId) {
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new NoSuchElementException("Club not found"));
 
-        Club club = clubRepository.findByNameIgnoreCase(name)
-                .orElseThrow(() -> new RuntimeException("Club not found!"));
+        club.setStatus(ClubStatus.DELETED);
+        Club saved = clubRepository.save(club);
 
-        return ClubMapper.toResponse(club);
+        return ClubMapper.toResponse(saved);
+    }
+
+    @Override
+    public List<ClubResponse> getMyClubs() {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+        List<UUID> myClubIds = memberService.getClubIdsUserJoined(currentUserId);
+
+        if (myClubIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<Club> clubs = clubRepository.findByIdInAndStatus(myClubIds, ClubStatus.ACTIVE);
+
+        return clubs.stream()
+                .map(club -> {
+                    ClubResponse res = ClubMapper.toResponse(club);
+                    res.setJoinedStatus(memberService.getJoinStatus(currentUserId, club.getId()));
+                    return res;
+                })
+                .toList();
+    }
+
+    @Override
+    public List<ClubResponse> getManagedClubs() {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+        // Lấy danh sách Member mà user là quản trị (không phải MEMBER)
+        List<Member> managedMembers = memberRepository.findByUserIdAndClubRole_NameNot(currentUserId, "MEMBER");
+
+        if (managedMembers.isEmpty()) {
+            return List.of();
+        }
+
+        // Lấy danh sách Club từ Member
+        List<Club> clubs = managedMembers.stream()
+                .map(Member::getClub)
+                .filter(club -> club.getStatus() == ClubStatus.ACTIVE)
+                .toList();
+
+        return clubs.stream()
+                .map(club -> {
+                    ClubResponse res = ClubMapper.toResponse(club);
+                    res.setJoinedStatus(memberService.getJoinStatus(currentUserId, club.getId()));
+                    return res;
+                })
+                .toList();
     }
 
 }

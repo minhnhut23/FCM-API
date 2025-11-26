@@ -5,6 +5,7 @@ import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -17,5 +18,10 @@ public interface ClubService {
 
     ClubResponse updateClub(UUID clubId, UpdateClubRequest updated);
 
-    ClubResponse getClubByName(String name);
+    ClubResponse deleteClub(UUID clubId);
+
+    List<ClubResponse> getMyClubs();
+
+    List<ClubResponse> getManagedClubs();
+
 }

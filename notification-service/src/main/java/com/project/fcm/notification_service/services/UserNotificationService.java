@@ -6,6 +6,5 @@ import com.project.fcm.notification_service.models.UserNotification;
 import java.util.UUID;
 
 public interface UserNotificationService {
-    UserNotification addUserNotification(UUID userId, UUID notificationId);
     NotificationResponse updateStatus(UUID userId, UUID notiId);
 }

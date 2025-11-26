@@ -3,7 +3,6 @@ package com.project.fcm.club_service.dtos.responses;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-import java.util.List;
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -14,11 +13,17 @@ public class FundResponse {
 
     private UUID fundId;
 
+    private Integer membersNotPayYet;
+
+    private BigDecimal percentageMembersNotPayYet;
+
     private BigDecimal currentBalance;
 
-    private BigDecimal totalIncomePeriod;
+    private BigDecimal totalExpense;
 
-    private BigDecimal totalExpensePeriod;
+    private BigDecimal totalIncomeSemester;
 
-    private BigDecimal monthExpensePeriod;
+    private BigDecimal totalExpenseSemester;
+
+    private BigDecimal monthExpenseSemester;
 }

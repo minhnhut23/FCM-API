@@ -31,9 +31,6 @@ public class CreateClubForm extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String rule;
 
-    @Column(columnDefinition = "TEXT")
-    private String plan;
-
     @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarURL;
 

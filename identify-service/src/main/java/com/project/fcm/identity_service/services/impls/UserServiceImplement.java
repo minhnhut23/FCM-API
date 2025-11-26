@@ -17,6 +17,7 @@ import com.project.fcm.identity_service.services.CloudinaryService;
 import com.project.fcm.identity_service.services.UserService;
 import com.project.fcm.identity_service.utils.EmailValidator;
 import com.project.fcm.identity_service.utils.ImportExcel;
+import com.project.fcm.identity_service.utils.InputValidator;
 import com.project.fcm.identity_service.utils.mappers.UserMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,8 @@ import java.io.InputStream;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 
@@ -67,7 +70,7 @@ public class UserServiceImplement implements UserService {
 
         UserMapper.updateFromRequest(user, request);
 
-        if (request.getAvatar() != null && !request.getAvatar().isEmpty() && user.getAvatarURL() != null) {
+        if (request.getAvatar() != null && !request.getAvatar().isEmpty()) {
             String oldPublicId = cloudinaryService.extractPublicIdFromUrl(user.getAvatarURL());
             if (oldPublicId != null){
                 cloudinaryService.deleteImage(oldPublicId);
@@ -152,6 +155,9 @@ public class UserServiceImplement implements UserService {
         user.setCode(request.getCode());
         user.setMajor(request.getMajor());
         user.setGender(request.getGender());
+        if(InputValidator.isValidBirthday(request.getBirthday(), 18)) {
+            throw new RuntimeException("Invalid Birthday");
+        }
         user.setBirthday(request.getBirthday());
 //        user.setNickname(request.getNickname());
 //        user.setIntroduction(request.getIntroduction());
@@ -194,11 +200,44 @@ public class UserServiceImplement implements UserService {
                 continue;
             }
 
+            if(request.getEmail() == null || request.getEmail().isEmpty()) {
+                errors.add("Name cannot be null: " + request.getEmail());
+                continue;
+            }
+
             user.setEmail(request.getEmail());
+
+            if(request.getName() == null || request.getName().isEmpty()) {
+                errors.add("Name cannot be null: " + request.getEmail());
+                continue;
+            }
+
             user.setName(request.getName());
+
+            if(request.getCode() == null || request.getCode().isEmpty()) {
+                errors.add("Code cannot be null: " + request.getEmail());
+                continue;
+            }
+
             user.setCode(request.getCode());
+
+            if(request.getMajor() == null || request.getMajor().isEmpty()) {
+                errors.add("Major cannot be null: " + request.getEmail());
+                continue;
+            }
+
             user.setMajor(request.getMajor());
+
+            if(request.getGender() == null) {
+                errors.add("Gender cannot be null: " + request.getEmail());
+                continue;
+            }
+
             user.setGender(request.getGender());
+            if(InputValidator.isValidBirthday(request.getBirthday(), 18)) {
+                errors.add("Invalid Birthday: " + request.getEmail());
+                continue;
+            }
             user.setBirthday(request.getBirthday());
 //            user.setNickname(request.getNickname());
 //            user.setIntroduction(request.getIntroduction());
@@ -238,10 +277,27 @@ public class UserServiceImplement implements UserService {
 
                 LocalDate birthday = null;
                 Cell birthdayCell = row.getCell(5);
-                if (birthdayCell != null && birthdayCell.getCellType() == CellType.NUMERIC) {
-                    birthday = birthdayCell.getLocalDateTimeCellValue().toLocalDate();
-                } else if (birthdayCell != null && birthdayCell.getCellType() == CellType.STRING) {
-                    birthday = LocalDate.parse(birthdayCell.getStringCellValue());
+                if (birthdayCell != null) {
+                    CellType cellType = birthdayCell.getCellType();
+
+                    if (cellType == CellType.NUMERIC) {
+                        try {
+                            birthday = birthdayCell.getLocalDateTimeCellValue().toLocalDate();
+                        } catch (IllegalStateException e) {
+                            birthday = null;
+                        }
+
+                    } else if (cellType == CellType.STRING) {
+                        String dateString = birthdayCell.getStringCellValue().trim();
+
+                        if (!dateString.isEmpty()) {
+                            try {
+                                birthday = LocalDate.parse(dateString, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+                            } catch (DateTimeParseException e) {
+                                birthday = null;
+                            }
+                        }
+                    }
                 }
 
                 requests.add(new CreateUserRequest(

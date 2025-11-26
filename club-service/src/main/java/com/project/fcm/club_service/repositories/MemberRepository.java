@@ -17,32 +17,41 @@ import java.util.UUID;
 
 public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecificationExecutor<Member> {
 
-        @Query("""
-                        SELECT m
-                        FROM Member m
-                        WHERE m.club.id = :clubId
-                          AND (:status IS NULL OR m.status = :status)
-                          AND (
-                                :search IS NULL
-                                OR CAST(:search AS string) = ''
-                                OR LOWER(m.name) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
-                                OR LOWER(m.code) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
-                              )
-                        """)
-        Page<Member> findByClubWithFilter(
-                        @Param("clubId") UUID clubId,
-                        @Param("status") MemberStatus status,
-                        @Param("search") String search,
-                        Pageable pageable);
+  @Query("""
+      SELECT m
+      FROM Member m
+      WHERE m.club.id = :clubId
+        AND (:status IS NULL OR m.status = :status)
+        AND (
+              :search IS NULL
+              OR CAST(:search AS string) = ''
+              OR LOWER(m.name) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
+              OR LOWER(m.code) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
+            )
+      """)
+  Page<Member> findByClubWithFilter(
+      @Param("clubId") UUID clubId,
+      @Param("status") MemberStatus status,
+      @Param("search") String search,
+      Pageable pageable);
 
-        Optional<Member> findByUserIdAndClubId(UUID userId, UUID clubId);
+  Optional<Member> findByUserIdAndClubId(UUID userId, UUID clubId);
 
-        boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
+  boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
 
-        int countByClubId(UUID clubId);
+  int countByClubId(UUID clubId);
 
-        List<Member> findByClub(Club club);
+  List<Member> findByClub(Club club);
 
-        Optional<Member> findByClubAndClubRole_Name(Club club, String roleName);
+  List<Member> findByClubId(UUID clubId);
 
+  Optional<Member> findByClubAndClubRole_Name(Club club, String roleName);
+
+  boolean existsByUserIdAndClubRole_NameIgnoreCase(UUID userId, String roleName);
+
+  List<Member> findByClubIdAndClubRoleNameNot(UUID clubId, String roleName);
+
+  List<Member> findByUserIdAndStatus(UUID userId, MemberStatus status);
+
+  List<Member> findByUserIdAndClubRole_NameNot(UUID userId, String excludedRoleName);
 }

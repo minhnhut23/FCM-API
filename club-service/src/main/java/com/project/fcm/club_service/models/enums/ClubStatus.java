@@ -4,5 +4,6 @@ public enum ClubStatus {
     DRAFT,
     TRIAL,
     ACTIVE,
-    REJECTED
+    REJECTED,
+    DELETED
 }
