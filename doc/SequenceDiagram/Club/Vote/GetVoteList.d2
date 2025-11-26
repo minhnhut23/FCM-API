@@ -47,7 +47,7 @@ DB: "DB" {
   shape: cylinder
 }
 
-User -> application.get: "1. Send get club's member list request with token"
+User -> application.get: "1. Send get vote list request with token"
 
 application.get -> apiGateway.get: "2. Forward request"
 apiGateway.get -> Controller.get: "3. Forward to controller"
@@ -81,9 +81,9 @@ alt1: {
         ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}
         Service.get -> Controller.get: "4.2.1.2.5. Return result" {class: return arrow}
 
-        Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return club to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.1.2.5.1.1. Return club" {class: return arrow}
-        application.get -> User: "4.2.1.2.5.1.2. Display club" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return vote list to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.1.2.5.1.1. Return vote list" {class: return arrow}
+        application.get -> User: "4.2.1.2.5.1.2. Display vote list" {class: return arrow}
       }
     }
   }
