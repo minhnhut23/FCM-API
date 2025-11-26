@@ -4,8 +4,11 @@ import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.search.EventSearchDocument;
 import com.project.fcm.event_service.search.EventSearchService;
+import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.services.EventService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -24,6 +27,7 @@ public class EventController {
 
     private final EventService eventService;
     private final EventSearchService searchService;
+    private final EventParticipantService participantService;
 
     @GetMapping
     public ResponseEntity<?> getAllEvents(
@@ -83,5 +87,10 @@ public class EventController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
             @RequestParam(required = false) List<UUID> organizerIds) {
         return searchService.searchAndFilter(keyword, status, fromDate, toDate, organizerIds);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<Page<EventResponse>> getMyJoinedEvents(Pageable pageable) {
+        return ResponseEntity.ok(participantService.getMyEvents(pageable));
     }
 }

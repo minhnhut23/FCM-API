@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.controllers;
 
+import com.project.fcm.club_service.dtos.responses.CleanupResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.enums.MemberStatus;
@@ -97,14 +98,6 @@ public class MemberController {
                 "status", "REJECTED"));
     }
 
-    // @PutMapping("/{memberId}/role")
-    // public ResponseEntity<?> updateMemberRole(
-    // @PathVariable UUID memberId,
-    // @RequestParam UUID newClubRoleId) {
-    // memberService.updateMemberRole(memberId, newClubRoleId);
-    // return ResponseEntity.ok().build();
-    // }
-
     @PutMapping("/{memberId}/kick")
     public ResponseEntity<KickMemberResponse> kickMember(
             @PathVariable UUID clubId,
@@ -129,8 +122,8 @@ public class MemberController {
     }
 
     @PutMapping("/cleanup-out-members")
-    public String cleanUpOutMembers(@PathVariable UUID clubId) {
-        return memberService.cleanUpOutMembers(clubId);
+    public ResponseEntity<CleanupResponse> cleanUpOutMembers(@PathVariable UUID clubId) {
+        return ResponseEntity.ok(memberService.cleanUpOutMembers(clubId));
     }
 
 }

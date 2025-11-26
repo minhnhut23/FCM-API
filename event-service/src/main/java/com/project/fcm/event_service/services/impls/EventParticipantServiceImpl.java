@@ -2,6 +2,7 @@ package com.project.fcm.event_service.services.impls;
 
 import com.project.fcm.event_service.dtos.requests.EventParticipantRequest;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
+import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventParticipant;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
@@ -9,6 +10,7 @@ import com.project.fcm.event_service.repositories.EventParticipantRepository;
 import com.project.fcm.event_service.repositories.EventRepository;
 import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.utils.SecurityUtil;
+import com.project.fcm.event_service.utils.mappers.EventMapper;
 import com.project.fcm.event_service.utils.mappers.EventParticipantMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -95,4 +97,15 @@ public class EventParticipantServiceImpl implements EventParticipantService {
 
         return participants.map(EventParticipantMapper::toResponse);
     }
+
+    @Override
+    public Page<EventResponse> getMyEvents(Pageable pageable) {
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("Unauthorized"));
+
+        Page<EventParticipant> participants = participantRepository.findAllByUserId(userId, pageable);
+
+        return participants.map(p -> EventMapper.toResponse(p.getEvent()));
+    }
+
 }

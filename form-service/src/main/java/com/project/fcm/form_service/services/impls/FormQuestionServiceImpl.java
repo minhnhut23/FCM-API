@@ -21,75 +21,93 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FormQuestionServiceImpl implements FormQuestionService {
 
-    private final FormRepository formRepository;
-    private final FormQuestionRepository questionRepository;
+        private final FormRepository formRepository;
+        private final FormQuestionRepository questionRepository;
 
-    @Override
-    @Transactional
-    public Set<FormQuestion> createQuestions(UUID formId, List<FormQuestionRequest> requests) {
-        Form form = formRepository.findById(formId)
-                .orElseThrow(() -> new RuntimeException("Form not found"));
+        // ------------------------------
+        // CREATE QUESTIONS
+        // ------------------------------
+        @Override
+        @Transactional
+        public List<FormQuestion> createQuestions(UUID formId, List<FormQuestionRequest> requests) {
 
-        Set<FormQuestion> questions = requests.stream()
-                .map(q -> FormQuestion.builder()
-                        .form(form)
-                        .question(q.getQuestion())
-                        .type(QuestionType.valueOf(q.getType().toUpperCase()))
-                        .options(q.getOptions())
-                        .orderIndex(q.getOrderIndex())
-                        .build())
-                .collect(Collectors.toSet());
+                Form form = formRepository.findById(formId)
+                                .orElseThrow(() -> new RuntimeException("Form not found"));
 
-        questionRepository.saveAll(questions);
-        return questions;
-    }
+                List<FormQuestion> questions = requests.stream()
+                                .map(req -> FormQuestion.builder()
+                                                .form(form)
+                                                .question(req.getQuestion())
+                                                .type(QuestionType.valueOf(req.getType().toUpperCase()))
+                                                .options(req.getOptions())
+                                                .orderIndex(req.getOrderIndex())
+                                                .build())
+                                .collect(Collectors.toList());
 
-    @Override
-    @Transactional
-    public Set<FormQuestion> updateQuestions(UUID formId, List<FormQuestionRequest> requests) {
-        Form form = formRepository.findById(formId)
-                .orElseThrow(() -> new RuntimeException("Form not found"));
+                questionRepository.saveAll(questions);
 
-        // Xóa tất cả câu hỏi cũ (các answer sẽ cascade delete)
-        questionRepository.deleteAll(form.getQuestions());
+                form.setQuestions(new ArrayList<>(questions)); // <-- ĐÃ SỬA
 
-        // Tạo lại các câu hỏi mới từ request
-        Set<FormQuestion> updatedQuestions = requests.stream()
-                .map(q -> FormQuestion.builder()
-                        .form(form)
-                        .question(q.getQuestion())
-                        .type(QuestionType.valueOf(q.getType().toUpperCase()))
-                        .options(q.getOptions())
-                        .orderIndex(q.getOrderIndex())
-                        .build())
-                .collect(Collectors.toSet());
-
-        questionRepository.saveAll(updatedQuestions);
-        form.setQuestions(updatedQuestions);
-        return updatedQuestions;
-    }
-
-    @Override
-    @Transactional
-    public void deleteQuestion(UUID questionId) {
-        FormQuestion question = questionRepository.findById(questionId)
-                .orElseThrow(() -> new RuntimeException("Question not found"));
-        questionRepository.delete(question);
-    }
-
-    @Override
-    public List<FormQuestionResponse> getQuestionsByFormId(UUID formId) {
-        Form form = formRepository.findById(formId)
-                .orElseThrow(() -> new RuntimeException("Form not found"));
-
-        if (form.getQuestions() == null || form.getQuestions().isEmpty()) {
-            return List.of();
+                return questions;
         }
 
-        return form.getQuestions().stream()
-                .sorted(Comparator.comparing(FormQuestion::getOrderIndex)) // optional sort
-                .map(FormQuestionMapper::toResponse)
-                .collect(Collectors.toList());
-    }
+        // ------------------------------
+        // UPDATE QUESTIONS
+        // ------------------------------
+        @Override
+        @Transactional
+        public List<FormQuestion> updateQuestions(UUID formId, List<FormQuestionRequest> requests) {
+
+                Form form = formRepository.findById(formId)
+                                .orElseThrow(() -> new RuntimeException("Form not found"));
+
+                // Xóa toàn bộ câu hỏi cũ
+                questionRepository.deleteAll(form.getQuestions());
+                form.getQuestions().clear();
+
+                // Tạo danh sách mới
+                List<FormQuestion> newQuestions = requests.stream()
+                                .map(req -> FormQuestion.builder()
+                                                .form(form)
+                                                .question(req.getQuestion())
+                                                .type(QuestionType.valueOf(req.getType().toUpperCase()))
+                                                .options(req.getOptions())
+                                                .orderIndex(req.getOrderIndex())
+                                                .build())
+                                .collect(Collectors.toList());
+
+                questionRepository.saveAll(newQuestions);
+
+                form.setQuestions(new ArrayList<>(newQuestions)); // <-- ĐÃ SỬA
+
+                return newQuestions;
+        }
+
+        // ------------------------------
+        // DELETE QUESTION
+        // ------------------------------
+        @Override
+        @Transactional
+        public void deleteQuestion(UUID questionId) {
+                FormQuestion question = questionRepository.findById(questionId)
+                                .orElseThrow(() -> new RuntimeException("Question not found"));
+
+                questionRepository.delete(question);
+        }
+
+        // ------------------------------
+        // GET QUESTIONS BY FORM
+        // ------------------------------
+        @Override
+        public List<FormQuestionResponse> getQuestionsByFormId(UUID formId) {
+
+                Form form = formRepository.findById(formId)
+                                .orElseThrow(() -> new RuntimeException("Form not found"));
+
+                return form.getQuestions().stream()
+                                .sorted(Comparator.comparing(FormQuestion::getOrderIndex))
+                                .map(FormQuestionMapper::toResponse)
+                                .collect(Collectors.toList());
+        }
 
 }

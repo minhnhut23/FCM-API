@@ -4,6 +4,10 @@ import com.project.fcm.form_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.form_service.models.enums.QuestionType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.util.List;
 
 @Data
 @Builder
@@ -25,8 +29,9 @@ public class FormQuestion extends BaseAuditableEntity {
     @Enumerated(EnumType.STRING)
     private QuestionType type;
 
-    @Column(columnDefinition = "TEXT")
-    private String options;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<String> options;
 
     private Integer orderIndex;
 }

@@ -12,9 +12,10 @@ public class FormQuestionMapper {
         return FormQuestionResponse.builder()
                 .id(question.getId())
                 .question(question.getQuestion())
-                .type(question.getType())
-                .options(question.getOptions())
+                .type(question.getType().name())
+                .options(question.getOptions()) // đã là List<String>
                 .orderIndex(question.getOrderIndex())
                 .build();
+
     }
 }
