@@ -276,7 +276,10 @@ public class FundServiceImplement implements FundService {
                     return info;
                 });
 
-        if (!request.getBank().isEmpty()) bankInfo.setBank(request.getBank());
+        if (!request.getBank().isEmpty()) {
+            bankInfo.setBank(request.getBank());
+            bankInfo.setBankCode(request.getBankCode());
+        }
         if (!request.getAccountName().isEmpty()) bankInfo.setAccountName(request.getAccountName());
         if (!request.getAccountNumber().isEmpty()) bankInfo.setAccountNumber(request.getAccountNumber());
         if (request.getMoney() != null && request.getMoney().compareTo(BigDecimal.ZERO) > 0)
