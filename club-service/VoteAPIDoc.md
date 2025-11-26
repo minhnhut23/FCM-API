@@ -59,17 +59,20 @@
     {
       "id": "a1b2c3d4-5678-4e9f-8a7b-abcdef123456",
       "name": "Alice",
-      "sum": 0
+      "sum": 0,
+      "selected": false
     },
     {
       "id": "b2c3d4e5-6789-4f0a-9b8c-abcdef654321",
       "name": "Bob",
-      "sum": 0
+      "sum": 0,
+      "selected": false
     },
     {
       "id": "c3d4e5f6-7890-4a1b-0c9d-abcdefabcdef",
       "name": "Charlie",
-      "sum": 0
+      "sum": 0,
+      "selected": false
     }
   ]
 }
@@ -179,14 +182,22 @@
   "isActive": true,
   "results": [
     {
-      "id": "11aa22bb-33cc-44dd-99ee-1234567890ab",
-      "name": "Option A",
-      "sum": 42
+      "id": "a1b2c3d4-5678-4e9f-8a7b-abcdef123456",
+      "name": "Alice",
+      "sum": 12,
+      "selected": true
     },
     {
-      "id": "22bb33cc-44dd-55ee-88ff-0987654321cd",
-      "name": "Option B",
-      "sum": 15
+      "id": "b2c3d4e5-6789-4f0a-9b8c-abcdef654321",
+      "name": "Bob",
+      "sum": 12,
+      "selected": false
+    },
+    {
+      "id": "c3d4e5f6-7890-4a1b-0c9d-abcdefabcdef",
+      "name": "Charlie",
+      "sum": 11,
+      "selected": false
     }
   ]
 }
@@ -235,14 +246,22 @@
   "isActive": true,
   "results": [
     {
-      "id": "11aa22bb-33cc-44dd-99ee-1234567890ab",
-      "name": "Option A",
-      "sum": 42
+      "id": "a1b2c3d4-5678-4e9f-8a7b-abcdef123456",
+      "name": "Alice",
+      "sum": 13,
+      "selected": true
     },
     {
-      "id": "22bb33cc-44dd-55ee-88ff-0987654321cd",
-      "name": "Option B",
-      "sum": 15
+      "id": "b2c3d4e5-6789-4f0a-9b8c-abcdef654321",
+      "name": "Bob",
+      "sum": 12,
+      "selected": false
+    },
+    {
+      "id": "c3d4e5f6-7890-4a1b-0c9d-abcdefabcdef",
+      "name": "Charlie",
+      "sum": 22,
+      "selected": false
     }
   ]
 }
@@ -302,14 +321,22 @@
   "isActive": true,
   "results": [
     {
-      "id": "11aa22bb-33cc-44dd-99ee-1234567890ab",
-      "name": "Option A",
-      "sum": 42
+      "id": "a1b2c3d4-5678-4e9f-8a7b-abcdef123456",
+      "name": "Alice",
+      "sum": 12,
+      "selected": true
     },
     {
-      "id": "22bb33cc-44dd-55ee-88ff-0987654321cd",
-      "name": "Option B",
-      "sum": 15
+      "id": "b2c3d4e5-6789-4f0a-9b8c-abcdef654321",
+      "name": "Bob",
+      "sum": 14,
+      "selected": false
+    },
+    {
+      "id": "c3d4e5f6-7890-4a1b-0c9d-abcdefabcdef",
+      "name": "Charlie",
+      "sum": 23,
+      "selected": false
     }
   ]
 }
