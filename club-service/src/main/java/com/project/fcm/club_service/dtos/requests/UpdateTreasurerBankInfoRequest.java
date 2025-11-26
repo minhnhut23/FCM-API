@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 public class UpdateTreasurerBankInfoRequest {
     private String bank;
 
+    private String bankCode;
+
     private String accountName;
 
     private String accountNumber;

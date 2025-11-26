@@ -115,11 +115,12 @@ public class FundMapper {
     public static TreasurerBankInfoResponse toBankInfoResponse(TreasurerBankInfo t, String content) {
 
         if (t == null) {
-            return new TreasurerBankInfoResponse(null, null, null, null, content);
+            return new TreasurerBankInfoResponse(null, null, null, null, null, content);
         }
 
         TreasurerBankInfoResponse res = new TreasurerBankInfoResponse();
         res.setBank(t.getBank());
+        res.setBankCode(t.getBankCode());
         res.setAccountName(t.getAccountName());
         res.setAccountNumber(t.getAccountNumber());
         res.setMoney(t.getMoney());

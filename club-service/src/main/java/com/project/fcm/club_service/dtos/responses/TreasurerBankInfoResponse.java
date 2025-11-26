@@ -12,6 +12,8 @@ import java.math.BigDecimal;
 public class TreasurerBankInfoResponse {
     private String bank;
 
+    private String bankCode;
+
     private String accountNumber;
 
     private String accountName;
