@@ -16,8 +16,6 @@ import java.util.List;
 @Table(name = "club_fund")
 public class ClubFund extends BaseAuditableEntity {
 
-    private Integer totalUnpaidMembers;
-
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "club_id")
     private Club club;
@@ -25,4 +23,8 @@ public class ClubFund extends BaseAuditableEntity {
     @Builder.Default
     @OneToMany(mappedBy = "fund", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FundTransaction> transactions = new ArrayList<>();
+
+    @Builder.Default
+    @OneToMany(mappedBy = "clubFund", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ClubSemesterNotification> notifications = new ArrayList<>();
 }
