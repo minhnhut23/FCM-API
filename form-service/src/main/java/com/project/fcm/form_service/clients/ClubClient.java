@@ -14,4 +14,5 @@ public interface ClubClient {
 
     @GetMapping("/clubs/member/check")
     boolean isMember(@RequestParam UUID clubId, @RequestParam UUID userId);
+
 }

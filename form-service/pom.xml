@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.project.fcm</groupId>
-	<artifactId>club-service</artifactId>
+	<artifactId>form-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>club-service</name>
+	<name>form-service</name>
 	<description>Demo project for Spring Boot</description>
 	<url/>
 	<licenses>

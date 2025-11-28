@@ -7,5 +7,6 @@ import lombok.Data;
 @Data
 public class LeaveClubFormRequest {
     private UUID clubId;
+
     private String reason;
 }

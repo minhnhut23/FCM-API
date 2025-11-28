@@ -116,11 +116,10 @@ public class ClubController {
 
     // For DataInitializer
     @GetMapping("/name/{name}")
-    public ResponseEntity<?> getClubByName(@PathVariable String name){
+    public ResponseEntity<?> getClubByName(@PathVariable String name) {
         try {
             return ResponseEntity.ok(clubService.getClubByName(name));
-        }
-        catch (RuntimeException ex) {
+        } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(new ErrorResponse(ex.getMessage()));

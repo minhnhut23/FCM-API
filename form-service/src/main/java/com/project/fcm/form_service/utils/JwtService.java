@@ -22,7 +22,7 @@ public class JwtService {
 
     public boolean isTokenValid(String token) {
         try {
-            extractAllClaims(token); // parse sẽ tự check signature + exp
+            extractAllClaims(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
@@ -49,10 +49,6 @@ public class JwtService {
         return extractAllClaims(token).getSubject();
     }
 
-    public Date getExpiration(String token) {
-        return extractAllClaims(token).getExpiration();
-    }
-
     public boolean extractIsBanned(String token) {
         return extractAllClaims(token).get("isBanned", Boolean.class);
     }
@@ -60,4 +56,9 @@ public class JwtService {
     public String extractBannedUntil(String token) {
         return extractAllClaims(token).get("bannedUntil", String.class);
     }
+
+    public Date getExpiration(String token) {
+        return extractAllClaims(token).getExpiration();
+    }
+
 }

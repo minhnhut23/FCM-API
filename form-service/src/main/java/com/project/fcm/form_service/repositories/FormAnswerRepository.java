@@ -13,4 +13,6 @@ public interface FormAnswerRepository extends JpaRepository<FormAnswer, UUID> {
     List<FormAnswer> findAllByQuestionId(UUID questionId);
 
     List<FormAnswer> findAllByRecordId(UUID recordId);
+
+    void deleteAllByRecordId(UUID recordId);
 }

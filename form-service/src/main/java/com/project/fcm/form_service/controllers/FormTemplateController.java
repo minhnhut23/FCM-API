@@ -1,0 +1,21 @@
+package com.project.fcm.form_service.controllers;
+
+import com.project.fcm.form_service.dtos.responses.FormResponse;
+import com.project.fcm.form_service.services.FormService;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/forms/templates")
+@RequiredArgsConstructor
+public class FormTemplateController {
+
+    private final FormService templateService;
+
+    // Lấy chi tiết form mẫu CLUB_FEEDBACK
+    @GetMapping("/club-feedback")
+    public FormResponse getClubFeedbackTemplate() {
+        return templateService.getClubFeedbackTemplate();
+    }
+}

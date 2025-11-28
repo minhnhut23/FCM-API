@@ -1,6 +1,7 @@
 package com.project.fcm.form_service.dtos.responses;
 
 import com.project.fcm.form_service.models.enums.FormStatus;
+import com.project.fcm.form_service.models.enums.FormType;
 import lombok.Builder;
 import lombok.Data;
 
@@ -15,6 +16,9 @@ public class FormResponse {
     private String title;
     private String description;
     private FormStatus status;
+    private FormType type;
     private UUID createdBy;
+    private UUID clubId;
+    private UUID targetId;
     private List<FormQuestionResponse> questions;
 }

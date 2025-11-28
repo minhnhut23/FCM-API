@@ -1,5 +1,7 @@
 package com.project.fcm.form_service.dtos.requests;
 
+import java.util.List;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -7,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class FormQuestionRequest {
     private String question;
-    private String type; // text, multiple_choice, checkbox...
-    private String options; // JSON string hoặc null
+    private String type;
+    private List<String> options;
     private Integer orderIndex;
 }

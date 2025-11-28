@@ -25,6 +25,11 @@ public class LeaveClubFormController {
     public LeaveClubFormResponse requestLeave(
             @PathVariable UUID clubId,
             @RequestBody LeaveClubFormRequest request) {
+
+        if (request.getReason() == null || request.getReason().trim().isEmpty()) {
+            throw new RuntimeException("Reason is required");
+        }
+
         request.setClubId(clubId);
         return leaveClubService.createRequestLeave(request);
     }
@@ -58,11 +63,15 @@ public class LeaveClubFormController {
         return "Leave request canceled successfully.";
     }
 
-    // Duyệt (accept/reject) leave request
-    @PutMapping("/{requestId}/action")
-    public LeaveClubFormResponse actionLeaveRequest(
-            @PathVariable UUID requestId,
-            @RequestParam boolean accept) {
-        return leaveClubService.processRequest(requestId, accept);
+    // Approve leave request
+    @PutMapping("/{requestId}/approve")
+    public LeaveClubFormResponse approveLeaveRequest(@PathVariable UUID requestId) {
+        return leaveClubService.processRequest(requestId, true);
+    }
+
+    // Reject leave request
+    @PutMapping("/{requestId}/reject")
+    public LeaveClubFormResponse rejectLeaveRequest(@PathVariable UUID requestId) {
+        return leaveClubService.processRequest(requestId, false);
     }
 }

@@ -25,9 +25,29 @@ public class FormMapper {
                 .id(form.getId())
                 .title(form.getTitle())
                 .description(form.getDescription())
-                .status(form.getStatus())
+                .type(form.getType() != null ? form.getType() : null)
+                .status(form.getStatus() != null ? form.getStatus() : null)
                 .createdBy(form.getCreatedBy())
+                .clubId(form.getClubId())
+                .targetId(form.getTargetId())
                 .questions(questionResponses)
+                .build();
+    }
+
+    public static FormResponse toBasicResponse(Form form) {
+        if (form == null)
+            return null;
+
+        return FormResponse.builder()
+                .id(form.getId())
+                .title(form.getTitle())
+                .description(form.getDescription())
+                .type(form.getType() != null ? form.getType() : null)
+                .status(form.getStatus() != null ? form.getStatus() : null)
+                .createdBy(form.getCreatedBy())
+                .clubId(form.getClubId())
+                .targetId(form.getTargetId())
+                .questions(List.of())
                 .build();
     }
 
@@ -35,10 +55,12 @@ public class FormMapper {
         return Form.builder()
                 .title(request.getTitle())
                 .description(request.getDescription())
-                .status(request.getStatus())
+                .type(request.getType() != null ? Enum.valueOf(com.project.fcm.form_service.models.enums.FormType.class,
+                        request.getType().toUpperCase()) : null)
+                .status(com.project.fcm.form_service.models.enums.FormStatus.DRAFT) // mặc định
                 .createdBy(createdBy)
-                .clubId(request.getClubId()) // nếu có form thuộc CLB
+                .clubId(request.getClubId())
+                .targetId(request.getTargetId())
                 .build();
     }
-
 }

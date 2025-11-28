@@ -12,9 +12,10 @@ public class FormQuestionMapper {
         return FormQuestionResponse.builder()
                 .id(question.getId())
                 .question(question.getQuestion())
-                .type(question.getType())
+                .type(question.getType().name())
                 .options(question.getOptions())
                 .orderIndex(question.getOrderIndex())
                 .build();
+
     }
 }

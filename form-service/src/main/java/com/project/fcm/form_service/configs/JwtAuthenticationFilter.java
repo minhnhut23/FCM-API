@@ -1,6 +1,7 @@
 package com.project.fcm.form_service.configs;
 
 import com.project.fcm.form_service.utils.BlacklistService;
+
 import com.project.fcm.form_service.utils.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -8,7 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -29,15 +29,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final BlacklistService blacklistService;
 
     private static final Map<String, List<String>> WHITELIST_BY_METHOD = Map.of(
-            "GET", List.of(
-                    "/users/me",
-                    "/users"),
-            "POST", List.of(
-                    "/auth/login",
-                    "/auth/logout",
-                    "/auth/refresh-token"),
-            "PUT", List.of(
-                    "/users/me"));
+    // "GET", List.of(
+    // "/users/me",
+    // "/users"),
+    // "POST", List.of(
+    // "/auth/login",
+    // "/auth/logout",
+    // "/auth/refresh-token"),
+    // "PUT", List.of(
+    // "/users/me")
+    );
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,

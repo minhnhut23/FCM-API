@@ -1,5 +1,6 @@
 package com.project.fcm.club_service.services;
 
+import com.project.fcm.club_service.dtos.responses.CleanupResponse;
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.enums.MemberStatus;
@@ -31,7 +32,7 @@ public interface MemberService {
 
     String getJoinStatus(UUID userId, UUID clubId);
 
-    String cleanUpOutMembers(UUID clubId);
+    CleanupResponse cleanUpOutMembers(UUID clubId);
 
     List<UUID> getClubIdsUserJoined(UUID userId);
 

@@ -1,6 +1,7 @@
 package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.clients.UserClient;
+import com.project.fcm.club_service.dtos.responses.CleanupResponse;
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.dtos.responses.UserResponse;
@@ -213,7 +214,8 @@ public class MemberServiceImplement implements MemberService {
 
     @Override
     @Transactional
-    public String cleanUpOutMembers(UUID clubId) {
+    public CleanupResponse cleanUpOutMembers(UUID clubId) {
+
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club not found with id: " + clubId));
 
@@ -224,18 +226,27 @@ public class MemberServiceImplement implements MemberService {
                 .toList();
 
         if (!outMembers.isEmpty()) {
+
             memberRepository.deleteAll(outMembers);
 
-            // Lấy danh sách tên member đã xóa
             List<String> names = outMembers.stream()
                     .map(Member::getName)
                     .toList();
 
-            return "Removed " + outMembers.size() + " member(s) from club '" + club.getName() + "': "
-                    + String.join(", ", names);
-        } else {
-            return "No members to remove in club: " + club.getName();
+            return CleanupResponse.builder()
+                    .message("Removed OUT members successfully")
+                    .removedCount(outMembers.size())
+                    .clubName(club.getName())
+                    .removedMembers(names)
+                    .build();
         }
+
+        return CleanupResponse.builder()
+                .message("No OUT members found")
+                .removedCount(0)
+                .clubName(club.getName())
+                .removedMembers(List.of())
+                .build();
     }
 
     @Override
