@@ -7,6 +7,7 @@ import com.project.fcm.form_service.models.Form;
 import com.project.fcm.form_service.models.FormAnswer;
 import com.project.fcm.form_service.models.FormAnswerRecord;
 import com.project.fcm.form_service.models.FormQuestion;
+import com.project.fcm.form_service.models.enums.FormType;
 import com.project.fcm.form_service.repositories.*;
 import com.project.fcm.form_service.services.FormAnswerService;
 import com.project.fcm.form_service.utils.SecurityUtil;
@@ -98,4 +99,41 @@ public class FormAnswerServiceImpl implements FormAnswerService {
                                 .map(FormAnswerMapper::toItemResponse)
                                 .collect(Collectors.toList());
         }
+
+        @Override
+        @Transactional
+        public FormAnswerRecordResponse updateAnswer(UUID formId, FormAnswerRecordRequest request) {
+                // Lấy user hiện tại
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new RuntimeException("User not authenticated"));
+
+                // Lấy record theo formId + userId
+                FormAnswerRecord record = recordRepository.findAllByFormIdAndUserId(formId, userId).stream()
+                                .findFirst()
+                                .orElseThrow(() -> new RuntimeException("Answer not found"));
+
+                // Xóa các câu trả lời cũ
+                record.getAnswers().clear();
+                answerRepository.deleteAllByRecordId(record.getId());
+
+                // Map từng câu trả lời mới
+                Set<FormAnswer> items = request.getAnswers().stream()
+                                .map(q -> {
+                                        FormQuestion question = questionRepository.findById(q.getQuestionId())
+                                                        .orElseThrow(() -> new RuntimeException(
+                                                                        "Question not found: " + q.getQuestionId()));
+                                        return FormAnswer.builder()
+                                                        .record(record)
+                                                        .question(question)
+                                                        .value(q.getValue())
+                                                        .build();
+                                })
+                                .collect(Collectors.toSet());
+
+                record.setAnswers(items);
+                recordRepository.save(record);
+
+                return FormAnswerMapper.toResponse(record);
+        }
+
 }

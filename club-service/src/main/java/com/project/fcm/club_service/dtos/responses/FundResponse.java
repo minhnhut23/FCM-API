@@ -13,11 +13,17 @@ public class FundResponse {
 
     private UUID fundId;
 
+    private Integer membersNotPayYet;
+
+    private BigDecimal percentageMembersNotPayYet;
+
     private BigDecimal currentBalance;
 
-    private BigDecimal totalIncomePeriod;
+    private BigDecimal totalExpense;
 
-    private BigDecimal totalExpensePeriod;
+    private BigDecimal totalIncomeSemester;
 
-    private BigDecimal monthExpensePeriod;
+    private BigDecimal totalExpenseSemester;
+
+    private BigDecimal monthExpenseSemester;
 }

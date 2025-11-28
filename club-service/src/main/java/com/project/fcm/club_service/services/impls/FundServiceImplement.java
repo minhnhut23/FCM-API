@@ -100,8 +100,13 @@ public class FundServiceImplement implements FundService {
         List<FundTransaction> transactionList =
                 transactionRepository.findByFundOrderByCreatedAtDesc(fund);
 
+        String semester = currentSemester();
+        int year = LocalDate.now().getYear();
 
-        return FundMapper.toFundResponse(club, fund, transactionList);
+        List<FundSemesterMemberStatus> statuses =
+                fundStatusRepository.findByClubAndSemesterAndYear(club, semester, year);
+
+        return FundMapper.toFundResponse(club, fund, transactionList, statuses);
     }
 
     @Override

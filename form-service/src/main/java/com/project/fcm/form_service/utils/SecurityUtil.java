@@ -41,6 +41,30 @@ public class SecurityUtil {
                 .orElse(null);
     }
 
+    public static boolean isCurrentUserAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getAuthorities() == null)
+            return false;
+
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()));
+    }
+
+    public static boolean hasRole(String expectedRole) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return false;
+        }
+
+        String fullRole = expectedRole.startsWith("ROLE_")
+                ? expectedRole
+                : "ROLE_" + expectedRole; // auto chuyển STUDENT -> ROLE_STUDENT
+
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(r -> r.equalsIgnoreCase(fullRole));
+    }
+
     public static boolean hasRole(Authentication auth, String roleName) {
         if (auth == null)
             return false;

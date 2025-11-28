@@ -35,4 +35,5 @@ public interface MemberService {
     CleanupResponse cleanUpOutMembers(UUID clubId);
 
     List<UUID> getClubIdsUserJoined(UUID userId);
+
 }

@@ -108,7 +108,8 @@ public class MemberController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{memberId}")
+    // === For DataInitializer
+    @GetMapping("/data/{memberId}")
     public ResponseEntity<?> getMember(
             @PathVariable UUID clubId,
             @PathVariable UUID memberId) {

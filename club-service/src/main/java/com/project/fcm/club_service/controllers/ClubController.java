@@ -3,6 +3,7 @@ package com.project.fcm.club_service.controllers;
 import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
+import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.ClubService;
 import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.search.ClubSearchService;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.access.AccessDeniedException;
@@ -110,6 +112,18 @@ public class ClubController {
     @GetMapping("/my-managed")
     public List<ClubResponse> getMyManagedClubs() {
         return clubService.getManagedClubs();
+    }
+
+    // For DataInitializer
+    @GetMapping("/name/{name}")
+    public ResponseEntity<?> getClubByName(@PathVariable String name) {
+        try {
+            return ResponseEntity.ok(clubService.getClubByName(name));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 
 }

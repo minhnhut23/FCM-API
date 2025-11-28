@@ -5,6 +5,7 @@ import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.TransactionType;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
@@ -29,7 +30,19 @@ public class FundMapper {
         return response;
     }
 
-    public static FundResponse toFundResponse(Club club, ClubFund fund, List<FundTransaction> transactions) {
+    public static FundResponse toFundResponse(Club club, ClubFund fund, List<FundTransaction> transactions, List<FundSemesterMemberStatus> statusList) {
+
+        int totalMembers = statusList.size();
+
+        int membersNotPayYet = (int) statusList.stream()
+                .filter(s -> !Boolean.TRUE.equals(s.getConfirmed()))
+                .count();
+
+        BigDecimal percentageMembersNotPayYet =
+                totalMembers == 0
+                        ? BigDecimal.ZERO
+                        : BigDecimal.valueOf(membersNotPayYet * 100.0 / totalMembers)
+                        .setScale(2, RoundingMode.HALF_UP);
 
         // Tính current balance
         BigDecimal currentBalance = transactions.stream()
@@ -70,7 +83,10 @@ public class FundMapper {
         return new FundResponse(
                 club.getId(),
                 fund.getId(),
+                membersNotPayYet,
+                percentageMembersNotPayYet,
                 currentBalance,
+                totalExpense,
                 totalIncome,
                 totalExpense,
                 monthExpense

@@ -40,4 +40,12 @@ public class FormAnswerController {
     public void deleteAnswer(@PathVariable UUID answerId) {
         answerService.deleteAnswer(answerId);
     }
+
+    @PutMapping("/{formId}/answers")
+    public FormAnswerRecordResponse updateAnswer(
+            @PathVariable UUID formId,
+            @RequestBody FormAnswerRecordRequest request) {
+        return answerService.updateAnswer(formId, request);
+    }
+
 }

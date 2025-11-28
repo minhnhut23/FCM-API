@@ -13,7 +13,7 @@ public class FormQuestionMapper {
                 .id(question.getId())
                 .question(question.getQuestion())
                 .type(question.getType().name())
-                .options(question.getOptions()) // đã là List<String>
+                .options(question.getOptions())
                 .orderIndex(question.getOrderIndex())
                 .build();
 

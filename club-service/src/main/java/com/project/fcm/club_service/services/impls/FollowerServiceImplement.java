@@ -85,11 +85,4 @@ public class FollowerServiceImplement implements FollowerService {
                                 .collect(Collectors.toList());
         }
 
-        // @Override
-        // public boolean isFollowed(UUID clubId) {
-        // UUID userId = SecurityUtil.getCurrentUserId()
-        // .orElseThrow(() -> new RuntimeException("User not login"));
-
-        // return clubFollowRepository.existsByUserIdAndClubId(userId, clubId);
-        // }
 }

@@ -39,9 +39,10 @@ public class DataInitializer {
             Form form = Form.builder()
                     .title(sample.getTitle())
                     .description(sample.getDescription())
-                    .createdBy(null)
-                    .clubId(null)
+                    .createdBy(null) // admin system seed
+                    .clubId(null) // có thể update sau nếu cần gắn club
                     .status(FormStatus.PUBLISHED)
+                    .type(sample.getType()) // <-- type lấy từ mẫu
                     .build();
 
             // Build questions
@@ -61,7 +62,8 @@ public class DataInitializer {
             // save form => cascade ALL => tự save questions
             formRepository.save(form);
 
-            System.out.println("✔ Created form: " + sample.getTitle());
+            System.out.println("✔ Created form: " + sample.getTitle() +
+                    " | Type: " + sample.getType());
         });
 
         System.out.println("=== SAMPLE FORM INIT DONE ===");

@@ -2,6 +2,8 @@ package com.project.fcm.form_service.models;
 
 import com.project.fcm.form_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.form_service.models.enums.FormStatus;
+import com.project.fcm.form_service.models.enums.FormType;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,9 +30,15 @@ public class Form extends BaseAuditableEntity {
     private UUID createdBy;
 
     @Enumerated(EnumType.STRING)
+    private FormType type;
+
+    @Enumerated(EnumType.STRING)
     private FormStatus status;
 
     private UUID clubId;
+
+    // Target cụ thể: eventId, postId, commentId, ...
+    private UUID targetId;
 
     @Builder.Default
     @OneToMany(mappedBy = "form", cascade = CascadeType.ALL, orphanRemoval = true)

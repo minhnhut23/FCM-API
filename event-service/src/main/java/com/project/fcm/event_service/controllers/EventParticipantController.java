@@ -2,7 +2,6 @@ package com.project.fcm.event_service.controllers;
 
 import com.project.fcm.event_service.dtos.requests.EventParticipantRequest;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
-import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
 import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.utils.QrGeneratorService;

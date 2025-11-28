@@ -17,6 +17,8 @@ public interface FormAnswerService {
 
     FormAnswerRecordResponse getAnswerByFormIdAndUserId(UUID formId, UUID userId);
 
+    FormAnswerRecordResponse updateAnswer(UUID formId, FormAnswerRecordRequest request);
+
     void deleteAnswer(UUID recordId);
 
     List<FormAnswerResponse> getAnswersByQuestionId(UUID questionId);
