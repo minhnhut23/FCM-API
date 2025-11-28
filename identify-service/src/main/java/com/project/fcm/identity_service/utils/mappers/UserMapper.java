@@ -34,7 +34,7 @@ public class UserMapper {
                 if (request.getGender() != null)
                         user.setGender(request.getGender());
                 if (request.getBirthday() != null) {
-                        if(InputValidator.isValidBirthday(request.getBirthday(), 18)) {
+                        if(!InputValidator.isValidBirthday(request.getBirthday())) {
                                 throw new RuntimeException("Invalid Birthday");
                         }
                         user.setBirthday(request.getBirthday());

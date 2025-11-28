@@ -8,7 +8,7 @@ import com.project.fcm.form_service.dtos.responses.EventClientRespone;
 
 import java.util.UUID;
 
-@FeignClient(name = "event-service")
+@FeignClient(name = "event-service", url = "${event.service.url}")
 public interface EventClient {
 
     @GetMapping("/events/{eventId}")

@@ -49,7 +49,7 @@ DB: "DB" {
 
 loop: {
   class: frame
-  User -> application.get: "1. Enter fund expense create form with token"
+  User -> application.get: "1. Enter fund transaction create form with token"
   application.post -> application.post.get: "2. Check empty or \n invalid input"
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
@@ -85,9 +85,9 @@ alt1: {
         ServiceImplement.get -> Service.get: "6.2.1.2.4. Return result" {class: return arrow}
         Service.get -> Controller.get: "6.2.1.2.5. Return result" {class: return arrow}
 
-        Controller.get -> apiGateway.get: "6.2.1.2.6. Return club to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "6.2.1.2.7. Return club" {class: return arrow}
-        application.get -> User: "6.2.1.2.8. Display club" {class: return arrow}
+        Controller.get -> apiGateway.get: "6.2.1.2.6. Return fund transaction to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "6.2.1.2.7. Return fund transaction" {class: return arrow}
+        application.get -> User: "6.2.1.2.8. Display fund transaction" {class: return arrow}
       }
     }
   }

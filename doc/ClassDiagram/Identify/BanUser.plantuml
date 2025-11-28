@@ -1,0 +1,99 @@
+@startuml banUser
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class UserController {
+    - userService: UserService
+    + banUser(Authentication auth, @RequestBody BanUserRequest request): ResponseEntity<?>
+    + unbanUser(Authentication auth, @RequestBody UnbanUserRequest request): ResponseEntity<?>
+}
+
+interface IUserService<<interface>> {
+    + banUser(BanUserRequest request, UUID userId): void
+    + unbanUser(UUID userId, UUID adminId): void
+}
+
+class UserServiceImplement {
+    - userRepository: IUserRepository
+    - banRecordRepository: IUserBanRecordRepository
+    + banUser(BanUserRequest request, UUID userId): void
+    + unbanUser(UUID userId, UUID adminId): void
+}
+
+interface IUserRepository <<interface>> {
+}
+
+interface IUserBanRecordRepository <<interface>> {
+}
+
+class BanUserRequest {
+    - userId: UUID
+    - reason: String
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class User {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: Role
+}
+
+class UserBanRecord {
+    - bannedBy: User
+    - user: User
+    - bannedUntil: LocalDateTime
+    - reason: String
+    - isActive: Boolean
+}
+
+class Role {
+    - name: String
+    - user: List<User>
+}
+
+UserController -- IUserService
+
+UserController -- BanUserRequest
+
+IUserService -- BanUserRequest
+
+IUserService <|-- UserServiceImplement
+
+UserServiceImplement -- IUserRepository
+
+UserServiceImplement -- BanUserRequest
+
+UserServiceImplement -- IUserBanRecordRepository
+
+IUserBanRecordRepository <|-- UserBanRecord
+
+IUserRepository <|-- User
+
+User "1"--"*" UserBanRecord
+
+User "*"--"1" Role
+
+Role --|> BaseEntity
+
+UserBanRecord --|> BaseAuditableEntity
+
+User --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml
