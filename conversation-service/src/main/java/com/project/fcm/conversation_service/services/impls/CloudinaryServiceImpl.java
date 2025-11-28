@@ -20,7 +20,7 @@ public class CloudinaryServiceImpl implements CloudinaryService {
         System.out.println("⏳ Entering uploadFile() - file: " + file.getOriginalFilename());
         try {
             Map uploadResult = cloudinary.uploader().upload(file.getBytes(),
-                    ObjectUtils.asMap("folder", "clubs"));
+                    ObjectUtils.asMap("folder", "messages"));
             System.out.println("✅ Uploaded to Cloudinary: " + uploadResult.get("secure_url"));
             return uploadResult.get("secure_url").toString();
         } catch (IOException e) {
@@ -31,7 +31,7 @@ public class CloudinaryServiceImpl implements CloudinaryService {
     @Override
     public void deleteImage(String publicId) {
         try {
-            cloudinary.uploader().destroy("clubs/" + publicId, ObjectUtils.emptyMap());
+            cloudinary.uploader().destroy("messages/" + publicId, ObjectUtils.emptyMap());
         } catch (IOException e) {
             throw new RuntimeException("Failed to delete image: " + e.getMessage());
         }
