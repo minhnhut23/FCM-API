@@ -155,7 +155,7 @@ public class UserServiceImplement implements UserService {
         user.setCode(request.getCode());
         user.setMajor(request.getMajor());
         user.setGender(request.getGender());
-        if(InputValidator.isValidBirthday(request.getBirthday(), 18)) {
+        if(!InputValidator.isValidBirthday(request.getBirthday())) {
             throw new RuntimeException("Invalid Birthday");
         }
         user.setBirthday(request.getBirthday());
@@ -234,7 +234,7 @@ public class UserServiceImplement implements UserService {
             }
 
             user.setGender(request.getGender());
-            if(InputValidator.isValidBirthday(request.getBirthday(), 18)) {
+            if(!InputValidator.isValidBirthday(request.getBirthday())) {
                 errors.add("Invalid Birthday: " + request.getEmail());
                 continue;
             }
