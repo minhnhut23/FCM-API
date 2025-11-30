@@ -1,0 +1,137 @@
+@startuml NotificationManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class ConversationController {
+    - conversationService: IConversationService
+    + getByCurrentUser(Authentication auth): ResponseEntity<?>
+    + getById(Authentication auth, @PathVariable UUID id): ResponseEntity<?>
+    + createConversation(Authentication auth, @ModelAttribute CreateConversationRequest request): ResponseEntity<?> 
+    + updateConversation(Authentication auth, @ModelAttribute UpdateConversationRequest request): ResponseEntity<?>
+    + deleteConversation(Authentication auth, @PathVariable UUID id): ResponseEntity<?>
+    + addUserToConversation(Authentication auth, @RequestBody AddUserRequest request): ResponseEntity<?>
+    + deleteUserConversation(Authentication auth, @RequestBody DeleteUserRequest request): ResponseEntity<?>
+
+}
+
+interface IConversationService<<interface>> {
+    + getConversationListByUserId(UUID userId): List<ConversationResponse>
+    + getById(UUID id, UUID userId): ConversationResponse
+    + createConversationByAdmin(CreateConversationRequest request, UUID userId): ConversationResponse
+    + updateCLubConversation(UpdateClubConversationRequest request): void
+    + deleteConversation(UUID conversationId, UUID userId): void
+    + deleteUserConversation(DeleteUserRequest request, UUID userId): void
+    + addUserToConversation(AddUserRequest request, UUID userId): void
+}
+
+
+class ConversationServiceImplement {
+    - conversationRepository: IConversationRepository
+    - userRepository: IConversationUserRepository
+    + getConversationListByUserId(UUID userId): List<ConversationResponse>
+    + getById(UUID id, UUID userId): ConversationResponse
+    + createConversationByAdmin(CreateConversationRequest request, UUID userId): ConversationResponse
+    + updateConversation(UpdateConversationRequest request): void
+    + deleteConversation(UUID conversationId, UUID userId): void
+    + deleteUserConversation(DeleteUserRequest request, UUID userId): void
+    + addUserToConversation(AddUserRequest request, UUID userId): void
+}
+
+
+interface IConversationRepository <<interface>> {
+}
+
+interface IConversationUserRepository <<interface>> {
+}
+
+class CreateConversationRequest {
+    - conversationName: String
+    - image: MultipartFile
+    - jsonUsers: String
+}
+
+class UpdateConversationRequest {
+    - conversationId: UUID
+    - conversationName: String
+    - image: MultipartFile
+}
+
+class ConversationResponse {
+    - id: UUID
+    - name: String
+    - imageUrl: String
+    - type: ConversationType
+    - userIds: List<UUID>
+    - lastMessage: MessageResponse
+    - unreadCount: long
+}
+
+class MessageResponse {
+    - id: UUID
+    - senderId: UUID
+    - message: String
+    - createdAt: LocalDateTime
+    - files: List<String>
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Conversation {
+    - name: String
+    - imageUrl: String
+    - type: ConversationType
+    - users: List<ConversationUser>
+}
+
+class ConversationUser {
+    - userId: UUID
+    - conversation: Conversation
+    - readTime: LocalDateTime
+}
+
+ConversationController -- IConversationService
+
+ConversationController -- CreateConversationRequest
+
+ConversationController -- UpdateConversationRequest
+
+ConversationResponse -- MessageResponse
+
+IConversationService <|-- ConversationServiceImplement
+
+IConversationService -- ConversationResponse
+
+IConversationService -- UpdateConversationRequest
+
+IConversationService -- CreateConversationRequest
+
+ConversationServiceImplement -- ConversationResponse
+
+ConversationServiceImplement -- CreateConversationRequest
+
+ConversationServiceImplement -- UpdateConversationRequest
+
+ConversationServiceImplement -- IConversationRepository
+
+ConversationServiceImplement -- IConversationUserRepository
+
+IConversationRepository <|-- Conversation
+
+IConversationUserRepository <|-- ConversationUser
+
+ConversationUser "*"--"1" Conversation
+
+ConversationUser --|> BaseEntity
+
+Conversation --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

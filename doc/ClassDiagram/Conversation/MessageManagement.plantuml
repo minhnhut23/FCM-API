@@ -1,0 +1,133 @@
+@startuml MessageManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class MessageController {
+    - messageService: IMessageService
+    + getMessageByConversation(Authentication auth, @PathVariable UUID conversationId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+    + sendMessage(Authentication auth, @ModelAttribute SendMessageRequest request, @PathVariable UUID conversationId): ResponseEntity<?>
+}
+
+interface IMessageService<<interface>> {
+    + getMessage(int page, int size, UUID conversationId, UUID userId): Page<MessageResponse>
+    + sendMessage(SendMessageRequest request, UUID conversationId, UUID userId): void
+}
+
+
+class MessageServiceImplement {
+    - conversationRepository: IConversationRepository
+    - userRepository: IConversationUserRepository
+    - messageRepository: IMessageRepository
+    - fileRepository: IMessageFileRepository
+    + getMessage(int page, int size, UUID conversationId, UUID userId): Page<MessageResponse>
+    + sendMessage(SendMessageRequest request, UUID conversationId, UUID userId): void
+}
+
+
+interface IConversationRepository <<interface>> {
+}
+
+interface IConversationUserRepository <<interface>> {
+}
+
+interface IMessageRepository <<interface>> {
+}
+
+interface IMessageFileRepository <<interface>> {
+}
+
+class SendMessageRequest {
+    - message: String
+    - files: List<MultipartFile>
+}
+
+class MessageResponse {
+    - id: UUID
+    - senderId: UUID
+    - message: String
+    - createdAt: LocalDateTime
+    - files: List<String>
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Conversation {
+    - name: String
+    - imageUrl: String
+    - type: ConversationType
+    - users: List<ConversationUser>
+}
+
+class ConversationUser {
+    - userId: UUID
+    - conversation: Conversation
+    - readTime: LocalDateTime
+}
+
+class Message {
+    - senderId: UUID
+    - conversation: Conversation
+    - content: String
+    - files: List<MessageFile>
+}
+
+class MessageFile {
+    - fileUrl: String
+    - message: Message
+}
+
+
+MessageController -- IMessageService
+
+MessageController -- SendMessageRequest
+
+IMessageService <|-- MessageServiceImplement
+
+IMessageService -- SendMessageRequest
+
+IMessageService -- MessageResponse
+
+MessageServiceImplement -- SendMessageRequest
+
+MessageServiceImplement -- MessageResponse
+
+MessageServiceImplement -- IConversationRepository
+
+MessageServiceImplement -- IConversationUserRepository
+
+MessageServiceImplement -- IMessageRepository
+
+MessageServiceImplement -- IMessageFileRepository
+
+IConversationRepository <|-- Conversation
+
+IConversationUserRepository <|-- ConversationUser
+
+IMessageRepository <|-- Message
+
+IMessageFileRepository <|-- MessageFile
+
+ConversationUser "*"--"1" Conversation
+
+Conversation "1"--"*" Message
+
+Message "1"--"*" MessageFile
+
+Message --|> BaseAuditableEntity
+
+ConversationUser --|> BaseEntity
+
+MessageFile --|> BaseEntity
+
+Conversation --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

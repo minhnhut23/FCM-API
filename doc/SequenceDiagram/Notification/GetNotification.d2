@@ -39,7 +39,7 @@ application: "Web application"
 
 apiGateway: ApiGateway
 Controller: ":NotificationController"
-Service: :IFundService
+Service: :INotificationService
 ServiceImplement: :NotificationServiceImplement
 Repository: :INotificationRepository
 
@@ -69,8 +69,8 @@ alt1: {
     Repository.get -> ServiceImplement.get: "4.2.6. Return result" {class: return arrow}
     ServiceImplement.get -> Service.get: "4.2.7. Return result" {class: return arrow}
     Service.get -> Controller.get: "4.2.8. Return result" {class: return arrow}
-    Controller.get -> apiGateway.get: "4.2.9. Return notifications list statistic to frontend" {class: return arrow}
-    apiGateway.get -> application.get: "4.2.10. Return notifications list statistic" {class: return arrow}
-    application.get -> User: "4.2.11. Display notifications list statistic" {class: return arrow}
+    Controller.get -> apiGateway.get: "4.2.9. Return notifications list to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.10. Return notifications list" {class: return arrow}
+    application.get -> User: "4.2.11. Display notifications list" {class: return arrow}
   }
 }
