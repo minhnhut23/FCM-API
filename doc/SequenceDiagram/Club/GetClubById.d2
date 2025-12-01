@@ -63,13 +63,13 @@ Service.get -> Controller.get: "11. Return club data" {class: return arrow}
 alt1: {
   class: frame
   User not found: "[Club not found]" {
-    Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
-    apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
-    application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
+    Controller.get -> apiGateway.get: "11.1. Return error to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "11.1.1. Return error" {class: return arrow}
+    application.get -> User: "11.1.2. Display error message" {class: return arrow}
   }
   User found: "[Club found]" {
-    Controller.get -> apiGateway.get: "4.2.7.2. Return club info to frontend" {class: return arrow}
-    apiGateway.get -> application.get: "4.2.7.2.1. Return club info" {class: return arrow}
-    application.get -> User: "4.2.7.2. Display club info" {class: return arrow}
+    Controller.get -> apiGateway.get: "11.2. Return club info to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "11.2.1. Return club info" {class: return arrow}
+    application.get -> User: "11.2. Display club info" {class: return arrow}
   }
 }

@@ -76,12 +76,12 @@ alt1: {
     Service.get -> Controller.get: "6.2.7. Return result" {class: return arrow}
     alt2: {
       class: frame
-      Update Profile fail: "[Send Join Create Club Request fail]" {
+      Update Profile fail: "[Send Join Club Request fail]" {
         Controller.get -> apiGateway.get: "6.2.7.1. Return error to frontend" {class: return arrow}
         apiGateway.get -> application.get: "6.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "6.2.7.1.2. Display error message" {class: return arrow}
       }
-      Update Profile success: "[Send Join Create Club Request]" {
+      Update Profile success: "[Send Join Club Request]" {
         Controller.get -> apiGateway.get: "6.2.7.2. Return request to Club and status to student" {class: return arrow}
         apiGateway.get -> application.get: "6.2.7.2.1. Return request" {class: return arrow}
         application.get -> User: "6.2.7.2.2. Display request" {class: return arrow}

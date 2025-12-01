@@ -64,8 +64,8 @@ alt1: {
     Controller.get -> Service.get: "4.2. Call service"
     Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
 
-    ServiceImplement.get -> Repository.update: "4.2.2. Create club request in repository"
-    Repository.update -> DB.update: "4.2.3. Create club request in database"
+    ServiceImplement.get -> Repository.update: "4.2.2. Create club in repository"
+    Repository.update -> DB.update: "4.2.3. Create club in database"
     DB.update -> Repository.update: "4.2.4. Return result" {class: return arrow}
     Repository.update -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
     ServiceImplement.get -> Service.get: "4.2.6. Return result" {class: return arrow}
@@ -73,14 +73,14 @@ alt1: {
     alt2: {
       class: frame
       Update Profile fail: "[Send Create Club Request fail]" {
-        Controller.get -> apiGateway.get: "6.2.7.1. Return error to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "6.2.7.1.1. Return error" {class: return arrow}
-        application.get -> User: "6.2.7.1.2. Display error message" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
+        application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
       }
       Update Profile success: "[Send Create Club success]" {
-        Controller.get -> apiGateway.get: "6.2.7.2. Return status to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "6.2.7.2.1. Return request" {class: return arrow}
-        application.get -> User: "6.2.7.2.2. Display request" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.7.2. Return status to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.7.2.1. Return status" {class: return arrow}
+        application.get -> User: "4.2.7.2.2. Display status" {class: return arrow}
       }
     }
   }
