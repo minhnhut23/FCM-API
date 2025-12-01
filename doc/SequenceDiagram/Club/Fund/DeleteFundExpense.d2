@@ -79,7 +79,7 @@ alt1: {
         Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
         ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}
         Service.get -> Controller.get: "4.2.1.2.5. Return result" {class: return arrow}
-        alt2: {
+        alt3: {
           class: frame
           Fund not found: "[Fund not found]" {
             Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return error status to frontend" {class: return arrow}
