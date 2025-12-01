@@ -135,7 +135,7 @@ public class CommentServiceImplement implements CommentService {
             if (post.getClub().getUserId() != userId) {
                 notificationSender.sendNotification(
                         post.getClub().getUserId(),
-                        "Your post get new comment",
+                        "You get new replied to your comment",
                         ""
                 );
             }

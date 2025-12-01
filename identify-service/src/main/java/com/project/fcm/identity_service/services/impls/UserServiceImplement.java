@@ -129,7 +129,7 @@ public class UserServiceImplement implements UserService {
 
         notificationSender.sendNotification(
                 user.getId(),
-                "Your information has been updated!",
+                "Your information has been updated by Admin!",
                 ""
         );
 
@@ -435,6 +435,12 @@ public class UserServiceImplement implements UserService {
         record.setBannedUntil(bannedUntil);
 
         banRecordRepository.save(record);
+
+        notificationSender.sendNotification(
+                user.getId(),
+                "Your account has been banned by Admin!",
+                ""
+        );
     }
 
     @Override

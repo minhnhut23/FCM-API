@@ -195,6 +195,11 @@ public class MemberServiceImplement implements MemberService {
         member.setStatus(MemberStatus.OUT);
         memberRepository.save(member);
 
+        conversationSender.sendDeleteUserConversation(
+                member.getClub().getName(),
+                member.getUserId()
+        );
+
         MemberResponse memResponse = MemberMapper.toResponse(member);
 
         return KickMemberResponse.builder()
