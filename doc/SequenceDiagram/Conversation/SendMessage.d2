@@ -74,7 +74,7 @@ alt1: {
 
     alt2: {
       class: frame
-      conversation not found: "[conversation not found]" {
+      conversation not found: "[Conversation not found]" {
         ServiceImplement.get -> Service.get: 6.2.5.1. Return error" {class: return arrow}
 
         Service.get -> Controller.get: "6.2.5.1.1. Return error" {class: return arrow}
@@ -83,7 +83,7 @@ alt1: {
         application.get -> User: "6.2.5.1.4. Display error status" {class: return arrow}
       }
 
-      conversation found: "[conversation found]" {
+      conversation found: "[Conversation found]" {
         ServiceImplement.get -> Repository.create: "6.2.5.2. Create message to conversation id in repository"
         Repository.create -> DB.create: "6.2.5.2.1. Create message to conversation id in database"
         DB.create -> Repository.create: "6.2.5.2.2. Return result" {class: return arrow}
