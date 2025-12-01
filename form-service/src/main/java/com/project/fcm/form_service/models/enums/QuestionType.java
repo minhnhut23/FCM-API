@@ -4,5 +4,7 @@ public enum QuestionType {
     TEXT,
     MULTIPLE_CHOICE,
     CHECKBOX,
-    NUMBER
+    NUMBER,
+    DATE,
+    FILE_UPLOAD
 }

@@ -11,4 +11,7 @@ public interface NotificationService {
     Notification addNotification(NotificationMessage message);
 
     Page<NotificationResponse> findAllByCurrentUser(int page, int size, UUID userId);
+
+    NotificationResponse updateStatus(UUID userId, UUID notiId);
+
 }

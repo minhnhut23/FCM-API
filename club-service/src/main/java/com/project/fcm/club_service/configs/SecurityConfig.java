@@ -33,6 +33,11 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+
+                        // === For DataInitializer
+                        .requestMatchers(HttpMethod.GET, "/clubs/*/members/data/*").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/clubs/name/*").permitAll()
+
                         // ===== CLUB UPDATE & DELETE =====
                         .requestMatchers(HttpMethod.PUT, "/clubs/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/clubs/*").hasAuthority("ADMIN")
@@ -42,7 +47,6 @@ public class SecurityConfig {
 
                         // === CREATE CLUB PROPOSAL ===
                         .requestMatchers(HttpMethod.POST, "/clubs/create").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/clubs/create").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/clubs/create/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/clubs/create/**/approve").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/clubs/create/**/reject").hasRole("ADMIN")

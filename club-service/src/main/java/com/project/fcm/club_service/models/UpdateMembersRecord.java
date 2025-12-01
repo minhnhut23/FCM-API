@@ -19,7 +19,9 @@ public class UpdateMembersRecord {
     @GeneratedValue
     private UUID id;
 
-    private UUID clubId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "club_id")
+    private Club club;
 
     private UUID senderId; // president gửi
 

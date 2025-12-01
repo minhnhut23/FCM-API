@@ -1,0 +1,147 @@
+@startuml VoteManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class VoteController {
+    - voteService: IVoteService
+    + createVote(Authentication auth, @RequestBody CreateVoteRequest request, @PathVariable UUID clubId): ResponseEntity<?>
+    + getAllVotesByClub(Authentication auth, @PathVariable UUID clubId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+    + getVoteById(Authentication auth, @PathVariable UUID clubId, @PathVariable UUID voteId): ResponseEntity<?>
+    + voting(Authentication auth, @PathVariable UUID clubId, @PathVariable UUID voteId, @RequestBody VoteRequest request): ResponseEntity<?>
+    + updateVoteQuestion(Authentication auth, @PathVariable UUID clubId, @PathVariable UUID voteId, @RequestBody UpdateVoteRequest request): ResponseEntity<?>
+}
+
+interface IVoteService<<interface>> {
+    + createVote(CreateVoteRequest request, UUID userId, UUID clubId): VoteResponse
+    + getAllVotesByClub(int page, int size, UUID userId, UUID clubId): Page<GetVoteResponse> 
+    + getVoteById(UUID userId, UUID clubId, UUID voteId): VoteResponse
+    + voting(UUID userId, UUID clubId, UUID voteId, UUID optionId): VoteResponse
+    + updateVoteOption(UUID userId, UUID clubId, UUID voteId, UpdateVoteRequest request): VoteResponse
+}
+
+class VoteServiceImplement {
+    - voteRepository: UserRepository
+    - voteQuestionRepository: VoteQuestionRepository
+    - voteOptionRepository: VoteOptionRepository
+    + createVote(CreateVoteRequest request, UUID userId, UUID clubId): VoteResponse
+    + getAllVotesByClub(int page, int size, UUID userId, UUID clubId): Page<GetVoteResponse> 
+    + getVoteById(UUID userId, UUID clubId, UUID voteId): VoteResponse
+    + voting(UUID userId, UUID clubId, UUID voteId, UUID optionId): VoteResponse
+    + updateVoteOption(UUID userId, UUID clubId, UUID voteId, UpdateVoteRequest request): VoteResponse
+}
+
+interface IVoteRepository <<interface>> {
+}
+
+interface IVoteQuestionRepository <<interface>> {
+}
+
+interface IVoteOptionRepository <<interface>> {
+}
+
+class CreateVoteRequest {
+    - name: String
+    - isElection: Boolean
+    - option: List<VoteOptionRequest>
+}
+
+class UpdateVoteRequest {
+    - isActive: Boolean
+    - newOptions: List<VoteOptionRequest>
+}
+
+class VoteOptionRequest {
+    - name: String
+}
+
+class VoteResponse {
+    - id: UUID
+    - name: String
+    - isActive: Boolean
+    - results: List<VoteResultResponse>
+}
+
+class VoteResultResponse {
+    - id: UUID
+    - name: String
+    - sum: int
+    - selected: Boolean
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class VoteQuestion {
+    - name: String
+    - isActive: Boolean
+    - club: Club
+    - options: List<VoteOption>
+}
+
+class VoteOption {
+    - name: String
+    - question: VoteQuestion
+    - votes: List<Vote>
+}
+
+class Vote {
+    - option: VoteOption
+}
+
+VoteController -- IVoteService
+
+VoteController -- CreateVoteRequest
+
+VoteController -- UpdateVoteRequest
+
+CreateVoteRequest "1"--"*" VoteOptionRequest
+
+UpdateVoteRequest "1"--"*" VoteOptionRequest
+
+VoteResponse "1"--"*" VoteResultResponse
+
+IVoteService <|-- VoteServiceImplement
+
+IVoteService -- CreateVoteRequest
+
+IVoteService -- UpdateVoteRequest
+
+IVoteService -- VoteResponse
+
+VoteServiceImplement -- VoteResponse
+
+VoteServiceImplement -- CreateVoteRequest
+
+VoteServiceImplement -- UpdateVoteRequest
+
+VoteServiceImplement -- IVoteRepository
+
+VoteServiceImplement -- IVoteOptionRepository
+
+VoteServiceImplement -- IVoteQuestionRepository
+
+IVoteQuestionRepository <|-- VoteQuestion
+
+IVoteOptionRepository <|-- VoteOption
+
+IVoteRepository <|-- Vote
+
+VoteOption "*"--"1" VoteQuestion
+
+VoteQuestion "*"--"1" Vote
+
+VoteQuestion --|> BaseAuditableEntity
+
+Vote --|> BaseAuditableEntity
+
+VoteOption --|> BaseEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

@@ -24,4 +24,6 @@ public interface ClubService {
 
     List<ClubResponse> getManagedClubs();
 
+    ClubResponse getClubByName(String name);
+
 }

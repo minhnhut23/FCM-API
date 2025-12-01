@@ -1,0 +1,98 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../../image/actor.svg
+}
+
+application: "Web application"
+
+apiGateway: ApiGateway
+Controller: ":FundController"
+Service: :IFundService
+ServiceImplement: :FundServiceImplement
+Repository: :IFundRepository
+
+DB: "DB" {
+  shape: cylinder
+}
+
+User -> application.get: "1. Send delete fund transaction request with token"
+application.get -> apiGateway.get: "2. Forward request"
+apiGateway.get -> Controller.get: "3. Forward to controller"
+
+Controller.get."4. Verify token"
+alt1: {
+  class: frame
+  if token is invalid: "[if token is invalid]" {
+    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  if token is valid: "[if token is valid]" {
+    Controller.get -> Service.get: "4.2. Call service"
+    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
+
+    alt2: {
+      class: frame
+      User not found: "[Invalid role]" {
+        ServiceImplement.get -> Service.get: "4.2.1.1. Return error" {class: return arrow}
+        Service.get -> Controller.get: "4.2.1.1.1. Return error" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.1.1.2. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.1.1.3. Return error" {class: return arrow}
+        application.get -> User: "4.2.1.1.4. Display error message" {class: return arrow}
+      }
+      User found: "[Valid role]" {
+        ServiceImplement.get -> Repository.get: "4.2.1.2. Delete fund transaction in repository"
+        Repository.get -> DB.get: "4.2.1.2.1. Delete fund transaction in database"
+        DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
+        Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
+        ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}
+        Service.get -> Controller.get: "4.2.1.2.5. Return result" {class: return arrow}
+        alt2: {
+          class: frame
+          Fund not found: "[Fund not found]" {
+            Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return error status to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.1.2.5.1.1. Return error status" {class: return arrow}
+            application.get -> User: "4.2.1.2.5.1.2. Display error status" {class: return arrow}
+          }
+          Fund found: "[Fund found]" {
+            Controller.get -> apiGateway.get: "4.2.1.2.5.2. Return status to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.1.2.5.2.1. Return status" {class: return arrow}
+            application.get -> User: "4.2.1.2.5.2.2. Display status" {class: return arrow}
+          }
+        }
+      }
+    }
+  }
+}

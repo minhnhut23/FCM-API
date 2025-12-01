@@ -3,9 +3,7 @@ package com.project.fcm.club_service.services.impls;
 import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
-import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
@@ -20,7 +18,6 @@ import com.project.fcm.club_service.utils.mappers.ClubMapper;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.*;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -50,7 +47,8 @@ public class ClubServiceImplement implements ClubService {
         if (filter.getKeyword() == null || filter.getKeyword().isBlank()) {
             page = isAdmin
                     ? clubRepository.findAll(pageable)
-                    : clubRepository.findByStatus(ClubStatus.ACTIVE, pageable);
+                    : clubRepository.findByStatusIn(
+                            List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL), pageable);
         }
 
         // =========== 2. Có keyword => dùng ES + DB filter ===========
@@ -74,7 +72,8 @@ public class ClubServiceImplement implements ClubService {
             }
             // 🔥 user thường → chỉ trả về ACTIVE
             else {
-                page = clubRepository.findByIdInAndStatus(ids, ClubStatus.ACTIVE, pageable);
+                page = clubRepository.findByIdInAndStatusIn(ids,
+                        List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL), pageable);
             }
         }
 
@@ -100,7 +99,7 @@ public class ClubServiceImplement implements ClubService {
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club with ID " + clubId + " not found"));
 
-        if (!isAdmin && club.getStatus() != ClubStatus.ACTIVE) {
+        if (!isAdmin && (club.getStatus() == ClubStatus.DELETED)) {
             throw new NoSuchElementException("Club with ID " + clubId + " not found");
         }
 
@@ -178,7 +177,8 @@ public class ClubServiceImplement implements ClubService {
             return List.of();
         }
 
-        List<Club> clubs = clubRepository.findByIdInAndStatus(myClubIds, ClubStatus.ACTIVE);
+        List<Club> clubs = clubRepository.findByIdInAndStatusIn(myClubIds,
+                List.of(ClubStatus.ACTIVE, ClubStatus.DRAFT, ClubStatus.TRIAL));
 
         return clubs.stream()
                 .map(club -> {
@@ -194,18 +194,20 @@ public class ClubServiceImplement implements ClubService {
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not logged in"));
 
-        // Lấy danh sách Member mà user là quản trị (không phải MEMBER)
-        List<Member> managedMembers = memberRepository.findByUserIdAndClubRole_NameNot(currentUserId, "MEMBER");
+        List<UUID> managedClubIds = memberRepository
+                .findByUserIdAndClubRole_NameIgnoreCaseNot(currentUserId, "MEMBER")
+                .stream()
+                .map(m -> m.getClub().getId())
+                .distinct()
+                .toList();
 
-        if (managedMembers.isEmpty()) {
+        if (managedClubIds.isEmpty()) {
             return List.of();
         }
 
-        // Lấy danh sách Club từ Member
-        List<Club> clubs = managedMembers.stream()
-                .map(Member::getClub)
-                .filter(club -> club.getStatus() == ClubStatus.ACTIVE)
-                .toList();
+        List<Club> clubs = clubRepository.findByIdInAndStatusIn(
+                managedClubIds,
+                List.of(ClubStatus.ACTIVE, ClubStatus.DRAFT, ClubStatus.TRIAL));
 
         return clubs.stream()
                 .map(club -> {
@@ -214,6 +216,13 @@ public class ClubServiceImplement implements ClubService {
                     return res;
                 })
                 .toList();
+    }
+
+    @Override
+    public ClubResponse getClubByName(String name) {
+
+        return ClubMapper.toResponse(clubRepository.findByName(name)
+                .orElseThrow(() -> new RuntimeException("Club not found")));
     }
 
 }

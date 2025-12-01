@@ -1,163 +1,108 @@
-# FCM-API Club Service
+# FCM-API Follower Service
 
 ---
 
 ## Base URL
 
-`http://localhost:8080/clubs`
+`http://localhost:8080`
 
 ---
 
 ## Endpoints
 
-### 1. Follow clubs
+### 1. Get all followers of club
 
-**GET** `/api/clubs/search`
+**GET** `/clubs/{club_id/followers}` (`http://localhost:8080/clubs/...club_id..../followers`)
 
-**Description:** Search clubs by keyword in name
-
-**Request Params:**
-
-- `keyword` (string) — Search term
+**Description:** Lấy danh sách followers của 1 clb
 
 **Response Body:**
 
-**200 SUCCESS:**
+- Example : `http://localhost:8080/clubs/b0a98eb6-f3b8-4d37-8d0b-57b03bcef78f/followers`
+
+- **200 SUCCESS:**
 
 ```json
 [
   {
-    "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-    "name": "Chess Club",
-    "introduction": "A club for chess enthusiasts",
-    "status": "ACTIVE",
-    "numberOfMember": 25,
-    "avatarURL": "https://example.com/avatar.png",
-    "backgroundURL": "https://example.com/background.png",
-    "createdAt": "2025-08-21T16:00:00",
-    "updatedAt": "2025-08-21T16:00:00"
+    "userId": "f8c4cea0-f0c1-4ef1-9c24-3734c2fe4fe3",
+    "clubId": null,
+    "followAt": "2025-11-27T08:21:37.088766"
+  },
+  {
+    "userId": "f4c4cea0-f0c1-4ef1-9c24-3734c2fe4fe4",
+    "clubId": null,
+    "followAt": "2025-11-27T08:21:37.088766"
   }
 ]
 ```
 
-**500 INTERNAL_SERVER_ERROR:**
+---
 
-```json
-{
-  "msg": "Failed to search clubs: <error_message>"
-}
-```
+### 2. Follow a club
 
-### 2. Unfollow clubs
+**POST** `/clubs/{clubId}/follow` (`http://localhost:8080/clubs/....{clubId}..../follow`)
 
-**GET** `/api/clubs/search`
-
-**Description:** Search clubs by keyword in name
-
-**Request Params:**
-
-- `keyword` (string) — Search term
+**Description:** Follow 1 câu lạc bộ
 
 **Response Body:**
 
-**200 SUCCESS:**
+- Example: `http://localhost:8080/clubs/b0a98eb6-f3b8-4d37-8d0b-57b03bcef78f/follow`
+
+- **200 SUCCESS:**
+
+```json
+{
+  "userId": "f8c4cea0-f0c1-4ef1-9c24-3734c2fe4fe3",
+  "clubId": "b0a98eb6-f3b8-4d37-8d0b-57b03bcef78f",
+  "followAt": "2025-11-27T08:21:37.047165989"
+}
+```
+
+---
+
+### 3. Unfollow club
+
+**DELETE** `/clubs/{clubId}/unfollow` (`http://localhost:8080/clubs/....{clubId}...../unfollow`)
+
+**Description:** Hủy follow 1 clb
+**Response Body:**
+
+- Example: `http://localhost:8080/clubs/b0a98eb6-f3b8-4d37-8d0b-57b03bcef78f/unfollow`
+
+- **200 SUCCESS:**
+
+```json
+{}
+```
+
+---
+
+### 4. Get my followed clubs
+
+**GET** `/clubs/me/followed-clubs`
+
+**Description:** Lấy danh sách club đã theo dõi
+
+**Response Body:**
+
+- Example: `http://localhost:8080/clubs/me/followed-clubs`
+
+- **200 SUCCESS:**
 
 ```json
 [
   {
-    "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-    "name": "Chess Club",
-    "introduction": "A club for chess enthusiasts",
-    "status": "ACTIVE",
-    "numberOfMember": 25,
-    "avatarURL": "https://example.com/avatar.png",
-    "backgroundURL": "https://example.com/background.png",
-    "createdAt": "2025-08-21T16:00:00",
-    "updatedAt": "2025-08-21T16:00:00"
-  }
-]
-```
-
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to search clubs: <error_message>"
-}
-```
-
-### 3. Get club's followers
-
-**GET** `/api/clubs/search`
-
-**Description:** Search clubs by keyword in name
-
-**Request Params:**
-
-- `keyword` (string) — Search term
-
-**Response Body:**
-
-**200 SUCCESS:**
-
-```json
-[
+    "userId": null,
+    "clubId": "b0a98eb6-f3b8-4d37-8d0b-57b03bcef78f",
+    "followAt": "2025-11-27T08:36:50.018233"
+  },
   {
-    "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-    "name": "Chess Club",
-    "introduction": "A club for chess enthusiasts",
-    "status": "ACTIVE",
-    "numberOfMember": 25,
-    "avatarURL": "https://example.com/avatar.png",
-    "backgroundURL": "https://example.com/background.png",
-    "createdAt": "2025-08-21T16:00:00",
-    "updatedAt": "2025-08-21T16:00:00"
+    "userId": null,
+    "clubId": "a345seb6-f3b8-4d37-8d0b-57b03bcef78f",
+    "followAt": "2025-11-27T08:36:50.018233"
   }
 ]
 ```
 
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to search clubs: <error_message>"
-}
-```
-
-### 4. Get user's followed clubs
-
-**GET** `/api/clubs/search`
-
-**Description:** Search clubs by keyword in name
-
-**Request Params:**
-
-- `keyword` (string) — Search term
-
-**Response Body:**
-
-**200 SUCCESS:**
-
-```json
-[
-  {
-    "id": "e7b1c6c0-3f0d-4c8a-ae0f-123456789abc",
-    "name": "Chess Club",
-    "introduction": "A club for chess enthusiasts",
-    "status": "ACTIVE",
-    "numberOfMember": 25,
-    "avatarURL": "https://example.com/avatar.png",
-    "backgroundURL": "https://example.com/background.png",
-    "createdAt": "2025-08-21T16:00:00",
-    "updatedAt": "2025-08-21T16:00:00"
-  }
-]
-```
-
-**500 INTERNAL_SERVER_ERROR:**
-
-```json
-{
-  "msg": "Failed to search clubs: <error_message>"
-}
-```
+---

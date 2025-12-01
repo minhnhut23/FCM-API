@@ -3,10 +3,12 @@ package com.project.fcm.club_service.services.impls;
 import com.project.fcm.club_service.dtos.requests.UpdateMembersRequest;
 import com.project.fcm.club_service.dtos.responses.MemberUpdateItemResponse;
 import com.project.fcm.club_service.dtos.requests.MemberUpdateItemRequest;
+import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.UpdateMemberItem;
 import com.project.fcm.club_service.models.UpdateMembersRecord;
 import com.project.fcm.club_service.models.enums.RequestStatus;
+import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.UpdateMembersRecordRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
@@ -29,7 +31,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
 
     private final MemberService memberService;
     private final UpdateMembersRecordRepository recordRepository;
-    private final ClubRoleRepository clubRoleRepository;
+    private final ClubRepository clubRepository;
     private final MemberRepository memberRepository;
     private final ClubRoleRepository roleRepository;
 
@@ -54,7 +56,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
                 .collect(Collectors.toSet());
 
         List<String> requiredRoles = Arrays.asList("PRESIDENT", "TREASURER", "VICE-PRESIDENT");
-        List<String> existingRoles = clubRoleRepository.findAllById(roleIds)
+        List<String> existingRoles = roleRepository.findAllById(roleIds)
                 .stream()
                 .map(r -> r.getName().toUpperCase())
                 .collect(Collectors.toList());
@@ -65,8 +67,44 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
             }
         }
 
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        // Lấy tất cả memberId từ request
+        Set<UUID> memberIds = request.getMembers().stream()
+                .map(MemberUpdateItemRequest::getMemberId)
+                .collect(Collectors.toSet());
+
+        // Query tất cả member 1 lần
+        Map<UUID, Member> memberMap = memberRepository.findAllById(memberIds)
+                .stream()
+                .collect(Collectors.toMap(Member::getId, m -> m));
+
         // 3. Tạo entity UpdateMembersRecord + items
-        UpdateMembersRecord record = UpdateMembersMapper.toRecord(clubId, senderId, request);
+        UpdateMembersRecord record = new UpdateMembersRecord();
+        record.setClub(club);
+        record.setSenderId(senderId);
+        record.setStatus(RequestStatus.PENDING);
+
+        List<UpdateMemberItem> items = request.getMembers().stream()
+                .map(m -> {
+                    Member memberEntity = memberMap.get(m.getMemberId());
+                    if (memberEntity == null) {
+                        throw new RuntimeException("Member not found: " + m.getMemberId());
+                    }
+
+                    UpdateMemberItem item = new UpdateMemberItem();
+                    item.setMember(memberEntity);
+                    item.setRole(roleRepository.findById(m.getRoleId()).orElseThrow(() -> new RuntimeException("Role not found!")));
+                    item.setRequest(record);
+                    return item;
+                })
+                .collect(Collectors.toList());
+
+        record.setItems(items);
+
+        // 3. Tạo entity UpdateMembersRecord + items
+//        UpdateMembersRecord record = UpdateMembersMapper.toRecord(club, senderId, request);
         record.setStatus(RequestStatus.PENDING);
         recordRepository.save(record);
 
@@ -93,7 +131,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
             throw new IllegalStateException("Request already processed");
         }
 
-        UUID clubId = record.getClubId();
+        UUID clubId = record.getClub().getId();
 
         // Lấy tất cả member hiện tại trong club
         List<Member> currentMembers = memberRepository.findByClubId(clubId);
@@ -101,8 +139,9 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
         // Convert request items → Map(memberId → newRoleId)
         Map<UUID, UUID> requestRoleMap = record.getItems().stream()
                 .collect(Collectors.toMap(
-                        UpdateMemberItem::getMemberId,
-                        UpdateMemberItem::getRoleId));
+                        i -> i.getMember().getId(),
+                        i -> i.getRole().getId()
+                ));
 
         // Lấy role MEMBER ID để downgrade
         UUID memberRoleId = roleRepository.findByNameIgnoreCase("MEMBER")

@@ -18,7 +18,7 @@ public class ClubData {
                                 ),
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.3@gmail.com",
-                                        "vice_President"
+                                        "Vice President"
                                 ),
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.103@gmail.com",
@@ -56,7 +56,7 @@ public class ClubData {
                                 ),
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.102@gmail.com",
-                                        "vice_President"
+                                        "Vice President"
                                 ),
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.5@gmail.com",
@@ -93,7 +93,7 @@ public class ClubData {
                                 ),
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.4@gmail.com",
-                                        "vice_President"
+                                        "Vice President"
                                 ),
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.104@gmail.com",

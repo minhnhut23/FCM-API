@@ -8,6 +8,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ClubSemesterNotificationRepository extends JpaRepository<ClubSemesterNotification, UUID> {
-    Optional<ClubSemesterNotification> findByClubAndSemesterAndYear(Club club, String semester, int year);
-    boolean existsByClubAndSemesterAndYear(Club club, String semester, int year);
+    Optional<ClubSemesterNotification> findByClubFund_ClubAndSemesterAndYear(Club club, String semester, int year);
+    boolean existsByClubFund_ClubAndSemesterAndYear(Club club, String semester, int year);
 }

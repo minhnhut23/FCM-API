@@ -4,7 +4,8 @@ import java.time.LocalDate;
 import java.time.Period;
 
 public class InputValidator {
-    public static boolean isValidBirthday(LocalDate birthday, int minAge) {
+    public static boolean isValidBirthday(LocalDate birthday) {
+
         if (birthday == null) {
             return false;
         }
@@ -16,7 +17,8 @@ public class InputValidator {
         }
 
         Period age = Period.between(birthday, today);
-        if (age.getYears() < minAge) {
+        int MIN_AGE = 18;
+        if (age.getYears() < MIN_AGE) {
             return false;
         }
 

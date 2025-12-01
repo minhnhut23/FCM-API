@@ -202,3 +202,75 @@
   }
 ]
 ```
+
+---
+
+### 6. My club
+
+**GET** `/clubs/my` (`http://localhost:8080/clubs/my`)
+
+**Description:** Lấy danh sách clb người đăng nhập tham gia
+
+**Response Body:**
+-Example: `http://localhost:8080/clubs/my`
+
+**200 SUCCESS:**
+
+```json
+[
+  {
+    "id": "b2d6a40e-31d5-4454-b15e-dd86f621e750",
+    "name": "F-JPC",
+    "introduction": "Wibu ye yeah",
+    "avatarUrl": null,
+    "backgroundUrl": null,
+    "status": "ACTIVE",
+    "numberOfMember": 8,
+    "numberOfFollowers": 0,
+    "createdAt": "2025-11-20T13:38:58.635985",
+    "joinedStatus": "ACTIVE"
+  },
+  {
+    "id": "b0a98eb6-f3b8-4d37-8d0b-57b03bcef78f",
+    "name": "CLB Mihoyo",
+    "introduction": "Clb dành cho những chơi game gacha nghiện ngập",
+    "avatarUrl": "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1763813470/clubs/zk35mwp7iqdilgy9as7y.jpg",
+    "backgroundUrl": null,
+    "status": "ACTIVE",
+    "numberOfMember": 2,
+    "numberOfFollowers": 0,
+    "createdAt": "2025-11-22T12:11:11.376156",
+    "joinedStatus": "ACTIVE"
+  }
+]
+```
+
+---
+
+### 7. My managed club
+
+**GET** `/clubs/my-managed` (`http://localhost:8080/clubs/my-managed`)
+
+**Description:** Lấy danh sách clb người đăng nhập là quản trị viên ( trưởng clb, phó clb, thủ quỹ )
+
+**Response Body:**
+-Example: `http://localhost:8080/clubs/my-managed`
+
+**200 SUCCESS:**
+
+```json
+[
+  {
+    "id": "b2d6a40e-31d5-4454-b15e-dd86f621e750",
+    "name": "F-JPC",
+    "introduction": "Wibu ye yeah",
+    "avatarUrl": null,
+    "backgroundUrl": null,
+    "status": "ACTIVE",
+    "numberOfMember": 8,
+    "numberOfFollowers": 0,
+    "createdAt": "2025-11-20T13:38:58.635985",
+    "joinedStatus": "ACTIVE"
+  }
+]
+```

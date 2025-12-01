@@ -31,7 +31,7 @@ public class VoteServiceImplement implements VoteService {
 
     @Override
     public VoteResponse createVote(CreateVoteRequest request, UUID userId, UUID clubId) {
-        if(request.getName() == null || request.getName().isBlank()) {
+        if (request.getName() == null || request.getName().isBlank()) {
             throw new RuntimeException("Name must not be null!");
         }
 
@@ -41,7 +41,7 @@ public class VoteServiceImplement implements VoteService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if(member.getClubRole().getName().equals("member")) {
+        if (member.getClubRole().getName().equals("member")) {
             throw new RuntimeException("Role invalid!");
         }
 
@@ -52,7 +52,7 @@ public class VoteServiceImplement implements VoteService {
 
         List<VoteOption> voteOptions;
 
-        if(request.getIsElection()) {
+        if (request.getIsElection()) {
             List<Member> members = memberRepository.findByClub(club);
 
             voteOptions = members.stream()
@@ -65,8 +65,7 @@ public class VoteServiceImplement implements VoteService {
                     .collect(Collectors.toList());
             voteQuestionRepository.save(voteQuestion);
 
-
-        } else if(request.getOptions() != null && request.getOptions().size() >= 2){
+        } else if (request.getOptions() != null && request.getOptions().size() >= 2) {
 
             List<VoteOptionRequest> optionRequests = request.getOptions();
 
@@ -101,7 +100,7 @@ public class VoteServiceImplement implements VoteService {
 
         voteOptions = voteOptionRepository.saveAll(voteOptions);
 
-        return VoteMapper.mapToVoteResponse(voteQuestion);
+        return VoteMapper.mapToVoteResponse(voteQuestion, userId);
     }
 
     @Override
@@ -137,7 +136,7 @@ public class VoteServiceImplement implements VoteService {
         VoteQuestion voteQue = voteQuestionRepository.findByIdAndClubId(voteId, clubId)
                 .orElseThrow(() -> new RuntimeException("VoteQuestion not found!"));
 
-        return VoteMapper.mapToVoteResponse(voteQue);
+        return VoteMapper.mapToVoteResponse(voteQue, userId);
     }
 
     @Override
@@ -155,7 +154,7 @@ public class VoteServiceImplement implements VoteService {
         VoteOption option = voteOptionRepository.findById(optionId)
                 .orElseThrow(() -> new RuntimeException("Vote Option not found!"));
 
-        if(!option.getQuestion().equals(voteQue)) {
+        if (!option.getQuestion().equals(voteQue)) {
             throw new RuntimeException("This Option not below to this Question");
         }
 
@@ -170,7 +169,7 @@ public class VoteServiceImplement implements VoteService {
 
         voteRepository.save(vote);
 
-        return VoteMapper.mapToVoteResponse(voteQue);
+        return VoteMapper.mapToVoteResponse(voteQue, userId);
     }
 
     @Override
@@ -182,18 +181,18 @@ public class VoteServiceImplement implements VoteService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if(member.getClubRole().getName().equalsIgnoreCase("member")) {
+        if (member.getClubRole().getName().equalsIgnoreCase("member")) {
             throw new RuntimeException("Role invalid!");
         }
 
         VoteQuestion voteQue = voteQuestionRepository.findByIdAndClubId(voteId, clubId)
                 .orElseThrow(() -> new RuntimeException("Vote Question not found!"));
 
-        if(request.getIsActive() != voteQue.getIsActive() && request.getIsActive() != null) {
+        if (request.getIsActive() != voteQue.getIsActive() && request.getIsActive() != null) {
             voteQue.setIsActive(request.getIsActive());
         }
 
-        if(request.getNewOptions() != null) {
+        if (request.getNewOptions() != null) {
 
             List<String> existingNames = voteQue.getOptions()
                     .stream()
@@ -241,6 +240,6 @@ public class VoteServiceImplement implements VoteService {
 
         voteQuestionRepository.save(voteQue);
 
-        return VoteMapper.mapToVoteResponse(voteQue);
+        return VoteMapper.mapToVoteResponse(voteQue, userId);
     }
 }

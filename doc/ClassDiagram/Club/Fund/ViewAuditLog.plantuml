@@ -1,0 +1,109 @@
+@startuml ViewAuditLog
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class FundController {
+    - fundService: IFundService
+    + getAuditLog(@PathVariable UUID clubId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+}
+
+interface IFundService<<interface>> {
+    + getAuditLog(int page, int size, UUID clubId): Page<AuditLogResponse>
+}
+
+class FundServiceImplement {
+    - clubRepository: IClubRepository
+    - auditRepository: IFundTransactionAuditRepository
+    + getAuditLog(int page, int size, UUID clubId): Page<AuditLogResponse>
+}
+
+interface IClubRepository <<interface>> {
+}
+
+interface IFundTransactionAuditRepository <<interface>> {
+}
+
+class AuditLogResponse {
+    - id: UUID
+    - transactionId: UUID
+    - action: AuditAction
+    - oldAmount: BigDecimal
+    - oldContent: String
+    - oldType: TransactionType
+    - newAmount: BigDecimal
+    - newContent: String
+    - newType: TransactionType
+    - updatedAt: LocalDateTime
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Club {
+    - fund: ClubFund
+}
+
+class ClubFund {
+    - club: Club
+    - transactions: List<FundTransaction
+}
+
+class FundTransaction {
+    - type: TransactionType
+    - amount: BigDecimal
+    - content: String
+    - isDeleted: Boolean
+    - audit: List<FundTransactionAudit>
+    - fund: ClubFund
+}
+
+class FundTransactionAudit {
+    - action: AuditAction
+    - oldContent: String
+    - oldAmount: BigDecimal
+    - oldType: TransactionType
+    - newContent: String
+    - newAmount: BigDecimal
+    - newType: TransactionType
+    - transaction: FundTransaction
+}
+
+FundController -- IFundService
+
+IFundService <|-- FundServiceImplement
+
+IFundService -- AuditLogResponse
+
+FundServiceImplement -- IClubRepository
+
+FundServiceImplement -- IFundTransactionAuditRepository
+
+FundServiceImplement -- AuditLogResponse
+
+IClubRepository <|-- Club
+
+IFundTransactionAuditRepository <|-- FundTransactionAudit
+
+Club "1"--"1" ClubFund
+
+ClubFund --|> BaseEntity
+
+ClubFund "1"--"*" FundTransaction
+
+FundTransaction "1"--"*" FundTransactionAudit
+
+Club --|> BaseAuditableEntity
+
+FundTransactionAudit --|> BaseAuditableEntity
+
+FundTransaction --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

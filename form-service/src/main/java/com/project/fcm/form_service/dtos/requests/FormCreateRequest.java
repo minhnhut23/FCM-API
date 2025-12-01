@@ -13,8 +13,9 @@ public class FormCreateRequest {
 
     private String title;
     private String description;
-    private FormStatus status;
+    private String type;
     private UUID clubId;
+    private UUID targetId;
     private List<FormQuestionRequest> questions;
 
 }

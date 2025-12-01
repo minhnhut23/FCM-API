@@ -20,7 +20,11 @@ public class UpdateMemberItem {
     @JoinColumn(name = "request_id")
     private UpdateMembersRecord request;
 
-    private UUID memberId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id")
+    private Member member;
 
-    private UUID roleId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "role_id")
+    private ClubRole role;
 }

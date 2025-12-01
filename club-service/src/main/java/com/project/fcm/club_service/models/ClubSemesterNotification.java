@@ -14,8 +14,8 @@ import lombok.*;
 public class ClubSemesterNotification extends BaseAuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "club_id")
-    private Club club;
+    @JoinColumn(name = "fund_id")
+    private ClubFund clubFund;
 
     @Column(nullable = false)
     private String semester; // "1-4", "5-8", "9-12"

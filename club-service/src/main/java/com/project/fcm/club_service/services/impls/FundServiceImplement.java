@@ -46,7 +46,7 @@ public class FundServiceImplement implements FundService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if (!member.getClubRole().getName().equals("treasurer")) {
+        if (!member.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
 
@@ -92,7 +92,6 @@ public class FundServiceImplement implements FundService {
                 .orElseGet(() -> {
                     ClubFund newFund = ClubFund.builder()
                             .club(club)
-                            .totalUnpaidMembers(0)
                             .build();
                     return fundRepository.save(newFund);
                 });
@@ -134,7 +133,7 @@ public class FundServiceImplement implements FundService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if (!member.getClubRole().getName().equals("treasurer")) {
+        if (!member.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
 
@@ -171,7 +170,7 @@ public class FundServiceImplement implements FundService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if (!member.getClubRole().getName().equals("treasurer")) {
+        if (!member.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
 
@@ -208,7 +207,7 @@ public class FundServiceImplement implements FundService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if (!member.getClubRole().getName().equals("treasurer")) {
+        if (!member.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
 
@@ -219,7 +218,7 @@ public class FundServiceImplement implements FundService {
         String semester = currentSemester();
         int year = LocalDate.now().getYear();
 
-        if (notificationRepository.existsByClubAndSemesterAndYear(club, semester, year)) {
+        if (notificationRepository.existsByClubFund_ClubAndSemesterAndYear(club, semester, year)) {
             throw new RuntimeException("This semester has already been notified.");
         } else {
             List<Member> members = memberRepository.findByClub(club);
@@ -248,7 +247,7 @@ public class FundServiceImplement implements FundService {
             }
 
             ClubSemesterNotification notification = new ClubSemesterNotification();
-            notification.setClub(club);
+            notification.setClubFund(club.getFund());
             notification.setSemester(semester);
             notification.setYear(year);
             notificationRepository.save(notification);
@@ -264,7 +263,7 @@ public class FundServiceImplement implements FundService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if (!member.getClubRole().getName().equals("treasurer")) {
+        if (!member.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
 
@@ -276,7 +275,10 @@ public class FundServiceImplement implements FundService {
                     return info;
                 });
 
-        if (!request.getBank().isEmpty()) bankInfo.setBank(request.getBank());
+        if (!request.getBank().isEmpty()) {
+            bankInfo.setBank(request.getBank());
+            bankInfo.setBankCode(request.getBankCode());
+        }
         if (!request.getAccountName().isEmpty()) bankInfo.setAccountName(request.getAccountName());
         if (!request.getAccountNumber().isEmpty()) bankInfo.setAccountNumber(request.getAccountNumber());
         if (request.getMoney() != null && request.getMoney().compareTo(BigDecimal.ZERO) > 0)
@@ -347,7 +349,7 @@ public class FundServiceImplement implements FundService {
         Member treasurer = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if (!treasurer.getClubRole().getName().equals("treasurer")) {
+        if (!treasurer.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
 
@@ -398,11 +400,11 @@ public class FundServiceImplement implements FundService {
         Member treasurer = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if (!"treasurer".equals(treasurer.getClubRole().getName())) {
+        if (!treasurer.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
 
-        String semester = currentSemester(); // bạn đã có hàm này
+        String semester = currentSemester();
         int year = LocalDate.now().getYear();
 
         List<Member> members = memberRepository.findByClub(club);

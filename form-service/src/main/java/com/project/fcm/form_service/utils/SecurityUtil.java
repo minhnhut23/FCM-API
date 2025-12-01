@@ -1,6 +1,5 @@
 package com.project.fcm.form_service.utils;
 
-import com.project.fcm.form_service.models.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -41,32 +40,30 @@ public class SecurityUtil {
                 .findFirst()
                 .orElse(null);
     }
-    // public static UUID getCurrentUserId() {
-    // Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    // if (auth == null || !(auth.getPrincipal() instanceof User)) {
-    // throw new IllegalStateException("No authenticated user found");
-    // }
-    // User user = (User) auth.getPrincipal();
-    // return user.getId();
-    // }
 
-    public static String getCurrentUserEmail() {
+    public static boolean isCurrentUserAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof User)) {
-            throw new IllegalStateException("No authenticated user found");
-        }
-        User user = (User) auth.getPrincipal();
-        return user.getEmail();
+        if (auth == null || auth.getAuthorities() == null)
+            return false;
+
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()));
     }
 
-    // public static String getCurrentUserRole() {
-    // Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    // if (auth == null || !(auth.getPrincipal() instanceof User)) {
-    // throw new IllegalStateException("No authenticated user found");
-    // }
-    // User user = (User) auth.getPrincipal();
-    // return user.getRole().getName();
-    // }
+    public static boolean hasRole(String expectedRole) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return false;
+        }
+
+        String fullRole = expectedRole.startsWith("ROLE_")
+                ? expectedRole
+                : "ROLE_" + expectedRole; // auto chuyển STUDENT -> ROLE_STUDENT
+
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(r -> r.equalsIgnoreCase(fullRole));
+    }
 
     public static boolean hasRole(Authentication auth, String roleName) {
         if (auth == null)

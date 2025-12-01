@@ -71,11 +71,19 @@ public class LeaveClubServiceImplement implements LeaveClubService {
     @Override
     @Transactional
     public void cancelRequest(UUID requestId) {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User is not logged in"));
+
         LeaveClubForm form = leaveClubRepository.findById(requestId)
                 .orElseThrow(() -> new NoSuchElementException("Leave request not found"));
 
+        // Check permission: only requester can cancel
+        if (!form.getMember().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("You can only cancel your own leave request");
+        }
+
         if (form.getStatus() != LeaveClubStatus.PENDING) {
-            throw new IllegalStateException("Only pending requests can be canceled.");
+            throw new IllegalStateException("Only pending requests can be canceled");
         }
 
         leaveClubRepository.delete(form);
@@ -90,29 +98,34 @@ public class LeaveClubServiceImplement implements LeaveClubService {
         LeaveClubForm form = leaveClubRepository.findById(requestId)
                 .orElseThrow(() -> new NoSuchElementException("Leave request not found"));
 
-        if (form.getStatus() != LeaveClubStatus.PENDING) {
-            throw new IllegalStateException("Request already processed.");
-        }
-
         UUID clubId = form.getMember().getClub().getId();
+
         Member currentMember = memberRepository.findByUserIdAndClubId(currentUserId, clubId)
-                .orElseThrow(() -> new RuntimeException("You are not a member of this club"));
+                .orElseThrow(() -> new AccessDeniedException("You are not a member of this club"));
+
         if (!currentMember.getClubRole().getName().equalsIgnoreCase("president")) {
             throw new AccessDeniedException("Only president can process leave requests");
         }
 
+        if (form.getStatus() != LeaveClubStatus.PENDING) {
+            throw new IllegalStateException("Request has already been processed");
+        }
+
         form.setProcessedBy(currentUserId);
+
         if (approved) {
             memberService.kickMember(
                     form.getMember().getId(),
-                    form.getMember().getClub().getId(),
+                    clubId,
                     "Approved leave request");
+
             form.setStatus(LeaveClubStatus.APPROVED);
         } else {
             form.setStatus(LeaveClubStatus.REJECTED);
         }
-        LeaveClubForm savedForm = leaveClubRepository.save(form);
-        return LeaveClubFormMapper.toResponse(savedForm);
+
+        LeaveClubForm saved = leaveClubRepository.save(form);
+        return LeaveClubFormMapper.toResponse(saved);
     }
 
     @Override
