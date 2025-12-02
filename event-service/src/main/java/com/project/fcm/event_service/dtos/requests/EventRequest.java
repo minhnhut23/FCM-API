@@ -8,21 +8,26 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.web.multipart.MultipartFile;
+
 @Data
 public class EventRequest {
     private String name;
     private String introduction;
     private String content;
-    private String location;
 
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalTime startTime;
     private LocalTime endTime;
 
-    private EventStatus status;
+    private UUID createdBy;
+    private List<UUID> locationIds;
+    private List<UUID> organizerIds;
 
-    private UUID clubId;
-
-    private List<EventImageRequest> images;
+    private List<MultipartFile> images; // file ảnh
+    private String plan;
+    private String reason;
+    private Double budget;
+    private MultipartFile planFile; // file plan
 }

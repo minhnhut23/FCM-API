@@ -1,6 +1,5 @@
 package com.project.fcm.event_service.utils;
 
-import com.project.fcm.event_service.models.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,15 +39,6 @@ public class SecurityUtil {
                 .map(a -> a.getAuthority())
                 .findFirst()
                 .orElse(null);
-    }
-
-    public static String getCurrentUserEmail() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof User)) {
-            throw new IllegalStateException("No authenticated user found");
-        }
-        User user = (User) auth.getPrincipal();
-        return user.getEmail();
     }
 
     public static boolean hasRole(Authentication auth, String roleName) {

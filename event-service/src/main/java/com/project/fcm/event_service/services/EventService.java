@@ -8,17 +8,15 @@ import org.springframework.data.domain.Page;
 import java.util.UUID;
 
 public interface EventService {
-
     Page<EventResponse> getAllEvents(Pageable pageable);
 
     Page<EventResponse> getEventsByClub(UUID clubId, Pageable pageable);
 
-    EventResponse getEventDetail(UUID eventId);
+    EventResponse getEventDetail(UUID id);
 
     EventResponse createEvent(EventCreateRequest request);
 
     EventResponse approveEvent(UUID eventId);
 
     EventResponse rejectEvent(UUID eventId);
-
 }

@@ -23,4 +23,6 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
                         "images"
         })
         Page<Event> findAllByOrganizers_ClubId(UUID clubId, Pageable pageable);
+
+        boolean existsByName(String name);
 }

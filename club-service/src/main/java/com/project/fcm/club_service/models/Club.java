@@ -28,10 +28,10 @@ public class Club extends BaseAuditableEntity {
     private ClubStatus status;
 
     @Column(name = "avatar_url", columnDefinition = "TEXT")
-    private String avatarURL;
+    private String avatarUrl;
 
     @Column(name = "background_url", columnDefinition = "TEXT")
-    private String backgroundURL;
+    private String backgroundUrl;
 
     @Builder.Default
     @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
@@ -47,7 +47,6 @@ public class Club extends BaseAuditableEntity {
 
     @OneToOne(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private ClubFund fund;
-
     @Builder.Default
     @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FundSemesterMemberStatus> fundStatus = new ArrayList<>();

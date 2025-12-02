@@ -8,8 +8,8 @@ import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
 
-@EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true, exclude = "eventLocations")
+@ToString(callSuper = true, exclude = "eventLocations")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

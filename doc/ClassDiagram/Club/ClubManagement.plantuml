@@ -1,0 +1,151 @@
+@startuml ClubManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+' ==================== CONTROLLER ====================
+class ClubController {
+    - clubService: ClubService
+    - clubSearchService: ClubSearchService
+    + getAllClubs(page:int, size:int, keyword:String, sortBy:String, direction:String): ResponseEntity<Page<ClubResponse>>
+    + getClubDetail(id:UUID): ResponseEntity<ClubResponse>
+    + getMyClubs(): List<ClubResponse>
+    + getMyManagedClubs(): List<ClubResponse>
+    + getClubByName(name:String): ResponseEntity<ErrorResponse | ClubResponse>
+    + searchClub(keyword:String): ResponseEntity<?>
+    + updateClub(id:UUID, request:UpdateClubRequest): ResponseEntity<ClubResponse>
+    + deleteClub(id:UUID): ResponseEntity<ClubResponse>
+}
+
+' ==================== SERVICES ====================
+interface ClubService <<interface>>{
+    + getClubById(clubId:UUID): ClubResponse
+    + getAllClubs(pageable:Pageable, keyword:String): Page<ClubResponse>
+    + updateClub(clubId:UUID, updated:UpdateClubRequest): ClubResponse
+    + deleteClub(clubId:UUID): ClubResponse
+    + getMyClubs(): List<ClubResponse>
+    + getManagedClubs(): List<ClubResponse>
+    + getClubByName(name:String): ClubResponse
+}
+
+class ClubServiceImplement {
+    - clubRepository: ClubRepository
+    - cloudinaryService: CloudinaryService
+    - memberService: MemberService
+    - clubSearchService: ClubSearchService
+    + getAllClubs(pageable:Pageable, keyword:String): Page<ClubResponse>
+    + getClubById(clubId:UUID): ClubResponse
+    + updateClub(clubId:UUID, updateInfo:UpdateClubRequest): ClubResponse
+    + deleteClub(clubId:UUID): ClubResponse
+    + getMyClubs(): List<ClubResponse>
+    + getManagedClubs(): List<ClubResponse>
+    + getClubByName(name:String): ClubResponse
+    - processImage(oldUrl:String, newFile:MultipartFile): String
+}
+class CloudinaryService  {
+    + uploadImage(file: MultipartFile): String
+    + deleteImage(publicId: String): void
+}
+
+interface MemberService <<interface>>  {
+    + isPresidentOfClub(userId: UUID, clubId: UUID): boolean
+    + getJoinStatus(userId: UUID, clubId: UUID): String
+    + getClubIdsUserJoined(userId: UUID): List<UUID>
+    + getManagedClub(userId: UUID): List<UUID>
+}
+
+class ClubSearchService {
+    + searchClub(keyword: String): List<ClubSearchResponse>
+}
+
+' ==================== DTOs ====================
+class ClubResponse {
+    + id: UUID
+    + name: String
+    + introduction: String
+    + avatarUrl: String
+    + backgroundUrl: String
+    + status: ClubStatus
+    + numberOfMember: int
+    + numberOfFollowers: int
+    + createdAt: LocalDateTime
+    + joinedStatus: String
+}
+
+class UpdateClubRequest {
+    + name: String
+    + introduction: String
+    + rule: String
+    + avatarUrl: MultipartFile
+    + backgroundUrl: MultipartFile
+}
+
+class ErrorResponse {
+    + message: String
+}
+class ClubSearchResponse {
+    + id: UUID
+    + name: String
+    + introduction: String
+    + status: ClubStatus
+    + numberOfMember: int
+    + numberOfFollower: int
+    + avatarURL: String
+    + backgroundURL: String
+}
+
+' ==================== REPOSITORY ====================
+interface ClubRepository <<interface>>  {
+}
+' ==================== MODELS ====================
+class Club {
+    - name: String
+    - introduction: String
+    - status: ClubStatus
+    - avatarUrl: String
+    - backgroundUrl: String
+    - members: List<Member>
+    - followers: List<Follower>
+}
+class Member {
+    - club: Club
+}
+
+class Follower {
+     - club: Club
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+' ==================== RELATIONSHIPS ====================
+ClubController -- ClubService
+ClubController -- ClubSearchService
+ClubController -- ClubResponse
+ClubController -- UpdateClubRequest
+ClubController -- ErrorResponse
+
+ClubService <|-- ClubServiceImplement
+ClubService -- ClubResponse
+ClubService -- UpdateClubRequest
+
+ClubServiceImplement -- ClubSearchService
+ClubServiceImplement -- CloudinaryService
+ClubServiceImplement -- MemberService
+ClubServiceImplement -- ClubService
+ClubServiceImplement -- ClubRepository
+ClubServiceImplement -- Club
+ClubServiceImplement -- ClubResponse
+ClubServiceImplement -- UpdateClubRequest
+ClubServiceImplement -- ClubSearchResponse
+
+
+ClubRepository --> Club
+
+Club --> Member
+Club --> Follower
+@enduml

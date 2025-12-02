@@ -21,7 +21,7 @@ interface IVoteService<<interface>> {
 }
 
 class VoteServiceImplement {
-    - voteRepository: UserRepository
+    - voteRepository: VoteRepository
     - voteQuestionRepository: VoteQuestionRepository
     - voteOptionRepository: VoteOptionRepository
     + createVote(CreateVoteRequest request, UUID userId, UUID clubId): VoteResponse
