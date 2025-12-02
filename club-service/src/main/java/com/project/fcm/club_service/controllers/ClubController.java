@@ -4,7 +4,6 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.ClubService;
-import com.project.fcm.club_service.services.FollowerService;
 import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import jakarta.validation.Valid;
@@ -53,13 +52,13 @@ public class ClubController {
     }
 
     @GetMapping("/my-clubs")
-    public List<ClubResponse> getMyClubs() {
-        return clubService.getMyClubs();
+    public ResponseEntity<List<ClubResponse>> getMyClubs() {
+        return ResponseEntity.ok(clubService.getMyClubs());
     }
 
     @GetMapping("/my-managed")
-    public List<ClubResponse> getMyManagedClubs() {
-        return clubService.getManagedClubs();
+    public ResponseEntity<List<ClubResponse>> getMyManagedClubs() {
+        return ResponseEntity.ok(clubService.getManagedClubs());
     }
 
     @GetMapping("/my-followed")
