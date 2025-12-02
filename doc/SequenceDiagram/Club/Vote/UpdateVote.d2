@@ -92,7 +92,7 @@ alt1: {
             application.get -> User: "6.2.1.2.3.1.4. Display error message" {class: return arrow}
           }
 
-          Update Profile success: "[Vote Question Not]" {
+          Update Profile success: "[Vote Question Found]" {
             ServiceImplement.get -> Repository.update: "6.2.1.2.3.2. Update vote in repository"
             Repository.update -> DB.update: "6.2.1.2.3.2.1. Update vote in database"
             DB.update -> Repository.update: "6.2.1.2.3.2.2. Return result" {class: return arrow}
