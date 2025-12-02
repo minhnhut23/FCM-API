@@ -74,4 +74,18 @@ public class NotificationServiceImplement implements NotificationService {
 
         return responses;
     }
+
+    @Override
+    public NotificationResponse updateStatus(UUID userId, UUID notiId) {
+
+        Notification notification = notificationRepository.findById(notiId)
+                .orElseThrow(() -> new RuntimeException("Notification not found"));
+
+        UserNotification un = userNotificationRepository.findByUserIdAndNotification(userId, notification)
+                .orElseThrow(() -> new RuntimeException("Notification not found"));
+
+        un.setIsRead(true);
+        userNotificationRepository.save(un);
+        return NotificationMapper.toNotification(notification, un);
+    }
 }

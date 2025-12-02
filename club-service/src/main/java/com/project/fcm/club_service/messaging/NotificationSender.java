@@ -19,4 +19,11 @@ public class NotificationSender {
                 new NotificationMessage(userId, message, redirectURL)
         );
     }
+
+    public void sendNotificationToAdmin(String message, String redirectURL) {
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.QUEUE_NOTIFICATIONS,
+                new AdminNotificationMessage(message, redirectURL)
+        );
+    }
 }

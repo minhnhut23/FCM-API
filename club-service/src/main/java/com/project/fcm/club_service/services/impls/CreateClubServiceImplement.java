@@ -5,6 +5,7 @@ import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.messaging.EmailSender;
+import com.project.fcm.club_service.messaging.NotificationSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubDocument;
 import com.project.fcm.club_service.models.ClubFund;
@@ -42,8 +43,8 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final EmailSender emailSender;
     private final ClubFundRepository clubFundRepository;
     private final ConversationSender conversationSender;
+    private final NotificationSender notificationSender;
     private final MemberService memberService;
-    // ==================== Club Creation / Proposal ====================
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
@@ -126,6 +127,9 @@ public class CreateClubServiceImplement implements CreateClubService {
                 "Thông báo thành lập CLB mới",
                 "create-club-request",
                 variables);
+        notificationSender.sendNotificationToAdmin(
+                "Thông báo thành lập CLB mới",
+                null);
 
         return CreateClubMapper.toResponse(clubForm);
     }

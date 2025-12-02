@@ -3,6 +3,7 @@ package com.project.fcm.club_service.services.impls;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.FollowerResponse;
+import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
@@ -35,6 +36,7 @@ public class ClubServiceImplement implements ClubService {
     private final MemberService memberService;
     private final ClubSearchService clubSearchService;
     private final FollowerService followerService;
+    private final ConversationSender conversationSender;
 
     @Override
     public Page<ClubResponse> getAllClubs(Pageable pageable, String keyword) {
@@ -113,8 +115,11 @@ public class ClubServiceImplement implements ClubService {
         club.setAvatarUrl(processImage(club.getAvatarUrl(), updateInfo.getAvatarUrl()));
         club.setBackgroundUrl(processImage(club.getBackgroundUrl(), updateInfo.getBackgroundUrl()));
 
-        if (updateInfo.getName() != null)
+        if (updateInfo.getName() != null) {
+            conversationSender.sendUpdateConversationRequest(club.getName(), updateInfo.getName(), club.getAvatarUrl());
             club.setName(updateInfo.getName());
+        }
+
         if (updateInfo.getIntroduction() != null)
             club.setIntroduction(updateInfo.getIntroduction());
 

@@ -5,6 +5,7 @@ import com.project.fcm.club_service.dtos.requests.UpdateVoteRequest;
 import com.project.fcm.club_service.dtos.requests.VoteOptionRequest;
 import com.project.fcm.club_service.dtos.responses.GetVoteResponse;
 import com.project.fcm.club_service.dtos.responses.VoteResponse;
+import com.project.fcm.club_service.messaging.NotificationSender;
 import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.repositories.*;
 import com.project.fcm.club_service.services.VoteService;
@@ -28,6 +29,7 @@ public class VoteServiceImplement implements VoteService {
     private final VoteOptionRepository voteOptionRepository;
     private final ClubRepository clubRepository;
     private final MemberRepository memberRepository;
+    private final NotificationSender notificationSender;
 
     @Override
     public VoteResponse createVote(CreateVoteRequest request, UUID userId, UUID clubId) {
@@ -98,7 +100,18 @@ public class VoteServiceImplement implements VoteService {
             throw new RuntimeException("Option cannot less than 0");
         }
 
-        voteOptions = voteOptionRepository.saveAll(voteOptions);
+        voteOptionRepository.saveAll(voteOptions);
+
+        List<Member> members = memberRepository.findByClub(club);
+        for (Member m : members) {
+            notificationSender.sendNotification(
+                    m.getUserId(),
+                    "has created a new vote: "+ voteQuestion.getName() +". Go vote!",
+                    ""
+            );
+        }
+
+
 
         return VoteMapper.mapToVoteResponse(voteQuestion, userId);
     }

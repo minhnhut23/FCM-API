@@ -223,11 +223,6 @@ public class FundServiceImplement implements FundService {
         } else {
             List<Member> members = memberRepository.findByClub(club);
             for (Member m : members) {
-                notificationSender.sendNotification(
-                        m.getUserId(),
-                        "Thông báo đóng quỹ kỳ " + semester + year,
-                        ""
-                );
 
                 FundSemesterMemberStatus status = fundStatusRepository
                         .findByClubAndMemberAndSemesterAndYear(club, m, semester, year)
@@ -244,6 +239,12 @@ public class FundServiceImplement implements FundService {
 
                         );
                 fundStatusRepository.save(status);
+
+                notificationSender.sendNotification(
+                        m.getUserId(),
+                        "Club " + club.getName() + " announced new semester fund payment: " + semester + year,
+                        ""
+                );
             }
 
             ClubSemesterNotification notification = new ClubSemesterNotification();
@@ -335,7 +336,7 @@ public class FundServiceImplement implements FundService {
 
         notificationSender.sendNotification(
                 treasurer.getUserId(),
-                member.getName() + " yêu cầu xác nhận đóng quỹ - " + club.getName(),
+                member.getName() + " has requested confirmation for fund payment.",
                 ""
         );
 
@@ -389,6 +390,12 @@ public class FundServiceImplement implements FundService {
         transaction = transactionRepository.save(transaction);
 
         saveAudit(null, transaction, AuditAction.CREATE);
+
+        notificationSender.sendNotification(
+                fundStatus.getMember().getUserId(),
+                "Your fund payment has been confirmed.",
+                ""
+        );
     }
 
     @Override

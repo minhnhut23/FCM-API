@@ -134,7 +134,7 @@ public class PostServiceImplement implements PostService {
                     followers.forEach(follower -> {
                         notificationSender.sendNotification(
                                 follower.getUserId(),
-                                "Club post new post",
+                                "Your followed club has posted a new update",
                                 ""
                         );
                     });

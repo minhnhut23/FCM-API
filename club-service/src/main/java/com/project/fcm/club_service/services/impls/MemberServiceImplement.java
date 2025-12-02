@@ -146,6 +146,14 @@ public class MemberServiceImplement implements MemberService {
                                 .map(member -> member.getClubRole() != null &&
                                                 member.getClubRole().getName().equalsIgnoreCase(roleName))
                                 .orElse(false);
+
+        }
+
+        @Override
+        public String getJoinStatus(UUID userId, UUID clubId) {
+                return memberRepository.findByUserIdAndClubId(userId, clubId)
+                                .map(member -> member.getStatus().name())
+                                .orElse("NONE");
         }
 
         @Override
@@ -194,13 +202,6 @@ public class MemberServiceImplement implements MemberService {
                                 .reason(reason)
                                 .kickedById(userId)
                                 .build();
-        }
-
-        @Override
-        public String getJoinStatus(UUID userId, UUID clubId) {
-                return memberRepository.findByUserIdAndClubId(userId, clubId)
-                                .map(member -> member.getStatus().name())
-                                .orElse("NONE");
         }
 
         @Override
