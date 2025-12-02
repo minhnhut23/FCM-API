@@ -16,6 +16,11 @@ public class FollowerController {
 
     private final FollowerService followerService;
 
+    @GetMapping("/{clubId}/followers")
+    public ResponseEntity<List<FollowerResponse>> followers(@PathVariable UUID clubId) {
+        return ResponseEntity.ok(followerService.getFollowersByClub(clubId));
+    }
+
     @PostMapping("/{clubId}/follow")
     public ResponseEntity<FollowerResponse> follow(@PathVariable UUID clubId) {
         return ResponseEntity.ok(followerService.followClub(clubId));
@@ -27,14 +32,8 @@ public class FollowerController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/me/followed-clubs")
+    @GetMapping("/my-followed")
     public ResponseEntity<List<FollowerResponse>> myFollowedClubs() {
         return ResponseEntity.ok(followerService.getMyFollowedClubs());
     }
-
-    @GetMapping("/{clubId}/followers")
-    public ResponseEntity<List<FollowerResponse>> followers(@PathVariable UUID clubId) {
-        return ResponseEntity.ok(followerService.getFollowersByClub(clubId));
-    }
-
 }

@@ -31,10 +31,10 @@ public class DataInitializer {
 
     @Bean
     CommandLineRunner initData(ClubRoleRepository roleRepository,
-                               ClubRepository clubRepository,
-                               MemberRepository memberRepository,
-                               ClubFundRepository clubFundRepository,
-                               ConversationSender conversationSender) {
+            ClubRepository clubRepository,
+            MemberRepository memberRepository,
+            ClubFundRepository clubFundRepository,
+            ConversationSender conversationSender) {
         return args -> {
             List<String> defaultRoles = List.of(
                     "President", "Vice President", "Treasurer", "Member");
@@ -65,7 +65,8 @@ public class DataInitializer {
 
                     req.getMembers().forEach(m -> {
                         UserResponse user = userClient.getUserByEmail(m.getEmail());
-                        ClubRole role = roleRepository.findByNameIgnoreCase(m.getRole()).orElseThrow(() -> new RuntimeException("Role not found"));
+                        ClubRole role = roleRepository.findByNameIgnoreCase(m.getRole())
+                                .orElseThrow(() -> new RuntimeException("Role not found"));
 
                         if (memberRepository.existsByUserIdAndClubId(user.getId(), club.getId())) {
                             System.out.println("User " + user.getName() + " already exist in club: " + club.getName());
@@ -79,7 +80,8 @@ public class DataInitializer {
                             member.setStatus(MemberStatus.ACTIVE);
 
                             memberRepository.save(member);
-                            System.out.println("Add user " + user.getName() + " to club " + club.getName() + " successfully!");
+                            System.out.println(
+                                    "Add user " + user.getName() + " to club " + club.getName() + " successfully!");
                         }
                     });
 
@@ -90,9 +92,8 @@ public class DataInitializer {
 
                     conversationSender.sendCreateConversationRequest(
                             club.getName(),
-                            club.getAvatarURL(),
-                            userIds
-                    );
+                            club.getAvatarUrl(),
+                            userIds);
 
                 }
             });

@@ -25,4 +25,5 @@ public class ClubResponse {
     private int numberOfFollowers;
     private LocalDateTime createdAt;
     private String joinedStatus;
+    private String followedStatus;
 }

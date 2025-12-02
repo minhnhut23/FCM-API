@@ -1,35 +1,31 @@
 package com.project.fcm.club_service.services.impls;
 
-import com.project.fcm.club_service.clients.UserClient;
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
-import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.messaging.EmailSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubDocument;
 import com.project.fcm.club_service.models.ClubFund;
-import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.CreateClubForm;
-import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
 import com.project.fcm.club_service.models.enums.DocumentType;
-import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.repositories.ClubFundRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.CreateClubRepository;
-import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.CreateClubService;
+import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.CreateClubMapper;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
@@ -46,8 +42,8 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final EmailSender emailSender;
     private final ClubFundRepository clubFundRepository;
     private final ConversationSender conversationSender;
-    private final MemberRepository memberRepository;
-    private final UserClient userClient;
+    private final MemberService memberService;
+    // ==================== Club Creation / Proposal ====================
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
@@ -63,13 +59,13 @@ public class CreateClubServiceImplement implements CreateClubService {
         }
 
         // --- Nếu đã là president của clb khác thì k tạo đc ---
-        boolean isPresident = memberRepository.existsByUserIdAndClubRole_NameIgnoreCase(founderId, "PRESIDENT");
+        boolean isPresident = memberService.isPresident(founderId);
         if (isPresident) {
             throw new IllegalStateException("You cannot create a new club while you are president of another club.");
         }
 
         // --- Kiểm tra tên club trùng ---
-        if (createClubFormRepository.existsByName(request.getName())) {
+        if (clubRepository.findByName(request.getName()).isPresent()) {
             throw new IllegalArgumentException("Club name already exists");
         }
 
@@ -91,7 +87,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 .name(request.getName())
                 .status(ClubStatus.DRAFT)
                 .introduction(request.getIntroduction())
-                .avatarURL(avatarUrl)
+                .avatarUrl(avatarUrl)
                 .build();
         clubRepository.save(club);
 
@@ -136,7 +132,6 @@ public class CreateClubServiceImplement implements CreateClubService {
 
     @Override
     public CreateClubResponse getProposalById(UUID id) {
-
         // --- Lấy proposal hiện tại ---
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
@@ -175,6 +170,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     }
 
     @Override
+    @Transactional
     public CreateClubResponse approveProposal(UUID id) {
         if (!SecurityUtil.isCurrentUserAdmin()) {
             throw new AccessDeniedException("Only admin can approve proposals");
@@ -188,41 +184,18 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         List<MemberRequest> memberRequests = CreateClubMapper.jsonToMemberRequests(proposal.getDraftMembersJson());
 
-        List<Member> members = memberRequests.stream()
-                .map(mr -> {
-                    UserResponse user = userClient.getUserById(mr.getUserId());
-                    ClubRole role = null;
-                    if (mr.getRoleId() != null) {
-                        role = new ClubRole();
-                        role.setId(mr.getRoleId());
-                    }
-                    return Member.builder()
-                            .userId(mr.getUserId())
-                            .name(user.getName())
-                            .code(user.getCode())
-                            .clubRole(role)
-                            .status(MemberStatus.ACTIVE)
-                            .club(proposal.getClub())
-                            .build();
-                })
-                .collect(Collectors.toList());
-
-        memberRepository.saveAll(members);
-        createClubFormRepository.save(proposal);
+        List<UUID> memberIds = memberService.createMembersFromDraft(memberRequests, proposal.getClub());
 
         ClubFund fund = new ClubFund();
         fund.setClub(proposal.getClub());
         clubFundRepository.save(fund);
 
-        List<UUID> memberIds = proposal.getClub().getMembers()
-                .stream()
-                .map(Member::getUserId)
-                .toList();
-
         conversationSender.sendCreateConversationRequest(
                 proposal.getClub().getName(),
-                proposal.getClub().getAvatarURL(),
+                proposal.getClub().getAvatarUrl(),
                 memberIds);
+
+        createClubFormRepository.save(proposal);
 
         return CreateClubMapper.toResponse(proposal);
     }
@@ -256,6 +229,8 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         createClubFormRepository.deleteById(id);
     }
+
+    // ==================== Các helper methods ====================
 
     private void validateDraftMembers(List<MemberRequest> draftMembers, UUID founderId) {
         if (draftMembers == null || draftMembers.isEmpty()) {
@@ -317,7 +292,9 @@ public class CreateClubServiceImplement implements CreateClubService {
         List<ClubDocument> documents = new ArrayList<>();
         if (files != null) {
             for (MultipartFile file : files) {
-                String fileUrl = cloudinaryService.uploadImage(file);
+                // Dùng chung uploadAnyFile cho mọi loại file
+                String fileUrl = cloudinaryService.uploadDocument(file);
+
                 String lowerName = file.getOriginalFilename().toLowerCase();
                 DocumentType type = DocumentType.OTHER;
 

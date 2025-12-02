@@ -10,4 +10,5 @@ public class EventPlanResponse {
     private String plan;
     private String reason;
     private Double budget;
+    private String fileUrl;
 }

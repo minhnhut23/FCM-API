@@ -15,4 +15,6 @@ public interface FollowerService {
 
     List<FollowerResponse> getFollowersByClub(UUID clubId);
 
+    String getFollowStatus(UUID userId, UUID clubId);
+
 }

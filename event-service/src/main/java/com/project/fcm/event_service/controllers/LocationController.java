@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/locations")
+@RequestMapping("/locations")
 @RequiredArgsConstructor
 public class LocationController {
 

@@ -85,4 +85,11 @@ public class FollowerServiceImplement implements FollowerService {
                                 .collect(Collectors.toList());
         }
 
+        @Override
+        public String getFollowStatus(UUID userId, UUID clubId) {
+                return followerRepository.existsByUserIdAndClubId(userId, clubId)
+                                ? "FOLLOWED"
+                                : "NONE";
+        }
+
 }

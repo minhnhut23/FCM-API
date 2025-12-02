@@ -1,6 +1,5 @@
 package com.project.fcm.event_service.controllers;
 
-import com.project.fcm.event_service.dtos.requests.EventParticipantRequest;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
 import com.project.fcm.event_service.services.EventParticipantService;
@@ -27,18 +26,15 @@ public class EventParticipantController {
 
     @PostMapping("/join")
     public ResponseEntity<EventParticipantResponse> joinEvent(
-            @PathVariable UUID eventId,
-            @RequestBody EventParticipantRequest request) {
-        request.setEventId(eventId);
-        return ResponseEntity.ok(participantService.joinEvent(request));
+            @PathVariable UUID eventId) {
+
+        EventParticipantResponse response = participantService.joinEvent(eventId);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/cancel")
-    public ResponseEntity<EventParticipantResponse> cancelJoinEvent(
-            @PathVariable UUID eventId,
-            @RequestBody EventParticipantRequest request) {
-        request.setEventId(eventId);
-        return ResponseEntity.ok(participantService.cancelJoinEvent(request));
+    public ResponseEntity<EventParticipantResponse> cancelJoinEvent(@PathVariable UUID eventId) {
+        return ResponseEntity.ok(participantService.cancelJoinEvent(eventId));
     }
 
     @PostMapping("/attendance")

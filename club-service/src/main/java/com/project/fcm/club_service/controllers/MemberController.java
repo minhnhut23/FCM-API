@@ -1,20 +1,20 @@
 package com.project.fcm.club_service.controllers;
 
+import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
 import com.project.fcm.club_service.dtos.responses.CleanupResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
+import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
+import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.enums.MemberStatus;
-import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
-
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.data.domain.*;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -27,6 +27,7 @@ public class MemberController {
 
     private final MemberService memberService;
 
+    // ================== Members ==================
     @GetMapping
     public ResponseEntity<?> getMembersByClubId(
             @PathVariable UUID clubId,
@@ -36,12 +37,12 @@ public class MemberController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir) {
+
         Sort sort = sortDir.equalsIgnoreCase("asc")
                 ? Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
 
         Pageable pageable = PageRequest.of(page - 1, size, sort);
-
         Page<MemberResponse> members = memberService.getMembersByClubId(clubId, status, keyword, pageable);
 
         return ResponseEntity.ok(members);
@@ -61,8 +62,7 @@ public class MemberController {
     }
 
     @PutMapping("/{memberId}/accept")
-    public ResponseEntity<?> acceptMember(
-            @PathVariable UUID clubId,
+    public ResponseEntity<?> acceptMember(@PathVariable UUID clubId,
             @PathVariable UUID memberId) {
         UUID userId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User is not logged in"));
@@ -80,8 +80,7 @@ public class MemberController {
     }
 
     @PutMapping("/{memberId}/reject")
-    public ResponseEntity<?> rejectMember(
-            @PathVariable UUID clubId,
+    public ResponseEntity<?> rejectMember(@PathVariable UUID clubId,
             @PathVariable UUID memberId) {
         UUID userId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User is not logged in"));
@@ -99,8 +98,7 @@ public class MemberController {
     }
 
     @PutMapping("/{memberId}/kick")
-    public ResponseEntity<KickMemberResponse> kickMember(
-            @PathVariable UUID clubId,
+    public ResponseEntity<KickMemberResponse> kickMember(@PathVariable UUID clubId,
             @PathVariable UUID memberId,
             @RequestParam(required = false) String reason) {
 
@@ -108,14 +106,12 @@ public class MemberController {
         return ResponseEntity.ok(response);
     }
 
-    // === For DataInitializer
     @GetMapping("/data/{memberId}")
-    public ResponseEntity<?> getMember(
-            @PathVariable UUID clubId,
+    public ResponseEntity<?> getMember(@PathVariable UUID clubId,
             @PathVariable UUID memberId) {
         try {
-            memberService.getMemberById(clubId, memberId);
-            return ResponseEntity.ok().build();
+            MemberResponse member = memberService.getMemberById(clubId, memberId);
+            return ResponseEntity.ok(member);
         } catch (NoSuchElementException ex) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ErrorResponse("Get member failed: " + ex.getMessage()));
@@ -127,4 +123,49 @@ public class MemberController {
         return ResponseEntity.ok(memberService.cleanUpOutMembers(clubId));
     }
 
+    // ================== Leave Club Requests ==================
+    @PostMapping("/leave-clubs")
+    public LeaveClubFormResponse requestLeave(@PathVariable UUID clubId,
+            @RequestBody LeaveClubFormRequest request) {
+        if (request.getReason() == null || request.getReason().trim().isEmpty()) {
+            throw new RuntimeException("Reason is required");
+        }
+        request.setClubId(clubId);
+        return memberService.createLeaveRequest(request);
+    }
+
+    @GetMapping("/leave-clubs")
+    public ResponseEntity<Page<LeaveClubFormResponse>> getAllLeaveRequests(
+            @PathVariable UUID clubId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir) {
+
+        Sort.Direction direction = sortDir.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(direction, sortBy));
+
+        return ResponseEntity.ok(memberService.getAllLeaveRequests(clubId, pageable));
+    }
+
+    @GetMapping("/leave-clubs/{requestId}")
+    public LeaveClubFormResponse getLeaveRequest(@PathVariable UUID requestId) {
+        return memberService.getLeaveRequestById(requestId);
+    }
+
+    @DeleteMapping("/leave-clubs/{requestId}")
+    public ResponseEntity<?> cancelLeaveRequest(@PathVariable UUID requestId) {
+        memberService.cancelLeaveRequest(requestId);
+        return ResponseEntity.ok(Map.of("message", "Leave request canceled successfully."));
+    }
+
+    @PutMapping("/leave-clubs/{requestId}/approve")
+    public LeaveClubFormResponse approveLeaveRequest(@PathVariable UUID requestId) {
+        return memberService.processLeaveRequest(requestId, true);
+    }
+
+    @PutMapping("/leave-clubs/{requestId}/reject")
+    public LeaveClubFormResponse rejectLeaveRequest(@PathVariable UUID requestId) {
+        return memberService.processLeaveRequest(requestId, false);
+    }
 }
