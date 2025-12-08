@@ -26,12 +26,13 @@
 - `name` — Tên club
 - `introduction` — Mô tả club
 - `purpose` — Lí do tạo clb
-- `rule` — Rule dạng text (Cần có hoặc text ở đây, hoặc file tên Rule ở dưới)
+- `ruleText` — Rule dạng text (Cần có hoặc text ở đây, hoặc file tên Rule ở dưới)
 - `membersJson` — JSON danh sách thành viên draft
 - `files[]` — Files rule/plan ( Yêu cầu có file tên bao gồm 'Rule' và file tên 'Plan' - ex: MyClubRuleA.pdf, MyPlanForClub.doc)
 - `avatarFile` — Ảnh avatar (tuỳ chọn) ( <100mb)
-- `signature` — File chữ ký (nếu có)
-
+- `ruleFile` — File rule (tuỳ chọn) ( <100mb)
+- `planFile` — File Plan avatar (tuỳ chọn) ( <100mb)
+- `signatureFile` — File chữ ký (nếu có)
 **Response Body (200 SUCCESS):**
 
 ```json
