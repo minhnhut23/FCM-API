@@ -77,7 +77,6 @@ public class FormController {
     public FormResponse createFeedbackForm(
             @PathVariable UUID eventId,
             @RequestBody FormCreateRequest request) {
-
         return formService.createFeedbackFormForEvent(eventId, request);
     }
 

@@ -28,4 +28,6 @@ public interface ClubService {
 
     ClubResponse getClubByName(String name);
 
+    List<ClubResponse> searchClub(String keyword);
+
 }

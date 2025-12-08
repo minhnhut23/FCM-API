@@ -69,10 +69,8 @@ public class NotificationServiceImplement implements NotificationService {
         Page<UserNotification> notifications = userNotificationRepository
                 .findByUserIdOrderByNotification_CreatedAtDesc(userId, pageable);
 
-        Page<NotificationResponse> responses = notifications
+        return notifications
                 .map(un -> NotificationMapper.toNotification(un.getNotification(), un));
-
-        return responses;
     }
 
     @Override

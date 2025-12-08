@@ -1,0 +1,145 @@
+@startuml CreateClubManagement
+hide circle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam ranksep 30
+skinparam nodesep 20
+left to right direction
+
+' ==================== CONTROLLER ====================
+class CreateClubController {
+    - createClubService: CreateClubService
+
+    + createClub(request: CreateClubRequest): ResponseEntity<CreateClubResponse>
+    + getClubProposalById(id: UUID): ResponseEntity<CreateClubResponse>
+    + getAllClubProposals(): ResponseEntity<List<CreateClubResponse>>
+    + approveClub(id: UUID): ResponseEntity<CreateClubResponse>
+    + rejectClub(id: UUID): ResponseEntity<CreateClubResponse>
+    + cancelProposal(id: UUID): ResponseEntity<Void>
+}
+
+' ==================== SERVICE ====================
+interface CreateClubService <<interface>> {
+    + createClub(request: CreateClubRequest): CreateClubResponse
+    + getProposalById(id: UUID): CreateClubResponse
+    + getAllProposals(): List<CreateClubResponse>
+    + approveProposal(id: UUID): CreateClubResponse
+    + rejectProposal(id: UUID): CreateClubResponse
+    + cancelProposal(id: UUID): void
+}
+
+class CreateClubServiceImplement {
+    - createClubFormRepository: CreateClubRepository
+    - clubRepository: ClubRepository
+    - clubRoleRepository: ClubRoleRepository
+    - cloudinaryService: CloudinaryService
+    - emailSender: EmailSender
+    - clubFundRepository: ClubFundRepository
+    - conversationSender: ConversationSender
+    - notificationSender: NotificationSender
+    - memberService: MemberService
+
+    + createClub(request: CreateClubRequest): CreateClubResponse
+    + getProposalById(id: UUID): CreateClubResponse
+    + getAllProposals(): List<CreateClubResponse>
+    + approveProposal(id: UUID): CreateClubResponse
+    + rejectProposal(id: UUID): CreateClubResponse
+    + cancelProposal(id: UUID): void
+
+    - validateDraftMembers(draftMembers: List<MemberRequest>, founderId: UUID): void
+    - validateRequiredFiles(ruleText: String, ruleFile: MultipartFile, planFile: MultipartFile): void
+}
+
+
+' ==================== DTOs ====================
+class CreateClubRequest {
+    + name: String
+    + introduction: String
+    + purpose: String
+    + ruleText: String
+    + ruleFile: MultipartFile
+    + planFile: MultipartFile
+    + signatureFile: MultipartFile
+    + avatarFile: MultipartFile
+    + membersJson: String
+}
+
+class CreateClubResponse {
+    + id: UUID
+    + name: String
+    + introduction: String
+    + purpose: String
+    + status: String
+    + founderId: UUID
+    + clubId: UUID
+    + members: List<MemberResponse>
+    + documents: List<DocumentResponse>
+    + avatarUrl: String
+    + signatureUrl: String
+    + createdAt: LocalDateTime
+    + updatedAt: LocalDateTime
+}
+
+class MemberResponse {
+    + userId: UUID
+    + name: String
+    + clubRole: String
+    + status: String
+}
+
+class DocumentResponse {
+    + fileName: String
+    + fileURL: String
+    + fileType: String
+    + type: String
+}
+
+' ==================== MODELS ====================
+class Club {
+    - name: String
+    - introduction: String
+    - status: String
+    - avatarUrl: String
+    - documents: List<ClubDocument>
+}
+
+class ClubDocument {
+    - fileName: String
+    - fileURL: String
+    - fileType: String
+    - type: String
+}
+
+class CreateClubForm {
+    - club: Club
+    - founderId: UUID
+    - status: String
+    - draftMembersJson: String
+    - documents: List<ClubDocument>
+    - rule: String
+}
+
+' ==================== RELATIONSHIPS ====================
+CreateClubController -- CreateClubService
+CreateClubController -- CreateClubRequest
+CreateClubController -- CreateClubResponse
+
+CreateClubServiceImplement -- CreateClubService
+CreateClubServiceImplement -- CreateClubRepository
+CreateClubServiceImplement -- ClubRepository
+CreateClubServiceImplement -- ClubRoleRepository
+CreateClubServiceImplement -- CloudinaryService
+CreateClubServiceImplement -- EmailSender
+CreateClubServiceImplement -- ClubFundRepository
+CreateClubServiceImplement -- ConversationSender
+CreateClubServiceImplement -- NotificationSender
+CreateClubServiceImplement -- MemberService
+
+CreateClubServiceImplement --> Club
+CreateClubServiceImplement --> CreateClubForm
+CreateClubForm --> Club
+CreateClubForm --> ClubDocument
+CreateClubResponse --> MemberResponse
+CreateClubResponse --> DocumentResponse
+
+@enduml

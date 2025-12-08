@@ -35,12 +35,17 @@ class ClubRoleResponse {
 
 ' ==================== MODEL ====================
 class ClubRole {
-    - id: UUID
     - name: String
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
     - createdAt: LocalDateTime
     - updatedAt: LocalDateTime
 }
-
 ' ==================== RELATIONSHIPS ====================
 
 ClubRoleController --> ClubRoleService
@@ -53,5 +58,8 @@ ClubRoleServiceImplement --> ClubRoleResponse
 ClubRoleRepository --> ClubRole
 
 ClubRoleResponse --> ClubRole
+
+BaseAuditableEntity --|> BaseEntity
+ClubRole --|> BaseAuditableEntity
 
 @enduml

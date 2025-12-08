@@ -1,22 +1,40 @@
-@startuml un-reactPost
+@startuml reactPost
 hide circle
 skinparam classAttributeIconSize 0
 ' skinparam linetype ortho
 
 class InteractionController {
     - interactionService: iInteractionService
-    + updateReactPost(Authentication auth, @PathVariable UUID postId, @RequestBody ReactPostRequest request): ResponseEntity<?>
+    + reactPost(Authentication auth, @PathVariable UUID postId, @RequestBody ReactPostRequest request): ResponseEntity<?>
+    + getAllEmoji(): ResponseEntity<?>
+    + getEmojiByPost(@PathVariable UUID postId): ResponseEntity<?>
 }
 
 interface IInteractionService<<interface>> {
-    + updateReactPost(ReactPostRequest request, UUID postId, UUID userId): void
+    + reactPost(ReactPostRequest request, UUID postId, UUID userId): void
+    + getAllEmoji(): List<Emoji>
+    + getReactByPostId(UUID postId): PostReactResponse
+
 }
 
 class InteractionServiceImplement {
     - iPostRepository: IPostRepository
     - iEmojiRepository: IEmojiRepository
     - iInteractionRepository: IPostInteractionRepository
-    + updateReactPost(ReactPostRequest request, UUID postId, UUID userId): void
+    + reactPost(ReactPostRequest request, UUID postId, UUID userId): void
+    + getAllEmoji(): List<Emoji>
+    + getReactByPostId(UUID postId): PostReactResponse
+}
+
+class PostReactResponse {
+    - postId: UUID
+    - total: int
+    - reactions: List<UserEmojiResponse>
+}
+
+class UserEmojiResponse {
+    - userId: UUID
+    - emojiId: UUID
 }
 
 interface IPostRepository <<interface>> {
@@ -63,9 +81,15 @@ InteractionController -- ReactPostRequest
 
 IInteractionService -- ReactPostRequest
 
+IInteractionService -- PostReactResponse
+
+PostReactResponse "1"--"*" UserEmojiResponse
+
 IInteractionService <|-- InteractionServiceImplement
 
 InteractionServiceImplement -- ReactPostRequest
+
+InteractionServiceImplement -- PostReactResponse
 
 InteractionServiceImplement -- IPostRepository
 
@@ -79,9 +103,9 @@ IEmojiRepository <|-- Emoji
 
 IPostInteractionRepository <|-- PostInteraction
 
-Post -- PostInteraction
+Post "1"--"*" PostInteraction
 
-PostInteraction -- Emoji
+PostInteraction "*"--"1" Emoji
 
 Post --|> BaseAuditableEntity
 

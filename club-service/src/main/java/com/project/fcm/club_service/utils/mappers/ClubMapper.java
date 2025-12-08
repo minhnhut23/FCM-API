@@ -31,11 +31,18 @@ public class ClubMapper {
                 .id(club.getId())
                 .name(club.getName())
                 .introduction(club.getIntroduction())
-                .avatarURL(club.getAvatarUrl())
-                .backgroundURL(club.getBackgroundUrl())
-                .status(club.getStatus().name())
-                .numberOfMember(club.getMembers() != null ? club.getMembers().size() : 0)
-                .numberOfFollower(club.getFollowers() != null ? club.getFollowers().size() : 0)
+                .avatarUrl(club.getAvatarUrl())
+                .backgroundUrl(club.getBackgroundUrl())
                 .build();
+    }
+
+    public static ClubResponse fromSearchResponseToResponse(ClubSearchResponse search) {
+        ClubResponse res = new ClubResponse();
+        res.setId(search.getId());
+        res.setName(search.getName());
+        res.setIntroduction(search.getIntroduction());
+        res.setAvatarUrl(search.getAvatarUrl());
+        res.setBackgroundUrl(search.getBackgroundUrl());
+        return res;
     }
 }

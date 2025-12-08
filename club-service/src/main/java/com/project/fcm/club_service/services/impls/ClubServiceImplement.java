@@ -43,35 +43,33 @@ public class ClubServiceImplement implements ClubService {
         UUID currentUserId = SecurityUtil.getCurrentUserId().orElse(null);
         boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
-        Page<Club> page = null;
+        Page<Club> page;
 
         if (keyword == null || keyword.isBlank()) {
-            page = isAdmin
-                    ? clubRepository.findAll(pageable)
-                    : clubRepository.findByStatusIn(
-                            List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL), pageable);
-        } else {
-            List<ClubSearchResponse> esResults = clubSearchService.searchClub(keyword);
-            List<UUID> ids = esResults.stream().map(ClubSearchResponse::getId).toList();
-
-            if (ids.isEmpty()) {
-                return Page.empty(pageable);
+            if (isAdmin) {
+                page = clubRepository.findAll(pageable);
+            } else {
+                page = clubRepository.findByStatus(
+                        ClubStatus.ACTIVE, pageable);
             }
-
-            page = isAdmin
-                    ? clubRepository.findByIdIn(ids, pageable)
-                    : clubRepository.findByIdInAndStatusIn(ids,
-                            List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL), pageable);
+        } else {
+            if (isAdmin) {
+                page = clubRepository.findByNameContainingIgnoreCaseOrIntroductionContainingIgnoreCase(
+                        keyword, keyword, pageable);
+            } else {
+                page = clubRepository
+                        .findByStatusAndNameContainingIgnoreCaseOrStatusAndIntroductionContainingIgnoreCase(
+                                ClubStatus.ACTIVE, keyword, ClubStatus.ACTIVE, keyword, pageable);
+            }
         }
 
-        List<ClubResponse> responses = page.getContent().stream()
-                .map(club -> {
-                    ClubResponse res = ClubMapper.toResponse(club);
-                    applyStatusesMemberAndFollow(res, currentUserId, club.getId());
-                    return res;
-                }).toList();
+        Page<ClubResponse> responsePage = page.map(club -> {
+            ClubResponse res = ClubMapper.toResponse(club);
+            applyStatusesMemberAndFollow(res, currentUserId, club.getId());
+            return res;
+        });
 
-        return new PageImpl<>(responses, pageable, page.getTotalElements());
+        return responsePage;
     }
 
     @Override
@@ -265,6 +263,12 @@ public class ClubServiceImplement implements ClubService {
 
         res.setJoinedStatus(memberService.getJoinStatus(currentUserId, clubId));
         res.setFollowedStatus(followerService.getFollowStatus(currentUserId, clubId));
+    }
+
+    @Override
+    public List<ClubResponse> searchClub(String keyword) {
+        List<ClubResponse> results = clubSearchService.searchClubAsResponse(keyword);
+        return results;
     }
 
 }

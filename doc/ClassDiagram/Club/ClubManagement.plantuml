@@ -15,13 +15,11 @@ class ClubController {
 
     + getAllClubs(page:int, size:int, keyword:String, sortBy:String, direction:String): ResponseEntity<Page<ClubResponse>>
     + getClubDetail(id:UUID): ResponseEntity<ClubResponse>
-    + getMyClubs(): ResponseEntity<List<ClubResponse>>
-    + getMyManagedClubs(): ResponseEntity<List<ClubResponse>>
-    + getMyFollowedClubs(): ResponseEntity<List<ClubResponse>>
-    + getClubByName(name:String): ResponseEntity<ErrorResponse | ClubResponse>
     + searchClub(keyword:String): List<ClubSearchResponse>
     + updateClub(id:UUID, request:UpdateClubRequest): ResponseEntity<ClubResponse>
-    + deleteClub(id:UUID): ResponseEntity<ClubResponse>
+    + createClub(request: CreateClubRequest): ResponseEntity<CreateClubResponse>
+    + approveClub(id: UUID): ResponseEntity<CreateClubResponse>
+    + rejectClub(id: UUID): ResponseEntity<CreateClubResponse>
 }
 
 
@@ -74,10 +72,6 @@ interface FollowerService <<interface>>  {
     + getMyFollowedClubs(): List<FollowerResponse>
     + getFollowStatus(userId: UUID, clubId: UUID): String
 }
-interface ConversationSender <<interface>>  {
-    + sendUpdateConversationRequest(oldClubName: String, conversationName: String, imageUrl: String): void
-}
-
 class ClubSearchService {
     + searchClub(keyword: String): List<ClubSearchResponse>
 }

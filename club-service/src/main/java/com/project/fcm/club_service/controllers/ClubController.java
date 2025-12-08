@@ -4,8 +4,6 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.ClubService;
-import com.project.fcm.club_service.search.ClubSearchResponse;
-import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +28,6 @@ import java.util.UUID;
 public class ClubController {
 
     private final ClubService clubService;
-    private final ClubSearchService clubSearchService;
 
     // ================== Club (Thực tế) ==================
     @GetMapping
@@ -78,8 +75,8 @@ public class ClubController {
     }
 
     @GetMapping("/search")
-    public List<ClubSearchResponse> searchClub(@RequestParam String keyword) throws Exception {
-        return clubSearchService.searchClub(keyword);
+    public ResponseEntity<List<ClubResponse>> searchClubs(@RequestParam String keyword) {
+        return ResponseEntity.ok(clubService.searchClub(keyword));
     }
 
     @PutMapping(value = "/{id}", consumes = { "multipart/form-data" })
