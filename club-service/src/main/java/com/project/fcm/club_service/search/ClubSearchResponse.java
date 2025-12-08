@@ -16,7 +16,7 @@ public class ClubSearchResponse {
     private UUID id;
     private String name;
     private String introduction;
-    private ClubStatus status;
+    private String status;
     private int numberOfMember;
     private int numberOfFollower;
     private String avatarURL;

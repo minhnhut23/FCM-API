@@ -29,4 +29,6 @@ public interface FormService {
 
     FormResponse getEventFeedbackTemplate();
 
+    FormResponse getReportTemplate();
+
 }

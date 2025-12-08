@@ -1,46 +1,64 @@
 @startuml ClubManagement
 hide circle
 skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam ranksep 30
+skinparam nodesep 20
+left to right direction
+
+
 
 ' ==================== CONTROLLER ====================
 class ClubController {
     - clubService: ClubService
     - clubSearchService: ClubSearchService
+
     + getAllClubs(page:int, size:int, keyword:String, sortBy:String, direction:String): ResponseEntity<Page<ClubResponse>>
     + getClubDetail(id:UUID): ResponseEntity<ClubResponse>
-    + getMyClubs(): List<ClubResponse>
-    + getMyManagedClubs(): List<ClubResponse>
+    + getMyClubs(): ResponseEntity<List<ClubResponse>>
+    + getMyManagedClubs(): ResponseEntity<List<ClubResponse>>
+    + getMyFollowedClubs(): ResponseEntity<List<ClubResponse>>
     + getClubByName(name:String): ResponseEntity<ErrorResponse | ClubResponse>
-    + searchClub(keyword:String): ResponseEntity<?>
+    + searchClub(keyword:String): List<ClubSearchResponse>
     + updateClub(id:UUID, request:UpdateClubRequest): ResponseEntity<ClubResponse>
     + deleteClub(id:UUID): ResponseEntity<ClubResponse>
 }
 
+
 ' ==================== SERVICES ====================
-interface ClubService <<interface>>{
-    + getClubById(clubId:UUID): ClubResponse
-    + getAllClubs(pageable:Pageable, keyword:String): Page<ClubResponse>
-    + updateClub(clubId:UUID, updated:UpdateClubRequest): ClubResponse
-    + deleteClub(clubId:UUID): ClubResponse
+interface ClubService <<interface>> {
+    + getClubById(clubId: UUID): ClubResponse
+    + getAllClubs(pageable: Pageable, keyword: String): Page<ClubResponse>
+    + updateClub(clubId: UUID, updated: UpdateClubRequest): ClubResponse
+    + deleteClub(clubId: UUID): ClubResponse
     + getMyClubs(): List<ClubResponse>
     + getManagedClubs(): List<ClubResponse>
-    + getClubByName(name:String): ClubResponse
+    + getFollowedClubs(): List<ClubResponse>
+    + getClubByName(name: String): ClubResponse
 }
+
 
 class ClubServiceImplement {
     - clubRepository: ClubRepository
     - cloudinaryService: CloudinaryService
     - memberService: MemberService
     - clubSearchService: ClubSearchService
-    + getAllClubs(pageable:Pageable, keyword:String): Page<ClubResponse>
-    + getClubById(clubId:UUID): ClubResponse
-    + updateClub(clubId:UUID, updateInfo:UpdateClubRequest): ClubResponse
-    + deleteClub(clubId:UUID): ClubResponse
+    - followerService: FollowerService
+    - conversationSender: ConversationSender
+
+    + getAllClubs(pageable: Pageable, keyword: String): Page<ClubResponse>
+    + getClubById(clubId: UUID): ClubResponse
+    + updateClub(clubId: UUID, updateInfo: UpdateClubRequest): ClubResponse
+    + deleteClub(clubId: UUID): ClubResponse
     + getMyClubs(): List<ClubResponse>
     + getManagedClubs(): List<ClubResponse>
-    + getClubByName(name:String): ClubResponse
-    - processImage(oldUrl:String, newFile:MultipartFile): String
+    + getFollowedClubs(): List<ClubResponse>
+    + getClubByName(name: String): ClubResponse
+
+    - processImage(oldUrl: String, newFile: MultipartFile): String
+    - applyStatusesMemberAndFollow(res: ClubResponse, currentUserId: UUID, clubId: UUID): void
 }
+
 class CloudinaryService  {
     + uploadImage(file: MultipartFile): String
     + deleteImage(publicId: String): void
@@ -52,11 +70,21 @@ interface MemberService <<interface>>  {
     + getClubIdsUserJoined(userId: UUID): List<UUID>
     + getManagedClub(userId: UUID): List<UUID>
 }
+interface FollowerService <<interface>>  {
+    + getMyFollowedClubs(): List<FollowerResponse>
+    + getFollowStatus(userId: UUID, clubId: UUID): String
+}
+interface ConversationSender <<interface>>  {
+    + sendUpdateConversationRequest(oldClubName: String, conversationName: String, imageUrl: String): void
+}
 
 class ClubSearchService {
     + searchClub(keyword: String): List<ClubSearchResponse>
 }
 
+' ==================== REPOSITORY ====================
+interface IClubRepository <<interface>>  {
+}
 ' ==================== DTOs ====================
 class ClubResponse {
     + id: UUID
@@ -69,6 +97,7 @@ class ClubResponse {
     + numberOfFollowers: int
     + createdAt: LocalDateTime
     + joinedStatus: String
+    + followedStatus: String
 }
 
 class UpdateClubRequest {
@@ -92,10 +121,12 @@ class ClubSearchResponse {
     + avatarURL: String
     + backgroundURL: String
 }
-
-' ==================== REPOSITORY ====================
-interface ClubRepository <<interface>>  {
+class FollowerResponse {
+    + clubId: UUID
+    + userId: UUID
+    + followAt: LocalDateTime
 }
+
 ' ==================== MODELS ====================
 class Club {
     - name: String
@@ -106,6 +137,7 @@ class Club {
     - members: List<Member>
     - followers: List<Follower>
 }
+
 class Member {
     - club: Club
 }
@@ -129,23 +161,32 @@ ClubController -- ClubResponse
 ClubController -- UpdateClubRequest
 ClubController -- ErrorResponse
 
-ClubService <|-- ClubServiceImplement
 ClubService -- ClubResponse
 ClubService -- UpdateClubRequest
 
-ClubServiceImplement -- ClubSearchService
+ClubServiceImplement --|> ClubService
+ClubServiceImplement -- IClubRepository
 ClubServiceImplement -- CloudinaryService
 ClubServiceImplement -- MemberService
-ClubServiceImplement -- ClubService
-ClubServiceImplement -- ClubRepository
+ClubServiceImplement -- FollowerService
+ClubServiceImplement -- ConversationSender
+ClubServiceImplement -- ClubSearchService
 ClubServiceImplement -- Club
 ClubServiceImplement -- ClubResponse
 ClubServiceImplement -- UpdateClubRequest
 ClubServiceImplement -- ClubSearchResponse
 
+FollowerService -- FollowerResponse
+ClubSearchService -- ClubSearchResponse
+    
+IClubRepository <|-- Club
 
-ClubRepository --> Club
+Club "1"--"*" Member
+Club "1"--"*" Follower
 
-Club --> Member
-Club --> Follower
+BaseAuditableEntity --|> BaseEntity
+Club --|> BaseAuditableEntity
+Member --|> BaseAuditableEntity
+Follower --|> BaseAuditableEntity
+
 @enduml

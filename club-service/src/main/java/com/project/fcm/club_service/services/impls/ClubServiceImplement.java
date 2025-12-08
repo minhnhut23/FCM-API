@@ -3,7 +3,6 @@ package com.project.fcm.club_service.services.impls;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.FollowerResponse;
-import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
@@ -15,6 +14,7 @@ import com.project.fcm.club_service.services.FollowerService;
 import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.ClubMapper;
+import com.project.fcm.club_service.messaging.ConversationSender;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -43,7 +43,7 @@ public class ClubServiceImplement implements ClubService {
         UUID currentUserId = SecurityUtil.getCurrentUserId().orElse(null);
         boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
-        Page<Club> page;
+        Page<Club> page = null;
 
         if (keyword == null || keyword.isBlank()) {
             page = isAdmin

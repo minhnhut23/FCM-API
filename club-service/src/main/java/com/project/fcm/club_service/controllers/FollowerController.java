@@ -32,8 +32,8 @@ public class FollowerController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/my-followed")
-    public ResponseEntity<List<FollowerResponse>> myFollowedClubs() {
-        return ResponseEntity.ok(followerService.getMyFollowedClubs());
-    }
+    // @GetMapping("/my-followed")
+    // public ResponseEntity<List<FollowerResponse>> myFollowedClubs() {
+    // return ResponseEntity.ok(followerService.getMyFollowedClubs());
+    // }
 }

@@ -14,7 +14,7 @@
 
 **GET** `/events` (`http://localhost:8080/events`)
 
-**Description:** Get all clubs with pagination
+**Description:** Get all events with pagination
 
 **Request Params:**
 

@@ -17,5 +17,16 @@ public class FormTemplateController {
     @GetMapping("/club-feedback")
     public FormResponse getClubFeedbackTemplate() {
         return templateService.getClubFeedbackTemplate();
+
+    }
+
+    @GetMapping("/event-feedback")
+    public FormResponse getEventFeedbackTemplate() {
+        return templateService.getEventFeedbackTemplate();
+    }
+
+    @GetMapping("/report")
+    public FormResponse getReportTemplate() {
+        return templateService.getReportTemplate();
     }
 }

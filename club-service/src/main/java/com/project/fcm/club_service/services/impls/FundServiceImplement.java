@@ -96,14 +96,13 @@ public class FundServiceImplement implements FundService {
                     return fundRepository.save(newFund);
                 });
 
-        List<FundTransaction> transactionList =
-                transactionRepository.findByFundOrderByCreatedAtDesc(fund);
+        List<FundTransaction> transactionList = transactionRepository.findByFundOrderByCreatedAtDesc(fund);
 
         String semester = currentSemester();
         int year = LocalDate.now().getYear();
 
-        List<FundSemesterMemberStatus> statuses =
-                fundStatusRepository.findByClubAndSemesterAndYear(club, semester, year);
+        List<FundSemesterMemberStatus> statuses = fundStatusRepository.findByClubAndSemesterAndYear(club, semester,
+                year);
 
         return FundMapper.toFundResponse(club, fund, transactionList, statuses);
     }
@@ -125,7 +124,8 @@ public class FundServiceImplement implements FundService {
     }
 
     @Override
-    public TransactionResponse updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId, UUID transactionId) {
+    public TransactionResponse updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId,
+            UUID transactionId) {
 
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new RuntimeException("Club not found!"));
@@ -153,7 +153,8 @@ public class FundServiceImplement implements FundService {
                 newTransaction.setAmount(money.getAmount());
             }
         }
-        if (!request.getContent().isEmpty()) newTransaction.setContent(request.getContent());
+        if (!request.getContent().isEmpty())
+            newTransaction.setContent(request.getContent());
 
         transactionRepository.save(newTransaction);
 
@@ -193,8 +194,8 @@ public class FundServiceImplement implements FundService {
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
 
-        Page<FundTransactionAudit> audits = auditRepository.findByTransaction_Fund_ClubOrderByCreatedAtDesc(club, pageable);
-
+        Page<FundTransactionAudit> audits = auditRepository.findByTransaction_Fund_ClubOrderByCreatedAtDesc(club,
+                pageable);
 
         return audits.map(FundMapper::toAuditResponse);
     }
@@ -213,7 +214,8 @@ public class FundServiceImplement implements FundService {
 
         TreasurerBankInfo bankInfo = bankInfoRepository
                 .findByTreasurer(member)
-                .orElseThrow(() -> new RuntimeException("You need to update your bank info before notify to the other"));
+                .orElseThrow(
+                        () -> new RuntimeException("You need to update your bank info before notify to the other"));
 
         String semester = currentSemester();
         int year = LocalDate.now().getYear();
@@ -227,15 +229,15 @@ public class FundServiceImplement implements FundService {
                 FundSemesterMemberStatus status = fundStatusRepository
                         .findByClubAndMemberAndSemesterAndYear(club, m, semester, year)
                         .orElseGet(() -> {
-                                    FundSemesterMemberStatus st = new FundSemesterMemberStatus();
-                                    st.setClub(club);
-                                    st.setMember(m);
-                                    st.setSemester(semester);
-                                    st.setYear(year);
-                                    st.setRequested(false);
-                                    st.setConfirmed(false);
-                                    return st;
-                                }
+                            FundSemesterMemberStatus st = new FundSemesterMemberStatus();
+                            st.setClub(club);
+                            st.setMember(m);
+                            st.setSemester(semester);
+                            st.setYear(year);
+                            st.setRequested(false);
+                            st.setConfirmed(false);
+                            return st;
+                        }
 
                         );
                 fundStatusRepository.save(status);
@@ -243,8 +245,7 @@ public class FundServiceImplement implements FundService {
                 notificationSender.sendNotification(
                         m.getUserId(),
                         "Club " + club.getName() + " announced new semester fund payment: " + semester + year,
-                        ""
-                );
+                        "");
             }
 
             ClubSemesterNotification notification = new ClubSemesterNotification();
@@ -280,8 +281,10 @@ public class FundServiceImplement implements FundService {
             bankInfo.setBank(request.getBank());
             bankInfo.setBankCode(request.getBankCode());
         }
-        if (!request.getAccountName().isEmpty()) bankInfo.setAccountName(request.getAccountName());
-        if (!request.getAccountNumber().isEmpty()) bankInfo.setAccountNumber(request.getAccountNumber());
+        if (!request.getAccountName().isEmpty())
+            bankInfo.setAccountName(request.getAccountName());
+        if (!request.getAccountNumber().isEmpty())
+            bankInfo.setAccountNumber(request.getAccountNumber());
         if (request.getMoney() != null && request.getMoney().compareTo(BigDecimal.ZERO) > 0)
             bankInfo.setMoney(request.getMoney());
 
@@ -298,12 +301,12 @@ public class FundServiceImplement implements FundService {
         Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-
         TreasurerBankInfo bankInfo = bankInfoRepository
                 .findByTreasurer_Club(club)
                 .orElse(null);
 
-        return FundMapper.toBankInfoResponse(bankInfo, club.getName() + " - " + member.getName() + " - " + member.getCode());
+        return FundMapper.toBankInfoResponse(bankInfo,
+                club.getName() + " - " + member.getName() + " - " + member.getCode());
     }
 
     @Override
@@ -317,14 +320,15 @@ public class FundServiceImplement implements FundService {
         String semester = currentSemester();
         int year = LocalDate.now().getYear();
 
-        FundSemesterMemberStatus status = fundStatusRepository.findByClubAndMemberAndSemesterAndYear(club, member, semester, year)
+        FundSemesterMemberStatus status = fundStatusRepository
+                .findByClubAndMemberAndSemesterAndYear(club, member, semester, year)
                 .orElseThrow(() -> new RuntimeException("Your club's treasurer has not notify yet!"));
 
-        if(status.getConfirmed()) {
+        if (status.getConfirmed()) {
             throw new RuntimeException("You already have paid the fund");
         }
 
-        if(status.getRequested()) {
+        if (status.getRequested()) {
             throw new RuntimeException("You already have sent request to confirm");
         }
 
@@ -337,8 +341,7 @@ public class FundServiceImplement implements FundService {
         notificationSender.sendNotification(
                 treasurer.getUserId(),
                 member.getName() + " has requested confirmation for fund payment.",
-                ""
-        );
+                "");
 
     }
 
@@ -371,7 +374,6 @@ public class FundServiceImplement implements FundService {
                 .findByTreasurer(treasurer)
                 .orElseThrow(() -> new RuntimeException("You need to update your bank info"));
 
-
         System.out.println("=============================== " + bankInfo.getMoney().toString());
         MoneyParseResponse money = MoneyFormatUtil.parseMoneyInput(bankInfo.getMoney().toString());
 
@@ -394,8 +396,7 @@ public class FundServiceImplement implements FundService {
         notificationSender.sendNotification(
                 fundStatus.getMember().getUserId(),
                 "Your fund payment has been confirmed.",
-                ""
-        );
+                "");
     }
 
     @Override
@@ -416,14 +417,13 @@ public class FundServiceImplement implements FundService {
 
         List<Member> members = memberRepository.findByClub(club);
 
-        List<FundSemesterMemberStatus> statuses =
-                fundStatusRepository.findByClubAndSemesterAndYear(club, semester, year);
+        List<FundSemesterMemberStatus> statuses = fundStatusRepository.findByClubAndSemesterAndYear(club, semester,
+                year);
 
         Map<UUID, FundSemesterMemberStatus> statusMap = statuses.stream()
                 .collect(Collectors.toMap(
                         s -> s.getMember().getId(),
-                        s -> s
-                ));
+                        s -> s));
 
         TreasurerBankInfo bankInfo = bankInfoRepository
                 .findByTreasurer(treasurer)
@@ -434,8 +434,7 @@ public class FundServiceImplement implements FundService {
                         statusMap.get(m.getId()),
                         m,
                         clubId,
-                        bankInfo.getMoney()
-                ))
+                        bankInfo.getMoney()))
                 .collect(Collectors.toList());
 
         Pageable pageable = PageRequest.of(page, size);

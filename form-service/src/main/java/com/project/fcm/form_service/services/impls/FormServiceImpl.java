@@ -190,4 +190,10 @@ public class FormServiceImpl implements FormService {
         return FormMapper.toResponse(formRepository.findFirstByTypeAndClubIdIsNull(FormType.EVENT_FEEDBACK)
                 .orElseThrow(() -> new RuntimeException("Event feedback template not found")));
     }
+
+    @Override
+    public FormResponse getReportTemplate() {
+        return FormMapper.toResponse(formRepository.findFirstByTypeAndClubIdIsNull(FormType.REPORT)
+                .orElseThrow(() -> new RuntimeException("Report template not found")));
+    }
 }

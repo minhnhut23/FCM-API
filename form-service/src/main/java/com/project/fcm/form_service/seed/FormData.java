@@ -82,6 +82,15 @@ public class FormData {
                                                                 new SampleQuestion(4,
                                                                                 "Bạn có muốn tham gia các hoạt động CLB tiếp theo?",
                                                                                 QuestionType.MULTIPLE_CHOICE,
-                                                                                List.of("Có", "Không")))));
+                                                                                List.of("Có", "Không")))),
+                                new SampleForm(
+                                                "Form Report",
+                                                "Dùng để báo cáo bài viết, sự kiện, CLB hoặc người dùng.",
+                                                FormType.REPORT,
+                                                List.of(
+                                                                new SampleQuestion(1, "TargetId", QuestionType.TEXT,
+                                                                                null),
+                                                                new SampleQuestion(2, "Reason", QuestionType.TEXT,
+                                                                                null))));
         }
 }

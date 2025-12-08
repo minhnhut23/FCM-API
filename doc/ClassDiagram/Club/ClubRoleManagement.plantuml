@@ -1,0 +1,57 @@
+@startuml ClubRoleManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+' ==================== CONTROLLER ====================
+class ClubRoleController {
+    - clubRoleService: ClubRoleService
+    + getAllRoles(): ResponseEntity<List<ClubRoleResponse>>
+    + getRoleById(id:UUID): ResponseEntity<ClubRoleResponse>
+}
+
+' ==================== SERVICES ====================
+interface ClubRoleService <<interface>> {
+    + getAllRoles(): List<ClubRoleResponse>
+    + getRoleById(id:UUID): ClubRoleResponse
+}
+
+class ClubRoleServiceImplement {
+    - clubRoleRepository: ClubRoleRepository
+    + getAllRoles(): List<ClubRoleResponse>
+    + getRoleById(id:UUID): ClubRoleResponse
+}
+
+' ==================== REPOSITORY ====================
+interface ClubRoleRepository <<interface>> { 
+}
+
+' ==================== DTO ====================
+class ClubRoleResponse {
+    + id: UUID
+    + name: String
+    + createdAt: LocalDateTime
+    + updatedAt: LocalDateTime
+}
+
+' ==================== MODEL ====================
+class ClubRole {
+    - id: UUID
+    - name: String
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+' ==================== RELATIONSHIPS ====================
+
+ClubRoleController --> ClubRoleService
+ClubRoleController --> ClubRoleResponse
+
+ClubRoleServiceImplement --|> ClubRoleService
+ClubRoleServiceImplement --> ClubRoleRepository
+ClubRoleServiceImplement --> ClubRoleResponse
+
+ClubRoleRepository --> ClubRole
+
+ClubRoleResponse --> ClubRole
+
+@enduml

@@ -19,14 +19,6 @@ public class ClubSearchService {
     private final ClubSearchRepository clubSearchRepository;
     private final ClubRepository clubRepository;
 
-    public ClubSearchResponse indexClub(ClubSearchResponse club) {
-        return clubSearchRepository.save(club);
-    }
-
-    public void deleteClub(UUID id) {
-        clubSearchRepository.deleteById(id);
-    }
-
     private void syncDbToEsIfEmpty() {
         if (clubSearchRepository.count() == 0) {
             List<ClubSearchResponse> items = clubRepository.findAll().stream()

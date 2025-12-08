@@ -33,7 +33,7 @@ public class ClubMapper {
                 .introduction(club.getIntroduction())
                 .avatarURL(club.getAvatarUrl())
                 .backgroundURL(club.getBackgroundUrl())
-                .status(club.getStatus())
+                .status(club.getStatus().name())
                 .numberOfMember(club.getMembers() != null ? club.getMembers().size() : 0)
                 .numberOfFollower(club.getFollowers() != null ? club.getFollowers().size() : 0)
                 .build();
