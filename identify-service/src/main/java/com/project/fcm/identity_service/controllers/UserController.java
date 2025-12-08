@@ -71,9 +71,10 @@ public class UserController {
     @GetMapping("/all")
     public ResponseEntity<?> allUsers(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "student") String type) {
         try {
-            return ResponseEntity.ok(userService.findAllUsers(page, size));
+            return ResponseEntity.ok(userService.findAllUsers(page, size, type));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
