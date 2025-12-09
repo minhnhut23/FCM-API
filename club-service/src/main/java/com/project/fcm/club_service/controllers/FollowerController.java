@@ -31,9 +31,4 @@ public class FollowerController {
         followerService.unfollowClub(clubId);
         return ResponseEntity.ok().build();
     }
-
-    // @GetMapping("/my-followed")
-    // public ResponseEntity<List<FollowerResponse>> myFollowedClubs() {
-    // return ResponseEntity.ok(followerService.getMyFollowedClubs());
-    // }
 }

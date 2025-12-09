@@ -1,0 +1,85 @@
+@startuml FormManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+' ==================== CONTROLLER ====================
+class FormController {
+    - formService: IFormService
+    + createForm(request: FormCreateRequest): FormResponse
+    + getForm(formId: UUID): FormResponse
+    + getAllForms(search: String, status: String, clubId: String, type: String, from: String, to: String, pageable: Pageable): Page<FormResponse>
+    + updateForm(formId: UUID, request: FormCreateRequest): FormResponse
+    + deleteForm(formId: UUID): void
+    + createFeedbackForm(eventId: UUID, request: FormCreateRequest): FormResponse
+}
+
+' ==================== SERVICE ====================
+interface IFormService <<interface>> {
+    + createForm(request: FormCreateRequest, createdBy: UUID): FormResponse
+    + getFormById(formId: UUID): FormResponse
+    + getAll(search: String, status: String, clubId: String, type: String, from: LocalDateTime, to: LocalDateTime, pageable: Pageable): Page<FormResponse>
+    + updateForm(formId: UUID, request: FormCreateRequest): FormResponse
+    + deleteForm(formId: UUID): void
+    + createFeedbackFormForEvent(eventId: UUID, request: FormCreateRequest): FormResponse
+}
+
+class FormServiceImpl {
+    - formRepository: IFormRepository
+    + createForm(request: FormCreateRequest, createdBy: UUID): FormResponse
+    + getFormById(formId: UUID): FormResponse
+    + getAll(search: String, status: String, clubId: String, type: String, from: LocalDateTime, to: LocalDateTime, pageable: Pageable): Page<FormResponse>
+    + updateForm(formId: UUID, request: FormCreateRequest): FormResponse
+    + deleteForm(formId: UUID): void
+    + createFeedbackFormForEvent(eventId: UUID, request: FormCreateRequest): FormResponse
+}
+
+' ==================== REPOSITORY ====================
+interface IFormRepository <<interface>> {}
+
+' ==================== DTOs ====================
+class FormCreateRequest {
+    - title: String
+    - description: String
+    - type: String
+    - status: String
+    - questions: List<String>
+}
+
+class FormResponse {
+    - id: UUID
+    - title: String
+    - description: String
+    - type: String
+    - status: String
+    - createdBy: UUID
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+' ==================== BASE ====================
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+' ==================== RELATIONSHIPS ====================
+FormController -- IFormService
+FormController -- FormCreateRequest
+FormController -- FormResponse
+
+IFormService <|-- FormServiceImpl
+IFormService -- FormCreateRequest
+IFormService -- FormResponse
+
+FormServiceImpl -- IFormRepository
+FormServiceImpl -- FormCreateRequest
+FormServiceImpl -- FormResponse
+
+FormResponse --|> BaseAuditableEntity
+BaseAuditableEntity --|> BaseEntity
+
+@enduml

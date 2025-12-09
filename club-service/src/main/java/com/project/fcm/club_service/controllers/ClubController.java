@@ -8,9 +8,7 @@ import com.project.fcm.club_service.utils.SecurityUtil;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -29,18 +27,10 @@ public class ClubController {
 
     private final ClubService clubService;
 
-    // ================== Club (Thực tế) ==================
     @GetMapping
     public ResponseEntity<Page<ClubResponse>> getAllClubs(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "desc") String direction) {
-
-        Sort sort = Sort.by(direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC, sortBy);
-        Pageable pageable = PageRequest.of(page - 1, size, sort);
-
+            Pageable pageable,
+            @RequestParam(required = false) String keyword) {
         return ResponseEntity.ok(clubService.getAllClubs(pageable, keyword));
     }
 

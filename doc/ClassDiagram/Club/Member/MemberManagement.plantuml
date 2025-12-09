@@ -1,0 +1,127 @@
+@startuml MemberManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+
+' ==================== CONTROLLER ====================
+Class MemberController {
+    - memberService: IMemberService
+    + getMembersByClubId(clubId: UUID, status: MemberStatus?, keyword: String?, pageable: Pageable): ResponseEntity<Page<MemberResponse>>
+    + joinClub(clubId: UUID): ResponseEntity<?>
+    + cancelJoinClub(clubId: UUID): ResponseEntity<?>
+    + acceptMember(clubId: UUID, memberId: UUID): ResponseEntity<?>
+    + rejectMember(clubId: UUID, memberId: UUID): ResponseEntity<?>
+    + kickMember(clubId: UUID, memberId: UUID, reason: String?): ResponseEntity<KickMemberResponse>
+    + updateMember(clubId: UUID, memberId: UUID, req: MemberRequest): ResponseEntity<MemberResponse>
+    
+}
+
+
+' ==================== SERVICES ====================
+Interface IMemberService <<interface>>  {
+    + getMembersByClubId(clubId: UUID, status: MemberStatus, search: String, pageable: Pageable): Page<MemberResponse>
+    + joinClub(clubId: UUID): void
+    + cancelJoinClub(clubId: UUID): void
+    + updateMemberRole(memberId: UUID, newRoleId: UUID): void
+    + updateMemberStatus(memberId: UUID, newStatus: MemberStatus): void
+    + kickMember(memberId: UUID, clubId: UUID, reason: String): KickMemberResponse
+    + updateMember(clubId: UUID, memberId: UUID, req: MemberRequest): MemberResponse
+}
+
+
+class MemberServiceImplement {
+    - memberRepository: IMemberRepository
+    - clubRepository: IClubRepository
+    - clubRoleRepository: IClubRoleRepository
+
+    + getMembersByClubId(clubId: UUID, status: MemberStatus, search: String, pageable: Pageable): Page<MemberResponse>
+    + joinClub(clubId: UUID): void
+    + cancelJoinClub(clubId: UUID): void
+    + updateMemberRole(memberId: UUID, newClubRoleId: UUID): void
+    + updateMemberStatus(memberId: UUID, newStatus: MemberStatus): void
+    + kickMember(memberId: UUID, clubId: UUID, reason: String): KickMemberResponse
+
+    
+}
+
+' ==================== REPOSITORY ====================
+interface IMemberRepository <<interface>>  {
+}
+interface IClubRepository <<interface>>  {
+}
+interface IClubRoleRepository <<interface>>  {
+}
+' ==================== DTOs ====================
+class MemberResponse {
+    - id: UUID
+    - userId: UUID
+    - name: String
+    - code: String
+    - clubRole: String
+    - status: String
+    - createdAt: LocalDateTime
+}
+
+class KickMemberResponse {
+    - message: String
+    - member: MemberResponse
+    - reason: String
+    - kickedById: UUID
+}
+
+' ==================== MODELS ====================
+class Club {
+    - members: List<Member>
+}
+
+class Member  {
+    - userId: UUID
+    - club: Club
+    - clubRole: ClubRole
+    - status: MemberStatus
+    - name: String
+    - code: String
+}
+
+class ClubRole {
+    - name: String
+}
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+' ==================== RELATIONSHIPS ====================
+MemberController -- IMemberService
+MemberController -- MemberResponse
+MemberController -- KickMemberResponse
+
+
+IMemberService -- MemberResponse
+IMemberService -- KickMemberResponse
+IMemberService <|-- MemberServiceImplement
+
+
+MemberServiceImplement -- IMemberRepository
+MemberServiceImplement -- IClubRepository
+MemberServiceImplement -- IClubRoleRepository
+MemberServiceImplement -- MemberResponse
+MemberServiceImplement -- KickMemberResponse
+
+IMemberRepository <|-- Member
+IClubRepository <|-- Club
+IClubRoleRepository <|-- ClubRole
+
+Club "1"--"*" Member
+ClubRole "1"--"1" Member
+
+Club --|> BaseAuditableEntity
+Member --|> BaseAuditableEntity
+ClubRole --|> BaseAuditableEntity
+BaseAuditableEntity --|> BaseEntity
+
+
+@enduml

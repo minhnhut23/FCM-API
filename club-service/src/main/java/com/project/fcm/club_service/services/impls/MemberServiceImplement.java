@@ -103,14 +103,22 @@ public class MemberServiceImplement implements MemberService {
         @Override
         @Transactional
         public void updateMemberRole(UUID memberId, UUID newClubRoleId) {
+
+                UUID currentUserId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new IllegalStateException("User is not logged in"));
+
                 Member member = memberRepository.findById(memberId)
                                 .orElseThrow(() -> new NoSuchElementException("Member not found"));
 
+                UUID clubId = member.getClub().getId();
+
+                if (!hasRole(currentUserId, clubId, "president")) {
+                        throw new AccessDeniedException("Only president can update member roles");
+                }
+
                 ClubRole newRole = clubRoleRepository.findById(newClubRoleId)
                                 .orElseThrow(() -> new NoSuchElementException("Club Role not found"));
-
                 member.setClubRole(newRole);
-                member.setStatus(MemberStatus.ACTIVE);
                 memberRepository.save(member);
 
                 if (newRole.getName().equalsIgnoreCase("treasurer")) {

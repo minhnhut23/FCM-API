@@ -4,25 +4,25 @@ skinparam classAttributeIconSize 0
 
 ' ==================== CONTROLLER ====================
 class ClubRoleController {
-    - clubRoleService: ClubRoleService
+    - clubRoleService: IClubRoleService
     + getAllRoles(): ResponseEntity<List<ClubRoleResponse>>
     + getRoleById(id:UUID): ResponseEntity<ClubRoleResponse>
 }
 
 ' ==================== SERVICES ====================
-interface ClubRoleService <<interface>> {
+interface IClubRoleService <<interface>> {
     + getAllRoles(): List<ClubRoleResponse>
     + getRoleById(id:UUID): ClubRoleResponse
 }
 
 class ClubRoleServiceImplement {
-    - clubRoleRepository: ClubRoleRepository
+    - clubRoleRepository: IClubRoleRepository
     + getAllRoles(): List<ClubRoleResponse>
     + getRoleById(id:UUID): ClubRoleResponse
 }
 
 ' ==================== REPOSITORY ====================
-interface ClubRoleRepository <<interface>> { 
+interface IClubRoleRepository <<interface>> { 
 }
 
 ' ==================== DTO ====================
@@ -48,18 +48,19 @@ class BaseAuditableEntity {
 }
 ' ==================== RELATIONSHIPS ====================
 
-ClubRoleController --> ClubRoleService
-ClubRoleController --> ClubRoleResponse
+ClubRoleController -- IClubRoleService
+ClubRoleController -- ClubRoleResponse
 
-ClubRoleServiceImplement --|> ClubRoleService
-ClubRoleServiceImplement --> ClubRoleRepository
-ClubRoleServiceImplement --> ClubRoleResponse
+IClubRoleService  <|-- ClubRoleServiceImplement
+ClubRoleServiceImplement -- IClubRoleRepository
+ClubRoleServiceImplement -- ClubRoleResponse
 
-ClubRoleRepository --> ClubRole
+IClubRoleRepository <|-- ClubRole
 
-ClubRoleResponse --> ClubRole
+ClubRoleResponse -- ClubRole
 
-BaseAuditableEntity --|> BaseEntity
-ClubRole --|> BaseAuditableEntity
+BaseAuditableEntity <|-- ClubRole
+BaseEntity  <|-- BaseAuditableEntity
+
 
 @enduml

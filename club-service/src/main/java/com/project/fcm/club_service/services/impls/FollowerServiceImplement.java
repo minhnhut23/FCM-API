@@ -63,16 +63,13 @@ public class FollowerServiceImplement implements FollowerService {
         }
 
         @Override
-        public List<FollowerResponse> getMyFollowedClubs() {
+        public List<UUID> getMyFollowedClubs() {
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new RuntimeException("User not login"));
 
                 return followerRepository.findAllByUserId(userId).stream()
-                                .map(f -> FollowerResponse.builder()
-                                                .clubId(f.getClub().getId())
-                                                .followAt(f.getCreatedAt())
-                                                .build())
-                                .collect(Collectors.toList());
+                                .map(f -> f.getClub().getId())
+                                .toList();
         }
 
         @Override

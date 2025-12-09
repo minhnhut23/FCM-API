@@ -1,0 +1,60 @@
+@startuml FormAnswerManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+' ==================== CONTROLLER ====================
+class FormAnswerController {
+    - answerService: IFormAnswerService
+    + submitAnswer(formId: UUID, request: FormAnswerRecordRequest): FormAnswerRecordResponse
+    + updateAnswer(formId: UUID, request: FormAnswerRecordRequest): FormAnswerRecordResponse
+    + getAnswersByForm(formId: UUID): List<FormAnswerRecordResponse>
+    + getAnswerByFormAndCurrentUser(formId: UUID): FormAnswerRecordResponse
+    + deleteAnswer(answerId: UUID): void
+}
+
+' ==================== SERVICE ====================
+interface IFormAnswerService <<interface>> {
+    + submitAnswer(request: FormAnswerRecordRequest): FormAnswerRecordResponse
+    + updateAnswer(formId: UUID, request: FormAnswerRecordRequest): FormAnswerRecordResponse
+    + getAnswersByFormId(formId: UUID): List<FormAnswerRecordResponse>
+    + getAnswerByFormIdAndUserId(formId: UUID, userId: UUID): FormAnswerRecordResponse
+    + deleteAnswer(answerId: UUID): void
+}
+
+class FormAnswerServiceImpl {
+    - answerRepository: IFormAnswerRepository
+    + submitAnswer(request: FormAnswerRecordRequest): FormAnswerRecordResponse
+    + updateAnswer(formId: UUID, request: FormAnswerRecordRequest): FormAnswerRecordResponse
+    + getAnswersByFormId(formId: UUID): List<FormAnswerRecordResponse>
+    + getAnswerByFormIdAndUserId(formId: UUID, userId: UUID): FormAnswerRecordResponse
+    + deleteAnswer(answerId: UUID): void
+}
+
+' ==================== REPOSITORY ====================
+interface IFormAnswerRepository <<interface>> {}
+
+' ==================== DTOs ====================
+class FormAnswerRecordRequest {
+    - formId: UUID
+    - userId: UUID
+    - answers: List<String>
+}
+
+class FormAnswerRecordResponse {
+    - id: UUID
+    - formId: UUID
+    - userId: UUID
+    - answers: List<String>
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+' ==================== RELATIONSHIPS ====================
+FormAnswerController -- IFormAnswerService
+IFormAnswerService <|-- FormAnswerServiceImpl
+FormAnswerServiceImpl -- IFormAnswerRepository
+FormAnswerController -- FormAnswerRecordRequest
+FormAnswerController -- FormAnswerRecordResponse
+FormAnswerRecordResponse --> FormAnswerRecordRequest
+
+@enduml

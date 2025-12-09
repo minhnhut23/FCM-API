@@ -10,6 +10,8 @@ import com.project.fcm.event_service.models.Location;
 import com.project.fcm.event_service.models.enums.EventStatus;
 import com.project.fcm.event_service.repositories.EventRepository;
 import com.project.fcm.event_service.repositories.LocationRepository;
+import com.project.fcm.event_service.search.EventSearchDocument;
+import com.project.fcm.event_service.search.EventSearchService;
 import com.project.fcm.event_service.services.CloudinaryService;
 import com.project.fcm.event_service.services.EventService;
 import com.project.fcm.event_service.utils.mappers.EventMapper;
@@ -20,6 +22,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -32,6 +36,7 @@ public class EventServiceImpl implements EventService {
     private final EventRepository eventRepository;
     private final LocationRepository locationRepository;
     private final CloudinaryService cloudinaryService;
+    private final EventSearchService searchService;
 
     @Override
     public Page<EventResponse> getAllEvents(Pageable pageable) {
@@ -129,5 +134,14 @@ public class EventServiceImpl implements EventService {
             throw new RuntimeException("Cannot reject approved");
         event.setStatus(EventStatus.REJECTED);
         return EventMapper.toDetailResponse(eventRepository.save(event));
+    }
+
+    @Override
+    public List<EventSearchDocument> searchEvents(String keyword,
+            String status,
+            LocalDate fromDate,
+            LocalDate toDate,
+            List<UUID> organizerIds) {
+        return searchService.searchAndFilter(keyword, status, fromDate, toDate, organizerIds);
     }
 }

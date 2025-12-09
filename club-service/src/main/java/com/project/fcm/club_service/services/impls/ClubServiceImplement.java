@@ -2,11 +2,9 @@ package com.project.fcm.club_service.services.impls;
 
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
-import com.project.fcm.club_service.dtos.responses.FollowerResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.search.ClubSearchResponse;
 import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.ClubService;
@@ -201,17 +199,16 @@ public class ClubServiceImplement implements ClubService {
         UUID userId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not login"));
 
-        // Lấy danh sách FollowerResponse từ FollowerService
-        List<FollowerResponse> followed = followerService.getMyFollowedClubs();
+        // Lấy danh sách UUID các club mà user đang follow
+        List<UUID> clubIds = followerService.getMyFollowedClubs();
 
-        if (followed.isEmpty())
+        if (clubIds.isEmpty())
             return List.of();
 
-        List<UUID> clubIds = followed.stream()
-                .map(FollowerResponse::getClubId)
-                .toList();
-
+        // Lấy danh sách Club từ DB
         List<Club> clubs = clubRepository.findByIdIn(clubIds);
+
+        // Chuyển thành ClubResponse và áp dụng trạng thái
         return clubs.stream()
                 .map(club -> {
                     ClubResponse res = ClubMapper.toResponse(club);

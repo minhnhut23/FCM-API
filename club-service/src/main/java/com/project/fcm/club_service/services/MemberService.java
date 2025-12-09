@@ -2,17 +2,12 @@ package com.project.fcm.club_service.services;
 
 import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
 import com.project.fcm.club_service.dtos.requests.MemberRequest;
-import com.project.fcm.club_service.dtos.requests.MemberUpdateItemRequest;
-import com.project.fcm.club_service.dtos.requests.UpdateMembersRequest;
 import com.project.fcm.club_service.dtos.responses.CleanupResponse;
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
-import com.project.fcm.club_service.dtos.responses.MemberUpdateItemResponse;
 import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.UpdateMembersRecord;
 import com.project.fcm.club_service.models.enums.MemberStatus;
-import com.project.fcm.club_service.models.enums.RequestStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
