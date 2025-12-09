@@ -10,7 +10,7 @@ import com.project.fcm.club_service.models.enums.AuditAction;
 import com.project.fcm.club_service.models.enums.TransactionType;
 import com.project.fcm.club_service.repositories.*;
 import com.project.fcm.club_service.services.FundService;
-import com.project.fcm.club_service.utils.MoneyFormatUtil;
+import com.project.fcm.club_service.utils.FundUtil;
 import com.project.fcm.club_service.utils.mappers.FundMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -61,7 +61,7 @@ public class FundServiceImplement implements FundService {
                     return fundRepository.save(newFund);
                 });
 
-        MoneyParseResponse money = MoneyFormatUtil.parseMoneyInput(request.getMoneyInput());
+        MoneyParseResponse money = FundUtil.parseMoneyInput(request.getMoneyInput());
 
         FundTransaction transaction = new FundTransaction();
         transaction.setFund(fund);
@@ -142,7 +142,7 @@ public class FundServiceImplement implements FundService {
 
         FundTransaction newTransaction = oldTransaction;
         if (!request.getMoneyInput().isEmpty()) {
-            MoneyParseResponse money = MoneyFormatUtil.parseMoneyInput(request.getMoneyInput());
+            MoneyParseResponse money = FundUtil.parseMoneyInput(request.getMoneyInput());
             newTransaction.setContent(request.getContent());
             if (money.getSign().equals("-")) {
                 newTransaction.setType(TransactionType.EXPENSE);
@@ -283,8 +283,15 @@ public class FundServiceImplement implements FundService {
         }
         if (!request.getAccountName().isEmpty())
             bankInfo.setAccountName(request.getAccountName());
-        if (!request.getAccountNumber().isEmpty())
-            bankInfo.setAccountNumber(request.getAccountNumber());
+
+        String structureError = FundUtil.validateAccountNumberStructure(request.getAccountNumber());
+
+        if (structureError == null) {
+            throw new RuntimeException("Invalid Account Number");
+        }
+
+        bankInfo.setAccountNumber(structureError);
+
         if (request.getMoney() != null && request.getMoney().compareTo(BigDecimal.ZERO) > 0)
             bankInfo.setMoney(request.getMoney());
 
@@ -375,7 +382,7 @@ public class FundServiceImplement implements FundService {
                 .orElseThrow(() -> new RuntimeException("You need to update your bank info"));
 
         System.out.println("=============================== " + bankInfo.getMoney().toString());
-        MoneyParseResponse money = MoneyFormatUtil.parseMoneyInput(bankInfo.getMoney().toString());
+        MoneyParseResponse money = FundUtil.parseMoneyInput(bankInfo.getMoney().toString());
 
         FundTransaction transaction = new FundTransaction();
         transaction.setFund(fund);

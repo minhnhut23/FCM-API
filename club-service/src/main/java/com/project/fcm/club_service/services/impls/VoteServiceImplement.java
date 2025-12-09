@@ -97,7 +97,7 @@ public class VoteServiceImplement implements VoteService {
             voteQuestionRepository.save(voteQuestion);
 
         } else {
-            throw new RuntimeException("Option cannot less than 0");
+            throw new RuntimeException("Option cannot less than 2");
         }
 
         voteOptionRepository.saveAll(voteOptions);
