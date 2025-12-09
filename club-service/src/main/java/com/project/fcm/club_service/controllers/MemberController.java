@@ -29,22 +29,13 @@ public class MemberController {
 
     // ================== Members ==================
     @GetMapping
-    public ResponseEntity<?> getMembersByClubId(
+    public ResponseEntity<Page<MemberResponse>> getMembersByClubId(
             @PathVariable UUID clubId,
             @RequestParam(required = false) MemberStatus status,
             @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "desc") String sortDir) {
+            Pageable pageable) {
 
-        Sort sort = sortDir.equalsIgnoreCase("asc")
-                ? Sort.by(sortBy).ascending()
-                : Sort.by(sortBy).descending();
-
-        Pageable pageable = PageRequest.of(page - 1, size, sort);
         Page<MemberResponse> members = memberService.getMembersByClubId(clubId, status, keyword, pageable);
-
         return ResponseEntity.ok(members);
     }
 
@@ -106,6 +97,20 @@ public class MemberController {
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/{memberId}/role")
+    public ResponseEntity<?> updateMemberRole(
+            @PathVariable UUID clubId,
+            @PathVariable UUID memberId,
+            @RequestParam UUID roleId) {
+
+        memberService.updateMemberRole(memberId, roleId);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Member role updated successfully",
+                "memberId", memberId,
+                "newRoleId", roleId));
+    }
+
     @GetMapping("/data/{memberId}")
     public ResponseEntity<?> getMember(@PathVariable UUID clubId,
             @PathVariable UUID memberId) {
@@ -137,15 +142,10 @@ public class MemberController {
     @GetMapping("/leave-clubs")
     public ResponseEntity<Page<LeaveClubFormResponse>> getAllLeaveRequests(
             @PathVariable UUID clubId,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "desc") String sortDir) {
+            Pageable pageable) {
 
-        Sort.Direction direction = sortDir.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(direction, sortBy));
-
-        return ResponseEntity.ok(memberService.getAllLeaveRequests(clubId, pageable));
+        Page<LeaveClubFormResponse> leaveRequests = memberService.getAllLeaveRequests(clubId, pageable);
+        return ResponseEntity.ok(leaveRequests);
     }
 
     @GetMapping("/leave-clubs/{requestId}")

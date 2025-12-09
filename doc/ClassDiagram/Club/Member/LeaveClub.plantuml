@@ -1,0 +1,104 @@
+@startuml LeaveClubManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+
+' ==================== CONTROLLER ====================
+Class MemberController {
+    - memberService: IMemberService
+    + requestLeave(clubId: UUID, request: LeaveClubFormRequest): LeaveClubFormResponse
+    + getAllLeaveRequests(clubId: UUID, pageable: Pageable): ResponseEntity<Page<LeaveClubFormResponse>>
+    + getLeaveRequest(requestId: UUID): LeaveClubFormResponse
+    + cancelLeaveRequest(requestId: UUID): ResponseEntity<?>
+    + approveLeaveRequest(requestId: UUID): LeaveClubFormResponse
+    + rejectLeaveRequest(requestId: UUID): LeaveClubFormResponse
+}
+
+
+' ==================== SERVICES ====================
+interface IMemberService <<interface>>  {
+    + createLeaveRequest(request: LeaveClubFormRequest): LeaveClubFormResponse
+    + getAllLeaveRequests(clubId: UUID, pageable: Pageable): Page<LeaveClubFormResponse>
+    + getLeaveRequestById(requestId: UUID): LeaveClubFormResponse
+    + cancelLeaveRequest(requestId: UUID): void
+    + processLeaveRequest(requestId: UUID, approved: boolean): LeaveClubFormResponse
+}
+
+class MemberServiceImplement {
+    - memberRepository: IMemberRepository
+    - leaveClubFormRepository: ILeaveClubFormRepository
+
+    + createLeaveRequest(request: LeaveClubFormRequest): LeaveClubFormResponse
+    + getAllLeaveRequests(clubId: UUID, pageable: Pageable): Page<LeaveClubFormResponse>
+    + getLeaveRequestById(requestId: UUID): LeaveClubFormResponse
+    + cancelLeaveRequest(requestId: UUID): void
+    + processLeaveRequest(requestId: UUID, approved: boolean): LeaveClubFormResponse
+}
+
+' ==================== REPOSITORY ====================
+interface IMemberRepository <<interface>>  {
+}
+interface ILeaveClubFormRepository <<interface>>  {
+}
+' ==================== DTOs ====================
+class LeaveClubFormRequest {
+    - clubId: UUID
+    - reason: String
+}
+
+class LeaveClubFormResponse {
+    - id: UUID
+    - memberId: UUID
+    - clubId: UUID
+    - reason: String
+    - status: LeaveClubStatus
+    - processedBy: UUID
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+' ==================== MODELS ====================
+class LeaveClubForm {
+    - member: Member
+    - reason: String
+    - status: LeaveClubStatus
+    - processedBy: UUID
+}
+class Member {
+    - userId: UUID
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+' ==================== RELATIONSHIPS ====================
+
+MemberController -- IMemberService
+MemberController -- LeaveClubFormResponse
+MemberController -- LeaveClubFormRequest
+
+IMemberService -- LeaveClubFormResponse
+IMemberService -- LeaveClubFormRequest
+IMemberService <|-- MemberServiceImplement
+
+MemberServiceImplement -- IMemberRepository
+MemberServiceImplement -- ILeaveClubFormRepository
+MemberServiceImplement -- LeaveClubFormRequest
+MemberServiceImplement -- LeaveClubFormResponse
+
+ILeaveClubFormRepository <|-- LeaveClubForm
+IMemberRepository <|-- Member
+
+LeaveClubForm "*" -- "1" Member
+
+LeaveClubForm --|> BaseAuditableEntity
+Member --|> BaseAuditableEntity
+BaseAuditableEntity --|> BaseEntity
+
+
+@enduml

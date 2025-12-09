@@ -14,7 +14,7 @@ public class ClubMapper {
                 .id(club.getId())
                 .name(club.getName())
                 .introduction(club.getIntroduction())
-                .status(club.getStatus())
+                .status(club.getStatus().name())
                 .avatarUrl(club.getAvatarUrl())
                 .backgroundUrl(club.getBackgroundUrl())
                 .createdAt(club.getCreatedAt())

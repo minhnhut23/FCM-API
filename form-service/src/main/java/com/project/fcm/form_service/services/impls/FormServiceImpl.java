@@ -32,27 +32,26 @@ public class FormServiceImpl implements FormService {
     private final FormPermissionService permissionService;
     private final EventClient eventClient;
 
+    /** ------------------ CREATE CHUNG ------------------ */
     @Override
     @Transactional
     public FormResponse createForm(FormCreateRequest request, UUID createdBy) {
         boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
-        // Nếu form mẫu hệ thống (clubId = null) → chỉ admin được tạo
+        // Nếu form mẫu hệ thống (clubId = null) → chỉ admin
         if (request.getClubId() == null && !isAdmin) {
             throw new RuntimeException("Only admin can create default system forms");
         }
 
-        // Nếu form thường (clubId != null) → check quyền của user
+        // Nếu form club → check quyền
         if (request.getClubId() != null) {
-            boolean allowed = permissionService.canCreateForm(createdBy, request.getClubId());
-            if (!allowed) {
+            if (!permissionService.canCreateForm(createdBy, request.getClubId())) {
                 throw new RuntimeException("User does not have permission to create this form");
             }
         }
 
-        // Map request → entity
+        // Map request → entity + save
         Form formEntity = FormMapper.fromRequest(request, createdBy);
-
         Form savedForm = formRepository.save(formEntity);
 
         // Lưu câu hỏi nếu có
@@ -63,6 +62,7 @@ public class FormServiceImpl implements FormService {
         return FormMapper.toResponse(savedForm);
     }
 
+    /** ------------------ UPDATE FORM ------------------ */
     @Override
     @Transactional
     public FormResponse updateForm(UUID formId, FormCreateRequest request) {
@@ -72,11 +72,11 @@ public class FormServiceImpl implements FormService {
         // Check permission
         permissionService.checkUpdatePermission(form);
 
-        // Cập nhật thông tin cơ bản
+        // Cập nhật cơ bản
         form.setTitle(request.getTitle());
         form.setDescription(request.getDescription());
 
-        // Cập nhật type nếu có
+        // Update type nếu có
         if (request.getType() != null && !request.getType().isBlank()) {
             try {
                 form.setType(FormType.valueOf(request.getType().toUpperCase()));
@@ -93,12 +93,14 @@ public class FormServiceImpl implements FormService {
         return FormMapper.toResponse(formRepository.save(form));
     }
 
+    /** ------------------ DELETE ------------------ */
     @Override
     @Transactional
     public void deleteForm(UUID formId) {
         formRepository.deleteById(formId);
     }
 
+    /** ------------------ GET ALL ------------------ */
     @Override
     public Page<FormResponse> getAll(
             String search,
@@ -147,6 +149,7 @@ public class FormServiceImpl implements FormService {
         return forms.map(FormMapper::toResponse);
     }
 
+    /** ------------------ GET BY ID ------------------ */
     @Override
     public FormResponse getFormById(UUID formId) {
         Form form = formRepository.findById(formId)
@@ -154,9 +157,10 @@ public class FormServiceImpl implements FormService {
         return FormMapper.toResponse(form);
     }
 
-    @Override
-    @Transactional
-    public FormResponse createFeedbackFormForEvent(UUID eventId, FormCreateRequest request) {
+    /** ------------------ HELPERS CHO FEEDBACK / REPORT ------------------ */
+
+    // Event Feedback
+    public FormResponse createEventFeedback(UUID eventId) {
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not logged in"));
 
@@ -169,17 +173,46 @@ public class FormServiceImpl implements FormService {
             throw new RuntimeException("Only club president or vice can create feedback form");
         }
 
-        request.setType("FEEDBACK");
+        FormCreateRequest request = new FormCreateRequest();
+        request.setTitle("Event Feedback");
+        request.setType(FormType.EVENT_FEEDBACK.name());
         request.setClubId(event.getClubId());
-        Form savedForm = formRepository.save(FormMapper.fromRequest(request, currentUserId));
+        request.setTargetId(eventId);
 
-        if (request.getQuestions() != null && !request.getQuestions().isEmpty()) {
-            savedForm.setQuestions(questionService.createQuestions(savedForm.getId(), request.getQuestions()));
-        }
-
-        return FormMapper.toResponse(savedForm);
+        return createForm(request, currentUserId);
     }
 
+    // Club Feedback
+    public FormResponse createClubFeedback(UUID clubId) {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+        if (!permissionService.canCreateForm(currentUserId, clubId)) {
+            throw new RuntimeException("Only club president or vice can create feedback form");
+        }
+
+        FormCreateRequest request = new FormCreateRequest();
+        request.setTitle("Club Feedback");
+        request.setType(FormType.CLUB_FEEDBACK.name());
+        request.setClubId(clubId);
+
+        return createForm(request, currentUserId);
+    }
+
+    // Report / Post Feedback
+    public FormResponse createPostReport(UUID postId) {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+        FormCreateRequest request = new FormCreateRequest();
+        request.setTitle("Report Post");
+        request.setType(FormType.POST_REPORT.name());
+        request.setTargetId(postId);
+
+        return createForm(request, currentUserId);
+    }
+
+    /** ------------------ GET TEMPLATE ------------------ */
     public FormResponse getClubFeedbackTemplate() {
         return FormMapper.toResponse(formRepository.findFirstByTypeAndClubIdIsNull(FormType.CLUB_FEEDBACK)
                 .orElseThrow(() -> new RuntimeException("Club feedback template not found")));

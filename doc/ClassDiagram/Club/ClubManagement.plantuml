@@ -1,80 +1,54 @@
 @startuml ClubManagement
 hide circle
 skinparam classAttributeIconSize 0
-skinparam linetype ortho
-skinparam ranksep 30
-skinparam nodesep 20
-left to right direction
-
 
 
 ' ==================== CONTROLLER ====================
 class ClubController {
-    - clubService: ClubService
-    - clubSearchService: ClubSearchService
-
-    + getAllClubs(page:int, size:int, keyword:String, sortBy:String, direction:String): ResponseEntity<Page<ClubResponse>>
+    - clubService: IClubService
+    + getAllClubs(pageable: Pageable, keyword: String): ResponseEntity<Page<ClubResponse>>
     + getClubDetail(id:UUID): ResponseEntity<ClubResponse>
-    + searchClub(keyword:String): List<ClubSearchResponse>
+    + searchClub(keyword:String): List<ClubResponse>
     + updateClub(id:UUID, request:UpdateClubRequest): ResponseEntity<ClubResponse>
-    + createClub(request: CreateClubRequest): ResponseEntity<CreateClubResponse>
-    + approveClub(id: UUID): ResponseEntity<CreateClubResponse>
-    + rejectClub(id: UUID): ResponseEntity<CreateClubResponse>
 }
 
-
 ' ==================== SERVICES ====================
-interface ClubService <<interface>> {
-    + getClubById(clubId: UUID): ClubResponse
+interface IClubService <<interface>> {
     + getAllClubs(pageable: Pageable, keyword: String): Page<ClubResponse>
+    + getClubById(clubId: UUID): ClubResponse
     + updateClub(clubId: UUID, updated: UpdateClubRequest): ClubResponse
-    + deleteClub(clubId: UUID): ClubResponse
-    + getMyClubs(): List<ClubResponse>
-    + getManagedClubs(): List<ClubResponse>
-    + getFollowedClubs(): List<ClubResponse>
-    + getClubByName(name: String): ClubResponse
+    + searchClub(keyword:String): List<ClubResponse>
 }
 
 
 class ClubServiceImplement {
-    - clubRepository: ClubRepository
-    - cloudinaryService: CloudinaryService
-    - memberService: MemberService
+    - clubRepository: IClubRepository
+    - memberService: IIMemberService
     - clubSearchService: ClubSearchService
-    - followerService: FollowerService
-    - conversationSender: ConversationSender
+    - followerService: IFollowerService
 
     + getAllClubs(pageable: Pageable, keyword: String): Page<ClubResponse>
     + getClubById(clubId: UUID): ClubResponse
     + updateClub(clubId: UUID, updateInfo: UpdateClubRequest): ClubResponse
-    + deleteClub(clubId: UUID): ClubResponse
-    + getMyClubs(): List<ClubResponse>
-    + getManagedClubs(): List<ClubResponse>
-    + getFollowedClubs(): List<ClubResponse>
-    + getClubByName(name: String): ClubResponse
+    + searchClub(keyword:String): List<ClubResponse>
 
     - processImage(oldUrl: String, newFile: MultipartFile): String
     - applyStatusesMemberAndFollow(res: ClubResponse, currentUserId: UUID, clubId: UUID): void
 }
 
-class CloudinaryService  {
-    + uploadImage(file: MultipartFile): String
-    + deleteImage(publicId: String): void
-}
 
-interface MemberService <<interface>>  {
+interface IMemberService <<interface>>  {
     + isPresidentOfClub(userId: UUID, clubId: UUID): boolean
     + getJoinStatus(userId: UUID, clubId: UUID): String
     + getClubIdsUserJoined(userId: UUID): List<UUID>
     + getManagedClub(userId: UUID): List<UUID>
 }
-interface FollowerService <<interface>>  {
-    + getMyFollowedClubs(): List<FollowerResponse>
+interface IFollowerService <<interface>>  {
+    + getMyFollowedClubs(): List<UUID>
     + getFollowStatus(userId: UUID, clubId: UUID): String
 }
-class ClubSearchService {
-    + searchClub(keyword: String): List<ClubSearchResponse>
-}
+
+
 
 ' ==================== REPOSITORY ====================
 interface IClubRepository <<interface>>  {
@@ -102,24 +76,6 @@ class UpdateClubRequest {
     + backgroundUrl: MultipartFile
 }
 
-class ErrorResponse {
-    + message: String
-}
-class ClubSearchResponse {
-    + id: UUID
-    + name: String
-    + introduction: String
-    + status: ClubStatus
-    + numberOfMember: int
-    + numberOfFollower: int
-    + avatarURL: String
-    + backgroundURL: String
-}
-class FollowerResponse {
-    + clubId: UUID
-    + userId: UUID
-    + followAt: LocalDateTime
-}
 
 ' ==================== MODELS ====================
 class Club {
@@ -149,30 +105,20 @@ class BaseAuditableEntity {
     - updatedAt: LocalDateTime
 }
 ' ==================== RELATIONSHIPS ====================
-ClubController -- ClubService
-ClubController -- ClubSearchService
+ClubController -- IClubService
 ClubController -- ClubResponse
 ClubController -- UpdateClubRequest
-ClubController -- ErrorResponse
 
-ClubService -- ClubResponse
-ClubService -- UpdateClubRequest
+IClubService -- ClubResponse
+IClubService -- UpdateClubRequest
+IClubService <|-- ClubServiceImplement
 
-ClubServiceImplement --|> ClubService
 ClubServiceImplement -- IClubRepository
-ClubServiceImplement -- CloudinaryService
-ClubServiceImplement -- MemberService
-ClubServiceImplement -- FollowerService
-ClubServiceImplement -- ConversationSender
-ClubServiceImplement -- ClubSearchService
-ClubServiceImplement -- Club
+ClubServiceImplement -- IMemberService
+ClubServiceImplement -- IFollowerService
 ClubServiceImplement -- ClubResponse
 ClubServiceImplement -- UpdateClubRequest
-ClubServiceImplement -- ClubSearchResponse
 
-FollowerService -- FollowerResponse
-ClubSearchService -- ClubSearchResponse
-    
 IClubRepository <|-- Club
 
 Club "1"--"*" Member

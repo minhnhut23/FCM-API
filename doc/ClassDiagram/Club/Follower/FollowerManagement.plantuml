@@ -1,0 +1,83 @@
+@startuml FollowerManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+
+' ==================== CONTROLLER ====================
+Class FollowerController {
+    - followerService: IFollowerService
+
+    + followers(clubId: UUID): ResponseEntity<List<FollowerResponse>>
+    + follow(clubId: UUID): ResponseEntity<FollowerResponse>
+    + unfollow(clubId: UUID): ResponseEntity<Void>
+}
+
+
+' ==================== SERVICES ====================
+Interface IFollowerService <<interface>> {
+    + followClub(clubId: UUID): FollowerResponse
+    + unfollowClub(clubId: UUID): void
+    + getFollowersByClub(clubId: UUID): List<FollowerResponse>
+}
+
+
+Class FollowerServiceImplement {
+    - followerRepository: IFollowerRepository
+    - clubRepository: IClubRepository
+
+    + followClub(clubId: UUID): FollowerResponse
+    + unfollowClub(clubId: UUID): void
+    + getFollowersByClub(clubId: UUID): List<FollowerResponse>
+}
+
+
+' ==================== REPOSITORY ====================
+interface IFollowerRepository <<interface>>  {
+}
+interface IClubRepository <<interface>>  {
+}
+' ==================== DTOs ====================
+Class FollowerResponse {
+    + userId: UUID
+    + clubId: UUID
+    + followAt: LocalDateTime
+}
+
+' ==================== MODELS ====================
+Class Follower {
+    - userId: UUID
+    - club: Club
+}
+class Club {
+    - followers: List<Follower>
+}
+class BaseEntity {
+    - id: UUID
+}
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+' ==================== RELATIONSHIPS ====================
+
+FollowerController -- IFollowerService
+FollowerController -- FollowerResponse
+
+IFollowerService -- FollowerResponse
+IFollowerService <|-- FollowerServiceImplement
+
+FollowerServiceImplement -- IFollowerRepository
+FollowerServiceImplement -- IClubRepository
+FollowerServiceImplement -- FollowerResponse
+
+IFollowerRepository <|-- Follower
+IClubRepository <|-- Club
+
+Club "1" -- "*" Follower
+
+BaseEntity  <|-- BaseAuditableEntity
+Follower --|> BaseAuditableEntity
+Club --|> BaseAuditableEntity
+
+
+@enduml

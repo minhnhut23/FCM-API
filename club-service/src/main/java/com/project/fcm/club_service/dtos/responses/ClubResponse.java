@@ -20,7 +20,7 @@ public class ClubResponse {
     private String introduction;
     private String avatarUrl;
     private String backgroundUrl;
-    private ClubStatus status;
+    private String status;
     private int numberOfMember;
     private int numberOfFollowers;
     private LocalDateTime createdAt;

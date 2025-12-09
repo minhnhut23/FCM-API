@@ -1,0 +1,71 @@
+@startuml EventManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+
+class EventParticipantController {
+    - participantService: IEventParticipantService
+    + joinEvent(eventId:UUID): ResponseEntity<EventParticipantResponse>
+    + cancelJoinEvent(eventId:UUID): ResponseEntity<EventParticipantResponse>
+    + markAttendance(eventId:UUID): ResponseEntity<EventParticipantResponse>
+    + getParticipants(eventId:UUID, status:ParticipantStatus, pageable:Pageable): ResponseEntity<Page<EventParticipantResponse>>
+}
+
+Interface IEventParticipantService <<interface>> {
+    + joinEvent(eventId:UUID): EventParticipantResponse
+    + cancelJoinEvent(eventId:UUID): EventParticipantResponse
+    + markAttendance(eventId:UUID): EventParticipantResponse
+    + getParticipants(eventId:UUID, status:ParticipantStatus, pageable:Pageable): Page<EventParticipantResponse>
+}
+
+class EventParticipantServiceImpl {
+    - eventParticipantRepository: IEventParticipantRepository
+    + joinEvent(eventId:UUID): EventParticipantResponse
+    + cancelJoinEvent(eventId:UUID): EventParticipantResponse
+    + markAttendance(eventId:UUID): EventParticipantResponse
+    + getParticipants(eventId:UUID, status:ParticipantStatus, pageable:Pageable): Page<EventParticipantResponse>
+}
+
+interface IEventParticipantRepository <<interface>> {}
+
+class EventParticipantResponse {
+    - eventId: UUID
+    - userId: UUID
+    - status: ParticipantStatus
+    - joinedAt: LocalDateTime
+    - attendedAt: LocalDateTime
+}
+
+class EventParticipant {
+    - eventId: UUID
+    - userId: UUID
+    - status: ParticipantStatus
+    - joinedAt: LocalDateTime
+    - attendedAt: LocalDateTime
+}
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+' ==================== RELATIONSHIPS ====================
+EventParticipantController -- IEventParticipantService
+EventParticipantController -- EventParticipantResponse
+
+IEventParticipantService -- EventParticipantResponse
+IEventParticipantService <|-- EventParticipantServiceImpl
+
+EventParticipantServiceImpl -- IEventParticipantRepository
+EventParticipantServiceImpl -- EventParticipantResponse
+
+IEventParticipantRepository <|-- EventParticipant
+
+EventParticipant --|> BaseAuditableEntity
+BaseAuditableEntity --|> BaseEntity
+@enduml
+
+
+@enduml

@@ -7,10 +7,8 @@ import com.project.fcm.form_service.utils.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Sort;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,6 +22,7 @@ public class FormController {
 
     private final FormService formService;
 
+    /** ------------------ CREATE CHUNG ------------------ */
     @PostMapping
     public FormResponse createForm(@RequestBody FormCreateRequest request) {
         UUID createdBy = SecurityUtil.getCurrentUserId()
@@ -31,6 +30,7 @@ public class FormController {
         return formService.createForm(request, createdBy);
     }
 
+    /** ------------------ GET / UPDATE / DELETE ------------------ */
     @GetMapping("/{formId}")
     public FormResponse getForm(@PathVariable UUID formId) {
         return formService.getFormById(formId);
@@ -42,17 +42,10 @@ public class FormController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false, defaultValue = "all") String clubId,
             @RequestParam(required = false) String type,
-            @RequestParam(required = false) String from, // yyyy-MM-dd
-            @RequestParam(required = false) String to, // yyyy-MM-dd
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "createdAt") String sort,
-            @RequestParam(defaultValue = "desc") String direction) {
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to,
+            Pageable pageable) {
 
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                direction.equalsIgnoreCase("desc") ? Sort.by(sort).descending() : Sort.by(sort).ascending());
         LocalDateTime fromLdt = (from != null && !from.isBlank())
                 ? LocalDate.parse(from).atStartOfDay()
                 : null;
@@ -73,11 +66,32 @@ public class FormController {
         formService.deleteForm(formId);
     }
 
+    /** ------------------ HELPERS / SPECIAL FORMS ------------------ */
+
+    // Tạo Event Feedback
     @PostMapping("/events/{eventId}/feedback-form")
-    public FormResponse createFeedbackForm(
+    public FormResponse createEventFeedbackForm(
             @PathVariable UUID eventId,
-            @RequestBody FormCreateRequest request) {
-        return formService.createFeedbackFormForEvent(eventId, request);
+            @RequestBody(required = false) FormCreateRequest request) {
+
+        return formService.createEventFeedback(eventId);
     }
 
+    // Tạo Club Feedback
+    @PostMapping("/clubs/{clubId}/feedback-form")
+    public FormResponse createClubFeedbackForm(
+            @PathVariable UUID clubId,
+            @RequestBody(required = false) FormCreateRequest request) {
+
+        return formService.createClubFeedback(clubId);
+    }
+
+    // Tạo Post Report
+    @PostMapping("/posts/{postId}/report")
+    public FormResponse createPostReportForm(
+            @PathVariable UUID postId,
+            @RequestBody(required = false) FormCreateRequest request) {
+
+        return formService.createPostReport(postId);
+    }
 }
