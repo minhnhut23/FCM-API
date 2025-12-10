@@ -16,4 +16,5 @@ public interface LeaveClubRepository extends JpaRepository<LeaveClubForm, UUID> 
     Page<LeaveClubForm> findByMember_Id(UUID memberId, Pageable pageable);
 
     boolean existsByMember_IdAndMember_Club_IdAndStatus(UUID memberId, UUID clubId, LeaveClubStatus status);
+
 }

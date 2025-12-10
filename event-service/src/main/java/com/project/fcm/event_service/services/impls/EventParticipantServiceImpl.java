@@ -2,6 +2,7 @@ package com.project.fcm.event_service.services.impls;
 
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
+import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventParticipant;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
@@ -27,75 +28,97 @@ import java.util.UUID;
 @Transactional
 public class EventParticipantServiceImpl implements EventParticipantService {
 
-    private final EventParticipantRepository participantRepository;
-    private final EventRepository eventRepository;
+        private final EventParticipantRepository participantRepository;
+        private final EventRepository eventRepository;
 
-    @Override
-    public EventParticipantResponse joinEvent(UUID eventId) {
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
+        @Override
+        public EventParticipantResponse joinEvent(UUID eventId) {
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                                                "Unauthorized"));
 
-        Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
+                Event event = eventRepository.findById(eventId)
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                                "Event not found"));
 
-        participantRepository.findByEventIdAndUserId(eventId, userId)
-                .ifPresent(p -> {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Already joined this event");
-                });
+                participantRepository.findByEventIdAndUserId(eventId, userId)
+                                .ifPresent(p -> {
+                                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                                        "Already joined this event");
+                                });
 
-        EventParticipant participant = EventParticipant.builder()
-                .event(event)
-                .userId(userId)
-                .status(ParticipantStatus.JOINED)
-                .joinedAt(LocalDateTime.now())
-                .build();
+                EventParticipant participant = EventParticipant.builder()
+                                .event(event)
+                                .userId(userId)
+                                .status(ParticipantStatus.JOINED)
+                                .joinedAt(LocalDateTime.now())
+                                .build();
 
-        participantRepository.save(participant);
-        return EventParticipantMapper.toResponse(participant);
-    }
+                participantRepository.save(participant);
+                return EventParticipantMapper.toResponse(participant);
+        }
 
-    @Override
-    public EventParticipantResponse cancelJoinEvent(UUID eventId) {
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
+        @Override
+        public EventParticipantResponse cancelJoinEvent(UUID eventId) {
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                                                "Unauthorized"));
 
-        EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "You haven't joined this event"));
+                EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                                "You haven't joined this event"));
 
-        participantRepository.delete(participant);
-        return EventParticipantMapper.toResponse(participant);
-    }
+                participantRepository.delete(participant);
+                return EventParticipantMapper.toResponse(participant);
+        }
 
-    @Override
-    public EventParticipantResponse markAttendance(UUID eventId) {
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
+        @Override
+        public EventParticipantResponse markAttendance(UUID eventId) {
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                                                "Unauthorized"));
 
-        EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "You are not a participant"));
+                EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                                "You are not a participant"));
 
-        participant.setStatus(ParticipantStatus.ATTENDED);
-        participant.setAttendedAt(LocalDateTime.now());
+                participant.setStatus(ParticipantStatus.ATTENDED);
+                participant.setAttendedAt(LocalDateTime.now());
 
-        participantRepository.save(participant);
-        return EventParticipantMapper.toResponse(participant);
-    }
+                participantRepository.save(participant);
+                return EventParticipantMapper.toResponse(participant);
+        }
 
-    @Override
-    public Page<EventParticipantResponse> getParticipants(UUID eventId, ParticipantStatus status, Pageable pageable) {
-        Page<EventParticipant> participants = (status != null)
-                ? participantRepository.findAllByEventIdAndStatus(eventId, status, pageable)
-                : participantRepository.findAllByEventId(eventId, pageable);
+        @Override
+        public Page<EventParticipantResponse> getParticipants(UUID eventId, ParticipantStatus status,
+                        Pageable pageable) {
+                Page<EventParticipant> participants = (status != null)
+                                ? participantRepository.findAllByEventIdAndStatus(eventId, status, pageable)
+                                : participantRepository.findAllByEventId(eventId, pageable);
 
-        return participants.map(EventParticipantMapper::toResponse);
-    }
+                return participants.map(EventParticipantMapper::toResponse);
+        }
 
-    @Override
-    public Page<EventResponse> getMyEvents(Pageable pageable) {
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized"));
+        @Override
+        public Page<EventResponse> getMyEvents(Pageable pageable) {
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                                                "Unauthorized"));
 
-        Page<EventParticipant> participants = participantRepository.findAllByUserId(userId, pageable);
-        return participants.map(p -> EventMapper.toDetailResponse(p.getEvent()));
-    }
+                Page<EventParticipant> participants = participantRepository.findAllByUserId(userId, pageable);
+                return participants.map(p -> EventMapper.toDetailResponse(p.getEvent()));
+        }
+
+        @Override
+        public ParticipationCheckResponse checkMyParticipation(UUID eventId) {
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                                                "Unauthorized"));
+
+                return participantRepository.findByEventIdAndUserId(eventId, userId)
+                                .map(participant -> new ParticipationCheckResponse(
+                                                true,
+                                                participant.getStatus() == ParticipantStatus.ATTENDED))
+                                .orElse(new ParticipationCheckResponse(false, false));
+        }
 }

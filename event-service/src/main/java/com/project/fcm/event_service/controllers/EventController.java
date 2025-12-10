@@ -2,6 +2,7 @@ package com.project.fcm.event_service.controllers;
 
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
+import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
 import com.project.fcm.event_service.search.EventSearchDocument;
 import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.services.EventService;
@@ -75,4 +76,12 @@ public class EventController {
     public ResponseEntity<Page<EventResponse>> getMyJoinedEvents(Pageable pageable) {
         return ResponseEntity.ok(participantService.getMyEvents(pageable));
     }
+
+    @GetMapping("/{eventId}/check-join")
+    public ResponseEntity<ParticipationCheckResponse> checkMyParticipation(
+            @PathVariable UUID eventId) {
+        ParticipationCheckResponse response = participantService.checkMyParticipation(eventId);
+        return ResponseEntity.ok(response);
+    }
+
 }
