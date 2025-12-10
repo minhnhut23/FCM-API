@@ -362,7 +362,7 @@ public class MemberServiceImplement implements MemberService {
                                 .orElseThrow(() -> new RuntimeException("User not authenticated"));
 
                 LeaveClubForm form = leaveClubRepository
-                                .findByMember_User_IdAndMember_Club_IdAndStatus(
+                                .findByMember_UserIdAndMember_Club_IdAndStatus(
                                                 userId,
                                                 clubId,
                                                 LeaveClubStatus.PENDING)

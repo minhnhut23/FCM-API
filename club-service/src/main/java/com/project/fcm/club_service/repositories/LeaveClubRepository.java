@@ -20,7 +20,7 @@ public interface LeaveClubRepository extends JpaRepository<LeaveClubForm, UUID> 
 
     boolean existsByMember_UserIdAndMember_Club_IdAndStatus(UUID userId, UUID clubId, LeaveClubStatus status);
 
-    Optional<LeaveClubForm> findByMember_User_IdAndMember_Club_IdAndStatus(
+    Optional<LeaveClubForm> findByMember_UserIdAndMember_Club_IdAndStatus(
             UUID userId,
             UUID clubId,
             LeaveClubStatus status);
