@@ -21,10 +21,10 @@ interface IFormAnswerService <<interface>> {
 
 ' ==================== SERVICE IMPL ====================
 class FormAnswerServiceImpl {
-    - formRepository: FormRepository
-    - questionRepository: FormQuestionRepository
-    - recordRepository: FormAnswerRecordRepository
-    - answerRepository: FormAnswerRepository
+    - formRepository: IFormRepository
+    - questionRepository: IFormQuestionRepository
+    - recordRepository: IFormAnswerRecordRepository
+    - answerRepository: IFormAnswerRepository
     + submitAnswer(request: FormAnswerRecordRequest): FormAnswerRecordResponse
     + updateAnswer(formId: UUID, request: FormAnswerRecordRequest): FormAnswerRecordResponse
     + getAnswersByFormId(formId: UUID): List<FormAnswerRecordResponse>
@@ -32,10 +32,10 @@ class FormAnswerServiceImpl {
 }
 
 ' ==================== REPOSITORY ====================
-interface FormRepository <<interface>> {}
-interface FormQuestionRepository <<interface>> {}
-interface FormAnswerRecordRepository <<interface>> {}
-interface FormAnswerRepository <<interface>> {}
+interface IFormRepository <<interface>> {}
+interface IFormQuestionRepository <<interface>> {}
+interface IFormAnswerRecordRepository <<interface>> {}
+interface IFormAnswerRepository <<interface>> {}
 
 ' ==================== DTOs ====================
 class FormAnswerRecordRequest {
@@ -103,17 +103,17 @@ IFormAnswerService <|-- FormAnswerServiceImpl
 IFormAnswerService -- FormAnswerRecordRequest
 IFormAnswerService -- FormAnswerRecordResponse
 
-FormAnswerServiceImpl -- FormRepository
-FormAnswerServiceImpl -- FormQuestionRepository
-FormAnswerServiceImpl -- FormAnswerRecordRepository
-FormAnswerServiceImpl -- FormAnswerRepository
+FormAnswerServiceImpl -- IFormRepository
+FormAnswerServiceImpl -- IFormQuestionRepository
+FormAnswerServiceImpl -- IFormAnswerRecordRepository
+FormAnswerServiceImpl -- IFormAnswerRepository
 FormAnswerServiceImpl -- FormAnswerRecordResponse
 FormAnswerServiceImpl -- FormAnswerRecordRequest
 
-FormAnswerRepository <|-- FormAnswer
-FormAnswerRecordRepository <|-- FormAnswerRecord
-FormQuestionRepository <|-- FormQuestion
-FormRepository <|-- Form
+IFormAnswerRepository <|-- FormAnswer
+IFormAnswerRecordRepository <|-- FormAnswerRecord
+IFormQuestionRepository <|-- FormQuestion
+IFormRepository <|-- Form
 
 FormAnswerRecordRequest -- FormAnswerRequest
 FormAnswerRecordResponse -- FormAnswerResponse
