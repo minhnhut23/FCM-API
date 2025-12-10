@@ -78,8 +78,8 @@ alt1: {
         application.get -> User: "6.2.1.1.4. Display error message" {class: return arrow}
       }
       User found: "[Valid Role]" {
-        ServiceImplement.get -> Repository.get: "6.2.1.2. Update post in repository"
-        Repository.get -> DB.get: "6.2.1.2.1. Update post in database"
+        ServiceImplement.get -> Repository.get: "6.2.1.2. Query post in repository"
+        Repository.get -> DB.get: "6.2.1.2.1. Query post in database"
         DB.get -> Repository.get: "6.2.1.2.2. Return result" {class: return arrow}
         Repository.get -> ServiceImplement.get: "6.2.1.2.3. Return result" {class: return arrow}
 
