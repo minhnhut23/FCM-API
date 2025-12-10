@@ -134,7 +134,7 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping(value = "/student/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/student/import", consumes = { "multipart/form-data" })
     public ResponseEntity<?> importUsers(@RequestPart("file") MultipartFile file) {
         try {
             ImportResponse result = userService.importStudentsFromExcel(file);
