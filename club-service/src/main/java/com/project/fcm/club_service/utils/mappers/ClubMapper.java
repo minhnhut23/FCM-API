@@ -14,9 +14,9 @@ public class ClubMapper {
                 .id(club.getId())
                 .name(club.getName())
                 .introduction(club.getIntroduction())
-                .status(club.getStatus())
-                .avatarUrl(club.getAvatarURL())
-                .backgroundUrl(club.getBackgroundURL())
+                .status(club.getStatus().name())
+                .avatarUrl(club.getAvatarUrl())
+                .backgroundUrl(club.getBackgroundUrl())
                 .createdAt(club.getCreatedAt())
                 .numberOfMember(club.getMembers() != null ? club.getMembers().size() : 0)
                 .numberOfFollowers(club.getFollowers() != null ? club.getFollowers().size() : 0)
@@ -31,11 +31,18 @@ public class ClubMapper {
                 .id(club.getId())
                 .name(club.getName())
                 .introduction(club.getIntroduction())
-                .avatarURL(club.getAvatarURL())
-                .backgroundURL(club.getBackgroundURL())
-                .status(club.getStatus())
-                .numberOfMember(club.getMembers() != null ? club.getMembers().size() : 0)
-                .numberOfFollower(club.getFollowers() != null ? club.getFollowers().size() : 0)
+                .avatarUrl(club.getAvatarUrl())
+                .backgroundUrl(club.getBackgroundUrl())
                 .build();
+    }
+
+    public static ClubResponse fromSearchResponseToResponse(ClubSearchResponse search) {
+        ClubResponse res = new ClubResponse();
+        res.setId(search.getId());
+        res.setName(search.getName());
+        res.setIntroduction(search.getIntroduction());
+        res.setAvatarUrl(search.getAvatarUrl());
+        res.setBackgroundUrl(search.getBackgroundUrl());
+        return res;
     }
 }

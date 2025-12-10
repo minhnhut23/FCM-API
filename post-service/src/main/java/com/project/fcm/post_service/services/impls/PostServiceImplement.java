@@ -44,7 +44,8 @@ public class PostServiceImplement implements PostService {
 
         Post post = new Post();
 
-        if (request.getContent() == null || request.getContent().isBlank()) {
+        if ((request.getContent() == null || request.getContent().isBlank()) &&
+                (request.getImages() == null || request.getImages().isEmpty())) {
             throw new RuntimeException("Content can not be null!");
         }
         post.setContent(request.getContent());
@@ -134,7 +135,7 @@ public class PostServiceImplement implements PostService {
                     followers.forEach(follower -> {
                         notificationSender.sendNotification(
                                 follower.getUserId(),
-                                "Club post new post",
+                                "Your followed club has posted a new update",
                                 ""
                         );
                     });

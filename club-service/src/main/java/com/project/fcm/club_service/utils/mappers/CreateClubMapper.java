@@ -112,7 +112,7 @@ public class CreateClubMapper {
                                 .name(request.getName())
                                 .introduction(request.getIntroduction())
                                 .purpose(request.getPurpose())
-                                .rule(request.getRule())
+                                .rule(request.getRuleText())
                                 .avatarURL(avatarUrl)
                                 .status(CreateClubStatus.PENDING) // set trạng thái sau
                                 .founderId(founderId)

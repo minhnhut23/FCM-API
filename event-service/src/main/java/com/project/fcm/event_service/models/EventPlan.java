@@ -23,6 +23,9 @@ public class EventPlan extends BaseAuditableEntity {
 
     private Double budget;
 
+    @Column(name = "file_url", columnDefinition = "TEXT")
+    private String fileUrl;
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id", nullable = false, unique = true)
     private Event event;

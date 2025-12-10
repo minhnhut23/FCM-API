@@ -5,13 +5,14 @@ import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventImage;
 import com.project.fcm.event_service.models.EventLocation;
-import com.project.fcm.event_service.models.EventOrganizer;
+import com.project.fcm.event_service.models.EventPlan;
 import com.project.fcm.event_service.models.Location;
 import com.project.fcm.event_service.models.enums.EventStatus;
-import com.project.fcm.event_service.models.enums.OrganizerStatus;
-import com.project.fcm.event_service.models.enums.OrganizerType;
 import com.project.fcm.event_service.repositories.EventRepository;
 import com.project.fcm.event_service.repositories.LocationRepository;
+import com.project.fcm.event_service.search.EventSearchDocument;
+import com.project.fcm.event_service.search.EventSearchService;
+import com.project.fcm.event_service.services.CloudinaryService;
 import com.project.fcm.event_service.services.EventService;
 import com.project.fcm.event_service.utils.mappers.EventMapper;
 
@@ -21,27 +22,32 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class EventServiceImpl implements EventService {
 
     private final EventRepository eventRepository;
     private final LocationRepository locationRepository;
+    private final CloudinaryService cloudinaryService;
+    private final EventSearchService searchService;
 
     @Override
     public Page<EventResponse> getAllEvents(Pageable pageable) {
-        Page<Event> page = eventRepository.findAllByOrderByStartDateDesc(pageable);
-        return page.map(EventMapper::toResponse);
+        return eventRepository.findAllByOrderByStartDateDesc(pageable)
+                .map(EventMapper::toDetailResponse);
     }
 
     @Override
     public Page<EventResponse> getEventsByClub(UUID clubId, Pageable pageable) {
-        Page<Event> page = eventRepository.findAllByOrganizers_ClubId(clubId, pageable);
-        return page.map(EventMapper::toDetailResponse);
+        return eventRepository.findAllByOrganizers_ClubId(clubId, pageable)
+                .map(EventMapper::toDetailResponse);
     }
 
     @Override
@@ -49,14 +55,31 @@ public class EventServiceImpl implements EventService {
     public EventResponse getEventDetail(UUID id) {
         Event event = eventRepository.findWithDetailById(id)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
-
         return EventMapper.toDetailResponse(event);
     }
 
-    @Transactional
     @Override
+    @Transactional
     public EventResponse createEvent(EventCreateRequest request) {
         Event event = EventMapper.toEntity(request);
+
+        // EventPlan
+        if (request.getPlan() != null || request.getReason() != null || request.getBudget() != null
+                || request.getPlanFile() != null) {
+            EventPlan plan = EventPlan.builder()
+                    .plan(request.getPlan())
+                    .reason(request.getReason())
+                    .budget(request.getBudget())
+                    .event(event)
+                    .build();
+
+            if (request.getPlanFile() != null && !request.getPlanFile().isEmpty()) {
+                String fileUrl = cloudinaryService.uploadDocument(request.getPlanFile());
+                plan.setFileUrl(fileUrl);
+            }
+
+            event.setPlan(plan);
+        }
 
         // Locations
         if (request.getLocationIds() != null && !request.getLocationIds().isEmpty()) {
@@ -68,56 +91,35 @@ public class EventServiceImpl implements EventService {
                         el.setEvent(event);
                         el.setLocation(loc);
                         return el;
-                    })
-                    .collect(Collectors.toSet());
+                    }).collect(Collectors.toSet());
             event.setLocations(locations);
         }
 
-        // Organizers
-        if (request.getOrganizerIds() != null && !request.getOrganizerIds().isEmpty()) {
-            Set<EventOrganizer> organizers = request.getOrganizerIds().stream()
-                    .map(clubId -> {
-                        EventOrganizer org = new EventOrganizer();
-                        org.setEvent(event);
-                        org.setClubId(clubId);
-                        org.setOrganizerType(OrganizerType.MAIN); // bắt buộc
-                        org.setStatus(OrganizerStatus.INVITED); // mặc định
-                        return org;
-                    })
-                    .collect(Collectors.toSet());
-            event.setOrganizers(organizers);
-        }
-
         // Images
-        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
-            Set<EventImage> images = request.getImageUrls().stream()
-                    .map(url -> {
+        if (request.getImages() != null && !request.getImages().isEmpty()) {
+            Set<EventImage> images = request.getImages().stream()
+                    .map(file -> {
+                        String url = cloudinaryService.uploadImage(file);
                         EventImage img = new EventImage();
                         img.setEvent(event);
                         img.setImageUrl(url);
                         return img;
-                    })
-                    .collect(Collectors.toSet());
+                    }).collect(Collectors.toSet());
             event.setImages(images);
         }
 
-        Event savedEvent = eventRepository.save(event);
-
-        return EventMapper.toDetailResponse(savedEvent);
+        Event saved = eventRepository.save(event);
+        return EventMapper.toDetailResponse(saved);
     }
 
     @Transactional
     public EventResponse approveEvent(UUID eventId) {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
-
-        if (event.getStatus() == EventStatus.ACTIVE) {
-            throw new RuntimeException("Event is already approved");
-        }
-        if (event.getStatus() == EventStatus.REJECTED) {
-            throw new RuntimeException("Rejected event cannot be approved");
-        }
-
+        if (event.getStatus() == EventStatus.ACTIVE)
+            throw new RuntimeException("Already approved");
+        if (event.getStatus() == EventStatus.REJECTED)
+            throw new RuntimeException("Cannot approve rejected");
         event.setStatus(EventStatus.ACTIVE);
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
@@ -126,16 +128,20 @@ public class EventServiceImpl implements EventService {
     public EventResponse rejectEvent(UUID eventId) {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
-
-        if (event.getStatus() == EventStatus.REJECTED) {
-            throw new RuntimeException("Event is already rejected");
-        }
-        if (event.getStatus() == EventStatus.ACTIVE) {
-            throw new RuntimeException("Approved event cannot be rejected");
-        }
-
+        if (event.getStatus() == EventStatus.REJECTED)
+            throw new RuntimeException("Already rejected");
+        if (event.getStatus() == EventStatus.ACTIVE)
+            throw new RuntimeException("Cannot reject approved");
         event.setStatus(EventStatus.REJECTED);
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
 
+    @Override
+    public List<EventSearchDocument> searchEvents(String keyword,
+            String status,
+            LocalDate fromDate,
+            LocalDate toDate,
+            List<UUID> organizerIds) {
+        return searchService.searchAndFilter(keyword, status, fromDate, toDate, organizerIds);
+    }
 }

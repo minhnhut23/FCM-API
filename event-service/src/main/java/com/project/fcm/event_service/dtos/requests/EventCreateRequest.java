@@ -6,6 +6,8 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.web.multipart.MultipartFile;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,14 +23,12 @@ public class EventCreateRequest {
     private LocalTime endTime;
 
     private UUID createdBy;
-
-    // Thông tin kế hoạch
-    private String plan;
-    private String reason;
-    private Double budget; // tiền dự kiến
-
-    // Danh sách phòng tổ chức, ban tổ chức, hình ảnh
     private List<UUID> locationIds;
     private List<UUID> organizerIds;
-    private List<String> imageUrls;
+
+    private List<MultipartFile> images; // file ảnh
+    private String plan;
+    private String reason;
+    private Double budget;
+    private MultipartFile planFile; // file plan
 }

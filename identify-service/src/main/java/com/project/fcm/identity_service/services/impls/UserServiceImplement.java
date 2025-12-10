@@ -102,18 +102,24 @@ public class UserServiceImplement implements UserService {
     }
 
     @Override
-    public Page<UserResponse> findAllUsers(int page, int size) {
+    public Page<UserResponse> findAllUsers(int page, int size, String role) {
 
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<User> users = userRepository.findAll(pageable);
+        Role r = roleRepository.findByName(role.toLowerCase())
+                .orElseThrow(() -> new RuntimeException("Role not found!"));
 
-        List<UserResponse> responseList = users.getContent()
-                .stream()
-                .filter(Objects::nonNull)
+        List<User> users = userRepository.findByRole(r);
+
+        List<UserResponse> responseList = users.stream()
                 .map(UserMapper::toUser)
                 .toList();
-        return new PageImpl<>(responseList, pageable, users.getTotalElements());
+
+        return new PageImpl<>(
+                responseList,
+                pageable,
+                responseList.size()
+        );
     }
 
     @Override
@@ -129,7 +135,7 @@ public class UserServiceImplement implements UserService {
 
         notificationSender.sendNotification(
                 user.getId(),
-                "Your information has been updated!",
+                "Your information has been updated by Admin!",
                 ""
         );
 
@@ -435,6 +441,12 @@ public class UserServiceImplement implements UserService {
         record.setBannedUntil(bannedUntil);
 
         banRecordRepository.save(record);
+
+        notificationSender.sendNotification(
+                user.getId(),
+                "Your account has been banned by Admin!",
+                ""
+        );
     }
 
     @Override

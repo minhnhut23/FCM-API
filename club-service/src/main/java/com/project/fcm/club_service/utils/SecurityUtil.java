@@ -42,12 +42,7 @@ public class SecurityUtil {
     }
 
     public static boolean isCurrentUserAdmin() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || auth.getAuthorities() == null)
-            return false;
-
-        return auth.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()));
+        return hasRole("ADMIN"); // tự động chuyển thành ROLE_ADMIN nếu cần
     }
 
     public static boolean hasRole(String expectedRole) {

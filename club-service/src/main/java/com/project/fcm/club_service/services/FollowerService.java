@@ -11,8 +11,10 @@ public interface FollowerService {
 
     void unfollowClub(UUID clubId);
 
-    List<FollowerResponse> getMyFollowedClubs();
+    List<UUID> getMyFollowedClubs();
 
     List<FollowerResponse> getFollowersByClub(UUID clubId);
+
+    String getFollowStatus(UUID userId, UUID clubId);
 
 }

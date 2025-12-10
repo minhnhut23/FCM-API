@@ -11,22 +11,40 @@ import org.springframework.data.domain.Pageable;
 
 public interface FormService {
 
+    /** ------------------ CREATE CHUNG ------------------ */
     FormResponse createForm(FormCreateRequest request, UUID createdBy);
 
+    /** ------------------ GET / UPDATE / DELETE ------------------ */
     FormResponse getFormById(UUID formId);
 
     FormResponse updateForm(UUID formId, FormCreateRequest request);
 
     void deleteForm(UUID formId);
 
-    Page<FormResponse> getAll(String search, String status, String clubId, String type, LocalDateTime from,
-            LocalDateTime to, Pageable pageable);
+    Page<FormResponse> getAll(
+            String search,
+            String status,
+            String clubId,
+            String type,
+            LocalDateTime from,
+            LocalDateTime to,
+            Pageable pageable);
 
-    // ==================================
-    FormResponse createFeedbackFormForEvent(UUID eventId, FormCreateRequest request);
+    /** ------------------ HELPERS CHO FEEDBACK / REPORT ------------------ */
 
+    // Tạo Event Feedback → chỉ gọi createForm sau khi check event/club/president
+    FormResponse createEventFeedback(UUID eventId);
+
+    // Tạo Club Feedback → chỉ gọi createForm sau khi check club/president
+    FormResponse createClubFeedback(UUID clubId);
+
+    // Tạo Post Report → chỉ gọi createForm, targetId = postId
+    FormResponse createPostReport(UUID postId);
+
+    /** ------------------ GET TEMPLATE ------------------ */
     FormResponse getClubFeedbackTemplate();
 
     FormResponse getEventFeedbackTemplate();
 
+    FormResponse getReportTemplate();
 }

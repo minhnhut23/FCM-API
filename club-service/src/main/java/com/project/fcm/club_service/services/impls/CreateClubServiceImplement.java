@@ -1,36 +1,32 @@
 package com.project.fcm.club_service.services.impls;
 
-import com.project.fcm.club_service.clients.UserClient;
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
-import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.messaging.EmailSender;
 import com.project.fcm.club_service.messaging.NotificationSender;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubDocument;
 import com.project.fcm.club_service.models.ClubFund;
-import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.CreateClubForm;
-import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
 import com.project.fcm.club_service.models.enums.DocumentType;
-import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.repositories.ClubFundRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.CreateClubRepository;
-import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.CreateClubService;
+import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.CreateClubMapper;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
@@ -47,57 +43,57 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final EmailSender emailSender;
     private final ClubFundRepository clubFundRepository;
     private final ConversationSender conversationSender;
-    private final MemberRepository memberRepository;
-    private final UserClient userClient;
     private final NotificationSender notificationSender;
+    private final MemberService memberService;
 
     @Override
     public CreateClubResponse createClub(CreateClubRequest request) {
-        // --- Lấy user hiện tại ---
+
         UUID founderId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User is not logged in"));
 
-        // --- 1 user chỉ có 1 đơn tạo trong giai đoạn đợi ---
+        // 1 user chỉ có 1 pending
         boolean hasPending = createClubFormRepository.existsByFounderIdAndStatus(
                 founderId, CreateClubStatus.PENDING);
         if (hasPending) {
             throw new IllegalStateException("You already have a pending club proposal");
         }
 
-        // --- Nếu đã là president của clb khác thì k tạo đc ---
-        boolean isPresident = memberRepository.existsByUserIdAndClubRole_NameIgnoreCase(founderId, "PRESIDENT");
-        if (isPresident) {
+        if (memberService.isPresident(founderId)) {
             throw new IllegalStateException("You cannot create a new club while you are president of another club.");
         }
 
-        // --- Kiểm tra tên club trùng ---
-        if (createClubFormRepository.existsByName(request.getName())) {
+        if (clubRepository.findByName(request.getName()).isPresent()) {
             throw new IllegalArgumentException("Club name already exists");
         }
+        if (request.getRuleFile() != null && !request.getRuleFile().isEmpty()) {
+            validateDocumentFile(request.getRuleFile());
+        }
+        validateDocumentFile(request.getPlanFile());
+        validateImageFile(request.getAvatarFile());
+        validateImageFile(request.getSignatureFile());
 
-        // --- Validate bắt buộc có rule và plan ---
-        validateRequiredFiles(request.getRule(), request.getFiles());
+        validateRequiredFiles(request.getRuleText(), request.getRuleFile(), request.getPlanFile());
 
-        // --- Validate draft members ---
         List<MemberRequest> draftMembers = CreateClubMapper.jsonToMemberRequests(request.getMembersJson());
         validateDraftMembers(draftMembers, founderId);
 
-        // --- Upload avatar ---
+        // Upload avatar
         String avatarUrl = null;
-        if (request.getAvatarFile() != null) {
+        if (request.getAvatarFile() != null && !request.getAvatarFile().isEmpty()) {
             avatarUrl = cloudinaryService.uploadImage(request.getAvatarFile());
         }
 
-        // --- Tạo Club DRAFT ---
+        // Create DRAFT club
         Club club = Club.builder()
                 .name(request.getName())
                 .status(ClubStatus.DRAFT)
                 .introduction(request.getIntroduction())
-                .avatarURL(avatarUrl)
+                .avatarUrl(avatarUrl)
                 .build();
         clubRepository.save(club);
 
-        // --- Tạo CreateClubForm ---
+        // Create proposal (documents ban đầu rỗng)
         CreateClubForm clubForm = CreateClubMapper.fromRequest(
                 request,
                 founderId,
@@ -105,26 +101,54 @@ public class CreateClubServiceImplement implements CreateClubService {
                 new ArrayList<>(),
                 avatarUrl);
 
-        // --- Upload và phân loại các tài liệu ---
-        List<ClubDocument> documents = uploadAndClassifyDocuments(request.getFiles(), clubForm);
+        // ====== RULE ======
+        if (request.getRuleFile() != null && !request.getRuleFile().isEmpty()) {
+            String url = cloudinaryService.uploadDocument(request.getRuleFile());
 
-        // --- Upload signature (nếu có) ---
-        if (request.getSignature() != null) {
-            String signatureUrl = cloudinaryService.uploadImage(request.getSignature());
-            ClubDocument signatureDoc = ClubDocument.builder()
-                    .fileName(request.getSignature().getOriginalFilename())
-                    .fileURL(signatureUrl)
-                    .fileType(request.getSignature().getContentType())
-                    .type(DocumentType.SIGNATURE)
-                    .createClubForm(clubForm)
-                    .build();
-            documents.add(signatureDoc);
+            clubForm.getDocuments().add(
+                    ClubDocument.builder()
+                            .fileName(request.getRuleFile().getOriginalFilename())
+                            .fileURL(url)
+                            .fileType(request.getRuleFile().getContentType())
+                            .type(DocumentType.RULE)
+                            .createClubForm(clubForm)
+                            .build());
         }
 
-        clubForm.setDocuments(documents);
+        // Nếu rule là text → lưu vào text field
+        if (request.getRuleText() != null && !request.getRuleText().isBlank()) {
+            clubForm.setRule(request.getRuleText());
+        }
+
+        // ====== PLAN (bắt buộc) ======
+        String planUrl = cloudinaryService.uploadDocument(request.getPlanFile());
+        clubForm.getDocuments().add(
+                ClubDocument.builder()
+                        .fileName(request.getPlanFile().getOriginalFilename())
+                        .fileURL(planUrl)
+                        .fileType(request.getPlanFile().getContentType())
+                        .type(DocumentType.PLAN)
+                        .createClubForm(clubForm)
+                        .build());
+
+        // ====== SIGNATURE (nếu có) ======
+        if (request.getSignatureFile() != null && !request.getSignatureFile().isEmpty()) {
+            String url = cloudinaryService.uploadImage(request.getSignatureFile());
+
+            clubForm.getDocuments().add(
+                    ClubDocument.builder()
+                            .fileName(request.getSignatureFile().getOriginalFilename())
+                            .fileURL(url)
+                            .fileType(request.getSignatureFile().getContentType())
+                            .type(DocumentType.SIGNATURE)
+                            .createClubForm(clubForm)
+                            .build());
+        }
+
+        // Lưu proposal
         createClubFormRepository.save(clubForm);
 
-        // --- Gửi email thông báo ---
+        // Notify
         Map<String, Object> variables = Map.of(
                 "clubName", clubForm.getName(),
                 "clubDescription", clubForm.getIntroduction());
@@ -132,6 +156,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 "Thông báo thành lập CLB mới",
                 "create-club-request",
                 variables);
+
         notificationSender.sendNotificationToAdmin(
                 "Thông báo thành lập CLB mới",
                 null);
@@ -141,7 +166,6 @@ public class CreateClubServiceImplement implements CreateClubService {
 
     @Override
     public CreateClubResponse getProposalById(UUID id) {
-
         // --- Lấy proposal hiện tại ---
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
@@ -180,6 +204,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     }
 
     @Override
+    @Transactional
     public CreateClubResponse approveProposal(UUID id) {
         if (!SecurityUtil.isCurrentUserAdmin()) {
             throw new AccessDeniedException("Only admin can approve proposals");
@@ -193,41 +218,18 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         List<MemberRequest> memberRequests = CreateClubMapper.jsonToMemberRequests(proposal.getDraftMembersJson());
 
-        List<Member> members = memberRequests.stream()
-                .map(mr -> {
-                    UserResponse user = userClient.getUserById(mr.getUserId());
-                    ClubRole role = null;
-                    if (mr.getRoleId() != null) {
-                        role = new ClubRole();
-                        role.setId(mr.getRoleId());
-                    }
-                    return Member.builder()
-                            .userId(mr.getUserId())
-                            .name(user.getName())
-                            .code(user.getCode())
-                            .clubRole(role)
-                            .status(MemberStatus.ACTIVE)
-                            .club(proposal.getClub())
-                            .build();
-                })
-                .collect(Collectors.toList());
-
-        memberRepository.saveAll(members);
-        createClubFormRepository.save(proposal);
+        List<UUID> memberIds = memberService.createMembersFromDraft(memberRequests, proposal.getClub());
 
         ClubFund fund = new ClubFund();
         fund.setClub(proposal.getClub());
         clubFundRepository.save(fund);
 
-        List<UUID> memberIds = proposal.getClub().getMembers()
-                .stream()
-                .map(Member::getUserId)
-                .toList();
-
         conversationSender.sendCreateConversationRequest(
                 proposal.getClub().getName(),
-                proposal.getClub().getAvatarURL(),
+                proposal.getClub().getAvatarUrl(),
                 memberIds);
+
+        createClubFormRepository.save(proposal);
 
         return CreateClubMapper.toResponse(proposal);
     }
@@ -262,26 +264,41 @@ public class CreateClubServiceImplement implements CreateClubService {
         createClubFormRepository.deleteById(id);
     }
 
+    // ==================== Các helper methods ====================
+
     private void validateDraftMembers(List<MemberRequest> draftMembers, UUID founderId) {
+
         if (draftMembers == null || draftMembers.isEmpty()) {
-            throw new IllegalArgumentException("Members list cannot be empty");
+            throw new IllegalArgumentException("Invalid MemberList: list cannot be null or empty");
         }
 
         Set<UUID> userIds = new HashSet<>();
         boolean founderIsPresident = false;
 
         for (MemberRequest m : draftMembers) {
-            // Kiểm tra userId trùng
+
+            if (m == null) {
+                throw new IllegalArgumentException("Invalid MemberList: member item cannot be null");
+            }
+
+            if (m.getUserId() == null) {
+                throw new IllegalArgumentException("Invalid MemberList: userId cannot be null");
+            }
+
             if (!userIds.add(m.getUserId())) {
-                throw new IllegalArgumentException("Duplicate userId: " + m.getUserId());
+                throw new IllegalArgumentException("Invalid MemberList: duplicate userId " + m.getUserId());
             }
 
-            // Kiểm tra role tồn tại
-            if (m.getRoleId() != null && !clubRoleRepository.existsById(m.getRoleId())) {
-                throw new IllegalArgumentException("Role not found: " + m.getRoleId());
+            if (m.getRoleId() == null) {
+                throw new IllegalArgumentException(
+                        "Invalid MemberList: roleId cannot be null for userId " + m.getUserId());
             }
 
-            // Founder phải có role president
+            if (!clubRoleRepository.existsById(m.getRoleId())) {
+                throw new IllegalArgumentException(
+                        "Invalid MemberList: role not found with id " + m.getRoleId());
+            }
+
             if (m.getUserId().equals(founderId)) {
                 founderIsPresident = clubRoleRepository.findById(m.getRoleId())
                         .map(r -> r.getName().equalsIgnoreCase("president"))
@@ -290,24 +307,16 @@ public class CreateClubServiceImplement implements CreateClubService {
         }
 
         if (!founderIsPresident) {
-            throw new IllegalArgumentException("Founder must have president role");
+            throw new IllegalArgumentException("Invalid MemberList: founder must have president role");
         }
     }
 
-    private void validateRequiredFiles(String requestRuleText, MultipartFile[] files) {
-        boolean hasRuleText = requestRuleText != null && !requestRuleText.isBlank();
-        boolean hasRuleFile = false;
-        boolean hasPlanFile = false;
+    // Validate: Rule = ruleText OR ruleFile
+    private void validateRequiredFiles(String ruleText, MultipartFile ruleFile, MultipartFile planFile) {
 
-        if (files != null) {
-            for (MultipartFile file : files) {
-                String lowerName = file.getOriginalFilename().toLowerCase();
-                if (lowerName.contains("rule"))
-                    hasRuleFile = true;
-                if (lowerName.contains("plan"))
-                    hasPlanFile = true;
-            }
-        }
+        boolean hasRuleText = ruleText != null && !ruleText.isBlank();
+        boolean hasRuleFile = (ruleFile != null && !ruleFile.isEmpty());
+        boolean hasPlanFile = (planFile != null && !planFile.isEmpty());
 
         if (!hasRuleText && !hasRuleFile) {
             throw new IllegalArgumentException("Rule is required either as text or as a file.");
@@ -318,31 +327,30 @@ public class CreateClubServiceImplement implements CreateClubService {
         }
     }
 
-    private List<ClubDocument> uploadAndClassifyDocuments(MultipartFile[] files, CreateClubForm clubForm) {
-        List<ClubDocument> documents = new ArrayList<>();
-        if (files != null) {
-            for (MultipartFile file : files) {
-                String fileUrl = cloudinaryService.uploadImage(file);
-                String lowerName = file.getOriginalFilename().toLowerCase();
-                DocumentType type = DocumentType.OTHER;
+    private void validateImageFile(MultipartFile file) {
+        if (file == null || file.isEmpty())
+            return;
 
-                if (lowerName.contains("rule")) {
-                    type = DocumentType.RULE;
-                } else if (lowerName.contains("plan")) {
-                    type = DocumentType.PLAN;
-                }
-
-                ClubDocument doc = ClubDocument.builder()
-                        .fileName(file.getOriginalFilename())
-                        .fileURL(fileUrl)
-                        .fileType(file.getContentType())
-                        .type(type)
-                        .createClubForm(clubForm)
-                        .build();
-                documents.add(doc);
-            }
+        String contentType = file.getContentType();
+        if (contentType == null ||
+                !(contentType.equals("image/png")
+                        || contentType.equals("image/jpeg"))) {
+            throw new IllegalArgumentException("Avatar/Signature must be PNG or JPEG");
         }
-        return documents;
+    }
+
+    private void validateDocumentFile(MultipartFile file) {
+        if (file == null || file.isEmpty())
+            return;
+
+        String contentType = file.getContentType();
+        if (contentType == null ||
+                !(contentType.equals("application/pdf")
+                        || contentType.equals("application/msword")
+                        || contentType
+                                .equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) {
+            throw new IllegalArgumentException("Rule/Plan must be PDF or Word file");
+        }
     }
 
 }

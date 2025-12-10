@@ -21,8 +21,8 @@ public class EventResponse {
     private String status;
     private UUID createdBy;
 
+    private EventPlanResponse plan;
     private List<EventImageResponse> images;
-    private List<EventOrganizerResponse> organizers;
     private List<EventLocationResponse> locations;
-
+    private List<EventOrganizerResponse> organizers;
 }

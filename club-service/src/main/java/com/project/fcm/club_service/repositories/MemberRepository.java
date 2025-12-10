@@ -54,4 +54,7 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
   List<Member> findByUserIdAndStatus(UUID userId, MemberStatus status);
 
   List<Member> findByUserIdAndClubRole_NameIgnoreCaseNot(UUID userId, String excludedRoleName);
+
+  boolean existsByUserIdAndClubIdAndClubRole_NameIgnoreCase(UUID userId, UUID clubId, String roleName);
+
 }

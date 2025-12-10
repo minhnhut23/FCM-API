@@ -23,7 +23,7 @@ public interface UserService {
 
     Page<UserResponse> searchUsers(String keyword, int page, int size);
 
-    Page<UserResponse> findAllUsers(int page, int size);
+    Page<UserResponse> findAllUsers(int page, int size, String type);
 
     UserResponse updateStudentUser(UUID userId, UpdateUserRequest request);
 

@@ -4,7 +4,9 @@ import com.project.fcm.club_service.dtos.requests.UpdateMembersRequest;
 import com.project.fcm.club_service.dtos.responses.MemberUpdateItemResponse;
 import com.project.fcm.club_service.dtos.requests.MemberUpdateItemRequest;
 import com.project.fcm.club_service.models.Club;
+import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.Member;
+import com.project.fcm.club_service.models.TreasurerBankInfo;
 import com.project.fcm.club_service.models.UpdateMemberItem;
 import com.project.fcm.club_service.models.UpdateMembersRecord;
 import com.project.fcm.club_service.models.enums.RequestStatus;
@@ -12,6 +14,7 @@ import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.UpdateMembersRecordRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
+import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
 import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.services.UpdateMembersService;
 import com.project.fcm.club_service.utils.SecurityUtil;
@@ -34,6 +37,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
     private final ClubRepository clubRepository;
     private final MemberRepository memberRepository;
     private final ClubRoleRepository roleRepository;
+    private final TreasurerBankInfoRepository bankInfoRepository;
 
     /**
      * President gửi yêu cầu update roles cho member.
@@ -95,7 +99,8 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
 
                     UpdateMemberItem item = new UpdateMemberItem();
                     item.setMember(memberEntity);
-                    item.setRole(roleRepository.findById(m.getRoleId()).orElseThrow(() -> new RuntimeException("Role not found!")));
+                    item.setRole(roleRepository.findById(m.getRoleId())
+                            .orElseThrow(() -> new RuntimeException("Role not found!")));
                     item.setRequest(record);
                     return item;
                 })
@@ -104,7 +109,8 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
         record.setItems(items);
 
         // 3. Tạo entity UpdateMembersRecord + items
-//        UpdateMembersRecord record = UpdateMembersMapper.toRecord(club, senderId, request);
+        // UpdateMembersRecord record = UpdateMembersMapper.toRecord(club, senderId,
+        // request);
         record.setStatus(RequestStatus.PENDING);
         recordRepository.save(record);
 
@@ -140,8 +146,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
         Map<UUID, UUID> requestRoleMap = record.getItems().stream()
                 .collect(Collectors.toMap(
                         i -> i.getMember().getId(),
-                        i -> i.getRole().getId()
-                ));
+                        i -> i.getRole().getId()));
 
         // Lấy role MEMBER ID để downgrade
         UUID memberRoleId = roleRepository.findByNameIgnoreCase("MEMBER")
@@ -156,9 +161,26 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
             UUID newRoleId = requestRoleMap.get(member.getId());
             if (newRoleId != null) {
                 // CASE 1: Nằm trong request → UPDATE role
+
                 if (!oldRoleId.equals(newRoleId)) {
                     memberService.updateMemberRole(member.getId(), newRoleId);
 
+                    // ========= BỔ SUNG: HANDLE TREASURER =========
+                    ClubRole newRole = roleRepository.findById(newRoleId)
+                            .orElseThrow(() -> new NoSuchElementException("ClubRole not found"));
+
+                    if (newRole.getName().equalsIgnoreCase("treasurer")) {
+
+                        TreasurerBankInfo bankInfo = bankInfoRepository.findByTreasurer(member)
+                                .orElseGet(() -> {
+                                    TreasurerBankInfo info = new TreasurerBankInfo();
+                                    info.setTreasurer(member);
+                                    return info;
+                                });
+
+                        bankInfoRepository.save(bankInfo);
+                    }
+                    // ========= END TREASURER LOGIC ===============
                     results.add(MemberUpdateItemResponse.builder()
                             .memberId(member.getId())
                             .oldRoleId(oldRoleId)

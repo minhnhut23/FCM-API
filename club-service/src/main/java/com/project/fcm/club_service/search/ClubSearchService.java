@@ -3,6 +3,7 @@ package com.project.fcm.club_service.search;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.utils.mappers.ClubMapper;
 
@@ -19,14 +20,6 @@ public class ClubSearchService {
     private final ClubSearchRepository clubSearchRepository;
     private final ClubRepository clubRepository;
 
-    public ClubSearchResponse indexClub(ClubSearchResponse club) {
-        return clubSearchRepository.save(club);
-    }
-
-    public void deleteClub(UUID id) {
-        clubSearchRepository.deleteById(id);
-    }
-
     private void syncDbToEsIfEmpty() {
         if (clubSearchRepository.count() == 0) {
             List<ClubSearchResponse> items = clubRepository.findAll().stream()
@@ -36,25 +29,24 @@ public class ClubSearchService {
         }
     }
 
-    public List<ClubSearchResponse> searchClub(String keyword) {
-        // --- Bước đồng bộ ---
+    public List<ClubResponse> searchClubAsResponse(String keyword) {
         syncDbToEsIfEmpty();
 
-        // --- Thực hiện tìm kiếm ---
         List<ClubSearchResponse> byName = clubSearchRepository.findByNameContainingIgnoreCase(keyword);
         List<ClubSearchResponse> byIntro = clubSearchRepository.findByIntroductionContainingIgnoreCase(keyword);
 
-        // --- Merge, tránh trùng ---
         List<ClubSearchResponse> merged = new ArrayList<>();
         Set<UUID> seen = new HashSet<>();
-        for (ClubSearchResponse club : byName)
-            if (seen.add(club.getId()))
-                merged.add(club);
-        for (ClubSearchResponse club : byIntro)
-            if (seen.add(club.getId()))
-                merged.add(club);
+        for (ClubSearchResponse c : byName)
+            if (seen.add(c.getId()))
+                merged.add(c);
+        for (ClubSearchResponse c : byIntro)
+            if (seen.add(c.getId()))
+                merged.add(c);
 
-        return merged;
+        return merged.stream()
+                .map(ClubMapper::fromSearchResponseToResponse)
+                .toList();
     }
 
 }

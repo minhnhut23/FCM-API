@@ -71,14 +71,14 @@ alt1: {
 
     alt2: {
       class: frame
-      conversation not found: "[conversation not found]" {
+      conversation not found: "[Conversation not found]" {
         Service.get -> Controller.get: "4.2.7.1. Return error" {class: return arrow}
         Controller.get -> apiGateway.get: "4.2.7.1.1. Return error status" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.1.2. Return error status" {class: return arrow}
         application.get -> User: "4.2.7.1.3. Display error status" {class: return arrow}
       }
 
-      conversation found: "[conversation found]" {
+      conversation found: "[Conversation found]" {
         Service.get -> Controller.get: "4.2.7.2. Return result" {class: return arrow}
         Controller.get -> apiGateway.get: "4.2.7.2.1. Return messages to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.2.2. Return messages" {class: return arrow}

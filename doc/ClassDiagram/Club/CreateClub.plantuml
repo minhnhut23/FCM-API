@@ -1,0 +1,189 @@
+@startuml CreateClubManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+
+
+' ==================== CONTROLLER ====================
+class CreateClubController {
+    - createClubService: ICreateClubService
+
+    + createClub(request: CreateClubRequest): ResponseEntity<CreateClubResponse>
+    + getClubProposalById(id: UUID): ResponseEntity<CreateClubResponse>
+    + getAllClubProposals(): ResponseEntity<List<CreateClubResponse>>
+    + approveClub(id: UUID): ResponseEntity<CreateClubResponse>
+    + rejectClub(id: UUID): ResponseEntity<CreateClubResponse>
+    + cancelProposal(id: UUID): ResponseEntity<Void>
+}
+
+' ==================== SERVICE ====================
+interface ICreateClubService <<interface>> {
+    + createClub(request: CreateClubRequest): CreateClubResponse
+    + getProposalById(id: UUID): CreateClubResponse
+    + getAllProposals(): List<CreateClubResponse>
+    + approveProposal(id: UUID): CreateClubResponse
+    + rejectProposal(id: UUID): CreateClubResponse
+    + cancelProposal(id: UUID): void
+}
+
+class CreateClubServiceImplement {
+    - createClubFormRepository: ICreateIClubRepository
+    - clubRepository: IClubRepository
+    - clubRoleRepository: IClubRoleRepository
+    - memberService: IMemberService
+
+    + createClub(request: CreateClubRequest): CreateClubResponse
+    + getProposalById(id: UUID): CreateClubResponse
+    + getAllProposals(): List<CreateClubResponse>
+    + approveProposal(id: UUID): CreateClubResponse
+    + rejectProposal(id: UUID): CreateClubResponse
+    + cancelProposal(id: UUID): void
+}
+
+interface IMemberService <<interface>>  {
+    + isPresident(userId: UUID): boolean
+    + createMembersFromDraft(memberRequests: List<MemberRequest>, club: Club): List<UUID>
+}
+' ==================== REPOSITORY ====================
+interface IClubRepository <<interface>>  {
+}
+interface IClubRoleRepository <<interface>>  {
+}
+interface ICreateIClubRepository <<interface>>  {
+}
+' ==================== DTOs ====================
+class CreateClubRequest {
+    + name: String
+    + introduction: String
+    + purpose: String
+    + ruleText: String
+    + ruleFile: MultipartFile
+    + planFile: MultipartFile
+    + signatureFile: MultipartFile
+    + avatarFile: MultipartFile
+    + membersJson: String
+}
+Class CreateClubResponse {
+    + id: UUID
+    + name: String
+    + introduction: String
+    + purpose: String
+    + rule: String
+    + avatarUrl: String
+    + signatureUrl: String
+    + status: String
+    + founderId: UUID
+    + clubId: UUID
+    + members: List<MemberResponse>
+    + documents: List<DocumentResponse>
+    + createdAt: LocalDateTime
+    + updatedAt: LocalDateTime
+}
+Class MemberResponse {
+    + id: UUID
+    + userId: UUID
+    + name: String
+    + code: String
+    + clubRole: String
+    + status: String
+    + createdAt: LocalDateTime
+}
+
+Class MemberRequest {
+    - userId: UUID
+    - roleId: UUID
+}
+class DocumentResponse {
+    + fileName: String
+    + fileURL: String
+    + fileType: String
+    + type: String
+}
+
+' ==================== MODELS ====================
+class Club {
+    - name: String
+    - introduction: String
+    - status: ClubStatus
+    - avatarUrl: String
+    - backgroundUrl: String
+    - members: List<Member>
+}
+Class Member {
+    - userId: UUID
+    - club: Club
+    - clubRole: ClubRole
+    - status: MemberStatus
+    - name: String
+    - code: String
+}
+
+class ClubDocument {
+    - fileName: String
+    - fileURL: String
+    - fileType: String
+    - type: String
+}
+Class CreateClubForm {
+    - name: String
+    - introduction: String
+    - purpose: String
+    - rule: String
+    - avatarURL: String
+    - status: CreateClubStatus
+    - club: Club
+    - founderId: UUID
+    - documents: List<ClubDocument>
+    - draftMembersJson: String
+}
+class ClubRole {
+    - name: String
+}
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+' ==================== RELATIONSHIPS ====================
+CreateClubController -- ICreateClubService
+CreateClubController -- CreateClubRequest
+CreateClubController -- CreateClubResponse
+
+ICreateClubService -- CreateClubRequest
+ICreateClubService -- CreateClubResponse
+ICreateClubService <|-- CreateClubServiceImplement
+
+CreateClubServiceImplement -- ICreateIClubRepository
+CreateClubServiceImplement -- IClubRepository
+CreateClubServiceImplement -- IClubRoleRepository
+CreateClubServiceImplement -- IMemberService
+
+
+ICreateIClubRepository <|-- CreateClubForm
+IClubRepository <|-- Club
+IClubRoleRepository <|-- ClubRole
+
+IMemberService -- MemberRequest
+CreateClubResponse -- MemberResponse
+CreateClubResponse -- DocumentResponse
+
+Club "1"--"*" Member
+Member "1"--"1" ClubRole
+CreateClubForm "1"--"1" Club
+CreateClubForm "1"--"*" ClubDocument
+
+BaseAuditableEntity --|> BaseEntity
+BaseAuditableEntity <|-- ClubRole
+Club --|> BaseAuditableEntity
+Member --|> BaseAuditableEntity
+CreateClubForm --|> BaseAuditableEntity
+ClubDocument --|> BaseAuditableEntity
+
+
+
+
+@enduml

@@ -1,8 +1,12 @@
 package com.project.fcm.club_service.services;
 
+import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
+import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CleanupResponse;
 import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
+import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
+import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +16,7 @@ import java.util.UUID;
 
 public interface MemberService {
 
+    // === Members ===
     Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable);
 
     void joinClub(UUID clubId);
@@ -35,5 +40,24 @@ public interface MemberService {
     CleanupResponse cleanUpOutMembers(UUID clubId);
 
     List<UUID> getClubIdsUserJoined(UUID userId);
+
+    boolean isPresidentOfClub(UUID userId, UUID clubId);
+
+    boolean isPresident(UUID userId);
+
+    List<UUID> createMembersFromDraft(List<MemberRequest> memberRequests, Club club);
+
+    List<UUID> getManagedClub(UUID userId);
+
+    // === Leave Club Requests ===
+    LeaveClubFormResponse createLeaveRequest(LeaveClubFormRequest request);
+
+    Page<LeaveClubFormResponse> getAllLeaveRequests(UUID clubId, Pageable pageable);
+
+    LeaveClubFormResponse getLeaveRequestById(UUID requestId);
+
+    void cancelLeaveRequest(UUID clubId);
+
+    LeaveClubFormResponse processLeaveRequest(UUID requestId, boolean approved);
 
 }

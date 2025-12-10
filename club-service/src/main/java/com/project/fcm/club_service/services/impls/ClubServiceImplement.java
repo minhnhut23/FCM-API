@@ -1,23 +1,24 @@
 package com.project.fcm.club_service.services.impls;
 
-import com.project.fcm.club_service.dtos.ClubFilter;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.ClubStatus;
+import com.project.fcm.club_service.models.enums.LeaveClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.repositories.MemberRepository;
-import com.project.fcm.club_service.search.ClubSearchResponse;
+import com.project.fcm.club_service.repositories.LeaveClubRepository;
 import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.ClubService;
+import com.project.fcm.club_service.services.FollowerService;
 import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.ClubMapper;
+import com.project.fcm.club_service.messaging.ConversationSender;
 
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.data.domain.*;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,61 +35,42 @@ public class ClubServiceImplement implements ClubService {
     private final CloudinaryService cloudinaryService;
     private final MemberService memberService;
     private final ClubSearchService clubSearchService;
-    private final MemberRepository memberRepository;
+    private final FollowerService followerService;
+    private final ConversationSender conversationSender;
+    private final LeaveClubRepository leaveClubRepository;
 
     @Override
-    public Page<ClubResponse> getAllClubs(Pageable pageable, ClubFilter filter) {
+    public Page<ClubResponse> getAllClubs(Pageable pageable, String keyword) {
         UUID currentUserId = SecurityUtil.getCurrentUserId().orElse(null);
         boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
         Page<Club> page;
 
-        // =========== 1. Không có keyword => xử lý y như cũ ===========
-        if (filter.getKeyword() == null || filter.getKeyword().isBlank()) {
-            page = isAdmin
-                    ? clubRepository.findAll(pageable)
-                    : clubRepository.findByStatusIn(
-                            List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL), pageable);
-        }
-
-        // =========== 2. Có keyword => dùng ES + DB filter ===========
-        else {
-            String keyword = filter.getKeyword();
-
-            // 🔥 dùng ElasticSearch để lấy danh sách CLB phù hợp keyword
-            List<ClubSearchResponse> esResults = clubSearchService.searchClub(keyword);
-
-            List<UUID> ids = esResults.stream()
-                    .map(ClubSearchResponse::getId)
-                    .toList();
-
-            if (ids.isEmpty()) {
-                return Page.empty(pageable);
-            }
-
-            // 🔥 admin → trả về tất cả club matching keyword
+        if (keyword == null || keyword.isBlank()) {
             if (isAdmin) {
-                page = clubRepository.findByIdIn(ids, pageable);
+                page = clubRepository.findAll(pageable);
+            } else {
+                page = clubRepository.findByStatus(
+                        ClubStatus.ACTIVE, pageable);
             }
-            // 🔥 user thường → chỉ trả về ACTIVE
-            else {
-                page = clubRepository.findByIdInAndStatusIn(ids,
-                        List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL), pageable);
+        } else {
+            if (isAdmin) {
+                page = clubRepository.findByNameContainingIgnoreCaseOrIntroductionContainingIgnoreCase(
+                        keyword, keyword, pageable);
+            } else {
+                page = clubRepository
+                        .findByStatusAndNameContainingIgnoreCaseOrStatusAndIntroductionContainingIgnoreCase(
+                                ClubStatus.ACTIVE, keyword, ClubStatus.ACTIVE, keyword, pageable);
             }
         }
 
-        // Mapping user có vào clb chưa
-        List<ClubResponse> responses = page.getContent().stream()
-                .map(club -> {
-                    ClubResponse res = ClubMapper.toResponse(club);
-                    res.setJoinedStatus(
-                            currentUserId != null
-                                    ? memberService.getJoinStatus(currentUserId, club.getId())
-                                    : "NONE");
-                    return res;
-                }).toList();
+        Page<ClubResponse> responsePage = page.map(club -> {
+            ClubResponse res = ClubMapper.toResponse(club);
+            applyStatusesMemberAndFollow(res, currentUserId, club.getId());
+            return res;
+        });
 
-        return new PageImpl<>(responses, pageable, page.getTotalElements());
+        return responsePage;
     }
 
     @Override
@@ -99,17 +81,28 @@ public class ClubServiceImplement implements ClubService {
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club with ID " + clubId + " not found"));
 
-        if (!isAdmin && (club.getStatus() == ClubStatus.DELETED)) {
+        if (!isAdmin && club.getStatus() == ClubStatus.DELETED) {
             throw new NoSuchElementException("Club with ID " + clubId + " not found");
         }
 
         ClubResponse res = ClubMapper.toResponse(club);
-        res.setJoinedStatus(currentUserId != null ? memberService.getJoinStatus(currentUserId, club.getId()) : "NONE");
+        applyStatusesMemberAndFollow(res, currentUserId, club.getId());
         return res;
     }
 
     @Override
+    @Transactional
     public ClubResponse updateClub(UUID clubId, UpdateClubRequest updateInfo) {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("Please log in to continue."));
+
+        boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
+        boolean isPresident = memberService.isPresidentOfClub(currentUserId, clubId);
+
+        if (!isAdmin && !isPresident) {
+            throw new AccessDeniedException("Only club president or admin can update club info");
+        }
+
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("The requested club could not be found."));
 
@@ -118,52 +111,46 @@ public class ClubServiceImplement implements ClubService {
             throw new IllegalArgumentException("Club name '" + updateInfo.getName() + "' already exists.");
         }
 
-        club.setAvatarURL(processImage(club.getAvatarURL(), updateInfo.getAvatarUrl()));
-        club.setBackgroundURL(processImage(club.getBackgroundURL(), updateInfo.getBackgroundUrl()));
+        club.setAvatarUrl(processImage(club.getAvatarUrl(), updateInfo.getAvatarUrl()));
+        club.setBackgroundUrl(processImage(club.getBackgroundUrl(), updateInfo.getBackgroundUrl()));
 
-        if (updateInfo.getName() != null)
+        if (updateInfo.getName() != null) {
+            conversationSender.sendUpdateConversationRequest(club.getName(), updateInfo.getName(), club.getAvatarUrl());
             club.setName(updateInfo.getName());
+        }
+
         if (updateInfo.getIntroduction() != null)
             club.setIntroduction(updateInfo.getIntroduction());
 
         Club saved = clubRepository.save(club);
-        return ClubMapper.toResponse(saved);
-    }
 
-    private String processImage(String oldUrl, MultipartFile newBase64) {
-        if (newBase64 == null || newBase64.isEmpty())
-            return oldUrl;
-        try {
-            if (oldUrl != null) {
-                String oldPublicId = extractPublicIdFromUrl(oldUrl);
-                cloudinaryService.deleteImage(oldPublicId);
-            }
-            return cloudinaryService.uploadImage(newBase64);
-        } catch (Exception e) {
-            throw new RuntimeException("Error processing image: " + e.getMessage(), e);
-        }
-    }
-
-    private String extractPublicIdFromUrl(String imageUrl) {
-        try {
-            String[] parts = imageUrl.split("/");
-            String fileName = parts[parts.length - 1];
-            return fileName.substring(0, fileName.lastIndexOf('.'));
-        } catch (Exception e) {
-            return null;
-        }
+        ClubResponse res = ClubMapper.toResponse(saved);
+        applyStatusesMemberAndFollow(res, currentUserId, club.getId());
+        return res;
     }
 
     @Override
     @Transactional
     public ClubResponse deleteClub(UUID clubId) {
+        UUID currentUserId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("Please log in to continue."));
+
+        boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
+        boolean isPresident = memberService.isPresidentOfClub(currentUserId, clubId);
+
+        if (!isAdmin && !isPresident) {
+            throw new AccessDeniedException("Only club president or admin can delete club");
+        }
+
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new NoSuchElementException("Club not found"));
 
         club.setStatus(ClubStatus.DELETED);
         Club saved = clubRepository.save(club);
 
-        return ClubMapper.toResponse(saved);
+        ClubResponse res = ClubMapper.toResponse(saved);
+        applyStatusesMemberAndFollow(res, currentUserId, club.getId());
+        return res;
     }
 
     @Override
@@ -173,9 +160,8 @@ public class ClubServiceImplement implements ClubService {
 
         List<UUID> myClubIds = memberService.getClubIdsUserJoined(currentUserId);
 
-        if (myClubIds.isEmpty()) {
+        if (myClubIds.isEmpty())
             return List.of();
-        }
 
         List<Club> clubs = clubRepository.findByIdInAndStatusIn(myClubIds,
                 List.of(ClubStatus.ACTIVE, ClubStatus.DRAFT, ClubStatus.TRIAL));
@@ -183,7 +169,7 @@ public class ClubServiceImplement implements ClubService {
         return clubs.stream()
                 .map(club -> {
                     ClubResponse res = ClubMapper.toResponse(club);
-                    res.setJoinedStatus(memberService.getJoinStatus(currentUserId, club.getId()));
+                    applyStatusesMemberAndFollow(res, currentUserId, club.getId());
                     return res;
                 })
                 .toList();
@@ -194,25 +180,42 @@ public class ClubServiceImplement implements ClubService {
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not logged in"));
 
-        List<UUID> managedClubIds = memberRepository
-                .findByUserIdAndClubRole_NameIgnoreCaseNot(currentUserId, "MEMBER")
-                .stream()
-                .map(m -> m.getClub().getId())
-                .distinct()
-                .toList();
+        List<UUID> managedClubIds = memberService.getManagedClub(currentUserId);
 
-        if (managedClubIds.isEmpty()) {
+        if (managedClubIds.isEmpty())
             return List.of();
-        }
 
-        List<Club> clubs = clubRepository.findByIdInAndStatusIn(
-                managedClubIds,
-                List.of(ClubStatus.ACTIVE, ClubStatus.DRAFT, ClubStatus.TRIAL));
+        List<Club> clubs = clubRepository.findByIdIn(managedClubIds);
 
         return clubs.stream()
                 .map(club -> {
                     ClubResponse res = ClubMapper.toResponse(club);
-                    res.setJoinedStatus(memberService.getJoinStatus(currentUserId, club.getId()));
+                    applyStatusesMemberAndFollow(res, currentUserId, club.getId());
+                    return res;
+                })
+                .toList();
+
+    }
+
+    @Override
+    public List<ClubResponse> getFollowedClubs() {
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not login"));
+
+        // Lấy danh sách UUID các club mà user đang follow
+        List<UUID> clubIds = followerService.getMyFollowedClubs();
+
+        if (clubIds.isEmpty())
+            return List.of();
+
+        // Lấy danh sách Club từ DB
+        List<Club> clubs = clubRepository.findByIdIn(clubIds);
+
+        // Chuyển thành ClubResponse và áp dụng trạng thái
+        return clubs.stream()
+                .map(club -> {
+                    ClubResponse res = ClubMapper.toResponse(club);
+                    applyStatusesMemberAndFollow(res, userId, club.getId());
                     return res;
                 })
                 .toList();
@@ -220,9 +223,62 @@ public class ClubServiceImplement implements ClubService {
 
     @Override
     public ClubResponse getClubByName(String name) {
+        UUID currentUserId = SecurityUtil.getCurrentUserId().orElse(null);
+        boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
-        return ClubMapper.toResponse(clubRepository.findByName(name)
-                .orElseThrow(() -> new RuntimeException("Club not found")));
+        Club club = clubRepository.findByName(name)
+                .orElseThrow(() -> new NoSuchElementException("Club not found"));
+
+        if (!isAdmin && club.getStatus() == ClubStatus.DELETED) {
+            throw new NoSuchElementException("Club not found");
+        }
+
+        ClubResponse res = ClubMapper.toResponse(club);
+        applyStatusesMemberAndFollow(res, currentUserId, club.getId());
+        return res;
+    }
+
+    private String processImage(String oldUrl, MultipartFile newFile) {
+        if (newFile == null || newFile.isEmpty())
+            return oldUrl;
+
+        try {
+            if (oldUrl != null && oldUrl.contains("/")) {
+                String publicId = oldUrl.substring(oldUrl.lastIndexOf("/") + 1, oldUrl.lastIndexOf('.'));
+                cloudinaryService.deleteImage(publicId);
+            }
+            return cloudinaryService.uploadImage(newFile);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error processing image: " + e.getMessage(), e);
+        }
+    }
+
+    private void applyStatusesMemberAndFollow(ClubResponse res, UUID currentUserId, UUID clubId) {
+        if (currentUserId == null) {
+            res.setJoinedStatus("NONE");
+            res.setFollowedStatus("NONE");
+            return;
+        }
+        boolean hasPendingLeave = leaveClubRepository
+                .existsByMember_UserIdAndMember_Club_IdAndStatus(
+                        currentUserId,
+                        clubId,
+                        LeaveClubStatus.PENDING);
+
+        if (hasPendingLeave) {
+            res.setJoinedStatus("LEAVE_PENDING");
+        } else {
+            res.setJoinedStatus(memberService.getJoinStatus(currentUserId, clubId));
+        }
+
+        res.setFollowedStatus(followerService.getFollowStatus(currentUserId, clubId));
+    }
+
+    @Override
+    public List<ClubResponse> searchClub(String keyword) {
+        List<ClubResponse> results = clubSearchService.searchClubAsResponse(keyword);
+        return results;
     }
 
 }
