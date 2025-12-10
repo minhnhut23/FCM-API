@@ -1,4 +1,4 @@
-@startuml FullIFormServiceLayer
+@startuml FormManagement
 hide circle
 skinparam classAttributeIconSize 0
 
