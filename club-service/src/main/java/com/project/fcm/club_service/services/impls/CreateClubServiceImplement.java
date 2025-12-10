@@ -267,25 +267,38 @@ public class CreateClubServiceImplement implements CreateClubService {
     // ==================== Các helper methods ====================
 
     private void validateDraftMembers(List<MemberRequest> draftMembers, UUID founderId) {
+
         if (draftMembers == null || draftMembers.isEmpty()) {
-            throw new IllegalArgumentException("Members list cannot be empty");
+            throw new IllegalArgumentException("Invalid MemberList: list cannot be null or empty");
         }
 
         Set<UUID> userIds = new HashSet<>();
         boolean founderIsPresident = false;
 
         for (MemberRequest m : draftMembers) {
-            // Kiểm tra userId trùng
+
+            if (m == null) {
+                throw new IllegalArgumentException("Invalid MemberList: member item cannot be null");
+            }
+
+            if (m.getUserId() == null) {
+                throw new IllegalArgumentException("Invalid MemberList: userId cannot be null");
+            }
+
             if (!userIds.add(m.getUserId())) {
-                throw new IllegalArgumentException("Duplicate userId: " + m.getUserId());
+                throw new IllegalArgumentException("Invalid MemberList: duplicate userId " + m.getUserId());
             }
 
-            // Kiểm tra role tồn tại
-            if (m.getRoleId() != null && !clubRoleRepository.existsById(m.getRoleId())) {
-                throw new IllegalArgumentException("Role not found: " + m.getRoleId());
+            if (m.getRoleId() == null) {
+                throw new IllegalArgumentException(
+                        "Invalid MemberList: roleId cannot be null for userId " + m.getUserId());
             }
 
-            // Founder phải có role president
+            if (!clubRoleRepository.existsById(m.getRoleId())) {
+                throw new IllegalArgumentException(
+                        "Invalid MemberList: role not found with id " + m.getRoleId());
+            }
+
             if (m.getUserId().equals(founderId)) {
                 founderIsPresident = clubRoleRepository.findById(m.getRoleId())
                         .map(r -> r.getName().equalsIgnoreCase("president"))
@@ -294,7 +307,7 @@ public class CreateClubServiceImplement implements CreateClubService {
         }
 
         if (!founderIsPresident) {
-            throw new IllegalArgumentException("Founder must have president role");
+            throw new IllegalArgumentException("Invalid MemberList: founder must have president role");
         }
     }
 
