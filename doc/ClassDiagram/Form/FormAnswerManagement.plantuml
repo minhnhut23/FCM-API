@@ -9,7 +9,6 @@ class FormAnswerController {
     + updateAnswer(formId: UUID, request: FormAnswerRecordRequest): FormAnswerRecordResponse
     + getAnswersByForm(formId: UUID): List<FormAnswerRecordResponse>
     + getAnswerByFormAndCurrentUser(formId: UUID): FormAnswerRecordResponse
-    + deleteAnswer(answerId: UUID): void
 }
 
 ' ==================== SERVICE ====================
@@ -18,43 +17,116 @@ interface IFormAnswerService <<interface>> {
     + updateAnswer(formId: UUID, request: FormAnswerRecordRequest): FormAnswerRecordResponse
     + getAnswersByFormId(formId: UUID): List<FormAnswerRecordResponse>
     + getAnswerByFormIdAndUserId(formId: UUID, userId: UUID): FormAnswerRecordResponse
-    + deleteAnswer(answerId: UUID): void
 }
 
+' ==================== SERVICE IMPL ====================
 class FormAnswerServiceImpl {
-    - answerRepository: IFormAnswerRepository
+    - formRepository: FormRepository
+    - questionRepository: FormQuestionRepository
+    - recordRepository: FormAnswerRecordRepository
+    - answerRepository: FormAnswerRepository
     + submitAnswer(request: FormAnswerRecordRequest): FormAnswerRecordResponse
     + updateAnswer(formId: UUID, request: FormAnswerRecordRequest): FormAnswerRecordResponse
     + getAnswersByFormId(formId: UUID): List<FormAnswerRecordResponse>
     + getAnswerByFormIdAndUserId(formId: UUID, userId: UUID): FormAnswerRecordResponse
-    + deleteAnswer(answerId: UUID): void
 }
 
 ' ==================== REPOSITORY ====================
-interface IFormAnswerRepository <<interface>> {}
+interface FormRepository <<interface>> {}
+interface FormQuestionRepository <<interface>> {}
+interface FormAnswerRecordRepository <<interface>> {}
+interface FormAnswerRepository <<interface>> {}
 
 ' ==================== DTOs ====================
 class FormAnswerRecordRequest {
     - formId: UUID
-    - userId: UUID
-    - answers: List<String>
+    - status: String
+    - answers: List<FormAnswerRequest)
+}
+
+class FormAnswerRequest {
+    - questionId: UUID
+    - value: String
 }
 
 class FormAnswerRecordResponse {
     - id: UUID
     - formId: UUID
     - userId: UUID
-    - answers: List<String>
+    - status: String
+    - answers: List<FormAnswerResponse)
+}
+
+class FormAnswerResponse {
+    - id: UUID
+    - questionId: UUID
+    - value: String
+}
+
+' ==================== MODELS ====================
+class FormAnswerRecord {
+    - userId: UUID
+    - status: String
+    - answers: Set<FormAnswer>
+}
+
+class FormAnswer {
+    - question: FormQuestion
+    - value: String
+}
+class Form {
+    - id: UUID
+    - title: String
+    - description: String
+}
+
+class FormQuestion {
+    - id: UUID
+    - question: String
+    - type: QuestionType
+}
+' ==================== BASE ====================
+class BaseEntity {
+    - id: UUID
+}
+class BaseAuditableEntity {
     - createdAt: LocalDateTime
     - updatedAt: LocalDateTime
 }
 
 ' ==================== RELATIONSHIPS ====================
 FormAnswerController -- IFormAnswerService
-IFormAnswerService <|-- FormAnswerServiceImpl
-FormAnswerServiceImpl -- IFormAnswerRepository
 FormAnswerController -- FormAnswerRecordRequest
 FormAnswerController -- FormAnswerRecordResponse
-FormAnswerRecordResponse --> FormAnswerRecordRequest
+
+IFormAnswerService <|-- FormAnswerServiceImpl
+IFormAnswerService -- FormAnswerRecordRequest
+IFormAnswerService -- FormAnswerRecordResponse
+
+FormAnswerServiceImpl -- FormRepository
+FormAnswerServiceImpl -- FormQuestionRepository
+FormAnswerServiceImpl -- FormAnswerRecordRepository
+FormAnswerServiceImpl -- FormAnswerRepository
+FormAnswerServiceImpl -- FormAnswerRecordResponse
+FormAnswerServiceImpl -- FormAnswerRecordRequest
+
+FormAnswerRepository <|-- FormAnswer
+FormAnswerRecordRepository <|-- FormAnswerRecord
+FormQuestionRepository <|-- FormQuestion
+FormRepository <|-- Form
+
+FormAnswerRecordRequest -- FormAnswerRequest
+FormAnswerRecordResponse -- FormAnswerResponse
+
+FormAnswerRecord -- Form
+FormAnswer -- FormAnswerRecord
+FormAnswer -- FormQuestion
+
+FormAnswerRecord --|> BaseAuditableEntity
+FormAnswer --|> BaseAuditableEntity
+Form --|> BaseAuditableEntity
+FormQuestion --|> BaseAuditableEntity
+BaseAuditableEntity --|> BaseEntity
+
 
 @enduml

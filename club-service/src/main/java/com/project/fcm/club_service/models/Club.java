@@ -19,6 +19,7 @@ import java.util.List;
 @Table(name = "clubs")
 public class Club extends BaseAuditableEntity {
 
+    @Column(unique = true)
     private String name;
 
     @Column(columnDefinition = "TEXT")

@@ -4,7 +4,9 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.ClubStatus;
+import com.project.fcm.club_service.models.enums.LeaveClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
+import com.project.fcm.club_service.repositories.LeaveClubRepository;
 import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.ClubService;
@@ -35,6 +37,7 @@ public class ClubServiceImplement implements ClubService {
     private final ClubSearchService clubSearchService;
     private final FollowerService followerService;
     private final ConversationSender conversationSender;
+    private final LeaveClubRepository leaveClubRepository;
 
     @Override
     public Page<ClubResponse> getAllClubs(Pageable pageable, String keyword) {
@@ -257,8 +260,18 @@ public class ClubServiceImplement implements ClubService {
             res.setFollowedStatus("NONE");
             return;
         }
+        boolean hasPendingLeave = leaveClubRepository
+                .existsByMember_IdAndMember_Club_IdAndStatus(
+                        currentUserId,
+                        clubId,
+                        LeaveClubStatus.PENDING);
 
-        res.setJoinedStatus(memberService.getJoinStatus(currentUserId, clubId));
+        if (hasPendingLeave) {
+            res.setJoinedStatus("LEAVE_PENDING");
+        } else {
+            res.setJoinedStatus(memberService.getJoinStatus(currentUserId, clubId));
+        }
+
         res.setFollowedStatus(followerService.getFollowStatus(currentUserId, clubId));
     }
 
