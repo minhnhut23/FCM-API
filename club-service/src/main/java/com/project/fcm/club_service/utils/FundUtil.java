@@ -40,12 +40,12 @@ public class FundUtil {
 
         // 1. Kiểm tra Rỗng/Null (Rất quan trọng)
         if (!StringUtils.hasText(accountNumber)) {
-            return "Số tài khoản không được để trống.";
+            return "Account number cannot be null";
         }
 
         // 2. Kiểm tra Độ dài và Ký tự (Chỉ chứa số)
         if (!ACCOUNT_NUMBER_PATTERN.matcher(accountNumber).matches()) {
-            return "Số tài khoản phải là các ký tự số, có độ dài từ 8 đến 15 chữ số.";
+            return "Account numbers must be characters, and be between 8 and 15 digits.";
         }
 
         return null;

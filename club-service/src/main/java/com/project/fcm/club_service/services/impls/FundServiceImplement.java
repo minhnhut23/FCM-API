@@ -286,11 +286,11 @@ public class FundServiceImplement implements FundService {
 
         String structureError = FundUtil.validateAccountNumberStructure(request.getAccountNumber());
 
-        if (structureError == null) {
-            throw new RuntimeException("Invalid Account Number");
+        if (structureError != null) {
+            throw new RuntimeException(structureError);
         }
 
-        bankInfo.setAccountNumber(structureError);
+        bankInfo.setAccountNumber(request.getAccountNumber());
 
         if (request.getMoney() != null && request.getMoney().compareTo(BigDecimal.ZERO) > 0)
             bankInfo.setMoney(request.getMoney());
