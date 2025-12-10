@@ -66,6 +66,12 @@ public class CreateClubServiceImplement implements CreateClubService {
         if (clubRepository.findByName(request.getName()).isPresent()) {
             throw new IllegalArgumentException("Club name already exists");
         }
+        if (request.getRuleFile() != null && !request.getRuleFile().isEmpty()) {
+            validateDocumentFile(request.getRuleFile());
+        }
+        validateDocumentFile(request.getPlanFile());
+        validateImageFile(request.getAvatarFile());
+        validateImageFile(request.getSignatureFile());
 
         validateRequiredFiles(request.getRuleText(), request.getRuleFile(), request.getPlanFile());
 
@@ -308,34 +314,30 @@ public class CreateClubServiceImplement implements CreateClubService {
         }
     }
 
-    // private List<ClubDocument> uploadAndClassifyDocuments(MultipartFile[] files,
-    // CreateClubForm clubForm) {
-    // List<ClubDocument> documents = new ArrayList<>();
-    // if (files != null) {
-    // for (MultipartFile file : files) {
-    // // Dùng chung uploadAnyFile cho mọi loại file
-    // String fileUrl = cloudinaryService.uploadDocument(file);
+    private void validateImageFile(MultipartFile file) {
+        if (file == null || file.isEmpty())
+            return;
 
-    // String lowerName = file.getOriginalFilename().toLowerCase();
-    // DocumentType type = DocumentType.OTHER;
+        String contentType = file.getContentType();
+        if (contentType == null ||
+                !(contentType.equals("image/png")
+                        || contentType.equals("image/jpeg"))) {
+            throw new IllegalArgumentException("Avatar/Signature must be PNG or JPEG");
+        }
+    }
 
-    // if (lowerName.contains("rule")) {
-    // type = DocumentType.RULE;
-    // } else if (lowerName.contains("plan")) {
-    // type = DocumentType.PLAN;
-    // }
+    private void validateDocumentFile(MultipartFile file) {
+        if (file == null || file.isEmpty())
+            return;
 
-    // ClubDocument doc = ClubDocument.builder()
-    // .fileName(file.getOriginalFilename())
-    // .fileURL(fileUrl)
-    // .fileType(file.getContentType())
-    // .type(type)
-    // .createClubForm(clubForm)
-    // .build();
-    // documents.add(doc);
-    // }
-    // }
-    // return documents;
-    // }
+        String contentType = file.getContentType();
+        if (contentType == null ||
+                !(contentType.equals("application/pdf")
+                        || contentType.equals("application/msword")
+                        || contentType
+                                .equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) {
+            throw new IllegalArgumentException("Rule/Plan must be PDF or Word file");
+        }
+    }
 
 }
