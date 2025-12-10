@@ -55,10 +55,10 @@ Controller.get -> Service.get: "4. Call service"
 Service.get -> ServiceImplement.get: "5. Call service implementation"
 ServiceImplement.get -> Repository.get: "6. Query club in repository"
 Repository.get -> DB.get: "7. Query club from database"
-DB.get -> Repository.get: "8. Return club data" {class: return arrow}
-Repository.get -> ServiceImplement.get: "9. Return club data" {class: return arrow}
-ServiceImplement.get -> Service.get: "10. Return club data" {class: return arrow}
-Service.get -> Controller.get: "11. Return club data" {class: return arrow}
+DB.get -> Repository.get: "8. Return result" {class: return arrow}
+Repository.get -> ServiceImplement.get: "9. Return result" {class: return arrow}
+ServiceImplement.get -> Service.get: "10. Return result" {class: return arrow}
+Service.get -> Controller.get: "11. Return result" {class: return arrow}
 
 alt1: {
   class: frame
