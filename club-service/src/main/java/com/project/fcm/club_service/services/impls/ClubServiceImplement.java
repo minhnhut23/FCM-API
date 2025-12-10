@@ -261,7 +261,7 @@ public class ClubServiceImplement implements ClubService {
             return;
         }
         boolean hasPendingLeave = leaveClubRepository
-                .existsByMember_IdAndMember_Club_IdAndStatus(
+                .existsByMember_UserIdAndMember_Club_IdAndStatus(
                         currentUserId,
                         clubId,
                         LeaveClubStatus.PENDING);

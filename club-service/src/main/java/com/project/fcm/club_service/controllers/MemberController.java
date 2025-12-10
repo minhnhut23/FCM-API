@@ -153,9 +153,9 @@ public class MemberController {
         return memberService.getLeaveRequestById(requestId);
     }
 
-    @DeleteMapping("/leave-clubs/{requestId}")
-    public ResponseEntity<?> cancelLeaveRequest(@PathVariable UUID requestId) {
-        memberService.cancelLeaveRequest(requestId);
+    @DeleteMapping("/leave-clubs")
+    public ResponseEntity<?> cancelLeaveRequest(@RequestParam UUID clubId) {
+        memberService.cancelLeaveRequest(clubId);
         return ResponseEntity.ok(Map.of("message", "Leave request canceled successfully."));
     }
 

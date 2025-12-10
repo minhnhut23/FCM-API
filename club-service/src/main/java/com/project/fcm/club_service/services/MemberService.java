@@ -56,7 +56,7 @@ public interface MemberService {
 
     LeaveClubFormResponse getLeaveRequestById(UUID requestId);
 
-    void cancelLeaveRequest(UUID requestId);
+    void cancelLeaveRequest(UUID clubId);
 
     LeaveClubFormResponse processLeaveRequest(UUID requestId, boolean approved);
 

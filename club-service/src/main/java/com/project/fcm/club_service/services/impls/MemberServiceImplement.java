@@ -356,20 +356,17 @@ public class MemberServiceImplement implements MemberService {
 
         @Override
         @Transactional
-        public void cancelLeaveRequest(UUID requestId) {
-                UUID currentUserId = SecurityUtil.getCurrentUserId()
-                                .orElseThrow(() -> new RuntimeException("User not logged in"));
+        public void cancelLeaveRequest(UUID clubId) {
 
-                LeaveClubForm form = leaveClubRepository.findById(requestId)
-                                .orElseThrow(() -> new NoSuchElementException("Leave request not found"));
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new RuntimeException("User not authenticated"));
 
-                if (!form.getMember().getUserId().equals(currentUserId)) {
-                        throw new AccessDeniedException("You can only cancel your own leave request");
-                }
-
-                if (form.getStatus() != LeaveClubStatus.PENDING) {
-                        throw new IllegalStateException("Only pending requests can be canceled");
-                }
+                LeaveClubForm form = leaveClubRepository
+                                .findByMember_User_IdAndMember_Club_IdAndStatus(
+                                                userId,
+                                                clubId,
+                                                LeaveClubStatus.PENDING)
+                                .orElseThrow(() -> new IllegalArgumentException("No pending leave request found"));
 
                 leaveClubRepository.delete(form);
         }
