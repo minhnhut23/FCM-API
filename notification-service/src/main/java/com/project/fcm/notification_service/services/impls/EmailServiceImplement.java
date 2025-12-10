@@ -38,6 +38,7 @@ public class EmailServiceImplement implements EmailService {
             vars.put("userName", user.getName());
             vars.put("code", user.getCode());
             vars.put("schoolYear", Calendar.getInstance().get(Calendar.YEAR));
+            vars.put("confirmationLink", "localhost:666");
 
             Context context = new Context();
             context.setVariables(vars);

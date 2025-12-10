@@ -555,3 +555,43 @@
 ```
 
 ---
+
+#### **1.13 Get Current User Fund Status**
+
+**GET** `/clubs/{clubId}/fund/me`
+
+**Description:** User can get fund status in current semester
+
+**Path Variable:**
+
+- clubId=0d59a1b2-6440-4902-a415-df252c8aa089
+
+- Ex: /chat/0d59a1b2-6440-4902-a415-df252c8aa089/fund/me
+
+- **Response Body:**
+
+**200 SUCCESS**
+
+```json
+{
+  "id": "e554f946-f820-42ec-8fc4-c6334e683964",
+  "clubId": "3f9d9d2c-1234-4f5b-9876-abcdef123456",
+  "userId": "a9fec138-099f-400f-92f1-0b7a4378ebd6",
+  "userName": "Nguyen Van A",
+  "code": "FPT001",
+  "amount": "150000",
+  "isRequested": true,
+  "isConfirm": false,
+  "confirmDate": null
+}
+```
+
+**400 BAD_REQUEST / 401 UNAUTHORIZED**:
+
+```json
+{
+  "msg": "Missing or invalid Authorization header"
+}
+```
+
+---

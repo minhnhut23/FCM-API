@@ -8,6 +8,7 @@ import com.project.fcm.notification_service.models.UserNotification;
 import com.project.fcm.notification_service.repositories.NotificationRepository;
 import com.project.fcm.notification_service.repositories.UserNotificationRepository;
 import com.project.fcm.notification_service.services.NotificationService;
+import com.project.fcm.notification_service.utils.NotificationUtil;
 import com.project.fcm.notification_service.utils.mappers.NotificationMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -30,7 +31,10 @@ public class NotificationServiceImplement implements NotificationService {
     public Notification addNotification(NotificationMessage message) {
         Notification noti = new Notification();
         noti.setTitle(message.getTitle());
-        noti.setRedirectURL(message.getRedirectURL());
+
+        if (NotificationUtil.isValidRedirectUrl(message.getRedirectURL())) {
+            noti.setRedirectURL(message.getRedirectURL());
+        }
 
         notificationRepository.save(noti);
 
@@ -43,9 +47,6 @@ public class NotificationServiceImplement implements NotificationService {
         NotificationResponse res =  NotificationMapper.toNotification(un.getNotification(), un);
 
         userNotificationRepository.save(un);
-
-        System.out.println("Sending notification to user: " + message.getUserId());
-        System.out.println("Notification: " + res.getTitle());
 
         messagingTemplate.convertAndSendToUser(
                 message.getUserId().toString(),

@@ -11,4 +11,5 @@ public class CreateClubSampleRequest {
     private String name;
     private String introduction;
     private List<CreateMemberSampleRequest> members;
+    private List<CreateTransactionRequest> transactions;
 }

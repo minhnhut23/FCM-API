@@ -187,4 +187,16 @@ public class FundController {
         }
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUserFundStatus(@PathVariable UUID clubId,
+                                         Authentication auth){
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(fundService.getCurrentMemberFundStatus(clubId, UUID.fromString(userId)));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
 }

@@ -448,7 +448,33 @@ public class FundServiceImplement implements FundService {
         return new PageImpl<>(list, pageable, list.size());
     }
 
-    private void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {
+    @Override
+    public MemberFundStatusResponse getCurrentMemberFundStatus(UUID clubId, UUID userId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member me = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        String semester = currentSemester();
+        int year = LocalDate.now().getYear();
+
+        FundSemesterMemberStatus status = fundStatusRepository
+                .findByClubAndMemberAndSemesterAndYear(club, me, semester, year)
+                .orElseThrow(() -> new RuntimeException("Your club's treasurer has not notify yet!"));
+
+        Member treasurer = memberRepository.findByClubAndClubRole_Name(club, "treasurer")
+                .orElseThrow(() -> new RuntimeException("There is no treasurer in your club"));
+
+        TreasurerBankInfo bankInfo = bankInfoRepository
+                .findByTreasurer(treasurer)
+                .orElseThrow(() -> new RuntimeException("You need to update your bank info"));
+
+        return FundMapper.toMemberFundStatusResponse(status, me, clubId, bankInfo.getMoney());
+    }
+
+    public void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {
 
         FundTransactionAudit audit = new FundTransactionAudit();
 

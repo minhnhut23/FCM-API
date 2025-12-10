@@ -1,19 +1,18 @@
 package com.project.fcm.club_service.configs;
 
 import com.project.fcm.club_service.clients.UserClientNoAuth;
+import com.project.fcm.club_service.dtos.responses.MoneyParseResponse;
 import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
-import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.ClubFund;
-import com.project.fcm.club_service.models.ClubRole;
-import com.project.fcm.club_service.models.Member;
+import com.project.fcm.club_service.models.*;
+import com.project.fcm.club_service.models.enums.AuditAction;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.MemberStatus;
-import com.project.fcm.club_service.repositories.ClubFundRepository;
-import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.repositories.ClubRoleRepository;
-import com.project.fcm.club_service.repositories.MemberRepository;
+import com.project.fcm.club_service.models.enums.TransactionType;
+import com.project.fcm.club_service.repositories.*;
 import com.project.fcm.club_service.seed.ClubData;
+import com.project.fcm.club_service.services.FundService;
+import com.project.fcm.club_service.utils.FundUtil;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -31,10 +30,12 @@ public class DataInitializer {
 
     @Bean
     CommandLineRunner initData(ClubRoleRepository roleRepository,
-            ClubRepository clubRepository,
-            MemberRepository memberRepository,
-            ClubFundRepository clubFundRepository,
-            ConversationSender conversationSender) {
+                               ClubRepository clubRepository,
+                               MemberRepository memberRepository,
+                               ClubFundRepository clubFundRepository,
+                               ConversationSender conversationSender,
+                               FundTransactionRepository transactionRepository,
+                               FundService fundService) {
         return args -> {
             List<String> defaultRoles = List.of(
                     "President", "Vice President", "Treasurer", "Member");
@@ -95,6 +96,31 @@ public class DataInitializer {
                             club.getAvatarUrl(),
                             userIds);
 
+                    req.getTransactions().forEach(f -> {
+                        if(transactionRepository.existsByContentAndFund_Club(f.getContent(), club)) {
+                            System.out.println(f.getContent() + " already exist in club: " + club.getName());
+                        } else {
+
+                            MoneyParseResponse money = FundUtil.parseMoneyInput(f.getMoneyInput());
+
+                            FundTransaction transaction = new FundTransaction();
+
+                            transaction.setFund(fund);
+                            transaction.setContent(f.getContent());
+                            if (money.getSign().equals("-")) {
+                                transaction.setType(TransactionType.EXPENSE);
+                                transaction.setAmount(money.getAmount());
+                            }
+                            if (money.getSign().equals("+")) {
+                                transaction.setType(TransactionType.INCOME);
+                                transaction.setAmount(money.getAmount());
+                            }
+
+                            transaction = transactionRepository.save(transaction);
+
+                            fundService.saveAudit(null, transaction, AuditAction.CREATE);
+                        }
+                    });
                 }
             });
 
