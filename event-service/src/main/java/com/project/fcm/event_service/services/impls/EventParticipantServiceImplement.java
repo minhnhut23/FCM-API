@@ -26,7 +26,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class EventParticipantServiceImpl implements EventParticipantService {
+public class EventParticipantServiceImplement implements EventParticipantService {
 
         private final EventParticipantRepository participantRepository;
         private final EventRepository eventRepository;

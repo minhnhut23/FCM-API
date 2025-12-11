@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class EventServiceImpl implements EventService {
+public class EventServiceImplement implements EventService {
 
     private final EventRepository eventRepository;
     private final LocationRepository locationRepository;
