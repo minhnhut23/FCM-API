@@ -83,12 +83,12 @@ alt1: {
 
         alt3: {
           class: frame
-          User found: "[Vote Found]" {
+          User found: "[Vote not Found]" {
             Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return error to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.1.2.5.1.1. Return error" {class: return arrow}
             application.get -> User: "4.2.1.2.5.1.2. Display error" {class: return arrow}
           }
-          User found: "[Vote not found]" {
+          User found: "[Vote Found]" {
             Controller.get -> apiGateway.get: "4.2.1.2.5.2. Return vote to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.1.2.5.2.1. Return vote" {class: return arrow}
             application.get -> User: "4.2.1.2.5.2.2. Display vote result" {class: return arrow}
