@@ -58,6 +58,10 @@ public class PostData {
                                         "clone.vyvy.1@gmail.com",
                                         "HEART"
                                 )
+                        ),
+                        List.of(
+                                "",
+                                ""
                         )
                 ),
                 new CreatePostDataRequest(
@@ -109,6 +113,10 @@ public class PostData {
                                         "clone.vyvy.103@gmail.com",
                                         "HEART"
                                 )
+                        ),
+                        List.of(
+                                "",
+                                ""
                         )
                 ),
                 new CreatePostDataRequest(
@@ -141,6 +149,10 @@ public class PostData {
                                         "clone.vyvy.12@gmail.com",
                                         "HEART"
                                 )
+                        ),
+                        List.of(
+                                "",
+                                ""
                         )
                 ),
                 new CreatePostDataRequest(

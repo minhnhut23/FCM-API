@@ -16,6 +16,7 @@ public class CreatePostDataRequest {
     private String email;
     private List<CreateCommentDataRequest> comments;
     private List<CreatePostInteractionDataRequest> interactions;
+    private List<String> images;
 
     public CreatePostDataRequest(String content, String clubName, String email, List<CreatePostInteractionDataRequest> interactions) {
         this.content = content;
