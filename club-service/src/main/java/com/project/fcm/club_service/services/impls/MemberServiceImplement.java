@@ -124,7 +124,7 @@ public class MemberServiceImplement implements MemberService {
 
                 if (currentHolder != null && !currentHolder.getId().equals(memberId)) {
                         ClubRole memberRole = clubRoleRepository
-                                        .findByNameIgnoreCaseAndClubId("member", clubId)
+                                        .findByNameIgnoreCase("member")
                                         .orElseThrow(() -> new NoSuchElementException("Member role not found"));
                         currentHolder.setClubRole(memberRole);
                         memberRepository.save(currentHolder);

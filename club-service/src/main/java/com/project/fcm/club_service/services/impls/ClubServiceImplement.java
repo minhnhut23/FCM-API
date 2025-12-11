@@ -59,7 +59,7 @@ public class ClubServiceImplement implements ClubService {
                                 keyword, keyword, pageable);
             }
         } else {
-            // USER THƯỜNG → CHỈ THẤY ACTIVE + TRIAL
+            // USER -> active ,
             if (!hasKeyword) {
                 page = clubRepository.findByStatusIn(userVisibleStatuses, pageable);
             } else {

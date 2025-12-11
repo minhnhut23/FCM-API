@@ -16,16 +16,6 @@ public final class EventMapper {
                 if (event == null)
                         return null;
 
-                EventPlanResponse plan = null;
-                if (event.getPlan() != null) {
-                        plan = EventPlanResponse.builder()
-                                        .plan(event.getPlan().getPlan())
-                                        .reason(event.getPlan().getReason())
-                                        .budget(event.getPlan().getBudget())
-                                        .fileUrl(event.getPlan().getFileUrl())
-                                        .build();
-                }
-
                 List<EventImageResponse> images = event.getImages().stream()
                                 .map(img -> EventImageResponse.builder()
                                                 .id(img.getId())
@@ -33,7 +23,6 @@ public final class EventMapper {
                                                 .build())
                                 .collect(Collectors.toList());
 
-                // organizers, locations map tương tự nếu cần
                 return EventResponse.builder()
                                 .id(event.getId())
                                 .name(event.getName())
@@ -45,7 +34,8 @@ public final class EventMapper {
                                 .endTime(event.getEndTime())
                                 .status(event.getStatus() != null ? event.getStatus().name() : null)
                                 .createdBy(event.getCreatedBy())
-                                .plan(plan)
+                                .budget(event.getBudget())
+                                .planUrl(event.getPlanUrl())
                                 .images(images)
                                 .build();
         }
