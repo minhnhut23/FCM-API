@@ -28,17 +28,18 @@ public class CloudinaryServiceImplement implements CloudinaryService {
     }
 
     public String uploadDocument(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("File is empty");
+        }
         try {
-            Map<String, Object> options = ObjectUtils.asMap(
+            System.out.println("Uploading file: " + file.getOriginalFilename() + ", size=" + file.getSize());
+            Map<String, Object> options = Map.of(
                     "folder", "clubs/docs",
-                    "resource_type", "raw");
+                    "resource_type", "raw",
+                    "flags", "attachment:false");
 
-            Map uploadResult = cloudinary.uploader().upload(
-                    file.getInputStream(),
-                    options);
-
+            Map uploadResult = cloudinary.uploader().upload(file.getBytes(), options);
             return uploadResult.get("secure_url").toString();
-
         } catch (IOException e) {
             throw new RuntimeException("Upload document failed: " + file.getOriginalFilename(), e);
         }
