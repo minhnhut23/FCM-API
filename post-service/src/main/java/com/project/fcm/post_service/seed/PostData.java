@@ -11,12 +11,25 @@ public class PostData {
     public static List<CreatePostDataRequest> samplePost(){
         return List.of(
                 new CreatePostDataRequest(
-                        "Bạn thích thả hồn vào màu sắc, nét vẽ, hay những tác phẩm sáng tạo không giới hạn?\n" +
-                                "Từ cảm hứng trong lớp học đến khoảnh khắc cùng nhau thắp sáng sân khấu\n" +
-                                "Tất cả đều được tạo nên bởi niềm tin: “Ai cũng có thể là nghệ sĩ, nếu dám thể hiện chính mình.\n”" +
-                                "Với chúng mình, nghệ thuật không chỉ là những bức tranh hay thiết kế — mà là cách trái tim lên tiếng.\n" +
-                                "Ở F-Art, mỗi thành viên là một gam màu riêng biệt, cùng hòa quyện để vẽ nên một bức tranh tập thể đầy sắc sống.\n" +
-                                "Vì cuộc sống đẹp hơn khi có sắc màu. Hãy để nghệ thuật dẫn lối và tô điểm thêm màu sắc cho cuộc sống của bạn!\n",
+                        "F-Art Opens Recruitment for SP26 – SHOW YOUR UNIQUE STYLE!\n" +
+                                "Are you ready to become a new “color” and join F-Art in creating extraordinary things?\n" +
+                                "F-Art is looking for you — someone who believes they can be an artist!\n" +
+                                "WHO CAN APPLY?\n" +
+                                "All students who:\n" +
+                                "Have a passion for any form of art (drawing, design, crafts, decoration, stage art, etc.).\n" +
+                                "Have the desire to turn ideas into action and are not afraid to challenge themselves.\n" +
+                                "Possess a sense of responsibility and a willingness to learn and contribute to the community.\n" +
+                                "WHAT WILL YOU GAIN BY JOINING F-ART?\n" +
+                                "A creative playground: Freely express and develop your personal style without limitations.\n" +
+                                "A full journey from A to Z: Participate directly in brainstorming, designing, and executing major events for the University and the Club.\n" +
+                                "Hands-on skills: Receive training and practical experience in Fine Arts, Design, Project Organization, and Teamwork.\n" +
+                                "Colorful friendships: Meet like-minded people and create unforgettable memories together.\n" +
+                                "REGISTER TODAY!\n" +
+                                "Registration Link: [Registration Link]\n" +
+                                "Recruitment Period: From [Start Date/Time] to [End Date/Time]\n" +
+                                "Format: Interview Round\n" +
+                                "Do not let your talent sleep. Let art guide you and join F-Art in adding vibrant colors to your student life!" +
+                                "For inquiries, contact us at: [Club Email]",
 
                         "F-Art",
                         "clone.vyvy.1@gmail.com",
@@ -48,12 +61,26 @@ public class PostData {
                         )
                 ),
                 new CreatePostDataRequest(
-                        "Bạn đam mê công nghệ? Thích giải quyết vấn đề bằng logic? Bạn muốn biến ý tưởng thành những dòng code \"biết nói\"?\n" +
-                                "Chào mừng đến với F-Coder\n" +
-                                "Từ những con số khô khan, chúng mình tạo ra những ý tưởng đầy sức sống.\n" +
-                                "Từ những dòng lệnh vụng về đầu tiên, chúng mình cùng nhau học, cùng nhau lớn.\n" +
-                                "Ở đây, có những người bạn sẵn sàng đồng hành qua từng bug, từng deadline.\n" +
-                                "Đừng ngần ngại nếu bạn chưa biết gì! Chỉ cần có ngọn lửa đam mê, chúng tôi sẽ cùng bạn thắp sáng nó.",
+                            "F-CODER OPENS RECRUITMENT FOR SP26! CODE YOUR FUTURE!\n" +
+                                    "Are you passionate about technology? Do you enjoy solving problems with logic? Do you want to turn your ideas " +
+                                    "into “speaking” lines of code and create real-world products?\n" +
+                                    "F-Coder is looking for Code Creators to join us in conquering the programming world — where even the driest " +
+                                    "ideas can be “encoded” into something full of life!\n" +
+                                    "WHAT IS F-CODER LOOKING FOR IN YOU?\n" +
+                                    "We do not expect you to be an expert. What F-Coder values is:\n" +
+                                    "A Passionate Spark: A strong desire to learn about technology and programming.\n" +
+                                    "Logical Thinking: Enjoyment in problem-solving and finding optimal solutions.\n" +
+                                    "Team Spirit: Willingness to share, support, and grow together.\n" +
+                                    "Do not hesitate if you are a complete beginner! From your very first lines of code, we will be here to help " +
+                                    "you ignite that passion.\n" +
+                                    "EXCLUSIVE BENEFITS WHEN JOINING F-CODER:\n" +
+                                    "Skill-Building Environment: Participate in workshops and practice with the latest programming languages and technologies.\n" +
+                                    "Bug-Beating Companions: Connect with experienced peers and mentors ready to help you through every bug and every tough deadline.\n" +
+                                    "Mindset Development: Strengthen your logical thinking and problem-solving abilities—golden skills for any career path.\n" +
+                                    "APPLICATION DETAILS:\n" +
+                                    "Register now via: [Recruitment Form Link]\n" +
+                                    "Application Deadline: [Day/Month/Year]\n" +
+                                    "For inquiries, contact us at: [Club Email]",
 
                         "F-Coder",
                         "clone.vyvy.101@gmail.com",
@@ -85,11 +112,11 @@ public class PostData {
                         )
                 ),
                 new CreatePostDataRequest(
-                        "Bạn bị cuốn hút bởi sự tinh tế của trà đạo, sự huyền bí của Samurai, hay sự sôi động của J-Pop và Anime/Manga?\n" +
-                                "Bạn đã bao giờ mơ ước được dạo bước dưới hàng cây hoa anh đào, được thưởng thức một chén trà đạo tinh tế, hay được hóa thân thành nhân vật Anime yêu thích?\n" +
-                                "Ở F-JPC, chúng mình không chỉ học tiếng Nhật, mà còn cảm nhận hơi thở của xứ Phù Tang qua từng hoạt động, câu chuyện và con người.\n" +
-                                "Là nơi hội tụ của những người yêu mến và muốn tìm hiểu sâu sắc về nền văn hóa đa dạng và độc đáo của Nhật Bản, từ truyền thống đến hiện đại.\n" +
-                                "Hãy để niềm đam mê dẫn lối bạn đến một không gian đậm chất Nhật Bản, nơi bạn có thể vừa học hỏi, vừa giao lưu và kết bạn!",
+                        "Are you captivated by the elegance of the tea ceremony, the mystique of the Samurai, or the vibrant world of J-Pop and Anime/Manga?\n" +
+                                "Have you ever dreamed of walking under rows of cherry blossoms, savoring a refined cup of matcha, or transforming into your favorite anime character?\n" +
+                                "At F-JPC, we do more than learn Japanese—we experience the soul of Japan through every activity, story, and connection.\n" +
+                                "This is a community for those who love and seek to deeply understand Japan’s diverse and distinctive culture, from tradition to modern pop culture.\n" +
+                                "Let your passion guide you into a space filled with Japanese spirit, where you can learn, share, and make new friends!",
 
                         "F-JPC",
                         "clone.vyvy.2@gmail.com",
@@ -117,20 +144,21 @@ public class PostData {
                         )
                 ),
                 new CreatePostDataRequest(
-                        "F-JPC Mở Cổng Tuyển Thành Viên! Bạn Đã Sẵn Sàng \"Nhập Hội\"?" +
-                                "F-JPC đang tìm kiếm những thành viên nhiệt huyết và đam mê khám phá" +
-                                "Chờ đón bạn tại các ban:\n" +
-                                "BAN CHUYÊN MÔN VĂN HÓA: Nghiên cứu và chuẩn bị nội dung về Lịch sử, Phong tục, Ẩm thực,...\n" +
-                                "BAN MEDIA & SỰ KIỆN: Thiết kế poster/video, quản lý fanpage, lên kế hoạch và tổ chức các event lớn/nhỏ (Lễ hội, Cosplay, Workshop).\n" +
-                                "BAN HỌC THUẬT & NGÔN NGỮ: Hỗ trợ các buổi học tiếng Nhật sơ cấp, chuẩn bị tài liệu và tổ chức các buổi giao lưu học thuật.\n" +
-                                "QUYỀN LỢI KHI THAM GIA:\n" +
-                                "Trải nghiệm thực tế các khía cạnh văn hóa Nhật Bản mà không cần phải đến Nhật.\n" +
-                                "Nâng cao kỹ năng làm việc nhóm, tổ chức sự kiện và giao tiếp.\n" +
-                                "Mở rộng mối quan hệ với những người chung đam mê.\n" +
-                                "Đừng ngần ngại nộp đơn! Chúng tôi cần sự nhiệt tình của bạn, chứ không cần kinh nghiệm!" +
-                                "ĐĂNG KÝ NGAY TẠI LINK: [Link Form Tuyển Thành Viên]" +
-                                "Hạn chót nộp đơn: [Ngày/Tháng/Năm] " +
-                                "Mọi thắc mắc xin liên hệ: [Email của CLB]",
+                        "BEGIN YOUR JOURNEY OF DISCOVERY!\n" +
+                                "F-JPC Opens Recruitment for the SP26 Season – Where Passion Becomes Action\n" +
+                                "Are you enthusiastic and eager to turn your love for Japan into real experiences and meaningful contributions?\n" +
+                                "F-JPC welcomes you!\n" +
+                                "We are looking for members who are ready to learn, contribute, and work together to create memorable events.\n" +
+                                "BENEFITS OF JOINING F-JPC:\n" +
+                                "Hands-on Experience: Plan and execute Japanese cultural events yourself, from ideation to real-world implementation.\n" +
+                                "Skill Enhancement: Significantly improve your Japanese proficiency, organizational skills, communication abilities, and professional teamwork.\n" +
+                                "Expanded Connections: Meet and connect with fellow Japan enthusiasts, building a positive environment for learning and enjoyment.\n" +
+                                "YOU ONLY NEED RESPONSIBILITY AND A WILLINGNESS TO LEARN.\n" +
+                                "F-JPC DOES NOT REQUIRE PRIOR EXPERIENCE!\n" +
+                                "APPLICATION DETAILS:\n" +
+                                "Register now via: [Recruitment Form Link]\n" +
+                                "Application Deadline: [Day/Month/Year]\n" +
+                                "For inquiries, contact us at: [Club Email]",
 
                         "F-JPC",
                         "clone.vyvy.2@gmail.com",

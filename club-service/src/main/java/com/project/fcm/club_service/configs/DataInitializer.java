@@ -56,6 +56,8 @@ public class DataInitializer {
                     club.setName(req.getName());
                     club.setIntroduction(req.getIntroduction());
                     club.setStatus(ClubStatus.ACTIVE);
+                    club.setAvatarUrl(req.getAvatarUrl());
+                    club.setBackgroundUrl(req.getBackgroundUrl());
 
                     clubRepository.save(club);
                     ClubFund fund = new ClubFund();
