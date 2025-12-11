@@ -73,16 +73,47 @@ alt1: {
         application.get -> User: "4.2.1.1.4. Display error message" {class: return arrow}
       }
       User found: "[Valid role]" {
-        ServiceImplement.get -> Repository.get: "4.2.1.2. Update member's fund status in repository"
-        Repository.get -> DB.get: "4.2.1.2.1. Update member's fund status in database"
+        ServiceImplement.get -> Repository.get: "4.2.1.2. Query member's fund status in repository"
+        Repository.get -> DB.get: "4.2.1.2.1. Query member's fund status in database"
         DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
         Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
-        ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}
-        Service.get -> Controller.get: "4.2.1.2.5. Return result" {class: return arrow}
 
-        Controller.get -> apiGateway.get: "4.2.1.2.6. Return status to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.1.2.7. Return status" {class: return arrow}
-        application.get -> User: "4.2.1.2.8. Display status" {class: return arrow}
+        alt3: {
+          class: frame
+          Fail: "[Treasurer has not notified yet]" {
+            ServiceImplement.get -> Service.get: "4.2.1.2.3.1. Return error" {class: return arrow}
+            Service.get -> Controller.get: "4.2.1.2.3.1.1. Return error" {class: return arrow}
+
+            Controller.get -> apiGateway.get: "4.2.1.2.3.1.2. Return error to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.1.2.3.1.3. Return error" {class: return arrow}
+            application.get -> User: "4.2.1.2.3.1.4. Display statuerrors" {class: return arrow}
+          }
+          Success: "[Treasurer has notified]" {
+            ServiceImplement.get -> Repository.update: "4.2.1.2.3.2. Update member's fund status in repository"
+            Repository.update -> DB.update: "4.2.1.2.3.2.1. Update member's fund status in database"
+            DB.update -> Repository.update: "4.2.1.2.3.2.2. Return result" {class: return arrow}
+            Repository.update -> ServiceImplement.get: "4.2.1.2.3.2.3. Return result" {class: return arrow}
+
+            ServiceImplement.get -> Service.get: "4.2.1.2.3.2.4. Return result" {class: return arrow}
+            alt3: {
+              class: frame
+              Already: "[Already confirm request]" {
+                Service.get -> Controller.get: "4.2.1.2.3.2.5. Return error" {class: return arrow}
+
+                Controller.get -> apiGateway.get: "4.2.1.2.3.2.6. Return error to frontend" {class: return arrow}
+                apiGateway.get -> application.get: "4.2.1.2.3.2.7. Return error" {class: return arrow}
+                application.get -> User: "4.2.1.2.3.2.8. Display error" {class: return arrow}
+              }
+              Yet: "[Has not confirm request yet]" {
+                Service.get -> Controller.get: "4.2.1.2.3.2.5. Return result" {class: return arrow}
+
+                Controller.get -> apiGateway.get: "4.2.1.2.3.2.6. Return status to frontend" {class: return arrow}
+                apiGateway.get -> application.get: "4.2.1.2.3.2.7. Return status" {class: return arrow}
+                application.get -> User: "4.2.1.2.3.2.8. Display status" {class: return arrow}
+              }
+            }
+          }
+        }
       }
     }
   }

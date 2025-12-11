@@ -12,6 +12,7 @@ import com.project.fcm.club_service.repositories.*;
 import com.project.fcm.club_service.services.FundService;
 import com.project.fcm.club_service.utils.FundUtil;
 import com.project.fcm.club_service.utils.mappers.FundMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,7 @@ public class FundServiceImplement implements FundService {
     private final FundSemesterMemberStatusRepository fundStatusRepository;
 
     @Override
+    @Transactional
     public TransactionResponse createTransaction(CreateTransactionRequest request, UUID clubId, UUID userId) {
 
         Club club = clubRepository.findById(clubId)
@@ -124,6 +126,7 @@ public class FundServiceImplement implements FundService {
     }
 
     @Override
+    @Transactional
     public TransactionResponse updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId,
             UUID transactionId) {
 
@@ -164,6 +167,7 @@ public class FundServiceImplement implements FundService {
     }
 
     @Override
+    @Transactional
     public void deleteTransaction(UUID clubId, UUID userId, UUID transactionId) {
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new RuntimeException("Club not found!"));
@@ -201,6 +205,7 @@ public class FundServiceImplement implements FundService {
     }
 
     @Override
+    @Transactional
     public void notifyFund(UUID clubId, UUID userId) {
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new RuntimeException("Club not found!"));
@@ -257,6 +262,7 @@ public class FundServiceImplement implements FundService {
     }
 
     @Override
+    @Transactional
     public TreasurerBankInfoResponse updateBankInfo(UpdateTreasurerBankInfoRequest request, UUID clubId, UUID userId) {
 
         Club club = clubRepository.findById(clubId)
@@ -353,6 +359,7 @@ public class FundServiceImplement implements FundService {
     }
 
     @Override
+    @Transactional
     public void confirmFund(UUID clubId, UUID userId, UUID fundStatusId) {
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new RuntimeException("Club not found!"));
@@ -474,6 +481,8 @@ public class FundServiceImplement implements FundService {
         return FundMapper.toMemberFundStatusResponse(status, me, clubId, bankInfo.getMoney());
     }
 
+    @Override
+    @Transactional
     public void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action) {
 
         FundTransactionAudit audit = new FundTransactionAudit();

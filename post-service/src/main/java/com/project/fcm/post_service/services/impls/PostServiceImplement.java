@@ -12,6 +12,7 @@ import com.project.fcm.post_service.repositories.*;
 import com.project.fcm.post_service.services.CloudinaryService;
 import com.project.fcm.post_service.services.PostService;
 import com.project.fcm.post_service.utils.mappers.PostMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -40,6 +41,7 @@ public class PostServiceImplement implements PostService {
     private final PostImageRepository postImageRepository;
 
     @Override
+    @Transactional
     public PostResponse createPost(CreatePostRequest request, UUID userId, String role) {
 
         Post post = new Post();
@@ -207,6 +209,7 @@ public class PostServiceImplement implements PostService {
     }
 
     @Override
+    @Transactional
     public PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId, List<MultipartFile> images) {
 
         Post post = postRepository.findById(postId)
@@ -301,6 +304,7 @@ public class PostServiceImplement implements PostService {
     }
 
     @Override
+    @Transactional
     public Page<PostResponse> getByHashtag(String hashtag, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 

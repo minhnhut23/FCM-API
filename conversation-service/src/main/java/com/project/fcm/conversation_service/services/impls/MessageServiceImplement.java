@@ -13,6 +13,7 @@ import com.project.fcm.conversation_service.repositories.MessageRepository;
 import com.project.fcm.conversation_service.services.CloudinaryService;
 import com.project.fcm.conversation_service.services.MessageService;
 import com.project.fcm.conversation_service.utils.mappers.MessageMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -57,6 +58,7 @@ public class MessageServiceImplement implements MessageService {
     }
 
     @Override
+    @Transactional
     public void sendMessage(SendMessageRequest request, UUID conversationId, UUID userId) {
 
         Conversation cv = conversationRepository.findById(conversationId)

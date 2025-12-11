@@ -215,6 +215,43 @@
 
 ---
 
+#### **1.5 Search Conversation**
+
+**GET** `/chat/search`
+
+**Description:** Search Conversation By Current User with name
+
+**Request Params:** name=a
+
+- EX: /chat/search?name=F
+
+**Response Body:**
+
+**200 SUCCESS**:
+
+```json
+[
+  {
+    "id": "e554f946-f820-42ec-8fc4-c6334e683964",
+    "name": "F-JPC",
+    "imageUrl": null,
+    "type": "Club",
+    "userIds": [
+      "a9fec138-099f-400f-92f1-0b7a4378ebd6",
+      "963be2fe-d7cb-4e19-863f-703bc2fd1e4c",
+      "34c5820a-91a4-4030-b8f9-133bd01dd5ee",
+      "d75c5879-99cf-4a5d-98d4-7fd63d3d04c0",
+      "1a5efb21-6e18-4180-9597-313ec71a5e39",
+      "bb84f0d2-bd52-42cf-971d-b1c541d1f884",
+      "27ed9650-1906-4f4c-aed3-846df9b4a3f9",
+      "ea41b895-8698-4b8f-b360-491982fb074f"
+    ],
+    "lastMessage": null,
+    "unreadCount": 0
+  }
+]
+```
+
 ### 2. Admin's Conversation
 
 #### **2.1 Create Conversation**

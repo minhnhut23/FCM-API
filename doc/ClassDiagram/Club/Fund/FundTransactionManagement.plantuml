@@ -5,6 +5,7 @@ skinparam classAttributeIconSize 0
 
 class FundController {
     - fundService: IFundService
+    + getFund(@PathVariable UUID clubId)
     + createTransaction(Authentication auth, @RequestBody CreateTransactionRequest request, @PathVariable UUID clubId): ResponseEntity<?>
     + getTransaction(@PathVariable UUID clubId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
     + updateTransaction(Authentication auth, @RequestBody UpdateTransactionRequest request, @PathVariable UUID clubId, @PathVariable UUID transactionId): ResponseEntity<?>
@@ -12,6 +13,7 @@ class FundController {
 }
 
 interface IFundService<<interface>> {
+    + getFund(UUID clubId): FundResponse
     + createTransaction(CreateTransactionRequest request, UUID clubId, UUID userId): TransactionResponse
     + getTransaction(int page, int size, UUID clubId): Page<TransactionResponse>
     + updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId, UUID transactionId): TransactionResponse
@@ -23,6 +25,7 @@ class FundServiceImplement {
     - clubRepository: IClubRepository
     - fundRepository: IClubFundRepository
     - auditRepository: IFundTransactionAuditRepository
+    + getFund(UUID clubId): FundResponse
     + createTransaction(CreateTransactionRequest request, UUID clubId, UUID userId): TransactionResponse
     + getTransaction(int page, int size, UUID clubId): Page<TransactionResponse>
     + updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId, UUID transactionId): TransactionResponse
@@ -49,6 +52,18 @@ class CreateTransactionRequest {
 class UpdateTransactionRequest {
     - content: String
     - moneyInput: String
+}
+
+class FundResponse {
+    - clubId: UUID
+    - fundId: UUID
+    - membersNotPayYet: Integer
+    - percentageMembersNotPayYet: BigDecimal
+    - currentBalance: BigDecimal
+    - totalExpense: BigDecimal
+    - totalIncomeSemester: BigDecimal
+    - totalExpenseSemester: BigDecimal
+    - monthExpenseSemester: BigDecimal
 }
 
 class TransactionResponse {
@@ -111,6 +126,8 @@ IFundService -- UpdateTransactionRequest
 
 IFundService -- TransactionResponse
 
+IFundService -- FundResponse
+
 FundServiceImplement -- IClubFundRepository
 
 FundServiceImplement -- IFundTransactionRepository
@@ -124,6 +141,8 @@ FundServiceImplement -- CreateTransactionRequest
 FundServiceImplement -- UpdateTransactionRequest
 
 FundServiceImplement -- TransactionResponse
+
+FundServiceImplement -- FundResponse
 
 IClubFundRepository <|-- ClubFund
 

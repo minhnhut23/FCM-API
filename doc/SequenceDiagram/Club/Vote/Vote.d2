@@ -74,8 +74,8 @@ alt1: {
         application.get -> User: "4.2.1.1.4. Display error message" {class: return arrow}
       }
       User found: "[Valid Role]" {
-        ServiceImplement.get -> Repository.get: "4.2.1.2. Query vote and create vote answer in repository"
-        Repository.get -> DB.get: "4.2.1.2.1. Query vote and create vote answer in database"
+        ServiceImplement.get -> Repository.get: "4.2.1.2. Query vote and create vote record in repository"
+        Repository.get -> DB.get: "4.2.1.2.1. Query vote and create vote record in database"
         DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
         Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
         ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}
@@ -83,12 +83,12 @@ alt1: {
 
         alt2: {
           class: frame
-          User found: "[Vote Found]" {
+          Vote not found: "[Vote Not Found]" {
             Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return error to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.1.2.5.1.1. Return error" {class: return arrow}
             application.get -> User: "4.2.1.2.5.1.2. Display error" {class: return arrow}
           }
-          User found: "[Vote not found]" {
+          Vote found: "[Vote Found]" {
             Controller.get -> apiGateway.get: "4.2.1.2.5.2. Return vote to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.1.2.5.2.1. Return vote" {class: return arrow}
             application.get -> User: "4.2.1.2.5.2.2. Display vote result" {class: return arrow}
