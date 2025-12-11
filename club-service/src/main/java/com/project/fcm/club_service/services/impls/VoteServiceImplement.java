@@ -10,6 +10,7 @@ import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.repositories.*;
 import com.project.fcm.club_service.services.VoteService;
 import com.project.fcm.club_service.utils.mappers.VoteMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -32,6 +33,7 @@ public class VoteServiceImplement implements VoteService {
     private final NotificationSender notificationSender;
 
     @Override
+    @Transactional
     public VoteResponse createVote(CreateVoteRequest request, UUID userId, UUID clubId) {
         if (request.getName() == null || request.getName().isBlank()) {
             throw new RuntimeException("Name must not be null!");
@@ -153,6 +155,7 @@ public class VoteServiceImplement implements VoteService {
     }
 
     @Override
+    @Transactional
     public VoteResponse voting(UUID userId, UUID clubId, UUID voteId, UUID optionId) {
 
         Club club = clubRepository.findById(clubId)
@@ -186,6 +189,7 @@ public class VoteServiceImplement implements VoteService {
     }
 
     @Override
+    @Transactional
     public VoteResponse updateVoteOption(UUID userId, UUID clubId, UUID voteId, UpdateVoteRequest request) {
 
         Club club = clubRepository.findById(clubId)

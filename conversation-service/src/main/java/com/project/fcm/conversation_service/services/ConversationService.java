@@ -31,4 +31,6 @@ public interface ConversationService {
     void deleteConversation(UUID conversationId, UUID userId);
 
     ConversationResponse updateConversation(UpdateConversationRequest request, UUID userId);
+
+    List<ConversationResponse> searchConversation(String keyword, UUID userId);
 }

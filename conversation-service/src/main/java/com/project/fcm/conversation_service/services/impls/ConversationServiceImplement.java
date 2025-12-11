@@ -14,6 +14,7 @@ import com.project.fcm.conversation_service.services.CloudinaryService;
 import com.project.fcm.conversation_service.services.ConversationService;
 import com.project.fcm.conversation_service.utils.JsonExtractUtil;
 import com.project.fcm.conversation_service.utils.mappers.ConversationMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -31,12 +32,10 @@ public class ConversationServiceImplement implements ConversationService {
     @Override
     public List<ConversationResponse> getConversationListByUserId(UUID userId) {
 
-        List<ConversationUser> conversationUsers =
-                userRepository.findByUserIdOrderByConversation_CreatedAtDesc(userId);
+        List<Conversation> conversationUsers =
+                userRepository.findConversationsSortedByLatestMessage(userId);
 
         return conversationUsers.stream()
-                .map(ConversationUser::getConversation)
-                .distinct()
                 .map(conversation -> ConversationMapper.toConversationResponse(conversation, userId))
                 .collect(Collectors.toList());
 
@@ -55,6 +54,7 @@ public class ConversationServiceImplement implements ConversationService {
     }
 
     @Override
+    @Transactional
     public ConversationResponse createConversationByAdmin(CreateConversationRequest request, UUID userId) {
 
         if (request.getJsonUsers().isEmpty()) {
@@ -88,6 +88,7 @@ public class ConversationServiceImplement implements ConversationService {
     }
 
     @Override
+    @Transactional
     public void addUserToConversation(AddUserRequest request, UUID userId) {
         Conversation cv = conversationRepository.findById(request.getConversationId())
                 .orElseThrow(() -> new RuntimeException("Conversation not found!"));
@@ -111,6 +112,7 @@ public class ConversationServiceImplement implements ConversationService {
     }
 
     @Override
+    @Transactional
     public void createClubConversation(CreateConversationMessage request) {
         Conversation cv = new Conversation();
 
@@ -132,6 +134,7 @@ public class ConversationServiceImplement implements ConversationService {
     }
 
     @Override
+    @Transactional
     public void updateCLubConversation(UpdateClubConversationRequest request) {
         Conversation cv = conversationRepository.findByName(request.getClubOldName())
                 .orElseThrow(() -> new RuntimeException("Conversation not found!"));
@@ -143,6 +146,7 @@ public class ConversationServiceImplement implements ConversationService {
     }
 
     @Override
+    @Transactional
     public void addUser(AddUserMessage request) {
         Conversation cv = conversationRepository.findByName(request.getClubName())
                 .orElseThrow(() -> new RuntimeException("Conversation not found!"));
@@ -205,6 +209,7 @@ public class ConversationServiceImplement implements ConversationService {
     }
 
     @Override
+    @Transactional
     public ConversationResponse updateConversation(UpdateConversationRequest request, UUID userId) {
 
         Conversation cv = conversationRepository.findById(request.getConversationId())
@@ -228,5 +233,19 @@ public class ConversationServiceImplement implements ConversationService {
         conversationRepository.save(cv);
 
         return ConversationMapper.toConversationResponse(cv, userId);
+    }
+
+    @Override
+    public List<ConversationResponse> searchConversation(String keyword, UUID userId) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return getConversationListByUserId(userId);
+        }
+
+        List<Conversation> conversations =
+                userRepository.searchConversationsSortedByLatestMessage(keyword.trim(), userId);
+
+        return conversations.stream()
+                .map(conversation -> ConversationMapper.toConversationResponse(conversation, userId))
+                .collect(Collectors.toList());
     }
 }
