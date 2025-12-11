@@ -47,7 +47,7 @@ DB: "DB" {
   shape: cylinder
 }
 
-User -> application.get: "1. Send reject club create request form with token"
+User -> application.get: "1. Send reject create club request form with token"
 
 application.get -> apiGateway.get: "2. Forward request"
 apiGateway.get -> Controller.get: "3. Forward to controller"
@@ -64,14 +64,14 @@ alt1: {
     Controller.get -> Service.get: "4.2. Call service"
     Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
 
-    ServiceImplement.get -> Repository.get: "4.2.2. Query Create Club in repository"
-    Repository.get -> DB.get: "4.2.3. Qurey Create Club in database"
+    ServiceImplement.get -> Repository.get: "4.2.2. Query Create Club Request in repository"
+    Repository.get -> DB.get: "4.2.3. Qurey Create Club Request in database"
     DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
     Repository.get -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
 
     alt2: {
       class: frame
-      Update Profile success: "[Create Club Request Not Found]" {
+      Create Club Request Not Found: "[Create Club Request Not Found]" {
         ServiceImplement.get -> Service.get: "4.2.5.1. Return result" {class: return arrow}
         Service.get -> Controller.get: "4.2.5.1.1. Return result" {class: return arrow}
         Controller.get -> apiGateway.get: "4.2.5.1.2. Return error to frontend" {class: return arrow}
@@ -79,21 +79,21 @@ alt1: {
         application.get -> User: "4.2.5.1.4. Display error message" {class: return arrow}
       }
 
-      Update Profile success: "[Create Club Request Found]" {
-        ServiceImplement.get -> Repository.update: "4.2.5.2. Update Club's Member in repository"
-        Repository.update -> DB.update: "4.2.5.2.1. Update Club's Member in database"
+     Create Club Request Found: "[Create Club Request Found]" {
+        ServiceImplement.get -> Repository.update: "4.2.5.2. Update Create Club Request in repository"
+        Repository.update -> DB.update: "4.2.5.2.1. Update Create Club Request in database"
         DB.update -> Repository.update: "4.2.5.2.2. Return result" {class: return arrow}
         Repository.update -> ServiceImplement.get: "4.2.5.2.3. Return result" {class: return arrow}
         ServiceImplement.get -> Service.get: "4.2.5.2.4. Return result" {class: return arrow}
         Service.get -> Controller.get: "4.2.5.2.5. Return result" {class: return arrow}
         alt3: {
           class: frame
-          Update Profile fail: "[Update Create Club fail]" {
+          Update fail: "[Update Create Club fail]" {
             Controller.get -> apiGateway.get: "4.2.5.2.5.1. Return error to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.5.2.5.1.1. Return error" {class: return arrow}
             application.get -> User: "4.2.5.2.5.1.2. Display error message" {class: return arrow}
           }
-          Update Profile success: "[Update Create Club success]" {
+          Update success: "[Update Create Club success]" {
             Controller.get -> apiGateway.get: "4.2.5.2.5.2. Return status to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.5.2.5.2.1. Return status" {class: return arrow}
             application.get -> User: "4.2.5.2.5.2.2. Display status" {class: return arrow}

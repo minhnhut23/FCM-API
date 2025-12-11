@@ -75,12 +75,12 @@ alt1: {
     Service.get -> Controller.get: "6.2.7. Return result" {class: return arrow}
     alt2: {
       class: frame
-      Update Profile fail: "[Club's Name Already existed]" {
+      Create fail: "[Club's Name Already existed]" {
         Controller.get -> apiGateway.get: "6.2.7.1. Return error to frontend" {class: return arrow}
         apiGateway.get -> application.get: "6.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "6.2.7.1.2. Display error message" {class: return arrow}
       }
-      Update Profile success: "[Create Club success]" {
+      Create success: "[Create Club success]" {
         Controller.get -> apiGateway.get: "6.2.7.2. Return status to frontend" {class: return arrow}
         apiGateway.get -> application.get: "6.2.7.2.1. Return status" {class: return arrow}
         application.get -> User: "6.2.7.2.2. Display status" {class: return arrow}

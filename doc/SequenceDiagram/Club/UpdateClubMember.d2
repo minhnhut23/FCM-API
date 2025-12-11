@@ -96,12 +96,12 @@ alt1: {
             Service.get -> Controller.get: "4.2.1.2.3.2.5. Return result" {class: return arrow}
             alt4: {
               class: frame
-              Update Profile fail: "[Update Club's Member fail]" {
+              Update fail: "[Update Club's Member fail]" {
                 Controller.get -> apiGateway.get: "4.2.1.2.3.2.5.1. Return error to frontend" {class: return arrow}
                 apiGateway.get -> application.get: "4.2.1.2.3.2.5.1.1. Return error" {class: return arrow}
                 application.get -> User: "4.2.1.2.3.2.5.1.2. Display error message" {class: return arrow}
               }
-              Update Profile success: "[Update Club's Member success]" {
+              Update success: "[Update Club's Member success]" {
                 Controller.get -> apiGateway.get: "4.2.1.2.3.2.5.2. Return club's member to frontend" {class: return arrow}
                 apiGateway.get -> application.get: "4.2.1.2.3.2.5.2.1. Return club's member" {class: return arrow}
                 application.get -> User: "4.2.1.2.3.2.5.2.2. Display club's member" {class: return arrow}

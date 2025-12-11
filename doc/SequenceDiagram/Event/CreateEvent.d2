@@ -72,12 +72,12 @@ alt1: {
     Service.get -> Controller.get: "4.2.7. Return result" {class: return arrow}
     alt2: {
       class: frame
-      Update Profile fail: "[Send Create Event Request fail]" {
+      Update fail: "[Send Create Event Request fail]" {
         Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
       }
-      Update Profile success: "[Send Create Event success]" {
+      Update success: "[Send Create Event success]" {
         Controller.get -> apiGateway.get: "4.2.7.2. Return status to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.2.1. Return status" {class: return arrow}
         application.get -> User: "4.2.7.2.2. Display status" {class: return arrow}

@@ -73,12 +73,12 @@ alt1: {
 
     alt2: {
       class: frame
-      User not found: "[Event not found]" {
+      Event not found: "[Event not found]" {
         Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
       }
-      User found: "[Event found]" {
+      Event found: "[Event found]" {
         Controller.get -> apiGateway.get: "4.2.7.2 Return event detail to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.2.1 Return event detail" {class: return arrow}
         application.get -> User: "4.2.7.2.2 Display event detail" {class: return arrow}
