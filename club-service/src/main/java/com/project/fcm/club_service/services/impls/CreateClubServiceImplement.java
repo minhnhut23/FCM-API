@@ -47,6 +47,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final MemberService memberService;
 
     @Override
+    @Transactional
     public CreateClubResponse createClub(CreateClubRequest request) {
 
         UUID founderId = SecurityUtil.getCurrentUserId()
