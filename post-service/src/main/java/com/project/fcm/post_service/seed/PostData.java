@@ -60,8 +60,8 @@ public class PostData {
                                 )
                         ),
                         List.of(
-                                "",
-                                ""
+                                "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765454335/z7316140800425_8d375fdeedf187e489ed61578e79b743_cddqkj_fjuxye.jpg",
+                                "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765454115/maxresdefault_kkmlrr_gcudin.jpg"
                         )
                 ),
                 new CreatePostDataRequest(
@@ -115,8 +115,7 @@ public class PostData {
                                 )
                         ),
                         List.of(
-                                "",
-                                ""
+                                "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765460510/oxau8it6owdz93bupncy.jpg"
                         )
                 ),
                 new CreatePostDataRequest(
@@ -151,8 +150,7 @@ public class PostData {
                                 )
                         ),
                         List.of(
-                                "",
-                                ""
+                                "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765454258/images_gnhqzq_u5nnad.jpg"
                         )
                 ),
                 new CreatePostDataRequest(
