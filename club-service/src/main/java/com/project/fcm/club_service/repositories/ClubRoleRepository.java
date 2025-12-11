@@ -10,4 +10,7 @@ import java.util.UUID;
 @Repository
 public interface ClubRoleRepository extends JpaRepository<ClubRole, UUID> {
     Optional<ClubRole> findByNameIgnoreCase(String name);
+
+    Optional<ClubRole> findByNameIgnoreCaseAndClubId(String name, UUID clubId);
+
 }

@@ -16,7 +16,18 @@ public class ClubData {
         return List.of(
                 new CreateClubSampleRequest(
                         "F-Coder",
-                        "Coder",
+                        "F-Coder: Where Ideas Become Code and Passion Begins!\n" +
+                                "Do you have a burning passion for technology? Do you enjoy solving problems with logic " +
+                                "and dream of turning ideas into lines of code that “speak”?\n" +
+                                "Welcome to F-Coder – a community for future innovators!\n" +
+                                "We believe that:\n" +
+                                "Creativity Starts with Logic: From numbers and algorithms, we bring ideas and products to life.\n" +
+                                "Continuous Learning: From those very first clumsy lines of code, we grow together and face every technological challenge as a team.\n" +
+                                "F-Coder is a place filled with companions who will support you through every bug and every deadline.\n" +
+                                "Do not worry if you lack experience! Just bring your passion, and we will help you nurture it into a beacon of technological growth.\n" +
+                                "Join F-Coder to begin your programming journey and turn your potential into reality!",
+                        "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446288/z7316140920499_9197d36589d78634cb4e1dbdc2aa6d3f_nhzxbc.jpg",
+                        "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446584/meme-chay-deadline-vua-thuc-te-vua-hai-huoc-nen-de-lan-toa-rong-rai_w6qs6p.jpg",
                         List.of(
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.101@gmail.com",
@@ -189,7 +200,19 @@ public class ClubData {
                 ),
                 new CreateClubSampleRequest(
                         "F-Art",
-                        "cook comm",
+                        "F-Art – Where the Heart Speaks and Colors Lead the Way\n>" +
+                                "Do you long to immerse yourself in colors, free-flowing strokes, and the limitless creation of artistic works?\n" +
+                                "At F-Art, we believe in one simple truth: “Anyone can be an artist, as long as they dare to express themselves.”\n" +
+                                "Who are we?\n" +
+                                "F-Art is an art club where you can turn any spark of inspiration into reality.\n" +
+                                "From focused workshops and collaborative design projects to moments when your own creations light up the stage — " +
+                                "F-Art is where art becomes a voice from the heart, not just drawings or designs.\n" +
+                                "Every member of F-Art is a unique shade, blending together to paint a vibrant collective masterpiece.\n" +
+                                "We value every style, every idea, and encourage you to break free from all boundaries.\n" +
+                                "Because life is more beautiful when it is full of color.\n" +
+                                "Let art guide you and bring more color into your world.",
+                        "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446721/images_rwlpyu.jpg",
+                        "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446672/images_afdzlr.jpg",
                         List.of(
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.1@gmail.com",
@@ -342,7 +365,22 @@ public class ClubData {
                         )
                 ),  new CreateClubSampleRequest(
                         "F-JPC",
-                        "Wibu ye yeah",
+                        "F-JPC: Connect Your Passion – Explore Japan from Every Angle\n" +
+                                "Do you have a deep fascination for the Land of the Rising Sun? Are you eager to master Japanese " +
+                                "and discover the unique blend of traditional culture and modern pop culture (Anime, Manga, J-Pop)?\n" +
+                                "F-JPC is the place for young individuals who want to grow holistically—where knowledge " +
+                                "and enjoyment go hand in hand.\n" +
+                                "At F-JPC, we offer:\n" +
+                                "Practical Language Learning: Introductory Japanese sessions that help you build " +
+                                "a solid communication foundation in a fun and engaging way.\n" +
+                                "Vibrant Culture Exchange: Dynamic discussions about the worlds of " +
+                                "Anime, Manga, and the latest entertainment trends.\n" +
+                                "Hands-on Experiences: Turn your interests into real projects while strengthening " +
+                                "your organizational and teamwork skills.\n" +
+                                "If you’re looking for a space to learn, connect, and ignite your passion for Japan, F-JPC is your destination!\n" +
+                                "Follow us to stay updated on our upcoming exciting activities!",
+                        "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446228/z7316140906426_b9018e685d99421e3f9a659cecd3dcfb_x6xud2.jpg",
+                        "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446338/infinity-nikki-collage-of-momo-in-his-many-cloaks_zczj0q.jpg",
                         List.of(
                                 new CreateMemberSampleRequest(
                                         "clone.vyvy.2@gmail.com",
