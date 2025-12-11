@@ -74,8 +74,8 @@ alt1: {
         application.get -> User: "4.2.1.1.4. Display error message" {class: return arrow}
       }
       User found: "[Valid Role]" {
-        ServiceImplement.get -> Repository.get: "4.2.1.2. Query Club's Member in repository"
-        Repository.get -> DB.get: "4.2.1.2.1. Query Club's Member in database"
+        ServiceImplement.get -> Repository.get: "4.2.1.2. Query Leave Club Request in repository"
+        Repository.get -> DB.get: "4.2.1.2.1. Query Leave Club Request in database"
         DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
         Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
         alt3: {

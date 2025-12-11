@@ -81,16 +81,16 @@ alt1: {
 
         alt3: {
           class: frame
-          User not found: "[Join Club Request Not Found]" {
+          User not found: "[Leave Club Request Not Found]" {
             ServiceImplement.get -> Service.get: "4.2.1.2.3.1 Return error" {class: return arrow}
             Service.get -> Controller.get: "4.2.1.2.3.1.1. Return error" {class: return arrow}
             Controller.get -> apiGateway.get: "4.2.1.2.3.1.2. Return error to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.1.2.3.1.3. Return error" {class: return arrow}
             application.get -> User: "4.2.1.2.3.1.4. Display error message" {class: return arrow}
           }
-          User found: "[Join Club Request Found]" {
-            ServiceImplement.get -> Repository.update: "4.2.1.2.3.2. Delete join club request in repository"
-            Repository.update -> DB.update: "4.2.1.2.3.2.1 Delete join club request in database"
+          User found: "[Leave Club Request Found]" {
+            ServiceImplement.get -> Repository.update: "4.2.1.2.3.2. Delete Leave club request in repository"
+            Repository.update -> DB.update: "4.2.1.2.3.2.1 Delete Leave club request in database"
             DB.update -> Repository.update: "4.2.1.2.3.2.2. Return result" {class: return arrow}
             Repository.update -> ServiceImplement.get: "4.2.1.2.3.2.3. Return result" {class: return arrow}
             ServiceImplement.get -> Service.get: "4.2.1.2.3.2.4. Return result" {class: return arrow}
