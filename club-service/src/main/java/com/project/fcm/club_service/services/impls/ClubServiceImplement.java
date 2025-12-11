@@ -46,31 +46,35 @@ public class ClubServiceImplement implements ClubService {
 
         Page<Club> page;
 
-        if (keyword == null || keyword.isBlank()) {
-            if (isAdmin) {
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        List<ClubStatus> userVisibleStatuses = List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL);
+
+        if (isAdmin) {
+            // ADMIN
+            if (!hasKeyword) {
                 page = clubRepository.findAll(pageable);
             } else {
-                page = clubRepository.findByStatus(
-                        ClubStatus.ACTIVE, pageable);
+                page = clubRepository
+                        .findByNameContainingIgnoreCaseOrIntroductionContainingIgnoreCase(
+                                keyword, keyword, pageable);
             }
         } else {
-            if (isAdmin) {
-                page = clubRepository.findByNameContainingIgnoreCaseOrIntroductionContainingIgnoreCase(
-                        keyword, keyword, pageable);
+            // USER -> active ,
+            if (!hasKeyword) {
+                page = clubRepository.findByStatusIn(userVisibleStatuses, pageable);
             } else {
-                page = clubRepository
-                        .findByStatusAndNameContainingIgnoreCaseOrStatusAndIntroductionContainingIgnoreCase(
-                                ClubStatus.ACTIVE, keyword, ClubStatus.ACTIVE, keyword, pageable);
+                page = clubRepository.searchByKeywordForStatuses(
+                        userVisibleStatuses,
+                        keyword,
+                        pageable);
             }
         }
 
-        Page<ClubResponse> responsePage = page.map(club -> {
+        return page.map(club -> {
             ClubResponse res = ClubMapper.toResponse(club);
             applyStatusesMemberAndFollow(res, currentUserId, club.getId());
             return res;
         });
-
-        return responsePage;
     }
 
     @Override
@@ -110,7 +114,8 @@ public class ClubServiceImplement implements ClubService {
                 clubRepository.existsByNameIgnoreCaseAndIdNot(updateInfo.getName(), clubId)) {
             throw new IllegalArgumentException("Club name '" + updateInfo.getName() + "' already exists.");
         }
-
+        validateImageFile(updateInfo.getAvatarUrl());
+        validateImageFile(updateInfo.getBackgroundUrl());
         club.setAvatarUrl(processImage(club.getAvatarUrl(), updateInfo.getAvatarUrl()));
         club.setBackgroundUrl(processImage(club.getBackgroundUrl(), updateInfo.getBackgroundUrl()));
 
@@ -281,4 +286,15 @@ public class ClubServiceImplement implements ClubService {
         return results;
     }
 
+    private void validateImageFile(MultipartFile file) {
+        if (file == null || file.isEmpty())
+            return;
+
+        String contentType = file.getContentType();
+        if (contentType == null ||
+                !(contentType.equals("image/png")
+                        || contentType.equals("image/jpeg"))) {
+            throw new IllegalArgumentException("Avatar/Background must be PNG or JPEG");
+        }
+    }
 }

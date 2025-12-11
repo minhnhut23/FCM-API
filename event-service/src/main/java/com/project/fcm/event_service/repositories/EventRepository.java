@@ -3,10 +3,14 @@ package com.project.fcm.event_service.repositories;
 import com.project.fcm.event_service.models.Event;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,4 +29,23 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
         Page<Event> findAllByOrganizers_ClubId(UUID clubId, Pageable pageable);
 
         boolean existsByName(String name);
+
+        boolean existsByNameIgnoreCaseAndOrganizers_ClubIdAndEndDateGreaterThanEqual(
+                        String name,
+                        UUID clubId,
+                        LocalDate date);
+
+        @Query("""
+                            SELECT CASE WHEN COUNT(e) > 0 THEN TRUE ELSE FALSE END
+                            FROM Event e
+                            JOIN e.organizers o
+                            WHERE LOWER(e.name) = LOWER(:name)
+                              AND o.clubId IN :clubIds
+                              AND e.endDate >= :today
+                        """)
+        boolean existsByNameInAnyClub(
+                        @Param("name") String name,
+                        @Param("clubIds") List<UUID> clubIds,
+                        @Param("today") LocalDate today);
+
 }

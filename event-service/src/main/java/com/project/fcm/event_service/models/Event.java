@@ -40,8 +40,10 @@ public class Event extends BaseAuditableEntity {
     @Column(name = "created_by", nullable = false)
     private UUID createdBy;
 
-    @OneToOne(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
-    private EventPlan plan;
+    private Double budget;
+
+    @Column(name = "plan_url", columnDefinition = "TEXT")
+    private String planUrl;
 
     @Builder.Default
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)

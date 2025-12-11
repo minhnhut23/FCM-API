@@ -24,4 +24,7 @@ public class CreateClubSampleRequest {
         this.members = members;
         this.transactions = transactions;
     }
+
+
+
 }

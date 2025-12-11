@@ -27,15 +27,18 @@ public class CloudinaryServiceImplement implements CloudinaryService {
         }
     }
 
-    // Upload file tài liệu vào folder "clubs/docs"
     public String uploadDocument(MultipartFile file) {
         try {
-            Map<String, Object> options = Map.of(
+            Map<String, Object> options = ObjectUtils.asMap(
                     "folder", "clubs/docs",
-                    "resource_type", "auto" // auto = image, pdf, doc, docx,...
-            );
-            Map uploadResult = cloudinary.uploader().upload(file.getBytes(), options);
+                    "resource_type", "raw");
+
+            Map uploadResult = cloudinary.uploader().upload(
+                    file.getInputStream(),
+                    options);
+
             return uploadResult.get("secure_url").toString();
+
         } catch (IOException e) {
             throw new RuntimeException("Upload document failed: " + file.getOriginalFilename(), e);
         }

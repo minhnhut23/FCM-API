@@ -41,11 +41,12 @@ public class DataInitializer {
                                PostCommentRepository postCommentRepository,
                                PostInteractionRepository interactionRepository,
                                HashtagRepository hashtagRepository,
-                               PostHashtagRepository postHashtagRepository) {
+                               PostHashtagRepository postHashtagRepository,
+                               PostImageRepository imageRepository) {
         return args -> {
 
             EmojiData.sampleEmoji().forEach(req -> {
-                if(emojiRepository.existsByCodeOrIconIgnoreCase(req.getCode(), req.getIcon())) {
+                if (emojiRepository.existsByCodeOrIconIgnoreCase(req.getCode(), req.getIcon())) {
                     System.out.println("Emoji: " + req.getCode() + " already exists, skipping.");
                 } else {
                     Emoji emoji = new Emoji();
@@ -84,37 +85,37 @@ public class DataInitializer {
                 }
 
                 Post post = new Post();
-            List<String> tags = extractHashtags(req.getContent());
+                List<String> tags = extractHashtags(req.getContent());
 
-            if (!tags.isEmpty()) {
-                List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
+                if (!tags.isEmpty()) {
+                    List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
 
-                Set<String> existingNames = existingTags.stream()
-                        .map(h -> h.getName().toLowerCase())
-                        .collect(Collectors.toSet());
+                    Set<String> existingNames = existingTags.stream()
+                            .map(h -> h.getName().toLowerCase())
+                            .collect(Collectors.toSet());
 
-                List<Hashtag> newTags = tags.stream()
-                        .map(String::toLowerCase)
-                        .filter(name -> !existingNames.contains(name))
-                        .map(name -> {
-                            Hashtag h = new Hashtag();
-                            h.setName(name);
-                            return h;
-                        })
-                        .toList();
+                    List<Hashtag> newTags = tags.stream()
+                            .map(String::toLowerCase)
+                            .filter(name -> !existingNames.contains(name))
+                            .map(name -> {
+                                Hashtag h = new Hashtag();
+                                h.setName(name);
+                                return h;
+                            })
+                            .toList();
 
-                List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
+                    List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
 
-                List<Hashtag> allTags = new ArrayList<>(existingTags);
-                allTags.addAll(savedNewTags);
+                    List<Hashtag> allTags = new ArrayList<>(existingTags);
+                    allTags.addAll(savedNewTags);
 
-                for (Hashtag tag : allTags) {
-                    PostHashtag ph = new PostHashtag();
-                    ph.setPost(post);
-                    ph.setHashtag(tag);
-                    postHashtagRepository.save(ph);
+                    for (Hashtag tag : allTags) {
+                        PostHashtag ph = new PostHashtag();
+                        ph.setPost(post);
+                        ph.setHashtag(tag);
+                        postHashtagRepository.save(ph);
+                    }
                 }
-            }
 
 
                 post.setContent(req.getContent());
@@ -131,6 +132,17 @@ public class DataInitializer {
 
                 if (req.getInteractions() != null) {
                     req.getInteractions().forEach(rc -> handleReaction(rc, post, emojiRepository, interactionRepository));
+                }
+
+                if (req.getImages() != null) {
+                    req.getImages().forEach(
+                            img -> {
+                                PostImage postImage = new PostImage();
+                                postImage.setUrl(img);
+                                postImage.setPost(post);
+
+                                imageRepository.save(postImage);
+                            });
                 }
             });
             System.out.println("✔ Sample post initialized.");

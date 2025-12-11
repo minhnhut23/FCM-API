@@ -37,7 +37,6 @@ public class MemberServiceImplement implements MemberService {
         private final UserClient userClient;
         private final ConversationSender conversationSender;
 
-        // region ================= Member Management =================
         @Override
         public Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search,
                         Pageable pageable) {
@@ -118,6 +117,19 @@ public class MemberServiceImplement implements MemberService {
 
                 ClubRole newRole = clubRoleRepository.findById(newClubRoleId)
                                 .orElseThrow(() -> new NoSuchElementException("Club Role not found"));
+
+                Member currentHolder = memberRepository
+                                .findByClubIdAndClubRoleId(clubId, newClubRoleId)
+                                .orElse(null);
+
+                if (currentHolder != null && !currentHolder.getId().equals(memberId)) {
+                        ClubRole memberRole = clubRoleRepository
+                                        .findByNameIgnoreCase("member")
+                                        .orElseThrow(() -> new NoSuchElementException("Member role not found"));
+                        currentHolder.setClubRole(memberRole);
+                        memberRepository.save(currentHolder);
+                }
+
                 member.setClubRole(newRole);
                 memberRepository.save(member);
 
@@ -189,7 +201,7 @@ public class MemberServiceImplement implements MemberService {
                 }
 
                 if (reason == null || reason.isBlank()) {
-                        reason = "No reason provided";
+                        throw new IllegalArgumentException("Reason is required.");
                 }
 
                 var member = memberRepository.findById(memberId)
@@ -268,13 +280,10 @@ public class MemberServiceImplement implements MemberService {
         @Transactional
         public List<UUID> createMembersFromDraft(List<MemberRequest> memberRequests, Club club) {
 
-                // 1. Tạo Member entities
                 List<Member> members = memberRequests.stream()
                                 .map(mr -> {
-                                        // Lấy thông tin user
                                         UserResponse user = userClient.getUserById(mr.getUserId());
 
-                                        // Lấy role nếu có
                                         ClubRole role = null;
                                         if (mr.getRoleId() != null) {
                                                 role = clubRoleRepository.findById(mr.getRoleId())
@@ -282,7 +291,6 @@ public class MemberServiceImplement implements MemberService {
                                                                                 "Role not found: " + mr.getRoleId()));
                                         }
 
-                                        // Tạo member entity
                                         return Member.builder()
                                                         .userId(mr.getUserId())
                                                         .name(user.getName())
@@ -294,10 +302,8 @@ public class MemberServiceImplement implements MemberService {
                                 })
                                 .toList();
 
-                // 2. Lưu vào DB
                 memberRepository.saveAll(members);
 
-                // 3. Trả về danh sách UUID của user
                 return members.stream()
                                 .map(Member::getUserId)
                                 .toList();
@@ -313,9 +319,6 @@ public class MemberServiceImplement implements MemberService {
                                 .toList();
         }
 
-        // endregion
-
-        // region ================= Leave Club Requests =================
         @Override
         @Transactional
         public LeaveClubFormResponse createLeaveRequest(LeaveClubFormRequest request) {
@@ -405,7 +408,5 @@ public class MemberServiceImplement implements MemberService {
                 LeaveClubForm saved = leaveClubRepository.save(form);
                 return LeaveClubFormMapper.toResponse(saved);
         }
-
-        // endregion
 
 }

@@ -5,7 +5,6 @@ import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventImage;
 import com.project.fcm.event_service.models.EventLocation;
-import com.project.fcm.event_service.models.EventPlan;
 import com.project.fcm.event_service.models.Location;
 import com.project.fcm.event_service.models.enums.EventStatus;
 import com.project.fcm.event_service.repositories.EventRepository;
@@ -31,7 +30,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class EventServiceImpl implements EventService {
+public class EventServiceImplement implements EventService {
 
     private final EventRepository eventRepository;
     private final LocationRepository locationRepository;
@@ -61,25 +60,30 @@ public class EventServiceImpl implements EventService {
     @Override
     @Transactional
     public EventResponse createEvent(EventCreateRequest request) {
+        LocalDate today = LocalDate.now();
+        validateEventTime(request);
+        if (request.getOrganizerIds() == null || request.getOrganizerIds().isEmpty()) {
+            throw new IllegalArgumentException("Organizers must not be empty");
+        }
+
+        boolean nameExists = eventRepository.existsByNameInAnyClub(
+                request.getName(),
+                request.getOrganizerIds(),
+                today);
+
+        if (nameExists) {
+            throw new IllegalArgumentException(
+                    "Event name already exists in one of the selected clubs while an event is still ongoing");
+        }
         Event event = EventMapper.toEntity(request);
 
-        // EventPlan
-        if (request.getPlan() != null || request.getReason() != null || request.getBudget() != null
-                || request.getPlanFile() != null) {
-            EventPlan plan = EventPlan.builder()
-                    .plan(request.getPlan())
-                    .reason(request.getReason())
-                    .budget(request.getBudget())
-                    .event(event)
-                    .build();
-
-            if (request.getPlanFile() != null && !request.getPlanFile().isEmpty()) {
-                String fileUrl = cloudinaryService.uploadDocument(request.getPlanFile());
-                plan.setFileUrl(fileUrl);
-            }
-
-            event.setPlan(plan);
+        if (request.getPlanFile() != null && !request.getPlanFile().isEmpty()) {
+            String fileUrl = cloudinaryService.uploadDocument(request.getPlanFile());
+            event.setPlanUrl(fileUrl);
         }
+
+        // Budget
+        event.setBudget(request.getBudget());
 
         // Locations
         if (request.getLocationIds() != null && !request.getLocationIds().isEmpty()) {
@@ -144,4 +148,32 @@ public class EventServiceImpl implements EventService {
             List<UUID> organizerIds) {
         return searchService.searchAndFilter(keyword, status, fromDate, toDate, organizerIds);
     }
+
+    private void validateEventTime(EventCreateRequest request) {
+        LocalDate today = LocalDate.now();
+
+        if (request.getStartDate() == null || request.getEndDate() == null) {
+            throw new IllegalArgumentException("startDate and endDate must not be null");
+        }
+
+        if (request.getStartDate().isAfter(request.getEndDate())) {
+            throw new IllegalArgumentException("startDate cannot be after endDate");
+        }
+
+        if (request.getStartDate().isBefore(today)) {
+            throw new IllegalArgumentException("startDate cannot be in the past");
+        }
+
+        if (request.getStartTime() == null || request.getEndTime() == null) {
+            throw new IllegalArgumentException("startTime and endTime must not be null");
+        }
+
+        if (request.getStartDate().isEqual(request.getEndDate())) {
+            if (!request.getStartTime().isBefore(request.getEndTime())) {
+                throw new IllegalArgumentException(
+                        "For single-day events, startTime must be before endTime");
+            }
+        }
+    }
+
 }

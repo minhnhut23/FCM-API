@@ -63,7 +63,7 @@ public class CreateClubServiceImplement implements CreateClubService {
             throw new IllegalStateException("You cannot create a new club while you are president of another club.");
         }
 
-        if (clubRepository.findByName(request.getName()).isPresent()) {
+        if (clubRepository.findByName(request.getName().trim()).isPresent()) {
             throw new IllegalArgumentException("Club name already exists");
         }
         if (request.getRuleFile() != null && !request.getRuleFile().isEmpty()) {

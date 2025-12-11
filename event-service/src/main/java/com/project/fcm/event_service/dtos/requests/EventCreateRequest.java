@@ -5,30 +5,54 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
-
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventCreateRequest {
+
+    @NotBlank(message = "Event name must not be empty")
+    @Size(max = 150, message = "Event name must not exceed 150 characters")
     private String name;
+
+    @NotBlank(message = "Introduction must not be empty")
     private String introduction;
+
+    @NotBlank(message = "Content must not be empty")
     private String content;
 
+    @NotNull(message = "Start date is required")
     private LocalDate startDate;
+
+    @NotNull(message = "End date is required")
     private LocalDate endDate;
+
+    @NotNull(message = "Start time is required")
     private LocalTime startTime;
+
+    @NotNull(message = "End time is required")
     private LocalTime endTime;
 
+    @NotNull(message = "CreatedBy is required")
     private UUID createdBy;
+
+    @NotEmpty(message = "Location list must not be empty")
     private List<UUID> locationIds;
+
+    @NotEmpty(message = "Organizer list must not be empty")
     private List<UUID> organizerIds;
 
-    private List<MultipartFile> images; // file ảnh
-    private String plan;
-    private String reason;
+    private List<MultipartFile> images;
+
+    @PositiveOrZero(message = "Budget must be >= 0")
     private Double budget;
-    private MultipartFile planFile; // file plan
+
+    private MultipartFile planFile;
 }

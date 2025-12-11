@@ -1,6 +1,9 @@
 package com.project.fcm.club_service.configs;
 
 import com.project.fcm.club_service.clients.UserClientNoAuth;
+import com.project.fcm.club_service.dtos.requests.SampleVoteAnswerRequest;
+import com.project.fcm.club_service.dtos.requests.SampleVoteOptionRequest;
+import com.project.fcm.club_service.dtos.requests.VoteOptionRequest;
 import com.project.fcm.club_service.dtos.responses.MoneyParseResponse;
 import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
@@ -18,7 +21,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -35,7 +40,9 @@ public class DataInitializer {
                                ClubFundRepository clubFundRepository,
                                ConversationSender conversationSender,
                                FundTransactionRepository transactionRepository,
-                               FundService fundService) {
+                               FundService fundService,
+                               VoteQuestionRepository voteQuestionRepository,
+                               VoteOptionRepository optionRepository) {
         return args -> {
             List<String> defaultRoles = List.of(
                     "President", "Vice President", "Treasurer", "Member");
@@ -123,6 +130,96 @@ public class DataInitializer {
                             fundService.saveAudit(null, transaction, AuditAction.CREATE);
                         }
                     });
+                    if (req.getVotes() != null) {
+                        req.getVotes().forEach(v -> {
+                            VoteQuestion voteQuestion = new VoteQuestion();
+
+                            if (v.getName() == null || v.getName().isBlank()) {
+                                System.err.println("ERROR: Vote Question name cannot be null or blank! Skipping.");
+                                return;
+                            }
+
+                            voteQuestion.setName(v.getName().trim());
+                            voteQuestion.setClub(club);
+                            voteQuestion.setIsActive(v.getIsActive() != null ? v.getIsActive() : true);
+
+                            List<SampleVoteOptionRequest> optionRequests = v.getOptions();
+
+                            if (optionRequests == null || optionRequests.size() < 2) {
+                                System.err.println("Vote Question '" + v.getName() + "' must have at least 2 options. Skipping.");
+                                return;
+                            }
+
+                            Set<String> uniqueNames = new HashSet<>();
+                            List<SampleVoteOptionRequest> validOptionRequests = optionRequests.stream()
+                                    .filter(opt -> {
+                                        if (opt.getName() == null || opt.getName().trim().isEmpty()) {
+                                            System.err.println("Option name cannot be null or blank! Option skipped.");
+                                            return false;
+                                        }
+
+                                        String normalizedName = opt.getName().trim().toLowerCase();
+                                        if (!uniqueNames.add(normalizedName)) {
+                                            System.err.println("Duplicate option name found: " + opt.getName() + ". Option skipped.");
+                                            return false;
+                                        }
+                                        return true;
+                                    })
+                                    .collect(Collectors.toList());
+
+                            if (validOptionRequests.size() < 2) {
+                                System.err.println("After filtering invalid options, Question '" + v.getName() +
+                                        "' has less than 2 options. Skipping.");
+                                return;
+                            }
+
+                            voteQuestionRepository.save(voteQuestion);
+
+                            List<VoteOption> voteOptions = validOptionRequests.stream()
+                                    .map(optReq -> {
+                                        VoteOption option = new VoteOption();
+                                        option.setName(optReq.getName().trim());
+                                        option.setQuestion(voteQuestion);
+
+                                        List<SampleVoteAnswerRequest> answerRequests = optReq.getAnswers();
+
+                                        if (answerRequests != null && !answerRequests.isEmpty()) {
+
+                                            List<Vote> voteAnswers = answerRequests.stream()
+                                                    .map(ansReq -> {
+                                                        Vote answer = new Vote();
+                                                        answer.setOption(option);
+
+                                                        Member member = memberRepository
+                                                                .findByClubAndNameIgnoreCase(club, ansReq.getUserName())
+                                                                .orElse(null);
+
+                                                        if (member == null) {
+                                                            System.err.println("WARNING: Member not found for username: " +
+                                                                    ansReq.getUserName() + " in club: " + club.getName() + ". Skipping vote.");
+                                                            return null;
+                                                        }
+
+                                                        answer.setVotedBy(member.getUserId());
+
+                                                        return answer;
+                                                    })
+                                                    .filter(java.util.Objects::nonNull)
+                                                    .collect(Collectors.toList());
+
+                                            option.setVote(voteAnswers);
+                                        }
+
+                                        return option;
+                                    })
+                                    .collect(Collectors.toList());
+
+                            optionRepository.saveAll(voteOptions);
+
+                            System.out.println("SUCCESS: Saved Vote Question: " + voteQuestion.getName() +
+                                    " with " + validOptionRequests.size() + " options.");
+                        });
+                    }
                 }
             });
 

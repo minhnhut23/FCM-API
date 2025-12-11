@@ -89,7 +89,15 @@ public class UserServiceImplement implements UserService {
     public Page<UserResponse> searchUsers(String keyword, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<User> users = userRepository.findByNameContainingIgnoreCaseOrCodeContainingIgnoreCaseOrEmailContainingIgnoreCase(keyword, keyword, keyword, pageable);
+        Role role = roleRepository.findByName("student")
+                .orElseThrow(() -> new RuntimeException("Role not found!"));
+
+        Page<User> users = userRepository.findByRole_NameAndNameContainingIgnoreCaseOrRole_NameAndCodeContainingIgnoreCaseOrRole_NameAndEmailContainingIgnoreCase(
+                "student", keyword,
+                "student", keyword,
+                "student", keyword,
+                pageable
+        );
 
         List<UserResponse> responseList = users.getContent()
                 .stream()
@@ -97,7 +105,6 @@ public class UserServiceImplement implements UserService {
                 .map(UserMapper::toUser)
                 .toList();
         return new PageImpl<>(responseList, pageable, users.getTotalElements());
-
 
     }
 
