@@ -1,9 +1,9 @@
 package com.project.fcm.club_service.seed;
 
-import com.project.fcm.club_service.dtos.requests.CreateClubSampleRequest;
-import com.project.fcm.club_service.dtos.requests.CreateMemberSampleRequest;
-import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
+import com.project.fcm.club_service.dtos.requests.*;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class ClubData {
@@ -94,6 +94,54 @@ public class ClubData {
                                         "Transportation cost for executive board member",
                                         "-100000"
                                 )
+                        ),
+                        List.of(
+                                new CreateSampleVoteRequest(
+                                        "Topic selection for next workshop",
+                                        true,
+                                        List.of(
+                                                new SampleVoteOptionRequest(
+                                                        "Topic A: Introduction to Spring Boot",
+                                                        Collections.emptyList()
+                                                ),
+                                                new SampleVoteOptionRequest(
+                                                        "Topic B: Advanced React Hooks",
+                                                        Collections.emptyList()
+                                                ),
+                                                new SampleVoteOptionRequest(
+                                                        "Topic C: Cloud Deployment Basics (AWS/Azure)",
+                                                        Collections.emptyList()
+                                                )
+                                        )
+                                ),
+                                new CreateSampleVoteRequest(
+                                        "Club Logo Design Final Vote",
+                                        false,
+                                        List.of(
+                                                new SampleVoteOptionRequest(
+                                                        "Design Alpha (Minimalist)",
+                                                        Collections.emptyList()
+                                                ),
+                                                new SampleVoteOptionRequest(
+                                                        "Design Beta (Modern Geometric)",
+                                                        Collections.emptyList()
+                                                )
+                                        )
+                                ),
+                                new CreateSampleVoteRequest(
+                                        "Weekly Meeting Time Preference",
+                                        true,
+                                        List.of(
+                                                new SampleVoteOptionRequest(
+                                                        "Monday Evening (19:00)",
+                                                        Collections.emptyList()
+                                                ),
+                                                new SampleVoteOptionRequest(
+                                                        "Wednesday Afternoon (14:00)",
+                                                        Collections.emptyList()
+                                                )
+                                        )
+                                )
                         )
                 ),
                 new CreateClubSampleRequest(
@@ -165,6 +213,54 @@ public class ClubData {
                                 new CreateTransactionRequest(
                                         "Transport reimbursement for club representatives",
                                         "-100000"
+                                )
+                        ),
+                        List.of(
+                                new CreateSampleVoteRequest(
+                                        "Event Location Preference Poll",
+                                        true,
+                                        Arrays.asList(
+                                                new SampleVoteOptionRequest(
+                                                        "Location Alpha (University Hall)",
+                                                        Collections.emptyList()
+                                                ),
+                                                new SampleVoteOptionRequest(
+                                                        "Location Beta (Off-Campus Co-working Space)",
+                                                        Collections.emptyList()
+                                                ),
+                                                new SampleVoteOptionRequest(
+                                                        "Location Gamma (Outdoor Park Venue)",
+                                                        Collections.emptyList()
+                                                )
+                                        )
+                                ),
+                                new CreateSampleVoteRequest(
+                                        "Head of Outreach Committee Election",
+                                        true,
+                                        Arrays.asList(
+                                                new SampleVoteOptionRequest(
+                                                        "Candidate Emily",
+                                                        Collections.emptyList()
+                                                ),
+                                                new SampleVoteOptionRequest(
+                                                        "Candidate Michael",
+                                                        Collections.emptyList()
+                                                )
+                                        )
+                                ),
+                                new CreateSampleVoteRequest(
+                                        "Final Deadline Submission Date",
+                                        false,
+                                        Arrays.asList(
+                                                new SampleVoteOptionRequest(
+                                                        "Option 1: End of Month (30th)",
+                                                        Collections.emptyList()
+                                                ),
+                                                new SampleVoteOptionRequest(
+                                                        "Option 2: Middle of next month (15th)",
+                                                        Collections.emptyList()
+                                                )
+                                        )
                                 )
                         )
                 ),  new CreateClubSampleRequest(
