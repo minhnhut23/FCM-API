@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,40 +40,45 @@ User: {
   width: 50
   height: 70
   icon: ../../image/actor.svg
+  class: text
 }
 
-application: "Web application"
+application: "Web application" {class: text}
 
-apiGateway: ApiGateway
-Controller: ":VoteController"
-Service: :IVoteService
-ServiceImplement: :VoteServiceImplement
-Repository: :IVoteRepository
+apiGateway: ApiGateway {class: text}
+Controller: ":VoteController" {class: text}
+Service: :IVoteService {class: text}
+ServiceImplement: :VoteServiceImplement {class: text}
+Repository: :IVoteRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
-User -> application.get: "1. Send get vote result request with token"
+User -> application.get: "1. Send get vote result request with token" {class: text}
 
-application.get -> apiGateway.get: "2. Forward request"
-apiGateway.get -> Controller.get: "3. Forward to controller"
+application.get -> apiGateway.get: "2. Forward request" {class: text}
+apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
 
-Controller.get."4. Verify token"
+Controller.get."4. Verify token": {class: text}
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
+    class: text
     Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
+    class: text
     Controller.get -> Service.get: "4.2. Call service"
     Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
 
     alt2: {
       class: frame
       User not found: "[User is not in club]" {
+        class: text
         ServiceImplement.get -> Service.get: "4.2.1.1. Return error" {class: return arrow}
         Service.get -> Controller.get: "4.2.1.1.1. Return error" {class: return arrow}
         Controller.get -> apiGateway.get: "4.2.1.1.2. Return error to frontend" {class: return arrow}
@@ -74,6 +86,7 @@ alt1: {
         application.get -> User: "4.2.1.1.4. Display error message" {class: return arrow}
       }
       User found: "[User is in club]" {
+        class: text
         ServiceImplement.get -> Repository.get: "4.2.1.2. Query vote result in repository"
         Repository.get -> DB.get: "4.2.1.2.1. Query vote result in database"
         DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
@@ -84,11 +97,13 @@ alt1: {
         alt3: {
           class: frame
           User found: "[Vote not Found]" {
+            class: text
             Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return error to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.1.2.5.1.1. Return error" {class: return arrow}
             application.get -> User: "4.2.1.2.5.1.2. Display error" {class: return arrow}
           }
           User found: "[Vote Found]" {
+            class: text
             Controller.get -> apiGateway.get: "4.2.1.2.5.2. Return vote to frontend" {class: return arrow}
             apiGateway.get -> application.get: "4.2.1.2.5.2.1. Return vote" {class: return arrow}
             application.get -> User: "4.2.1.2.5.2.2. Display vote result" {class: return arrow}

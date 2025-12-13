@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,34 +40,36 @@ User: {
   width: 50
   height: 70
   icon: ../image/actor.svg
+  class: text
 }
 
-application: "Web application"
+application: "Web application" {class: text}
 
-apiGateway: ApiGateway
-Controller: ":ClubController"
-Service: :IClubService
-ServiceImplement: :ClubServiceImplement
-Repository: :IClubRepository
+apiGateway: ApiGateway {class: text}
+Controller: ":ClubController" {class: text}
+Service: :IClubService {class: text}
+ServiceImplement: :ClubServiceImplement {class: text}
+Repository: :IClubRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
 loop: {
   class: frame
-  User -> application.get: "1. Enter club information to search"
-  application.post -> application.post.get: "2. Check empty or \n invalid input"
+  User -> application.get: "1. Enter club information to search" {class: text}
+  application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
-application.get -> apiGateway.get: "4. Forward request"
-apiGateway.get -> Controller.get: "5. Forward to controller"
+application.get -> apiGateway.get: "4. Forward request" {class: text}
+apiGateway.get -> Controller.get: "5. Forward to controller" {class: text}
 
-Controller.get -> Service.get: "6. Call service"
-Service.get -> ServiceImplement.get: "7. Call service implementation"
+Controller.get -> Service.get: "6. Call service" {class: text}
+Service.get -> ServiceImplement.get: "7. Call service implementation" {class: text}
 
-ServiceImplement.get -> Repository.get: "8. Get Club in repository"
-Repository.get -> DB.get: "9. Get Club in database"
+ServiceImplement.get -> Repository.get: "8. Get Club in repository" {class: text}
+Repository.get -> DB.get: "9. Get Club in database" {class: text}
 DB.get -> Repository.get: "10. Return result" {class: return arrow}
 Repository.get -> ServiceImplement.get: "11. Return result" {class: return arrow}
 ServiceImplement.get -> Service.get: "12. Return result" {class: return arrow}

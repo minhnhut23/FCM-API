@@ -68,11 +68,13 @@ Controller.get."6. Verify token": {class: text}
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
+    class: text
     Controller.get -> apiGateway.get: "6.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "6.1.1. Return error" {class: return arrow}
     application.get -> User: "6.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
+    class: text
     Controller.get -> Service.get: "6.2. Call service" {class: text}
     Service.get -> ServiceImplement.get: "6.2.1. Call service implementation" {class: text}
 
@@ -85,11 +87,13 @@ alt1: {
     alt2: {
       class: frame
       Create fail: "[Club's Name Already existed]" {
+        class: text
         Controller.get -> apiGateway.get: "6.2.7.1. Return error to frontend" {class: return arrow}
         apiGateway.get -> application.get: "6.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "6.2.7.1.2. Display error message" {class: return arrow}
       }
       Create success: "[Create Club success]" {
+        class: text
         Controller.get -> apiGateway.get: "6.2.7.2. Return status to frontend" {class: return arrow}
         apiGateway.get -> application.get: "6.2.7.2.1. Return status" {class: return arrow}
         application.get -> User: "6.2.7.2.2. Display status" {class: return arrow}
