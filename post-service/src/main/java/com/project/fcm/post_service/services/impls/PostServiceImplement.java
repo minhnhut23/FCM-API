@@ -68,6 +68,7 @@ public class PostServiceImplement implements PostService {
                 postClub.setUserId(member.getUserId());
                 postClub.setClubId(member.getClubId());
                 postClub.setPost(post);
+                post.setContent(request.getContent());
                 postRepository.save(post);
                 postClubRepository.save(postClub);
                 post.setClub(postClub);
@@ -89,6 +90,7 @@ public class PostServiceImplement implements PostService {
             PostAdmin postAdmin = new PostAdmin();
             postAdmin.setUserId(userId);
             postAdmin.setPost(post);
+            post.setContent(request.getContent());
             postRepository.save(post);
             postAdminRepository.save(postAdmin);
             post.setAdmin(postAdmin);
