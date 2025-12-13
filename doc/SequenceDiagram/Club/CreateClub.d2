@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -28,34 +35,36 @@ classes: {
 
 shape: sequence_diagram
 
-User: Admin {
+User: {
   shape: image
-  width: 50
-  height: 70
+  width: 90
+  height: 100
   icon: ../image/actor.svg
+  class: text
 }
 
-application: "Web application"
+application: "Web application" {class: text}
 
-apiGateway: ApiGateway
-Controller: ":ClubController"
-Service: :IClubService
-ServiceImplement: :ClubServiceImplement
-Repository: :IClubRepository
+apiGateway: ApiGateway {class: text}
+Controller: ":ClubController" {class: text}
+Service: :IClubService {class: text}
+ServiceImplement: :ClubServiceImplement {class: text}
+Repository: :IClubRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 loop: {
   class: frame
-  User -> application.get: "1. Enter create club with token"
-  application.post -> application.post.get: "2. Check empty or \n invalid input"
+  User -> application.get: "1. Enter create club with token" {class: text}
+  application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
-application.get -> apiGateway.get: "4. Forward request"
-apiGateway.get -> Controller.get: "5. Forward to controller"
+application.get -> apiGateway.get: "4. Forward request" {class: text}
+apiGateway.get -> Controller.get: "5. Forward to controller" {class: text}
 
-Controller.get."6. Verify token"
+Controller.get."6. Verify token": {class: text}
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
@@ -64,11 +73,11 @@ alt1: {
     application.get -> User: "6.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
-    Controller.get -> Service.get: "6.2. Call service"
-    Service.get -> ServiceImplement.get: "6.2.1. Call service implementation"
+    Controller.get -> Service.get: "6.2. Call service" {class: text}
+    Service.get -> ServiceImplement.get: "6.2.1. Call service implementation" {class: text}
 
-    ServiceImplement.get -> Repository.update: "6.2.2. Create club in repository"
-    Repository.update -> DB.update: "6.2.3. Create club in database"
+    ServiceImplement.get -> Repository.update: "6.2.2. Create club in repository" {class: text}
+    Repository.update -> DB.update: "6.2.3. Create club in database" {class: text}
     DB.update -> Repository.update: "6.2.4. Return result" {class: return arrow}
     Repository.update -> ServiceImplement.get: "6.2.5. Return result" {class: return arrow}
     ServiceImplement.get -> Service.get: "6.2.6. Return result" {class: return arrow}
