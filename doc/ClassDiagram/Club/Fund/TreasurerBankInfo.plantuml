@@ -112,6 +112,10 @@ Member "1"--"1" TreasurerBankInfo
 
 Club --|> BaseAuditableEntity
 
+Member "*"--"1" ClubRole
+
+ClubRole --|> BaseAuditableEntity 
+
 Member --|> BaseAuditableEntity
 
 TreasurerBankInfo --|> BaseEntity
