@@ -149,7 +149,7 @@ public class DataInitializer {
                     }
                 });
                 System.out.println("✔ Sample post initialized.");
-            
+
 
         };
     }
