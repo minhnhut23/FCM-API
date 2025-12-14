@@ -50,30 +50,25 @@ public class PostServiceImplement implements PostService {
                 (request.getImages() == null || request.getImages().isEmpty())) {
             throw new RuntimeException("Content can not be null!");
         }
-        postRepository.save(post);
+        post.setContent(request.getContent());
+        post = postRepository.save(post);
 
         if (request.getClubId() != null &&  "ROLE_STUDENT".equalsIgnoreCase(role)) {
             MemberResponse member = clubClient.getMemberByUserAndClub(
                     request.getClubId(), userId
             );
 
-            if (member != null
-                    && "ACTIVE".equalsIgnoreCase(member.getStatus())
-                    && (
-                    "president".equalsIgnoreCase(member.getRoleName()) ||
-                            "vice president".equalsIgnoreCase(member.getRoleName())
+            if ("ACTIVE".equalsIgnoreCase(member.getStatus()) && (
+                    member.getClubRole().equalsIgnoreCase("President") || member.getClubRole().equalsIgnoreCase("Vice President")
             )) {
-                post.setContent(request.getContent());
                 PostClub postClub = new PostClub();
                 postClub.setUserId(member.getUserId());
-                postClub.setClubId(member.getClubId());
+                postClub.setClubId(request.getClubId());
                 postClub.setPost(post);
-                post.setContent(request.getContent());
-                postRepository.save(post);
                 postClubRepository.save(postClub);
                 post.setClub(postClub);
 
-                List<ClubFollowResponse> followers = clubClient.getClubFollower(member.getClubId());
+                List<ClubFollowResponse> followers = clubClient.getClubFollower(request.getClubId());
 
                 if (!followers.isEmpty()) {
                     followers.forEach(follower -> {
@@ -90,10 +85,10 @@ public class PostServiceImplement implements PostService {
             PostAdmin postAdmin = new PostAdmin();
             postAdmin.setUserId(userId);
             postAdmin.setPost(post);
-            post.setContent(request.getContent());
-            postRepository.save(post);
             postAdminRepository.save(postAdmin);
             post.setAdmin(postAdmin);
+        } else {
+            throw new RuntimeException("Invalid Role!");
         }
 
         List<String> tags = extractHashtags(request.getContent());
@@ -151,8 +146,7 @@ public class PostServiceImplement implements PostService {
             postImageRepository.saveAll(imageEntities);
             post.setImages(imageEntities);
         }
-        postRepository.save(post);
-
+        post = postRepository.save(post);
         return PostMapper.toResponse(post);
     }
 

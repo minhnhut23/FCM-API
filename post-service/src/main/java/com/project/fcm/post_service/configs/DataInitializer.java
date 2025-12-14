@@ -160,14 +160,14 @@ public class DataInitializer {
         if (member == null) return;
 
         boolean isLeader = "ACTIVE".equalsIgnoreCase(member.getStatus()) &&
-                ("PRESIDENT".equalsIgnoreCase(member.getRoleName()) ||
-                        "VICE_PRESIDENT".equalsIgnoreCase(member.getRoleName()));
+                ("PRESIDENT".equalsIgnoreCase(member.getClubRole()) ||
+                        "VICE_PRESIDENT".equalsIgnoreCase(member.getClubRole()));
 
         if (!isLeader) return;
 
         PostClub postClub = new PostClub();
         postClub.setUserId(member.getUserId());
-        postClub.setClubId(member.getClubId());
+        postClub.setClubId(club.getId());
         postClub.setPost(post);
 
         clubRepository.save(postClub);

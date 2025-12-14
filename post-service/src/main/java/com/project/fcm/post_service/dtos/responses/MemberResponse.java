@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @NoArgsConstructor
@@ -14,7 +15,9 @@ import java.util.UUID;
 public class MemberResponse {
     private UUID id;
     private UUID userId;
-    private UUID clubId;
+    private String name;
+    private String code;
+    private String clubRole;
     private String status;
-    private String roleName;
+    private LocalDateTime createdAt;
 }
