@@ -7,10 +7,16 @@ classes: {
       font-color: black
     }
   }
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
 
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,39 +39,43 @@ User: Admin {
   width: 50
   height: 70
   icon: ../image/actor.svg
+  class: text
 }
 
-application: "Web application"
+application: "Web application" {class: text}
 
-apiGateway: ApiGateway
-Controller: ":UserController"
-Service: :IUserService
-ServiceImplement: :UserServiceImplement
-Repository: :IUserRepository
+apiGateway: ApiGateway {class: text}
+Controller: ":UserController" {class: text}
+Service: :IUserService {class: text}
+ServiceImplement: :UserServiceImplement {class: text}
+Repository: :IUserRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
-User -> application.get: "1. Send unban user request with token"
+User -> application.get: "1. Send unban user request with token" {class: text}
 
-application.get -> apiGateway.get: "2. Forward request"
-apiGateway.get -> Controller.get: "3. Forward to controller"
+application.get -> apiGateway.get: "2. Forward request" {class: text}
+apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
 
-Controller.get."4. Verify token"
+Controller.get."4. Verify token": {class: text}
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
+    class: text
     Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
-    Controller.get -> Service.get: "4.2. Call service"
-    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
+    class: text
+    Controller.get -> Service.get: "4.2. Call service" {class: text}
+    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
 
-    ServiceImplement.get -> Repository.update: "4.2.2. Unban user from list ban in repository"
-    Repository.update -> DB.update: "4.2.3. Unban user from list ban in database"
+    ServiceImplement.get -> Repository.update: "4.2.2. Unban user from list ban in repository" {class: text}
+    Repository.update -> DB.update: "4.2.3. Unban user from list ban in database" {class: text}
     DB.update -> Repository.update: "4.2.4. Return result" {class: return arrow}
     Repository.update -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
     ServiceImplement.get -> Service.get: "4.2.6. Return result" {class: return arrow}
@@ -73,11 +83,13 @@ alt1: {
     alt2: {
       class: frame
       Update Profile fail: "[Ban User fail]" {
+        class: text
         Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
       }
       Update Profile success: "[Ban User success]" {
+        class: text
         Controller.get -> apiGateway.get: "4.2.7.2. Return success status to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.2.1. Return success status" {class: return arrow}
         application.get -> User: "4.2.7.2.2. Display success status" {class: return arrow}

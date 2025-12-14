@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,40 +40,42 @@ User: {
   width: 50
   height: 70
   icon: ../image/actor.svg
+  class: text
 }
 
-application: "Web application"
+application: "Web application" {class: text}
 
-apiGateway: ApiGateway
-AuthenticationController: ":AuthenticationController"
-AuthenticationService: :IAuthenticationService
-AuthenticationServiceImplement: :AuthenticationServiceImplement
-UserRepository: :IUserRepository
-RefreshTokenRepository: :IRefreshTokenRepository
+apiGateway: ApiGateway {class: text}
+AuthenticationController: ":AuthenticationController" {class: text}
+AuthenticationService: :IAuthenticationService {class: text}
+AuthenticationServiceImplement: :AuthenticationServiceImplement {class: text}
+UserRepository: :IUserRepository {class: text}
+RefreshTokenRepository: :IRefreshTokenRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
-Google: Google
+Google: Google {class: text}
 
-User -> application.post: "1. Send login request"
-application.post -> apiGateway.post: "2. Forward login request"
-apiGateway.post -> AuthenticationController.post: "3. Forward to controller"
-AuthenticationController.post -> AuthenticationService.post: "4. Forward to service"
-AuthenticationService.post -> AuthenticationServiceImplement.post: "5. Forward to service implementation"
-AuthenticationServiceImplement.post -> Google.post: "6. Send credentials for validation"
+User -> application.post: "1. Send login request" {class: text}
+application.post -> apiGateway.post: "2. Forward login request" {class: text}
+apiGateway.post -> AuthenticationController.post: "3. Forward to controller" {class: text}
+AuthenticationController.post -> AuthenticationService.post: "4. Forward to service" {class: text}
+AuthenticationService.post -> AuthenticationServiceImplement.post: "5. Forward to service implementation" {class: text}
+AuthenticationServiceImplement.post -> Google.post: "6. Send credentials for validation" {class: text}
 
 Google.post -> AuthenticationServiceImplement.post: "7. Return user email" {class: return arrow}
-AuthenticationServiceImplement.post -> UserRepository.post: "8. Verify user in repository"
-UserRepository.post -> DB.post: "9. Query user from database"
+AuthenticationServiceImplement.post -> UserRepository.post: "8. Verify user in repository" {class: text}
+UserRepository.post -> DB.post: "9. Query user from database" {class: text}
 DB.post -> UserRepository.post: "10. Return query result" {class: return arrow}
 UserRepository.post -> AuthenticationServiceImplement.post: "11. Return verification result" {class: return arrow}
 
 alt1: {
   class: frame
-
   User not found: "[User not found]" {
+    class: text
     AuthenticationServiceImplement.post -> AuthenticationService.post: "11.1. Return result" {class: return arrow}
     AuthenticationService.post -> AuthenticationController.post: "11.1.1. Return result" {class: return arrow}
 
@@ -75,8 +84,9 @@ alt1: {
     application.post -> User: "11.1.4. Display error message" {class: return arrow}
   }
   User found: "[User found]" {
-    AuthenticationServiceImplement.post -> RefreshTokenRepository.get: "11.2. Save refresh token"
-    RefreshTokenRepository.get -> DB.get: "11.2.1. Insert refresh token into database"
+    class: text
+    AuthenticationServiceImplement.post -> RefreshTokenRepository.get: "11.2. Save refresh token" {class: text}
+    RefreshTokenRepository.get -> DB.get: "11.2.1. Insert refresh token\n into database" {class: text}
 
     DB.get -> RefreshTokenRepository.get: "11.2.2. Return insert result" {class: return arrow}
     RefreshTokenRepository.get -> AuthenticationServiceImplement.post: "11.2.3. Return save result" {class: return arrow}
@@ -86,11 +96,13 @@ alt1: {
     alt2: {
       class: frame
       Create refresh token failed: "[Create refresh token failed]" {
+        class: text
         AuthenticationController.post -> apiGateway.post: "11.2.5.1. Return error to frontend" {class: return arrow}
         apiGateway.post -> application.post: "11.2.5.1.1. Return error" {class: return arrow}
         application.post -> User: "11.2.5.1.2. Display error message" {class: return arrow}
       }
       Create refresh token success: "[Create refresh token success]" {
+        class: text
         AuthenticationController.post -> apiGateway.post: "11.2.5.2. Return refresh token to frontend" {class: return arrow}
         apiGateway.post -> application.post: "11.2.5.2.1. Return refresh token" {class: return arrow}
         application.post -> User: "11.2.5.2.2. Store refresh token and login success" {class: return arrow}

@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,6 +40,7 @@ User: {
   width: 50
   height: 70
   icon: ../image/actor.svg
+  class: text
 }
 
 application: "Web application"
@@ -45,36 +53,40 @@ UserRepository: :IUserRepository
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
 loop: {
   class: frame
-  User -> application.get: "1. Enter student create form with token"
-  application.post -> application.post.get: "2. Check empty or \n invalid input"
+  User -> application.get: "1. Enter student create form with token" {class: text}
+  application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
-application.get -> apiGateway.get: "4. Forward request"
-apiGateway.get -> UserController.get: "5. Forward to controller"
+application.get -> apiGateway.get: "4. Forward request" {class: text}
+apiGateway.get -> UserController.get: "5. Forward to controller" {class: text}
 
-UserController.get."6. Verify token"
+UserController.get."6. Verify token": {class: text}
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
+    class: text
     UserController.get -> apiGateway.get: "6.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "6.1.1. Return error" {class: return arrow}
     application.get -> User: "6.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
-    UserController.get -> UserService.get: "6.2. Call service"
-    UserService.get -> UserServiceImplement.get: "6.2.1. Call service implementation"
-    UserServiceImplement.get -> UserRepository.get: "6.2.2. Query user in repository"
-    UserRepository.get -> DB.get: "6.2.3. Query user from database"
+    class: text
+    UserController.get -> UserService.get: "6.2. Call service" {class: text}
+    UserService.get -> UserServiceImplement.get: "6.2.1. Call service implementation" {class: text}
+    UserServiceImplement.get -> UserRepository.get: "6.2.2. Query user in repository" {class: text}
+    UserRepository.get -> DB.get: "6.2.3. Query user from database" {class: text}
     DB.get -> UserRepository.get: "6.2.4. Return result" {class: return arrow}
     UserRepository.get -> UserServiceImplement.get: "6.2.5. Return result" {class: return arrow}
 
     alt2: {
       class: frame
       User not found: "[User already exist]" {
+        class: text
         UserServiceImplement.get -> UserService.get: "6.2.5.1. Return error" {class: return arrow}
         UserService.get -> UserController.get: "6.2.5.1.1. Return error" {class: return arrow}
         UserController.get -> apiGateway.get: "6.2.5.1.2 Return error to frontend" {class: return arrow}
@@ -82,8 +94,9 @@ alt1: {
         application.get -> User: "6.2.5.1.4 Display error message" {class: return arrow}
       }
       User found: "[User not found]" {
-        UserServiceImplement.get -> UserRepository.update: "6.2.5.2. Create new student in repository"
-        UserRepository.update -> DB.update: "6.2.5.2.1. Create new student in database"
+        class: text
+        UserServiceImplement.get -> UserRepository.update: "6.2.5.2. Create new student in repository" {class: text}
+        UserRepository.update -> DB.update: "6.2.5.2.1. Create new student in database" {class: text}
         DB.update -> UserRepository.update: "6.2.5.2.2. Return result" {class: return arrow}
         UserRepository.update -> UserServiceImplement.get: "6.2.5.2.3. Return result" {class: return arrow}
         UserServiceImplement.get -> UserService.get: "6.2.5.2.4. Return result" {class: return arrow}
@@ -91,11 +104,13 @@ alt1: {
         alt3: {
           class: frame
           Update Profile success: "[Create fail]" {
+            class: text
             UserController.get -> apiGateway.get: "6.2.5.2.5.1. Return error to frontend" {class: return arrow}
             apiGateway.get -> application.get: "6.2.5.2.5.1.1. Return error" {class: return arrow}
             application.get -> User: "6.2.5.2.5.1.2. Display error message" {class: return arrow}
           }
           Update Profile success: "[Create success]" {
+            class: text
             UserController.get -> apiGateway.get: "6.2.5.2.5.2. Return user info to frontend" {class: return arrow}
             apiGateway.get -> application.get: "6.2.5.2.5.2.1. Return user info" {class: return arrow}
             application.get -> User: "6.2.5.2.5.2.2. Display user info" {class: return arrow}
