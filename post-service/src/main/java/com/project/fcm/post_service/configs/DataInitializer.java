@@ -61,91 +61,99 @@ public class DataInitializer {
 
             System.out.println("✔ Sample emojis initialized.");
 
-            PostData.samplePost().forEach(req -> {
-                UserResponse userPost = userClient.getUserByEmail(req.getEmail());
+            List<Post> posts = postRepository.findAll();
+            if (!posts.isEmpty()) {
+                System.out.println("Already have post data, skip");
+            } else {
 
-                boolean postExists = switch (userPost.getRole().toUpperCase()) {
-                    case "ADMIN" ->
-                            postRepository.existsByContentIgnoreCaseAndAdmin_UserId(req.getContent(), userPost.getId());
-                    case "STUDENT" -> {
-                        if (req.getClubName() != null) {
-                            ClubResponse club = clientNoAuth.getClubByName(req.getClubName());
-                            MemberResponse member = clientNoAuth.getMemberByUserAndClub(club.getId(), userPost.getId());
-                            yield member != null &&
-                                    postRepository.existsByContentIgnoreCaseAndClub_UserId(req.getContent(), member.getUserId());
+                PostData.samplePost().forEach(req -> {
+                    UserResponse userPost = userClient.getUserByEmail(req.getEmail());
+
+//                    boolean postExists = switch (userPost.getRole().toUpperCase()) {
+//                        case "ADMIN" ->
+//                                postRepository.existsByContentIgnoreCaseAndAdmin_UserId(req.getContent(), userPost.getId());
+//                        case "STUDENT" -> {
+//                            if (req.getClubName() != null) {
+//                                ClubResponse club = clientNoAuth.getClubByName(req.getClubName());
+//                                MemberResponse member = clientNoAuth.getMemberByUserAndClub(club.getId(), userPost.getId());
+//                                yield member != null &&
+//                                        postRepository.existsByContentIgnoreCaseAndClub_UserId(req.getContent(), member.getUserId());
+//                            }
+//                            yield false;
+//                        }
+//                        default -> false;
+//                    };
+//
+//                    if (postExists) {
+//                        System.out.println("Post already exists for this user, skipping.");
+//                        return;
+//                    }
+
+                    Post post = new Post();
+                    List<String> tags = extractHashtags(req.getContent());
+
+                    if (!tags.isEmpty()) {
+                        List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
+
+                        Set<String> existingNames = existingTags.stream()
+                                .map(h -> h.getName().toLowerCase())
+                                .collect(Collectors.toSet());
+
+                        List<Hashtag> newTags = tags.stream()
+                                .map(String::toLowerCase)
+                                .filter(name -> !existingNames.contains(name))
+                                .map(name -> {
+                                    Hashtag h = new Hashtag();
+                                    h.setName(name);
+                                    return h;
+                                })
+                                .toList();
+
+                        List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
+
+                        List<Hashtag> allTags = new ArrayList<>(existingTags);
+                        allTags.addAll(savedNewTags);
+
+                        for (Hashtag tag : allTags) {
+                            PostHashtag ph = new PostHashtag();
+                            ph.setPost(post);
+                            ph.setHashtag(tag);
+                            postHashtagRepository.save(ph);
                         }
-                        yield false;
                     }
-                    default -> false;
-                };
 
-                if (postExists) {
-                    System.out.println("Post already exists for this user, skipping.");
-                    return;
-                }
 
-                Post post = new Post();
-                List<String> tags = extractHashtags(req.getContent());
+                    post.setContent(req.getContent());
+                    postRepository.save(post);
 
-                if (!tags.isEmpty()) {
-                    List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
-
-                    Set<String> existingNames = existingTags.stream()
-                            .map(h -> h.getName().toLowerCase())
-                            .collect(Collectors.toSet());
-
-                    List<Hashtag> newTags = tags.stream()
-                            .map(String::toLowerCase)
-                            .filter(name -> !existingNames.contains(name))
-                            .map(name -> {
-                                Hashtag h = new Hashtag();
-                                h.setName(name);
-                                return h;
-                            })
-                            .toList();
-
-                    List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
-
-                    List<Hashtag> allTags = new ArrayList<>(existingTags);
-                    allTags.addAll(savedNewTags);
-
-                    for (Hashtag tag : allTags) {
-                        PostHashtag ph = new PostHashtag();
-                        ph.setPost(post);
-                        ph.setHashtag(tag);
-                        postHashtagRepository.save(ph);
+                    switch (userPost.getRole().toUpperCase()) {
+                        case "STUDENT" -> handleStudentPost(req, post, userPost, clubRepository);
+                        case "ADMIN" -> handleAdminPost(post, userPost, adminRepository);
                     }
-                }
+
+                    if (req.getComments() != null) {
+                        req.getComments().forEach(cm -> handleComment(cm, post, commentRepository, postCommentRepository));
+                    }
+
+                    if (req.getInteractions() != null) {
+                        req.getInteractions().forEach(rc -> handleReaction(rc, post, emojiRepository, interactionRepository));
+                    }
+
+                    if (req.getImages() != null) {
+                        req.getImages().forEach(
+                                img -> {
+                                    PostImage postImage = new PostImage();
+                                    postImage.setUrl(img);
+                                    postImage.setPost(post);
+
+                                    imageRepository.save(postImage);
+                                });
+                    }
+                });
+                System.out.println("✔ Sample post initialized.");
+            }
 
 
-                post.setContent(req.getContent());
-                postRepository.save(post);
-
-                switch (userPost.getRole().toUpperCase()) {
-                    case "STUDENT" -> handleStudentPost(req, post, userPost, clubRepository);
-                    case "ADMIN" -> handleAdminPost(post, userPost, adminRepository);
-                }
-
-                if (req.getComments() != null) {
-                    req.getComments().forEach(cm -> handleComment(cm, post, commentRepository, postCommentRepository));
-                }
-
-                if (req.getInteractions() != null) {
-                    req.getInteractions().forEach(rc -> handleReaction(rc, post, emojiRepository, interactionRepository));
-                }
-
-                if (req.getImages() != null) {
-                    req.getImages().forEach(
-                            img -> {
-                                PostImage postImage = new PostImage();
-                                postImage.setUrl(img);
-                                postImage.setPost(post);
-
-                                imageRepository.save(postImage);
-                            });
-                }
-            });
-            System.out.println("✔ Sample post initialized.");
 
         };
     }
