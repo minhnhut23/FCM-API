@@ -113,7 +113,7 @@ alt1: {
             apiGateway.get -> application.get: "6.2.5.2.4.1.2. Return error" {class: return arrow}
             application.get -> User: "6.2.5.2.4.1.3. Display error status" {class: return arrow}
           }
-          Create fail: "[Create success]" {
+          Create success: "[Create success]" {
             class: text
             Service.get -> Controller.get: "6.2.5.2.4.2. Return result" {class: return arrow}
             Controller.get -> apiGateway.get: "6.2.5.2.4.2.1. Return messages to frontend" {class: return arrow}

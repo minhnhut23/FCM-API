@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,6 +40,7 @@ User: {
   width: 50
   height: 70
   icon: ../image/actor.svg
+  class: text
 }
 
 application: "Web application"
@@ -45,6 +53,7 @@ Repository: :IEventRepository
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
 User -> application.get: "1. Send view member in event request with token"
@@ -56,11 +65,13 @@ Controller.get."4. Verify token"
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
+    class: text
     Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
+    class: text
     Controller.get -> Service.get: "4.2. Call service"
     Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
 
@@ -72,6 +83,7 @@ alt1: {
     alt2: {
       class: frame
       Event Not Found: "[Event Not Found]" {
+        class: text
         ServiceImplement.get -> Service.get: "4.2.5.1. Return result" {class: return arrow}
         Service.get -> Controller.get: "4.2.5.1.1. Return result" {class: return arrow}
         Controller.get -> apiGateway.get: "4.2.5.1.2. Return error to frontend" {class: return arrow}
@@ -80,6 +92,7 @@ alt1: {
       }
 
       Event Found: "[Event Found]" {
+        class: text
         ServiceImplement.get -> Repository.update: "4.2.5.2. Display event participant in repository"
         Repository.update -> DB.update: "4.2.5.2.1. Display event participant in database"
         DB.update -> Repository.update: "4.2.5.2.2. Return result" {class: return arrow}

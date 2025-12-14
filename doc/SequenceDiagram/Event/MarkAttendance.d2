@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,6 +40,7 @@ User: {
   width: 50
   height: 70
   icon: ../image/actor.svg
+  class: text
 }
 
 application: "Web application"
@@ -45,27 +53,31 @@ Repository: :IEventRepository
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
-User -> application.get: "1. Send mark attendance with token"
+User -> application.get: "1. Send mark attendance with token" {class: text}
 
-application.get -> apiGateway.get: "2. Forward request"
-apiGateway.get -> Controller.get: "3. Forward to controller"
+application.get -> apiGateway.get: "2. Forward request" {class: text}
+apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
 
-Controller.get."4. Verify token"
+Controller.get."4. Verify token": {class: text}
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
+    class: text
     Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
-    Controller.get -> Service.get: "4.2. Call service"
-    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
+    class: text
+    Controller.get -> Service.get: "4.2. Call service" {class: text}
+    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
     alt2: {
       class: frame
       User not found: "[Invalid role]" {
+        class: text
         ServiceImplement.get -> Service.get: "4.2.1.1. Return error" {class: return arrow}
         Service.get -> Controller.get: "4.2.1.1.1. Return error" {class: return arrow}
         Controller.get -> apiGateway.get: "4.2.1.1.2. Return error to frontend" {class: return arrow}
@@ -73,14 +85,16 @@ alt1: {
         application.get -> User: "4.2.1.1.4. Display error message" {class: return arrow}
       }
       User found: "[Valid Role]" {
-        ServiceImplement.get -> Repository.get: "4.2.1.2. Query Event participant in repository"
-        Repository.get -> DB.get: "4.2.1.2.1. Query Event participant in database"
+        class: text
+        ServiceImplement.get -> Repository.get: "4.2.1.2. Query Event participant \n in repository" {class: text}
+        Repository.get -> DB.get: "4.2.1.2.1. Query Event participant \n in database" {class: text}
         DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
         Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
 
         alt3: {
           class: frame
           Event Not Found: "[Event Not Found]" {
+            class: text
             ServiceImplement.get -> Service.get: "4.2.1.2.3.1. Return result" {class: return arrow}
             Service.get -> Controller.get: "4.2.1.2.3.1.1. Return result" {class: return arrow}
             Controller.get -> apiGateway.get: "4.2.1.2.3.1.2. Return error to frontend" {class: return arrow}
@@ -89,8 +103,9 @@ alt1: {
           }
 
           Event Found: "[Event Found]" {
-            ServiceImplement.get -> Repository.update: "4.2.1.2.3.2. Update event participant in repository"
-            Repository.update -> DB.update: "4.2.1.2.3.2.1. Update event participant in database"
+            class: text
+            ServiceImplement.get -> Repository.update: "4.2.1.2.3.2. Update event participant \n in repository" {class: text}
+            Repository.update -> DB.update: "4.2.1.2.3.2.1. Update event participant \n in database" {class: text}
             DB.update -> Repository.update: "4.2.1.2.3.2.2. Return result" {class: return arrow}
             Repository.update -> ServiceImplement.get: "4.2.1.2.3.2.3. Return result" {class: return arrow}
             ServiceImplement.get -> Service.get: "4.2.1.2.3.2.4. Return result" {class: return arrow}
@@ -99,11 +114,13 @@ alt1: {
             alt4: {
               class: frame
               Update fail: "[Update status fail]" {
+                class: text
                 Controller.get -> apiGateway.get: "4.2.1.2.3.2.5.1. Return error to frontend" {class: return arrow}
                 apiGateway.get -> application.get: "4.2.1.2.3.2.5.1.1. Return error" {class: return arrow}
                 application.get -> User: "4.2.1.2.3.2.5.1.2. Display error message" {class: return arrow}
               }
               Update success: "[Update status success]" {
+                class: text
                 Controller.get -> apiGateway.get: "4.2.1.2.3.2.5.2. Return status to frontend" {class: return arrow}
                 apiGateway.get -> application.get: "4.2.1.2.3.2.5.2.1. Return status" {class: return arrow}
                 application.get -> User: "4.2.1.2.3.2.5.2.2. Display status" {class: return arrow}

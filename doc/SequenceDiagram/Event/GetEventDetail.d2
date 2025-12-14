@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,39 +40,43 @@ User: {
   width: 50
   height: 70
   icon: ../image/actor.svg
+  class: text
 }
 
-application: "Web application"
+application: "Web application" {class: text}
 
-apiGateway: ApiGateway
-Controller: ":EventController"
-Service: :IEventService
-ServiceImplement: :EventServiceImplement
-Repository: :IEventRepository
+apiGateway: ApiGateway {class: text}
+Controller: ":EventController" {class: text}
+Service: :IEventService {class: text}
+ServiceImplement: :EventServiceImplement {class: text}
+Repository: :IEventRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
-User -> application.get: "1. Send get event detail with token"
+User -> application.get: "1. Send get event detail with token" {class: text}
 
-application.get -> apiGateway.get: "2. Forward request"
-apiGateway.get -> Controller.get: "3. Forward to controller"
+application.get -> apiGateway.get: "2. Forward request" {class: text}
+apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
 
-Controller.get."4. Verify token"
+Controller.get."4. Verify token": {class: text}
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
+    class: text
     Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
-    Controller.get -> Service.get: "4.2. Call service"
-    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
+    class: text
+    Controller.get -> Service.get: "4.2. Call service" {class: text}
+    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
 
-    ServiceImplement.get -> Repository.get: "4.2.2. Query event in repository"
-    Repository.get -> DB.get: "4.2.3. Query event in database"
+    ServiceImplement.get -> Repository.get: "4.2.2. Query event in repository" {class: text}
+    Repository.get -> DB.get: "4.2.3. Query event in database" {class: text}
     DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
     Repository.get -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
     ServiceImplement.get -> Service.get: "4.2.6. Return result" {class: return arrow}
@@ -74,11 +85,13 @@ alt1: {
     alt2: {
       class: frame
       Event not found: "[Event not found]" {
+        class: text
         Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
         application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
       }
       Event found: "[Event found]" {
+        class: text
         Controller.get -> apiGateway.get: "4.2.7.2 Return event detail to frontend" {class: return arrow}
         apiGateway.get -> application.get: "4.2.7.2.1 Return event detail" {class: return arrow}
         application.get -> User: "4.2.7.2.2 Display event detail" {class: return arrow}
