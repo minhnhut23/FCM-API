@@ -61,12 +61,10 @@ public class DataInitializer {
 
             System.out.println("✔ Sample emojis initialized.");
 
-            List<Post> posts = postRepository.findAll();
-            if (!posts.isEmpty()) {
-                System.out.println("Already have post data, skip");
-            } else {
 
-                PostData.samplePost().forEach(req -> {
+                List<CreatePostDataRequest> sampleData = PostData.samplePost();
+                System.out.println("Total posts to process: " + sampleData.size());
+                sampleData.forEach(req -> {
                     UserResponse userPost = userClient.getUserByEmail(req.getEmail());
 
 //                    boolean postExists = switch (userPost.getRole().toUpperCase()) {
@@ -151,9 +149,7 @@ public class DataInitializer {
                     }
                 });
                 System.out.println("✔ Sample post initialized.");
-            }
-
-
+            
 
         };
     }
