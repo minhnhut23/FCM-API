@@ -135,14 +135,25 @@ public class EventDataInitializer {
                 event.addOrganizer(eo);
             });
 
-            ClubResponse club = clientNoAuth.getClubByName(sample.getClubName());
-            EventOrganizer eo = EventOrganizer.builder()
-                    .event(event)
-                    .clubId(club.getId())
-                    .organizerType( OrganizerType.MAIN)
-                    .status(OrganizerStatus.JOINED)
-                    .build();
-            event.addOrganizer(eo);
+            try {
+                ClubResponse club = clientNoAuth.getClubByName(sample.getClubName());
+
+                if (club != null && club.getId() != null) {
+                    EventOrganizer eo = EventOrganizer.builder()
+                            .event(event)
+                            .clubId(club.getId())
+                            .organizerType( OrganizerType.MAIN)
+                            .status(OrganizerStatus.JOINED)
+                            .build();
+                    event.addOrganizer(eo);
+                } else {
+                    System.err.println(" ERROR: Club '" + sample.getClubName() + "' not found or ID is missing. Main organizer skipped.");
+                }
+
+            } catch (Exception e) {
+                System.err.println("ERROR during ClubClient call for '" + sample.getClubName() + "': " + e.getMessage());
+                return;
+            }
 
             // Images
             sample.getImages().forEach(img -> {
@@ -166,7 +177,7 @@ public class EventDataInitializer {
                         .note(l.getNote())
                         .build();
 
-                randomLoc.addEventRoom(el);
+//                randomLoc.addEventRoom(el);
                 event.addEventRoom(el);
             });
 
