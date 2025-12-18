@@ -16,4 +16,5 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
 
     boolean existsByContentIgnoreCaseAndAdmin_UserId(String content, UUID userId);
     boolean existsByContentIgnoreCaseAndClub_UserId(String content, UUID userId);
+    boolean existsByContentIgnoreCase(String content);
 }

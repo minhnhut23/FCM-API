@@ -66,28 +66,44 @@ public class DataInitializer {
                 System.out.println("Total posts to process: " + sampleData.size());
                 sampleData.forEach(req -> {
                     UserResponse userPost = userClient.getUserByEmail(req.getEmail());
+                    String cleanContent = req.getContent().trim();
 
-//                    boolean postExists = switch (userPost.getRole().toUpperCase()) {
-//                        case "ADMIN" ->
-//                                postRepository.existsByContentIgnoreCaseAndAdmin_UserId(req.getContent(), userPost.getId());
-//                        case "STUDENT" -> {
-//                            if (req.getClubName() != null) {
+                    if (postRepository.existsByContentIgnoreCase(cleanContent)) {
+                        System.out.println("⚠ Nội dung bài đăng đã tồn tại, bỏ qua: " + req.getEmail());
+                        return;
+                    }
+
+                    if (userPost == null) return;
+
+//                    if (userPost == null) return;
+//
+//                    boolean postExists = false;
+//                    String role = userPost.getRole().toUpperCase();
+//
+//                    if ("ADMIN".equals(role)) {
+//                        postExists = postRepository.existsByContentIgnoreCaseAndAdmin_UserId(req.getContent(), userPost.getId());
+//                    } else if ("STUDENT".equals(role)) {
+//                        if (req.getClubName() != null) {
+//                            try {
 //                                ClubResponse club = clientNoAuth.getClubByName(req.getClubName());
-//                                MemberResponse member = clientNoAuth.getMemberByUserAndClub(club.getId(), userPost.getId());
-//                                yield member != null &&
-//                                        postRepository.existsByContentIgnoreCaseAndClub_UserId(req.getContent(), member.getUserId());
+//                                if (club != null) {
+//                                    postExists = postRepository.existsByContentIgnoreCaseAndClub_UserId(req.getContent(), userPost.getId());
+//                                }
+//                            } catch (Exception e) {
+//                                System.err.println("Could not verify club membership for: " + req.getEmail());
 //                            }
-//                            yield false;
 //                        }
-//                        default -> false;
-//                    };
+//                    }
 //
 //                    if (postExists) {
-//                        System.out.println("Post already exists for this user, skipping.");
+//                        System.out.println("Post already exists for user: " + req.getEmail() + " - Skipping.");
 //                        return;
 //                    }
 
                     Post post = new Post();
+                    post.setContent(cleanContent);
+                    postRepository.save(post);
+
                     List<String> tags = extractHashtags(req.getContent());
 
                     if (!tags.isEmpty()) {
@@ -122,7 +138,6 @@ public class DataInitializer {
 
 
                     post.setContent(req.getContent());
-                    postRepository.save(post);
 
                     switch (userPost.getRole().toUpperCase()) {
                         case "STUDENT" -> handleStudentPost(req, post, userPost, clubRepository);
