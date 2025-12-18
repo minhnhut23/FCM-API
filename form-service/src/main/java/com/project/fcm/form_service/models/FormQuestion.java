@@ -7,7 +7,6 @@ import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-
 import java.util.List;
 
 @Data
@@ -33,6 +32,9 @@ public class FormQuestion extends BaseAuditableEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private List<String> options;
+
+    @Column(nullable = false)
+    private boolean required = false;
 
     private Integer orderIndex;
 }

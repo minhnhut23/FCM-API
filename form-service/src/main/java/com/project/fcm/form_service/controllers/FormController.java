@@ -22,12 +22,21 @@ public class FormController {
 
     private final FormService formService;
 
-    /** ------------------ CREATE CHUNG ------------------ */
     @PostMapping
     public FormResponse createForm(@RequestBody FormCreateRequest request) {
         UUID createdBy = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not authenticated"));
         return formService.createForm(request, createdBy);
+    }
+
+    @PostMapping("/{formId}/approve")
+    public FormResponse approveReport(@PathVariable UUID formId) {
+        return formService.approveReport(formId);
+    }
+
+    @PostMapping("/{formId}/reject")
+    public FormResponse rejectReport(@PathVariable UUID formId) {
+        return formService.rejectReport(formId);
     }
 
     /** ------------------ GET / UPDATE / DELETE ------------------ */
@@ -54,6 +63,26 @@ public class FormController {
                 : null;
 
         return formService.getAll(search, status, clubId, type, fromLdt, toLdt, pageable);
+    }
+
+    @GetMapping("/club/{clubId}")
+    public Page<FormResponse> getFormsByClub(
+            @PathVariable UUID clubId,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to,
+            Pageable pageable) {
+
+        LocalDateTime fromLdt = (from != null && !from.isBlank())
+                ? LocalDate.parse(from).atStartOfDay()
+                : null;
+        LocalDateTime toLdt = (to != null && !to.isBlank())
+                ? LocalDate.parse(to).atTime(LocalTime.MAX)
+                : null;
+
+        return formService.getAll(search, status, clubId.toString(), type, fromLdt, toLdt, pageable);
     }
 
     @PutMapping("/{formId}")

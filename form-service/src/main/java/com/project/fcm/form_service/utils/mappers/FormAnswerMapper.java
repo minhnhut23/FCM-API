@@ -23,7 +23,6 @@ public class FormAnswerMapper {
                 .id(record.getId())
                 .formId(record.getForm() != null ? record.getForm().getId() : null)
                 .userId(record.getUserId())
-                .status(record.getStatus())
                 .answers(items)
                 .build();
     }

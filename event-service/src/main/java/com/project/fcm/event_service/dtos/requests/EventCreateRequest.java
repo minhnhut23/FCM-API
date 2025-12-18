@@ -43,11 +43,11 @@ public class EventCreateRequest {
     @NotNull(message = "CreatedBy is required")
     private UUID createdBy;
 
-    @NotEmpty(message = "Location list must not be empty")
-    private List<UUID> locationIds;
+    @NotBlank(message = "Location list must not be empty")
+    private String locationIds;
 
-    @NotEmpty(message = "Organizer list must not be empty")
-    private List<UUID> organizerIds;
+    @NotBlank(message = "Organizer list must not be empty")
+    private String organizerIds;
 
     private List<MultipartFile> images;
 

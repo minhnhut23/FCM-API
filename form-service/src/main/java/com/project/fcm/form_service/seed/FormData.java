@@ -12,10 +12,11 @@ public class FormData {
         @Data
         @AllArgsConstructor
         public static class SampleQuestion {
-                private int orderIndex; // đặt lên đầu
+                private int orderIndex;
                 private String question;
                 private QuestionType type;
                 private List<String> options;
+                private boolean required;
         }
 
         @Data
@@ -23,74 +24,77 @@ public class FormData {
         public static class SampleForm {
                 private String title;
                 private String description;
-                private FormType type; // <-- set type luôn
+                private FormType type;
                 private List<SampleQuestion> questions;
         }
 
         public static List<SampleForm> sampleForms() {
                 return List.of(
-                                // Mẫu đăng ký CLB
                                 new SampleForm(
-                                                "Đơn đăng ký tham gia CLB",
-                                                "Form dành cho admin tạo dùng thử.",
-                                                FormType.REQUEST,
+                                                "Club Report Form",
+                                                "Used to report the monthly or weekly status of the club.",
+                                                FormType.CLUB_REPORT,
                                                 List.of(
-                                                                new SampleQuestion(1, "Họ và tên", QuestionType.TEXT,
-                                                                                null),
-                                                                new SampleQuestion(2, "Giới tính",
-                                                                                QuestionType.MULTIPLE_CHOICE,
-                                                                                List.of("Nam", "Nữ", "Khác")),
-                                                                new SampleQuestion(3, "Sở thích", QuestionType.CHECKBOX,
-                                                                                List.of("Code", "Vẽ", "Nhạc", "Khác")),
-                                                                new SampleQuestion(4, "Ngày sinh", QuestionType.DATE,
-                                                                                null),
-                                                                new SampleQuestion(5, "Điểm mạnh của bạn",
-                                                                                QuestionType.TEXT, null))),
-
-                                // Mẫu feedback sự kiện
+                                                                new SampleQuestion(1, "Club Name", QuestionType.TEXT,
+                                                                                null, true),
+                                                                new SampleQuestion(2, "Reporting Period (Month/Week)",
+                                                                                QuestionType.TEXT, null, true),
+                                                                new SampleQuestion(3, "Number of Activities Conducted",
+                                                                                QuestionType.TEXT, null, true),
+                                                                new SampleQuestion(4, "Number of Participants",
+                                                                                QuestionType.TEXT, null, true),
+                                                                new SampleQuestion(5, "Achievements / Highlights",
+                                                                                QuestionType.TEXT, null, false),
+                                                                new SampleQuestion(6, "Challenges / Issues Faced",
+                                                                                QuestionType.TEXT, null, false),
+                                                                new SampleQuestion(7, "Plans for Next Period",
+                                                                                QuestionType.TEXT, null, false))),
                                 new SampleForm(
-                                                "Phiếu khảo sát sự kiện",
-                                                "Dùng để test hệ thống form-service.",
+                                                "Event Feedback Form",
+                                                "Used to test the form-service system.",
                                                 FormType.EVENT_FEEDBACK,
                                                 List.of(
-                                                                new SampleQuestion(1, "Bạn đánh giá sự kiện thế nào?",
+                                                                new SampleQuestion(1, "How would you rate the event?",
                                                                                 QuestionType.MULTIPLE_CHOICE,
-                                                                                List.of("Tốt", "Ổn", "Kém")),
-                                                                new SampleQuestion(2, "Bạn muốn sự kiện nào tiếp theo?",
+                                                                                List.of("Excellent", "Good", "Average",
+                                                                                                "Poor"),
+                                                                                true),
+                                                                new SampleQuestion(2,
+                                                                                "Which events would you like next?",
                                                                                 QuestionType.CHECKBOX,
                                                                                 List.of("Teambuilding", "Workshop",
-                                                                                                "Talkshow")),
-                                                                new SampleQuestion(3, "Góp ý khác", QuestionType.TEXT,
-                                                                                null))),
-
-                                // Mẫu feedback CLB
+                                                                                                "Talkshow"),
+                                                                                false),
+                                                                new SampleQuestion(3, "Additional feedback",
+                                                                                QuestionType.TEXT, null, false))),
                                 new SampleForm(
-                                                "Phiếu khảo sát CLB",
-                                                "Dùng để thu thập ý kiến và đánh giá CLB.",
+                                                "Club Feedback Form",
+                                                "Used to collect opinions and evaluations about the club.",
                                                 FormType.CLUB_FEEDBACK,
                                                 List.of(
-                                                                new SampleQuestion(1, "Cho điểm CLB từ 1 đến 5",
+                                                                new SampleQuestion(1, "Rate the club from 1 to 5",
                                                                                 QuestionType.MULTIPLE_CHOICE,
-                                                                                List.of("1", "2", "3", "4", "5")),
+                                                                                List.of("1", "2", "3", "4", "5"), true),
                                                                 new SampleQuestion(2,
-                                                                                "Bạn đánh giá hoạt động CLB thế nào?",
+                                                                                "How do you evaluate club activities?",
                                                                                 QuestionType.MULTIPLE_CHOICE,
-                                                                                List.of("Rất tốt", "Tốt", "Trung bình",
-                                                                                                "Kém")),
-                                                                new SampleQuestion(3, "Bạn muốn CLB cải thiện gì?",
-                                                                                QuestionType.TEXT, null),
+                                                                                List.of("Excellent", "Good", "Average",
+                                                                                                "Poor"),
+                                                                                true),
+                                                                new SampleQuestion(3, "What should the club improve?",
+                                                                                QuestionType.TEXT, null, false),
                                                                 new SampleQuestion(4,
-                                                                                "Bạn có muốn tham gia các hoạt động CLB tiếp theo?",
+                                                                                "Do you want to join upcoming club activities?",
                                                                                 QuestionType.MULTIPLE_CHOICE,
-                                                                                List.of("Có", "Không")))),
+                                                                                List.of("Yes", "No"), true))),
                                 new SampleForm(
-                                                "Form Report",
-                                                "Dùng để báo cáo bài viết, sự kiện, CLB hoặc người dùng.",
+                                                "Report Form",
+                                                "Used to report posts, events, clubs, or users.",
                                                 FormType.REPORT,
                                                 List.of(
                                                                 new SampleQuestion(1, "TargetId", QuestionType.TEXT,
-                                                                                null),
-                                                                new SampleQuestion(2, "Reason", QuestionType.TEXT,
-                                                                                null))));
+                                                                                null, true),
+                                                                new SampleQuestion(2, "Reason", QuestionType.TEXT, null,
+                                                                                true))));
         }
 }

@@ -25,8 +25,6 @@ public class FormAnswerRecord extends BaseAuditableEntity {
     @JoinColumn(name = "form_id")
     private Form form;
 
-    private String status; // submitted / draft
-
     @Builder.Default
     @OneToMany(mappedBy = "record", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<FormAnswer> answers = new HashSet<>();

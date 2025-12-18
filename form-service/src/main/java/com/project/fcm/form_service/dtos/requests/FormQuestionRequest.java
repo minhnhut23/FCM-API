@@ -12,4 +12,5 @@ public class FormQuestionRequest {
     private String type;
     private List<String> options;
     private Integer orderIndex;
+    private boolean required = true; 
 }

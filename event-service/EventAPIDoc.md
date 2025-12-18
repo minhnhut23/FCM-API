@@ -1,58 +1,43 @@
-package com.project.fcm.event_service.dtos.requests;
+# FCM-API Event Service
 
-import lombok.*;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.List;
-import java.util.UUID;
-import org.springframework.web.multipart.MultipartFile;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
+---
 
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class EventCreateRequest {
+## Base URL
 
-    @NotBlank(message = "Event name must not be empty")
-    @Size(max = 150, message = "Event name must not exceed 150 characters")
-    private String name;
+`http://localhost:8080`
 
-    @NotBlank(message = "Introduction must not be empty")
-    private String introduction;
+---
 
-    @NotBlank(message = "Content must not be empty")
-    private String content;
+## Endpoints
 
-    @NotNull(message = "Start date is required")
-    private LocalDate startDate;
+### 1. Create events
 
-    @NotNull(message = "End date is required")
-    private LocalDate endDate;
+**GET** `/events` (`http://localhost:8080/events/create`)
 
-    @NotNull(message = "Start time is required")
-    private LocalTime startTime;
+**Description:** Create events
 
-    @NotNull(message = "End time is required")
-    private LocalTime endTime;
+**Request Params:**
 
-    @NotNull(message = "CreatedBy is required")
-    private UUID createdBy;
+- `name        ` -`String    `: Tên event
+- `introduction` -`String    `: Giới thiệu sơ
+- `content     ` -`String    `: Nội dung sẽ làm
+- `startDate   ` -`LocalDate `: Ngày bắt đầu
+- `endDate     ` -`LocalDate `: Ngày kết thúc
+- `startTime   ` -`LocalTime `: Giờ bắt đầu /ngày
+- `endTime     ` -`LocalTime `: Giờ kết thúc /ngày
+- `createdBy   ` -`UUID      `: Người tạo ( admin hoặc president)
+- `locationIds ` -`String dạng Json    `: String Json của danh sách UUID `["12e3fs...","1a2b3c.."]`
+- `organizerIds` -`String dạng Json    `: String Json của danh sách clb (ban tổ chức)
+- `images      ` -`List<MultipartFile> `: Danh sách hình ảnh
+- `budget      ` -`Double        `: Khoản phí
+- `planFile    ` -`MultipartFile `: File kế hoạch sự kiện ( k bắt tên file)
 
-    @NotEmpty(message = "Location list must not be empty")
-    private List<UUID> locationIds;
+- **Response Body:**
+- Example : `http://localhost:8080/clubs?page=1&size=10&keyword=W&sortBy=name&direction=asc`
+- **200 SUCCESS:**
 
-    @NotEmpty(message = "Organizer list must not be empty")
-    private List<UUID> organizerIds;
+```json
 
-    private List<MultipartFile> images;
+```
 
-    @PositiveOrZero(message = "Budget must be >= 0")
-    private Double budget;
-
-    private MultipartFile planFile;
-}
+---

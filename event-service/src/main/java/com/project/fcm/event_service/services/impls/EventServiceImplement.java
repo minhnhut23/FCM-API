@@ -65,10 +65,12 @@ public class EventServiceImplement implements EventService {
         if (request.getOrganizerIds() == null || request.getOrganizerIds().isEmpty()) {
             throw new IllegalArgumentException("Organizers must not be empty");
         }
+        List<UUID> organizerIds = EventMapper.toUuidList(request.getOrganizerIds());
+        List<UUID> locationIds = EventMapper.toUuidList(request.getLocationIds());
 
         boolean nameExists = eventRepository.existsByNameInAnyClub(
                 request.getName(),
-                request.getOrganizerIds(),
+                organizerIds,
                 today);
 
         if (nameExists) {
@@ -87,7 +89,7 @@ public class EventServiceImplement implements EventService {
 
         // Locations
         if (request.getLocationIds() != null && !request.getLocationIds().isEmpty()) {
-            Set<EventLocation> locations = request.getLocationIds().stream()
+            Set<EventLocation> locations = locationIds.stream()
                     .map(id -> {
                         Location loc = locationRepository.findById(id)
                                 .orElseThrow(() -> new RuntimeException("Location not found: " + id));

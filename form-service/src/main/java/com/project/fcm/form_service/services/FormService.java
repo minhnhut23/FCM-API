@@ -14,6 +14,10 @@ public interface FormService {
     /** ------------------ CREATE CHUNG ------------------ */
     FormResponse createForm(FormCreateRequest request, UUID createdBy);
 
+    FormResponse approveReport(UUID formId);
+
+    FormResponse rejectReport(UUID formId);
+
     /** ------------------ GET / UPDATE / DELETE ------------------ */
     FormResponse getFormById(UUID formId);
 
