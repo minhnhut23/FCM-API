@@ -87,8 +87,8 @@ alt1: {
       }
       User found: "[Valid Role]" {
         class: text
-        ServiceImplement.get -> Repository.get: "4.2.1.2. Query applications record in repository" {class: text}
-        Repository.get -> DB.get: "4.2.1.2.1. Query applications record in database" {class: text}
+        ServiceImplement.get -> Repository.get: "4.2.1.2. Query application record \n in repository" {class: text}
+        Repository.get -> DB.get: "4.2.1.2.1. Query application record \n in database" {class: text}
         DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
         Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
         ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}

@@ -58,7 +58,7 @@ DB: "DB" {
 
 loop: {
   class: frame
-  User -> application.get: "1. Enter club update information form with token" {class: text}
+  User -> application.get: "1. Enter message to send with token" {class: text}
   application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
@@ -78,8 +78,8 @@ alt1: {
     class: text
     Controller.get -> Service.get: "6.2. Call service" {class: text}
     Service.get -> ServiceImplement.get: "6.2.2. Call service implementation" {class: text}
-    ServiceImplement.get -> Repository.get: "6.2.3. Query message\n by conversation\n in repository" {class: text}
-    Repository.get -> DB.get: "6.2.4. Query message\n by conversation\n in database" {class: text}
+    ServiceImplement.get -> Repository.get: "6.2.3. Query conversation in repository" {class: text}
+    Repository.get -> DB.get: "6.2.4. Query conversation in database" {class: text}
     DB.get -> Repository.get: "6.2.5. Return result" {class: return arrow}
     Repository.get -> ServiceImplement.get: "6.2.5. Return result" {class: return arrow}
 
@@ -97,8 +97,8 @@ alt1: {
 
       conversation found: "[Conversation found]" {
         class: text
-        ServiceImplement.get -> Repository.create: "6.2.5.2. Create message\n to conversation\n in repository" {class: text}
-        Repository.create -> DB.create: "6.2.5.2.1. Create message\n to conversation\n in database" {class: text}
+        ServiceImplement.get -> Repository.create: "6.2.5.2. Create message in repository" {class: text}
+        Repository.create -> DB.create: "6.2.5.2.1. Create message in database" {class: text}
         DB.create -> Repository.create: "6.2.5.2.2. Return result" {class: return arrow}
 
         Repository.create -> ServiceImplement.get: "6.2.5.2.3. Return result" {class: return arrow}
@@ -106,14 +106,14 @@ alt1: {
 
         alt3: {
           class: frame
-          Create fail: "[Create fail]" {
+          Create fail: "[Send Message fail]" {
             class: text
             Service.get -> Controller.get: "6.2.5.2.4.1. Return error" {class: return arrow}
             Controller.get -> apiGateway.get: "6.2.5.2.4.1.1. Return error to frontend" {class: return arrow}
             apiGateway.get -> application.get: "6.2.5.2.4.1.2. Return error" {class: return arrow}
             application.get -> User: "6.2.5.2.4.1.3. Display error status" {class: return arrow}
           }
-          Create success: "[Create success]" {
+          Create success: "[Send Message success]" {
             class: text
             Service.get -> Controller.get: "6.2.5.2.4.2. Return result" {class: return arrow}
             Controller.get -> apiGateway.get: "6.2.5.2.4.2.1. Return messages to frontend" {class: return arrow}
