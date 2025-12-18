@@ -11,6 +11,7 @@ import com.project.fcm.post_service.repositories.PostInteractionRepository;
 import com.project.fcm.post_service.repositories.PostRepository;
 import com.project.fcm.post_service.services.InteractionService;
 import com.project.fcm.post_service.utils.mappers.InteractionMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,7 @@ public class InteractionServiceImplement implements InteractionService {
 
 
     @Override
+    @Transactional
     public void reactPost(ReactPostRequest request, UUID postId, UUID userId) {
 
         Emoji emoji = emojiRepository.findById(request.getEmojiId())

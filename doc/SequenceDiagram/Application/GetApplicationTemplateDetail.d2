@@ -1,0 +1,114 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "Web application" {class: text}
+
+apiGateway: ApiGateway {class: text}
+Controller: ":FormController" {class: text}
+Service: :IFormService {class: text}
+ServiceImplement: :FormServiceImplement {class: text}
+Repository: :IFormRepository {class: text}
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+User -> application.get: "1. Send get applications template\n request with token" {class: text}
+
+application.get -> apiGateway.get: "2. Forward request" {class: text}
+apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
+
+Controller.get."4. Verify token": {class: text}
+alt1: {
+  class: frame
+  if token is invalid: "[if token is invalid]" {
+    class: text
+    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  if token is valid: "[if token is valid]" {
+    class: text
+    Controller.get -> Service.get: "4.2. Call service" {class: text}
+    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
+
+    alt2: {
+      class: frame
+      User not found: "[Invalid Role]" {
+        class: text
+        ServiceImplement.get -> Service.get: "4.2.1.1. Return error" {class: return arrow}
+        Service.get -> Controller.get: "4.2.1.1.1. Return error" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.1.1.2. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.1.1.3. Return error" {class: return arrow}
+        application.get -> User: "4.2.1.1.4. Display error message" {class: return arrow}
+      }
+      User found: "[Valid Role]" {
+        class: text
+        ServiceImplement.get -> Repository.get: "4.2.1.2. Query application template in repository" {class: text}
+        Repository.get -> DB.get: "4.2.1.2.1. Query application template in database" {class: text}
+        DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
+        Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
+        ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}
+        Service.get -> Controller.get: "4.2.1.2.5. Return result" {class: return arrow}
+        alt3: {
+          class: frame
+          Form not found: "[Template not found]" {
+            class: text
+            Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return error to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.1.2.5.1.1. Return error" {class: return arrow}
+            application.get -> User: "4.2.1.2.5.1.2. Display error" {class: return arrow}
+          }
+          Form found: "[Template Found]" {
+            class: text
+            Controller.get -> apiGateway.get: "4.2.1.2.5.2. Return applications template to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.1.2.5.2.1. Return applications template" {class: return arrow}
+            application.get -> User: "4.2.1.2.5.2.2. Display applications template" {class: return arrow}
+          }
+        }
+      }
+    }
+  }
+}

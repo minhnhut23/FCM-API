@@ -12,6 +12,7 @@ import com.project.fcm.post_service.repositories.*;
 import com.project.fcm.post_service.services.CloudinaryService;
 import com.project.fcm.post_service.services.PostService;
 import com.project.fcm.post_service.utils.mappers.PostMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -40,6 +41,7 @@ public class PostServiceImplement implements PostService {
     private final PostImageRepository postImageRepository;
 
     @Override
+    @Transactional
     public PostResponse createPost(CreatePostRequest request, UUID userId, String role) {
 
         Post post = new Post();
@@ -49,7 +51,45 @@ public class PostServiceImplement implements PostService {
             throw new RuntimeException("Content can not be null!");
         }
         post.setContent(request.getContent());
-        postRepository.save(post);
+        post = postRepository.save(post);
+
+        if (request.getClubId() != null &&  "ROLE_STUDENT".equalsIgnoreCase(role)) {
+            MemberResponse member = clubClient.getMemberByUserAndClub(
+                    request.getClubId(), userId
+            );
+
+            if ("ACTIVE".equalsIgnoreCase(member.getStatus()) && (
+                    member.getClubRole().equalsIgnoreCase("President") || member.getClubRole().equalsIgnoreCase("Vice President")
+            )) {
+                PostClub postClub = new PostClub();
+                postClub.setUserId(member.getUserId());
+                postClub.setClubId(request.getClubId());
+                postClub.setPost(post);
+                postClubRepository.save(postClub);
+                post.setClub(postClub);
+
+                List<ClubFollowResponse> followers = clubClient.getClubFollower(request.getClubId());
+
+                if (!followers.isEmpty()) {
+                    followers.forEach(follower -> {
+                        notificationSender.sendNotification(
+                                follower.getUserId(),
+                                "Your followed club has posted a new update",
+                                ""
+                        );
+                    });
+                }
+
+            }
+        } else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
+            PostAdmin postAdmin = new PostAdmin();
+            postAdmin.setUserId(userId);
+            postAdmin.setPost(post);
+            postAdminRepository.save(postAdmin);
+            post.setAdmin(postAdmin);
+        } else {
+            throw new RuntimeException("Invalid Role!");
+        }
 
         List<String> tags = extractHashtags(request.getContent());
 
@@ -106,53 +146,7 @@ public class PostServiceImplement implements PostService {
             postImageRepository.saveAll(imageEntities);
             post.setImages(imageEntities);
         }
-
-        post.setContent(request.getContent());
-
-        if (request.getClubId() != null &&  "ROLE_STUDENT".equalsIgnoreCase(role)) {
-            MemberResponse member = clubClient.getMemberByUserAndClub(
-                    request.getClubId(), userId
-            );
-
-            if (member != null
-                    && "ACTIVE".equalsIgnoreCase(member.getStatus())
-                    && (
-                    "president".equalsIgnoreCase(member.getRoleName()) ||
-                            "vice president".equalsIgnoreCase(member.getRoleName())
-            )) {
-                post.setContent(request.getContent());
-                PostClub postClub = new PostClub();
-                postClub.setUserId(member.getUserId());
-                postClub.setClubId(member.getClubId());
-                postClub.setPost(post);
-                postRepository.save(post);
-                postClubRepository.save(postClub);
-                post.setClub(postClub);
-
-                List<ClubFollowResponse> followers = clubClient.getClubFollower(member.getClubId());
-
-                if (!followers.isEmpty()) {
-                    followers.forEach(follower -> {
-                        notificationSender.sendNotification(
-                                follower.getUserId(),
-                                "Your followed club has posted a new update",
-                                ""
-                        );
-                    });
-                }
-
-            }
-        } else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
-            PostAdmin postAdmin = new PostAdmin();
-            postAdmin.setUserId(userId);
-            postAdmin.setPost(post);
-            postRepository.save(post);
-            postAdminRepository.save(postAdmin);
-            post.setAdmin(postAdmin);
-        }
-
-
-
+        post = postRepository.save(post);
         return PostMapper.toResponse(post);
     }
 
@@ -207,6 +201,7 @@ public class PostServiceImplement implements PostService {
     }
 
     @Override
+    @Transactional
     public PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId, List<MultipartFile> images) {
 
         Post post = postRepository.findById(postId)
@@ -301,6 +296,7 @@ public class PostServiceImplement implements PostService {
     }
 
     @Override
+    @Transactional
     public Page<PostResponse> getByHashtag(String hashtag, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
 

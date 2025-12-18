@@ -13,6 +13,7 @@ import com.project.fcm.post_service.repositories.PostCommentRepository;
 import com.project.fcm.post_service.repositories.PostRepository;
 import com.project.fcm.post_service.services.CommentService;
 import com.project.fcm.post_service.utils.mappers.CommentMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -34,6 +35,7 @@ public class CommentServiceImplement implements CommentService {
 
 
     @Override
+    @Transactional
     public CommentResponse createComment(CreateCommentRequest request, UUID postId, UUID userId) {
 
         if(request.getContent() == null) {
@@ -97,6 +99,7 @@ public class CommentServiceImplement implements CommentService {
     }
 
     @Override
+    @Transactional
     public CommentResponse updateComment(UpdateCommentRequest request, UUID commentId, UUID userId) {
 
         Comment comment = commentRepository.findById(commentId)
@@ -114,6 +117,7 @@ public class CommentServiceImplement implements CommentService {
     }
 
     @Override
+    @Transactional
     public CommentResponse replyComment(ReplyCommentRequest request, UUID commentId, UUID userId) {
 
         Comment parentComment = commentRepository.findById(commentId)

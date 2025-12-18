@@ -130,6 +130,7 @@ public class UserServiceImplement implements UserService {
     }
 
     @Override
+    @Transactional
     public UserResponse updateStudentUser(UUID userId, UpdateUserRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -150,6 +151,7 @@ public class UserServiceImplement implements UserService {
     }
 
     @Override
+    @Transactional
     public UserResponse createNewStudent(CreateUserRequest request) {
         if (userRepository.existsByEmailAndName(request.getEmail(), request.getName())
                 || userRepository.existsByCodeAndName(request.getCode(), request.getName())){
@@ -415,6 +417,7 @@ public class UserServiceImplement implements UserService {
     }
 
     @Override
+    @Transactional
     public void banUser(BanUserRequest request, UUID userId) {
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));

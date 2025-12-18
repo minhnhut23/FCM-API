@@ -10,6 +10,7 @@ import com.project.fcm.notification_service.repositories.UserNotificationReposit
 import com.project.fcm.notification_service.services.NotificationService;
 import com.project.fcm.notification_service.utils.NotificationUtil;
 import com.project.fcm.notification_service.utils.mappers.NotificationMapper;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,6 +29,7 @@ public class NotificationServiceImplement implements NotificationService {
     private final SimpMessagingTemplate messagingTemplate;
 
     @Override
+    @Transactional
     public Notification addNotification(NotificationMessage message) {
         Notification noti = new Notification();
         noti.setTitle(message.getTitle());
@@ -75,6 +77,7 @@ public class NotificationServiceImplement implements NotificationService {
     }
 
     @Override
+    @Transactional
     public NotificationResponse updateStatus(UUID userId, UUID notiId) {
 
         Notification notification = notificationRepository.findById(notiId)

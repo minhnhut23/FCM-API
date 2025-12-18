@@ -1,0 +1,118 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "Web application" {class: text}
+
+apiGateway: ApiGateway {class: text}
+Controller: ":ClubController" {class: text}
+Service: :IClubService {class: text}
+ServiceImplement: :ClubServiceImplement {class: text}
+Repository: :IClubRepository {class: text}
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+User -> application.get: "1. Send cancel create club request with token"
+application.get -> apiGateway.get: "2. Forward request"
+apiGateway.get -> Controller.get: "3. Forward to controller"
+
+Controller.get."4. Verify token": {class: text}
+alt1: {
+  class: frame
+  if token is invalid: "[if token is invalid]" {
+    class: texts
+    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  if token is valid: "[if token is valid]" {
+    class: text
+    Controller.get -> Service.get: "4.2. Call service" {class: text}
+    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
+
+    ServiceImplement.get -> Repository.get: "4.2.2. Query create club request in repository" {class: text}
+    Repository.get -> DB.get: "4.2.3. Query create club request in database" {class: text}
+    DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
+    Repository.get -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
+    alt2: {
+      class: frame
+      Follow Club Not Found: "[Create Club Request Not Found]" {
+        class: text
+        ServiceImplement.get -> Service.get: "4.2.5.1. Return result" {class: return arrow}
+        Service.get -> Controller.get: "4.2.5.1.1. Return result" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.5.1.2. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: 4.2.5.1.3. Return error" {class: return arrow}
+        application.get -> User: "4.2.5.1.4. Display error message" {class: return arrow}
+      }
+
+      Follow Club Found: "[Create Club Request Found]" {
+        class: text
+        ServiceImplement.get -> Repository.update: "4.2.5.2. Delete create club request in repository" {class: text}
+        Repository.update -> DB.update: "4.2.5.2.1. Delete create club request in database" {class: text}
+        DB.update -> Repository.update: "4.2.5.2.2. Return result" {class: return arrow}
+        Repository.update -> ServiceImplement.get: 4.2.5.2.3. Return result" {class: return arrow}
+        ServiceImplement.get -> Service.get: "4.2.5.2.4. Return result" {class: return arrow}
+        Service.get -> Controller.get: "4.2.5.2.5. Return result" {class: return arrow}
+        al3: {
+          class: frame
+          Update fail: "[Unfollow Club fail]" {
+            class: text
+            Controller.get -> apiGateway.get: "4.2.5.2.5.1. Return error to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.5.2.5.1.1. Return error" {class: return arrow}
+            application.get -> User: "4.2.5.2.5.1.2. Display error message" {class: return arrow}
+          }
+          Update success: "[Unfollow Club success]" {
+            class: text
+            Controller.get -> apiGateway.get: "4.2.5.2.5.2. Return status to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.5.2.5.2.1. Return status" {class: return arrow}
+            application.get -> User: "4.2.5.2.5.2.2. Display status" {class: return arrow}
+          }
+        }
+      }
+    }
+  }
+}

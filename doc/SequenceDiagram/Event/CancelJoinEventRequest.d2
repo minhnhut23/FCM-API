@@ -1,0 +1,118 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "Web application"
+
+apiGateway: ApiGateway
+Controller: ":EventController"
+Service: :IEventService
+ServiceImplement: :EventServiceImplement
+Repository: :IEventRepository
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+User -> application.get: "1. Send cancel join event request with token"
+application.get -> apiGateway.get: "2. Forward request"
+apiGateway.get -> Controller.get: "3. Forward to controller"
+
+Controller.get."4. Verify token"
+alt1: {
+  class: frame
+  if token is invalid: "[if token is invalid]" {
+    class: text
+    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  if token is valid: "[if token is valid]" {
+    class: text
+    Controller.get -> Service.get: "4.2. Call service"
+    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation"
+
+    ServiceImplement.get -> Repository.get: "4.2.2. Query join event request form in repository"
+    Repository.get -> DB.get: "4.2.3. Query join event request form in database"
+    DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
+    Repository.get -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
+    alt2: {
+      class: frame
+      Join Event Request Not Found: "[Join Event Request Not Found]" {
+        class: text
+        ServiceImplement.get -> Service.get: "4.2.5.1. Return error" {class: return arrow}
+        Service.get -> Controller.get: "4.2.5.1.1. Return error" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.5.1.2. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.5.1.3. Return error" {class: return arrow}
+        application.get -> User: "4.2.5.1.4. Display error message" {class: return arrow}
+      }
+      Join Event Request Found: "[Join Event Request Found]" {
+        class: text
+        ServiceImplement.get -> Repository.update: "4.2.5.2. Delete join event request in repository"
+        Repository.update -> DB.update: "4.2.5.2.1 Delete join event request in database"
+        DB.update -> Repository.update: "4.2.5.2.2. Return result" {class: return arrow}
+        Repository.update -> ServiceImplement.get: "4.2.5.2.3. Return result" {class: return arrow}
+        ServiceImplement.get -> Service.get: "4.2.5.2.4. Return result" {class: return arrow}
+        Service.get -> Controller.get: "4.2.5.2.5. Return result" {class: return arrow}
+
+        al3: {
+          class: frame
+          Update fail: "[Send Cancel Join Event Request fail]" {
+            class: text
+            Controller.get -> apiGateway.get: "4.2.5.2.5.1. Return error to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.5.2.5.1.1 Return error" {class: return arrow}
+            application.get -> User: "4.2.5.2.5.1.2. Display error message" {class: return arrow}
+          }
+          Update success: "[Send Cancel Join Event Request success]" {
+            class: text
+            Controller.get -> apiGateway.get: "4.2.5.2.5.2 Return status to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.5.2.5.2.1. Return status" {class: return arrow}
+            application.get -> User: "4.2.5.2.5.2.2. Display status" {class: return arrow}
+          }
+        }
+      }
+    }
+  }
+}

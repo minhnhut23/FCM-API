@@ -64,7 +64,7 @@ public class ConversationController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping(value = "/create", consumes = { "multipart/form-data" } )
+    @PostMapping(value = "/create", consumes = {"multipart/form-data"})
     public ResponseEntity<?> createConversation(Authentication auth,
                                                 @ModelAttribute CreateConversationRequest request) {
         try {
@@ -78,7 +78,7 @@ public class ConversationController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping(value = "/update", consumes = { "multipart/form-data" } )
+    @PutMapping(value = "/update", consumes = {"multipart/form-data"})
     public ResponseEntity<?> updateConversation(Authentication auth,
                                                 @ModelAttribute UpdateConversationRequest request) {
         try {
@@ -121,4 +121,16 @@ public class ConversationController {
         }
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<?> searchUser(Authentication auth,
+                                        @RequestParam(required = false) String name) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(conversationService.searchConversation(name, UUID.fromString(userId)));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
 }
