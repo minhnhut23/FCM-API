@@ -1,15 +1,29 @@
 package com.project.fcm.event_service.utils.mappers;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.*;
 import com.project.fcm.event_service.models.*;
 import com.project.fcm.event_service.models.enums.EventStatus;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public final class EventMapper {
         private EventMapper() {
+        }
+
+        private static final ObjectMapper objectMapper = new ObjectMapper();
+
+        public static List<UUID> toUuidList(String json) {
+                try {
+                        return objectMapper.readValue(json, new TypeReference<List<UUID>>() {
+                        });
+                } catch (Exception e) {
+                        throw new IllegalArgumentException("Invalid UUID JSON array format");
+                }
         }
 
         public static EventResponse toDetailResponse(Event event) {

@@ -38,22 +38,31 @@ public class FormAnswerServiceImpl implements FormAnswerService {
                 Form form = formRepository.findById(request.getFormId())
                                 .orElseThrow(() -> new RuntimeException("Form not found"));
 
+                for (FormQuestion q : form.getQuestions()) {
+                        if (q.isRequired()) {
+                                boolean answered = request.getAnswers().stream()
+                                                .anyMatch(a -> a.getQuestionId().equals(q.getId()));
+                                if (!answered) {
+                                        throw new IllegalArgumentException(
+                                                        "Required question not answered: " + q.getQuestion());
+                                }
+                        }
+                }
+
                 FormAnswerRecord record = FormAnswerRecord.builder()
                                 .form(form)
                                 .userId(userId)
-                                .status(request.getStatus())
                                 .build();
 
-                // map từng câu trả lời
                 Set<FormAnswer> items = request.getAnswers().stream()
-                                .map(q -> {
-                                        FormQuestion question = questionRepository.findById(q.getQuestionId())
+                                .map(a -> {
+                                        FormQuestion question = questionRepository.findById(a.getQuestionId())
                                                         .orElseThrow(() -> new RuntimeException(
-                                                                        "Question not found: " + q.getQuestionId()));
+                                                                        "Question not found: " + a.getQuestionId()));
                                         return FormAnswer.builder()
                                                         .record(record)
                                                         .question(question)
-                                                        .value(q.getValue())
+                                                        .value(a.getValue())
                                                         .build();
                                 })
                                 .collect(Collectors.toSet());
@@ -102,29 +111,41 @@ public class FormAnswerServiceImpl implements FormAnswerService {
         @Override
         @Transactional
         public FormAnswerRecordResponse updateAnswer(UUID formId, FormAnswerRecordRequest request) {
-                // Lấy user hiện tại
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new RuntimeException("User not authenticated"));
 
-                // Lấy record theo formId + userId
                 FormAnswerRecord record = recordRepository.findAllByFormIdAndUserId(formId, userId).stream()
                                 .findFirst()
                                 .orElseThrow(() -> new RuntimeException("Answer not found"));
 
-                // Xóa các câu trả lời cũ
+                Form form = record.getForm();
+
+                // Validate câu hỏi bắt buộc
+                for (FormQuestion q : form.getQuestions()) {
+                        if (q.isRequired()) {
+                                boolean answered = request.getAnswers().stream()
+                                                .anyMatch(a -> a.getQuestionId().equals(q.getId()));
+                                if (!answered) {
+                                        throw new IllegalArgumentException(
+                                                        "Required question not answered: " + q.getQuestion());
+                                }
+                        }
+                }
+
+                // Xóa câu trả lời cũ
                 record.getAnswers().clear();
                 answerRepository.deleteAllByRecordId(record.getId());
 
-                // Map từng câu trả lời mới
+                // Map câu trả lời mới
                 Set<FormAnswer> items = request.getAnswers().stream()
-                                .map(q -> {
-                                        FormQuestion question = questionRepository.findById(q.getQuestionId())
+                                .map(a -> {
+                                        FormQuestion question = questionRepository.findById(a.getQuestionId())
                                                         .orElseThrow(() -> new RuntimeException(
-                                                                        "Question not found: " + q.getQuestionId()));
+                                                                        "Question not found: " + a.getQuestionId()));
                                         return FormAnswer.builder()
                                                         .record(record)
                                                         .question(question)
-                                                        .value(q.getValue())
+                                                        .value(a.getValue())
                                                         .build();
                                 })
                                 .collect(Collectors.toSet());
@@ -134,5 +155,4 @@ public class FormAnswerServiceImpl implements FormAnswerService {
 
                 return FormAnswerMapper.toResponse(record);
         }
-
 }

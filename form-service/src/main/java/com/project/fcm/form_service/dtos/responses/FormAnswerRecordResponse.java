@@ -13,6 +13,5 @@ public class FormAnswerRecordResponse {
     private UUID id;
     private UUID formId;
     private UUID userId;
-    private String status;
     private List<FormAnswerResponse> answers;
 }

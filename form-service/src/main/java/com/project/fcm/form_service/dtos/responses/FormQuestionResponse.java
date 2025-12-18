@@ -9,10 +9,10 @@ import java.util.UUID;
 @Data
 @Builder
 public class FormQuestionResponse {
-
     private UUID id;
     private String question;
     private String type;
     private List<String> options;
     private Integer orderIndex;
+    private boolean required;
 }

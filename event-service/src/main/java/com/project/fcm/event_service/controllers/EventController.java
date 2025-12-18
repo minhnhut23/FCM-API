@@ -44,7 +44,7 @@ public class EventController {
         return eventService.getEventDetail(eventId);
     }
 
-    @PostMapping
+    @PostMapping("/create")
     public ResponseEntity<EventResponse> createEvent(@RequestBody EventCreateRequest request) {
         return ResponseEntity.ok(eventService.createEvent(request));
     }

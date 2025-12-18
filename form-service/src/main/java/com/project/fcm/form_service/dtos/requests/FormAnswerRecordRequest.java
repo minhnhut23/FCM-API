@@ -11,13 +11,12 @@ import java.util.UUID;
 public class FormAnswerRecordRequest {
 
     private UUID formId;
-    private String status; // submitted / draft
     private List<FormAnswerRequest> answers;
 
     @Data
     @NoArgsConstructor
     public static class FormAnswerRequest {
         private UUID questionId;
-        private String value; // text hoặc JSON nếu multiple choice / checkbox
+        private String value;
     }
 }

@@ -48,4 +48,11 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
                         @Param("clubIds") List<UUID> clubIds,
                         @Param("today") LocalDate today);
 
+        @Query("SELECT CASE WHEN COUNT(e) > 0 THEN true ELSE false END " +
+                        "FROM Event e JOIN e.organizers o " +
+                        "WHERE o.clubId = :clubId AND e.name = :name AND e.endDate >= :today")
+        boolean existsByNameInClub(@Param("name") String name,
+                        @Param("clubId") UUID clubId,
+                        @Param("today") LocalDate today);
+
 }

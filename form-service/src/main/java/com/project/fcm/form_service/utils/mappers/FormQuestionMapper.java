@@ -4,7 +4,6 @@ import com.project.fcm.form_service.dtos.responses.FormQuestionResponse;
 import com.project.fcm.form_service.models.FormQuestion;
 
 public class FormQuestionMapper {
-
     public static FormQuestionResponse toResponse(FormQuestion question) {
         if (question == null)
             return null;
@@ -15,7 +14,7 @@ public class FormQuestionMapper {
                 .type(question.getType().name())
                 .options(question.getOptions())
                 .orderIndex(question.getOrderIndex())
+                .required(question.isRequired())
                 .build();
-
     }
 }

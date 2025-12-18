@@ -24,13 +24,9 @@ public class FormQuestionServiceImpl implements FormQuestionService {
         private final FormRepository formRepository;
         private final FormQuestionRepository questionRepository;
 
-        // ------------------------------
-        // CREATE QUESTIONS
-        // ------------------------------
         @Override
         @Transactional
         public List<FormQuestion> createQuestions(UUID formId, List<FormQuestionRequest> requests) {
-
                 Form form = formRepository.findById(formId)
                                 .orElseThrow(() -> new RuntimeException("Form not found"));
 
@@ -41,19 +37,15 @@ public class FormQuestionServiceImpl implements FormQuestionService {
                                                 .type(QuestionType.valueOf(req.getType().toUpperCase()))
                                                 .options(req.getOptions())
                                                 .orderIndex(req.getOrderIndex())
+                                                .required(req.isRequired())
                                                 .build())
                                 .collect(Collectors.toList());
 
                 questionRepository.saveAll(questions);
-
-                form.setQuestions(new ArrayList<>(questions)); // <-- ĐÃ SỬA
-
+                form.setQuestions(new ArrayList<>(questions));
                 return questions;
         }
 
-        // ------------------------------
-        // UPDATE QUESTIONS
-        // ------------------------------
         @Override
         @Transactional
         public List<FormQuestion> updateQuestions(UUID formId, List<FormQuestionRequest> requests) {
@@ -61,24 +53,23 @@ public class FormQuestionServiceImpl implements FormQuestionService {
                 Form form = formRepository.findById(formId)
                                 .orElseThrow(() -> new RuntimeException("Form not found"));
 
-                // Xóa toàn bộ câu hỏi cũ
                 questionRepository.deleteAll(form.getQuestions());
                 form.getQuestions().clear();
 
-                // Tạo danh sách mới
                 List<FormQuestion> newQuestions = requests.stream()
                                 .map(req -> FormQuestion.builder()
                                                 .form(form)
                                                 .question(req.getQuestion())
                                                 .type(QuestionType.valueOf(req.getType().toUpperCase()))
                                                 .options(req.getOptions())
+                                                .required(req.isRequired())
                                                 .orderIndex(req.getOrderIndex())
                                                 .build())
                                 .collect(Collectors.toList());
 
                 questionRepository.saveAll(newQuestions);
 
-                form.setQuestions(new ArrayList<>(newQuestions)); // <-- ĐÃ SỬA
+                form.setQuestions(new ArrayList<>(newQuestions));
 
                 return newQuestions;
         }
@@ -95,9 +86,6 @@ public class FormQuestionServiceImpl implements FormQuestionService {
                 questionRepository.delete(question);
         }
 
-        // ------------------------------
-        // GET QUESTIONS BY FORM
-        // ------------------------------
         @Override
         public List<FormQuestionResponse> getQuestionsByFormId(UUID formId) {
 
