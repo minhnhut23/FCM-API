@@ -1,6 +1,6 @@
 package com.project.fcm.event_service.configs;
 
-import com.project.fcm.event_service.clients.ClubClientNoAuth;
+import com.project.fcm.event_service.clients.ClubClient;
 import com.project.fcm.event_service.dtos.responses.ClubResponse;
 import com.project.fcm.event_service.models.*;
 import com.project.fcm.event_service.models.enums.OrganizerStatus;
@@ -22,7 +22,7 @@ import java.util.Random;
 @RequiredArgsConstructor
 public class EventDataInitializer {
 
-    private final ClubClientNoAuth clientNoAuth;
+    private final ClubClient clientNoAuth;
 
     @Bean
     CommandLineRunner init(EventRepository eventRepository, LocationRepository locationRepository) {
@@ -30,7 +30,7 @@ public class EventDataInitializer {
     }
 
     @Transactional
-    public void seedData(EventRepository eventRepository, LocationRepository locationRepository ) {
+    public void seedData(EventRepository eventRepository, LocationRepository locationRepository) {
         System.out.println("=== INIT LOCATIONS ===");
 
         // Seed locations nếu chưa có
@@ -142,16 +142,18 @@ public class EventDataInitializer {
                     EventOrganizer eo = EventOrganizer.builder()
                             .event(event)
                             .clubId(club.getId())
-                            .organizerType( OrganizerType.MAIN)
+                            .organizerType(OrganizerType.MAIN)
                             .status(OrganizerStatus.JOINED)
                             .build();
                     event.addOrganizer(eo);
                 } else {
-                    System.err.println(" ERROR: Club '" + sample.getClubName() + "' not found or ID is missing. Main organizer skipped.");
+                    System.err.println(" ERROR: Club '" + sample.getClubName()
+                            + "' not found or ID is missing. Main organizer skipped.");
                 }
 
             } catch (Exception e) {
-                System.err.println("ERROR during ClubClient call for '" + sample.getClubName() + "': " + e.getMessage());
+                System.err
+                        .println("ERROR during ClubClient call for '" + sample.getClubName() + "': " + e.getMessage());
                 return;
             }
 
@@ -177,7 +179,7 @@ public class EventDataInitializer {
                         .note(l.getNote())
                         .build();
 
-//                randomLoc.addEventRoom(el);
+                // randomLoc.addEventRoom(el);
                 event.addEventRoom(el);
             });
 

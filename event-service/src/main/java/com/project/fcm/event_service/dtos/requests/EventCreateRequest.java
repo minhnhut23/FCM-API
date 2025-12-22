@@ -40,9 +40,6 @@ public class EventCreateRequest {
     @NotNull(message = "End time is required")
     private LocalTime endTime;
 
-    @NotNull(message = "CreatedBy is required")
-    private UUID createdBy;
-
     @NotBlank(message = "Location list must not be empty")
     private String locationIds;
 

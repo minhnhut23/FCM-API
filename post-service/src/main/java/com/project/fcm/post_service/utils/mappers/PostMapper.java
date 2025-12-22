@@ -19,6 +19,8 @@ public class PostMapper {
         if (post.getAdmin() != null) {
             res.setUserId(post.getAdmin().getUserId());
         } else if (post.getClub() != null) {
+            System.out.println("PostMapper - toResponse: Fetching club details for clubId " + post.getClub().getClubId()
+                    + " & User_id" + post.getClub().getUserId());
             res.setUserId(post.getClub().getUserId());
             res.setClubId(post.getClub().getClubId());
         }
@@ -28,8 +30,7 @@ public class PostMapper {
                     post.getHashtags()
                             .stream()
                             .map(ph -> ph.getHashtag().getName())
-                            .toList()
-            );
+                            .toList());
         }
 
         if (post.getImages() != null) {
@@ -37,8 +38,7 @@ public class PostMapper {
                     post.getImages()
                             .stream()
                             .map(PostImage::getUrl)
-                            .toList()
-            );
+                            .toList());
         }
 
         return res;

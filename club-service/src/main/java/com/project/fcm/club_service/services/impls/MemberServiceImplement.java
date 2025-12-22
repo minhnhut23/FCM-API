@@ -268,7 +268,7 @@ public class MemberServiceImplement implements MemberService {
 
         @Override
         public boolean isPresidentOfClub(UUID userId, UUID clubId) {
-                return memberRepository.existsByUserIdAndClubIdAndClubRole_NameIgnoreCase(userId, clubId, "PRESIDENT");
+                return memberRepository.existsByUserIdAndClubIdAndClubRole_NameIgnoreCase(userId, clubId, "President");
         }
 
         @Override

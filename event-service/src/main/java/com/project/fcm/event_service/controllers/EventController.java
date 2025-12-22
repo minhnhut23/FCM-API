@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,8 +45,9 @@ public class EventController {
         return eventService.getEventDetail(eventId);
     }
 
-    @PostMapping("/create")
-    public ResponseEntity<EventResponse> createEvent(@RequestBody EventCreateRequest request) {
+    @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> create(
+            @ModelAttribute EventCreateRequest request) {
         return ResponseEntity.ok(eventService.createEvent(request));
     }
 

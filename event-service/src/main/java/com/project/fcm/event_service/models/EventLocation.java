@@ -6,8 +6,8 @@ import lombok.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-@EqualsAndHashCode(callSuper = true, exclude = { "event", "location" })
-@ToString(callSuper = true, exclude = { "event", "location" })
+@EqualsAndHashCode(callSuper = true, exclude = { "event" })
+@ToString(callSuper = true, exclude = { "event" })
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

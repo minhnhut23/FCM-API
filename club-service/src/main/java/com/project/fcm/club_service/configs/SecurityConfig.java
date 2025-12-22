@@ -36,13 +36,14 @@ public class SecurityConfig {
 
                         // === For DataInitializer
                         .requestMatchers(HttpMethod.GET, "/clubs/*/members/data/*").permitAll()
-                        .requestMatchers(HttpMethod.GET,"/clubs/name/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/clubs/name/*").permitAll()
 
                         // ===== CLUB UPDATE & DELETE =====
                         .requestMatchers(HttpMethod.PUT, "/clubs/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/clubs/*").hasAuthority("ADMIN")
 
                         // ===== CLUB MEMBER MANAGEMENT=====
+                        .requestMatchers(HttpMethod.GET, "/clubs/*/members/is-president/*").permitAll()
                         .requestMatchers("/clubs/{clubId}/members/**").authenticated()
 
                         // === CREATE CLUB PROPOSAL ===

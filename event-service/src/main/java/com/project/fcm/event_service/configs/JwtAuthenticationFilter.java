@@ -1,6 +1,5 @@
 package com.project.fcm.event_service.configs;
 
-import com.project.fcm.event_service.dtos.GoogleUser;
 import com.project.fcm.event_service.utils.BlacklistService;
 
 import com.project.fcm.event_service.utils.JwtService;
@@ -32,23 +31,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final Map<String, List<String>> WHITELIST_BY_METHOD = Map.of(
             "GET", List.of(
                     "/users/me",
-                    "/users"
-            ),
+                    "/users"),
             "POST", List.of(
                     "/auth/login",
                     "/auth/logout",
-                    "/auth/refresh-token"
-            ),
+                    "/auth/refresh-token"),
             "PUT", List.of(
-                    "/users/me"
-            )
-    );
-
+                    "/users/me"));
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    @NonNull HttpServletResponse response,
-                                    @NonNull FilterChain filterChain)
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain)
 
             throws ServletException, IOException {
 

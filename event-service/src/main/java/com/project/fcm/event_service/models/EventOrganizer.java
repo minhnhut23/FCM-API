@@ -26,7 +26,7 @@ public class EventOrganizer extends BaseAuditableEntity {
     private UUID clubId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "organizer_type", nullable = false)
+    @Column(name = "organizer_type", nullable = true)
     private OrganizerType organizerType;
 
     @Enumerated(EnumType.STRING)

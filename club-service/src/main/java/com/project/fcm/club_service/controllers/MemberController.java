@@ -97,6 +97,13 @@ public class MemberController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/is-president/{userId}")
+    public boolean isPresident(
+            @PathVariable UUID clubId,
+            @PathVariable UUID userId) {
+        return memberService.isPresidentOfClub(userId, clubId);
+    }
+
     @PutMapping("/{memberId}/role")
     public ResponseEntity<?> updateMemberRole(
             @PathVariable UUID clubId,

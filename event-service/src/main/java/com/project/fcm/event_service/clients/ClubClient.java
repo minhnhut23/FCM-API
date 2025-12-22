@@ -8,13 +8,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.UUID;
 
-@FeignClient(
-        name = "club-service-noauth",
-        url = "${club.service.url}",
-        configuration = NoAuthFeignConfig.class
-)
-public interface ClubClientNoAuth {
+@FeignClient(name = "club-service-noauth", url = "${club.service.url}", configuration = NoAuthFeignConfig.class)
+public interface ClubClient {
     @GetMapping("/clubs/name/{name}")
     ClubResponse getClubByName(@PathVariable String name);
+
+    @GetMapping("/clubs/{clubId}/members/is-president/{userId}")
+    boolean isPresidentOfClub(
+            @PathVariable("clubId") UUID clubId,
+            @PathVariable("userId") UUID userId);
 
 }
