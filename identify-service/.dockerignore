@@ -1,0 +1,20 @@
+# Build folders
+target/
+build/
+bin/
+out/
+
+# IDE files
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Logs and temp files
+*.log
+tmp/
+
+# Docker files
+Dockerfile
+.dockerignore
