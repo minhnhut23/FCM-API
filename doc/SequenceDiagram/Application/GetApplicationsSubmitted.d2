@@ -56,7 +56,7 @@ DB: "DB" {
   class: text
 }
 
-User -> application.get: "1. Send get applications submitted request with token" {class: text}
+User -> application.get: "1. Send get applications submitted \nrequest with token" {class: text}
 
 application.get -> apiGateway.get: "2. Forward request" {class: text}
 apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
@@ -87,8 +87,8 @@ alt1: {
       }
       User found: "[Valid Role]" {
         class: text
-        ServiceImplement.get -> Repository.get: "4.2.1.2. Query applications record in repository" {class: text}
-        Repository.get -> DB.get: "4.2.1.2.1. Query applications record in database" {class: text}
+        ServiceImplement.get -> Repository.get: "4.2.1.2. Query applications record\n in repository" {class: text}
+        Repository.get -> DB.get: "4.2.1.2.1. Query applications record\n in database" {class: text}
         DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
         Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
         ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}

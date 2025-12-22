@@ -118,30 +118,28 @@ public class ClubData {
                                         List.of(
                                                 new SampleVoteOptionRequest(
                                                         "Topic A: Introduction to Spring Boot",
-                                                        // Bầu chọn: Đạt, Hân, Minh
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Trần Thành Đạt"),
-                                                                new SampleVoteAnswerRequest("Lê Ngọc Hân"),
-                                                                new SampleVoteAnswerRequest("Hoàng Gia Minh")
+                                                                new SampleVoteAnswerRequest("Tran Thanh Dat"),
+                                                                new SampleVoteAnswerRequest("Le Ngoc Han"),
+                                                                new SampleVoteAnswerRequest("Hoang Gia Minh")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
                                                         "Topic B: Advanced React Hooks",
-                                                        // Bầu chọn: An, Vy
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Lê Phúc An"),
-                                                                new SampleVoteAnswerRequest("Võ Tường Vy")
+                                                                new SampleVoteAnswerRequest("Le Phuc An"),
+                                                                new SampleVoteAnswerRequest("Vo Tuong Vy")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
                                                         "Topic C: Cloud Deployment Basics (AWS/Azure)",
-                                                        // Bầu chọn: Linh, Công, Khánh
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Phạm Ngọc Thảo Linh"),
-                                                                new SampleVoteAnswerRequest("Võ Thành Công"),
-                                                                new SampleVoteAnswerRequest("Diệp Huy Khánh")
+                                                                new SampleVoteAnswerRequest("Pham Ngoc Thao Linh"),
+                                                                new SampleVoteAnswerRequest("Vo Thanh Cong"),
+                                                                new SampleVoteAnswerRequest("Diep Huy Khanh")
                                                         )
                                                 )
+
                                         )
                                 ),
                                 new CreateSampleVoteRequest(
@@ -150,24 +148,23 @@ public class ClubData {
                                         List.of(
                                                 new SampleVoteOptionRequest(
                                                         "Design Alpha (Minimalist)",
-                                                        // Bầu chọn: Đạt, Hân, An, Công
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Trần Thành Đạt"),
-                                                                new SampleVoteAnswerRequest("Lê Ngọc Hân"),
-                                                                new SampleVoteAnswerRequest("Lê Phúc An"),
-                                                                new SampleVoteAnswerRequest("Võ Thành Công")
+                                                                new SampleVoteAnswerRequest("Tran Thanh Dat"),
+                                                                new SampleVoteAnswerRequest("Le Ngoc Han"),
+                                                                new SampleVoteAnswerRequest("Le Phuc An"),
+                                                                new SampleVoteAnswerRequest("Vo Thanh Cong")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
                                                         "Design Beta (Modern Geometric)",
-                                                        // Bầu chọn: Minh, Vy, Linh, Khánh
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Hoàng Gia Minh"),
-                                                                new SampleVoteAnswerRequest("Võ Tường Vy"),
-                                                                new SampleVoteAnswerRequest("Phạm Ngọc Thảo Linh"),
-                                                                new SampleVoteAnswerRequest("Diệp Huy Khánh")
+                                                                new SampleVoteAnswerRequest("Hoang Gia Minh"),
+                                                                new SampleVoteAnswerRequest("Vo Tuong Vy"),
+                                                                new SampleVoteAnswerRequest("Pham Ngoc Thao Linh"),
+                                                                new SampleVoteAnswerRequest("Diep Huy Khanh")
                                                         )
                                                 )
+
                                         )
                                 ),
                                 new CreateSampleVoteRequest(
@@ -176,24 +173,23 @@ public class ClubData {
                                         List.of(
                                                 new SampleVoteOptionRequest(
                                                         "Monday Evening (19:00)",
-                                                        // Bầu chọn: Đạt, Hân, Minh, Linh, Khánh
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Trần Thành Đạt"),
-                                                                new SampleVoteAnswerRequest("Lê Ngọc Hân"),
-                                                                new SampleVoteAnswerRequest("Hoàng Gia Minh"),
-                                                                new SampleVoteAnswerRequest("Phạm Ngọc Thảo Linh"),
-                                                                new SampleVoteAnswerRequest("Diệp Huy Khánh")
+                                                                new SampleVoteAnswerRequest("Tran Thanh Dat"),
+                                                                new SampleVoteAnswerRequest("Le Ngoc Han"),
+                                                                new SampleVoteAnswerRequest("Hoang Gia Minh"),
+                                                                new SampleVoteAnswerRequest("Pham Ngoc Thao Linh"),
+                                                                new SampleVoteAnswerRequest("Diep Huy Khanh")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
                                                         "Wednesday Afternoon (14:00)",
-                                                        // Bầu chọn: An, Vy, Công
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Lê Phúc An"),
-                                                                new SampleVoteAnswerRequest("Võ Tường Vy"),
-                                                                new SampleVoteAnswerRequest("Võ Thành Công")
+                                                                new SampleVoteAnswerRequest("Le Phuc An"),
+                                                                new SampleVoteAnswerRequest("Vo Tuong Vy"),
+                                                                new SampleVoteAnswerRequest("Vo Thanh Cong")
                                                         )
                                                 )
+
                                         )
                                 )
                         )
@@ -289,26 +285,27 @@ public class ClubData {
                                                 new SampleVoteOptionRequest(
                                                         "Location Alpha (University Hall)",
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Dương Ánh Tuyết"),
-                                                                new SampleVoteAnswerRequest("Đặng Gia Bảo"),
-                                                                new SampleVoteAnswerRequest("Đỗ Đoàn Yên Nhi")
+                                                                new SampleVoteAnswerRequest("Duong Anh Tuyet"),
+                                                                new SampleVoteAnswerRequest("Dang Gia Bao"),
+                                                                new SampleVoteAnswerRequest("Do Doan Yen Nhi")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
                                                         "Location Beta (Off-Campus Co-working Space)",
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Nguyễn Thúy Hằng"),
-                                                                new SampleVoteAnswerRequest("Triệu Minh Quang"),
-                                                                new SampleVoteAnswerRequest("Dương Hùng Anh")
+                                                                new SampleVoteAnswerRequest("Nguyen Thuy Hang"),
+                                                                new SampleVoteAnswerRequest("Trieu Minh Quang"),
+                                                                new SampleVoteAnswerRequest("Duong Hung Anh")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
                                                         "Location Gamma (Outdoor Park Venue)",
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Hồ Khánh Bằng"),
-                                                                new SampleVoteAnswerRequest("Phạm Bảo Nam")
+                                                                new SampleVoteAnswerRequest("Ho Khanh Bang"),
+                                                                new SampleVoteAnswerRequest("Pham Bao Nam")
                                                         )
                                                 )
+
                                         )
                                 ),
 
@@ -319,19 +316,19 @@ public class ClubData {
                                                 new SampleVoteOptionRequest(
                                                         "Candidate Emily",
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Dương Ánh Tuyết"),
-                                                                new SampleVoteAnswerRequest("Đặng Gia Bảo"),
-                                                                new SampleVoteAnswerRequest("Đỗ Đoàn Yên Nhi"),
-                                                                new SampleVoteAnswerRequest("Nguyễn Thúy Hằng")
+                                                                new SampleVoteAnswerRequest("Duong Anh Tuyet"),
+                                                                new SampleVoteAnswerRequest("Dang Gia Bao"),
+                                                                new SampleVoteAnswerRequest("Do Doan Yen Nhi"),
+                                                                new SampleVoteAnswerRequest("Nguyen Thuy Hang")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
                                                         "Candidate Michael",
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Triệu Minh Quang"),
-                                                                new SampleVoteAnswerRequest("Dương Hùng Anh"),
-                                                                new SampleVoteAnswerRequest("Hồ Khánh Bằng"),
-                                                                new SampleVoteAnswerRequest("Phạm Bảo Nam")
+                                                                new SampleVoteAnswerRequest("Trieu Minh Quang"),
+                                                                new SampleVoteAnswerRequest("Duong Hung Anh"),
+                                                                new SampleVoteAnswerRequest("Ho Khanh Bang"),
+                                                                new SampleVoteAnswerRequest("Pham Bao Nam")
                                                         )
                                                 )
                                         )
@@ -345,19 +342,19 @@ public class ClubData {
                                                 new SampleVoteOptionRequest(
                                                         "Option 1: End of Month (30th)",
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Dương Ánh Tuyết"),
-                                                                new SampleVoteAnswerRequest("Đặng Gia Bảo"),
-                                                                new SampleVoteAnswerRequest("Đỗ Đoàn Yên Nhi"),
-                                                                new SampleVoteAnswerRequest("Nguyễn Thúy Hằng"),
-                                                                new SampleVoteAnswerRequest("Triệu Minh Quang")
+                                                                new SampleVoteAnswerRequest("Duong Anh Tuyet"),
+                                                                new SampleVoteAnswerRequest("Dang Gia Bao"),
+                                                                new SampleVoteAnswerRequest("Do Doan Yen Nhi"),
+                                                                new SampleVoteAnswerRequest("Nguyen Thuy Hang"),
+                                                                new SampleVoteAnswerRequest("Trieu Minh Quang")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
                                                         "Option 2: Middle of next month (15th)",
                                                         List.of(
-                                                                new SampleVoteAnswerRequest("Dương Hùng Anh"),
-                                                                new SampleVoteAnswerRequest("Hồ Khánh Bằng"),
-                                                                new SampleVoteAnswerRequest("Phạm Bảo Nam")
+                                                                new SampleVoteAnswerRequest("Duong Hung Anh"),
+                                                                new SampleVoteAnswerRequest("Ho Khanh Bang"),
+                                                                new SampleVoteAnswerRequest("Pham Bao Nam")
                                                         )
                                                 )
                                         )

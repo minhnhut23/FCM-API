@@ -12,6 +12,7 @@ import com.project.fcm.post_service.models.*;
 import com.project.fcm.post_service.repositories.*;
 import com.project.fcm.post_service.seed.EmojiData;
 import com.project.fcm.post_service.seed.PostData;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +34,7 @@ public class DataInitializer {
     private final ClubClientNoAuth clientNoAuth;
 
     @Bean
+    @Transactional
     CommandLineRunner initData(EmojiRepository emojiRepository,
                                PostRepository postRepository,
                                PostAdminRepository adminRepository,
@@ -66,28 +68,23 @@ public class DataInitializer {
                 System.out.println("Total posts to process: " + sampleData.size());
                 sampleData.forEach(req -> {
                     UserResponse userPost = userClient.getUserByEmail(req.getEmail());
+                    String cleanContent = req.getContent().trim();
 
-//                    boolean postExists = switch (userPost.getRole().toUpperCase()) {
-//                        case "ADMIN" ->
-//                                postRepository.existsByContentIgnoreCaseAndAdmin_UserId(req.getContent(), userPost.getId());
-//                        case "STUDENT" -> {
-//                            if (req.getClubName() != null) {
-//                                ClubResponse club = clientNoAuth.getClubByName(req.getClubName());
-//                                MemberResponse member = clientNoAuth.getMemberByUserAndClub(club.getId(), userPost.getId());
-//                                yield member != null &&
-//                                        postRepository.existsByContentIgnoreCaseAndClub_UserId(req.getContent(), member.getUserId());
-//                            }
-//                            yield false;
-//                        }
-//                        default -> false;
-//                    };
-//
-//                    if (postExists) {
-//                        System.out.println("Post already exists for this user, skipping.");
-//                        return;
-//                    }
+                    if (postRepository.existsByContentIgnoreCase(cleanContent)) {
+                        System.out.println("Post already existed, skipping: " + req.getEmail());
+                        return;
+                    }
+
+                    if (userPost == null) return;
+                    ClubResponse club = clientNoAuth.getClubByName(req.getClubName());
+                    MemberResponse member = clientNoAuth.getMemberByUserAndClub(club.getId(), userPost.getId());
 
                     Post post = new Post();
+                    post.setContent(cleanContent);
+                    postRepository.save(post);
+
+                    handleStudentPost(club, member, post, userPost, clubRepository);
+
                     List<String> tags = extractHashtags(req.getContent());
 
                     if (!tags.isEmpty()) {
@@ -120,15 +117,6 @@ public class DataInitializer {
                         }
                     }
 
-
-                    post.setContent(req.getContent());
-                    postRepository.save(post);
-
-                    switch (userPost.getRole().toUpperCase()) {
-                        case "STUDENT" -> handleStudentPost(req, post, userPost, clubRepository);
-                        case "ADMIN" -> handleAdminPost(post, userPost, adminRepository);
-                    }
-
                     if (req.getComments() != null) {
                         req.getComments().forEach(cm -> handleComment(cm, post, commentRepository, postCommentRepository));
                     }
@@ -137,7 +125,10 @@ public class DataInitializer {
                         req.getInteractions().forEach(rc -> handleReaction(rc, post, emojiRepository, interactionRepository));
                     }
 
+                    System.out.println("DEBUG: Post by " + req.getEmail() + " | Images in Request: " + req.getImages());
+
                     if (req.getImages() != null) {
+                        System.out.println("===============image number: " + req.getImages().size());
                         req.getImages().forEach(
                                 img -> {
                                     PostImage postImage = new PostImage();
@@ -154,20 +145,24 @@ public class DataInitializer {
         };
     }
 
-    private void handleStudentPost(CreatePostDataRequest req, Post post,
+    private void handleStudentPost(ClubResponse club, MemberResponse member, Post post,
                                    UserResponse userPost, PostClubRepository clubRepository) {
-        if (req.getClubName() == null) return;
 
-        ClubResponse club = clientNoAuth.getClubByName(req.getClubName());
-        MemberResponse member = clientNoAuth.getMemberByUserAndClub(club.getId(), userPost.getId());
 
-        if (member == null) return;
+        if (member == null) {
+            System.out.println("Member not found in club: " + club);
+            return;
+        }
+
 
         boolean isLeader = "ACTIVE".equalsIgnoreCase(member.getStatus()) &&
                 ("PRESIDENT".equalsIgnoreCase(member.getClubRole()) ||
                         "VICE_PRESIDENT".equalsIgnoreCase(member.getClubRole()));
 
-        if (!isLeader) return;
+        if (!isLeader) {
+            System.out.println("Invalid role");
+            return;
+        }
 
         PostClub postClub = new PostClub();
         postClub.setUserId(member.getUserId());
@@ -178,15 +173,15 @@ public class DataInitializer {
         post.setClub(postClub);
     }
 
-    private void handleAdminPost(Post post, UserResponse userPost,
-                                 PostAdminRepository adminRepository) {
-        PostAdmin postAdmin = new PostAdmin();
-        postAdmin.setUserId(userPost.getId());
-        postAdmin.setPost(post);
-
-        adminRepository.save(postAdmin);
-        post.setAdmin(postAdmin);
-    }
+//    private void handleAdminPost(Post post, UserResponse userPost,
+//                                 PostAdminRepository adminRepository) {
+//        PostAdmin postAdmin = new PostAdmin();
+//        postAdmin.setUserId(userPost.getId());
+//        postAdmin.setPost(post);
+//
+//        adminRepository.save(postAdmin);
+//        post.setAdmin(postAdmin);
+//    }
 
     private void handleComment(CreateCommentDataRequest cm, Post post,
                                CommentRepository commentRepository, PostCommentRepository postCommentRepository) {

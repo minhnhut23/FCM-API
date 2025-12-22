@@ -8,9 +8,16 @@ classes: {
     }
   }
 
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
   return arrow: {
     style: {
       stroke-dash: 3
+      font-size: 30
     }
   }
 
@@ -33,28 +40,30 @@ User: {
   width: 50
   height: 70
   icon: ../../image/actor.svg
+  class: text
 }
 
-application: "Web application"
+application: "Web application" {class: text}
 
-apiGateway: ApiGateway
-Controller: ":InterationController"
-Service: :IInterationService
-ServiceImplement: :InterationServiceImplement
-Repository: :IInterationRepository
+apiGateway: ApiGateway {class: text}
+Controller: ":InterationController" {class: text}
+Service: :IInterationService {class: text}
+ServiceImplement: :InterationServiceImplement {class: text}
+Repository: :IInterationRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
+  class: text
 }
 
-User -> application.get: "1. Send Get Interation by Post request"
-application.get -> apiGateway.get: "2. Forward request"
-apiGateway.get -> Controller.get: "3. Forward to controller"
+User -> application.get: "1. Send Get Interation by Post request" {class: text}
+application.get -> apiGateway.get: "2. Forward request" {class: text}
+apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
 
-Controller.get -> Service.get: "4. Call service"
-Service.get -> ServiceImplement.get: "5. Call service implementation"
-ServiceImplement.get -> Repository.get: "6. Query interaction in repository"
-Repository.get -> DB.get: "7. Query interaction from database"
+Controller.get -> Service.get: "4. Call service" {class: text}
+Service.get -> ServiceImplement.get: "5. Call service implementation" {class: text}
+ServiceImplement.get -> Repository.get: "6. Query interaction in repository" {class: text}
+Repository.get -> DB.get: "7. Query interaction from database" {class: text}
 DB.get -> Repository.get: "8. Return interaction data" {class: return arrow}
 Repository.get -> ServiceImplement.get: "9. Return interaction data" {class: return arrow}
 ServiceImplement.get -> Service.get: "10. Return interaction data" {class: return arrow}
@@ -63,11 +72,13 @@ Service.get -> Controller.get: "11. Return interaction data" {class: return arro
 alt2: {
   class: frame
   User not found: "[Post not found]" {
+    class: text
     Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
     apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
     application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
   }
   User found: "[Post found]" {
+    class: text
     Controller.get -> apiGateway.get: "4.2.7.2. Return interaction info to frontend" {class: return arrow}
     apiGateway.get -> application.get: "4.2.7.2.1. Return interaction info" {class: return arrow}
     application.get -> User: "4.2.7.2. Display interaction info" {class: return arrow}
