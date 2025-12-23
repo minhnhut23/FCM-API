@@ -1,15 +1,20 @@
 package com.project.fcm.club_service.services.impls;
 
+import com.itextpdf.text.*;
+import com.itextpdf.text.pdf.BaseFont;
+import com.itextpdf.text.pdf.PdfPCell;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfWriter;
+import com.project.fcm.club_service.clients.UserClient;
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.requests.MemberRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
+import com.project.fcm.club_service.dtos.responses.MemberResponse;
+import com.project.fcm.club_service.dtos.responses.UserResponse;
 import com.project.fcm.club_service.messaging.ConversationSender;
 import com.project.fcm.club_service.messaging.EmailSender;
 import com.project.fcm.club_service.messaging.NotificationSender;
-import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.ClubDocument;
-import com.project.fcm.club_service.models.ClubFund;
-import com.project.fcm.club_service.models.CreateClubForm;
+import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
 import com.project.fcm.club_service.models.enums.DocumentType;
@@ -29,8 +34,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
+import java.net.URL;
 import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.project.fcm.club_service.utils.ExportPDFUtil.*;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +55,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     private final ConversationSender conversationSender;
     private final NotificationSender notificationSender;
     private final MemberService memberService;
+    private final UserClient userClient;
 
     @Override
     @Transactional
@@ -265,6 +276,163 @@ public class CreateClubServiceImplement implements CreateClubService {
         createClubFormRepository.deleteById(id);
     }
 
+    @Override
+    public byte[] exportClubPdf(UUID id) {
+        try {
+            CreateClubResponse club = getProposalById(id);
+            UserResponse founder = userClient.getUserById(club.getFounderId());
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            Document document = new Document(PageSize.A4, 50, 50, 50, 50);
+            PdfWriter.getInstance(document, out);
+            document.open();
+
+            // ===== LOAD FONT (UNICODE – KHÔNG MẤT DẤU) =====
+            BaseFont bfNormal = loadFont("fonts/times.ttf");
+            BaseFont bfBold = loadFont("fonts/timesbd.ttf");
+
+            Font fontNormal = new Font(bfNormal, 12);
+            Font fontBold = new Font(bfBold, 12);
+            Font fontTitle = new Font(bfBold, 16);
+
+            // ===== TITLE =====
+            Paragraph title = new Paragraph("ĐƠN XIN THÀNH LẬP CÂU LẠC BỘ", fontTitle);
+            title.setAlignment(Element.ALIGN_CENTER);
+            document.add(title);
+            document.add(Chunk.NEWLINE);
+
+            // ===== CONTENT =====
+            PdfPTable nameTable = new PdfPTable(2);
+            nameTable.setWidthPercentage(100);
+            nameTable.setWidths(new float[]{4f, 1f});
+            nameTable.setSpacingAfter(15);
+
+            addParagraph(document, "Người viết:", founder.getName(), fontBold, fontNormal);
+
+
+            // ===== LEFT: CLUB NAME =====
+            PdfPCell nameCell = new PdfPCell();
+            nameCell.setBorder(Rectangle.NO_BORDER);
+
+            Paragraph clubName = new Paragraph();
+            clubName.add(new Chunk("Tên Câu Lạc Bộ: ", fontBold));
+            clubName.add(new Chunk(
+                    club.getName() != null ? club.getName() : "",
+                    fontNormal
+            ));
+            clubName.setAlignment(Element.ALIGN_LEFT);
+            nameCell.addElement(clubName);
+
+            nameTable.addCell(nameCell);
+
+            // ===== RIGHT: AVATAR =====
+            PdfPCell avatarCell = new PdfPCell();
+            avatarCell.setBorder(Rectangle.NO_BORDER);
+            avatarCell.setHorizontalAlignment(Element.ALIGN_LEFT);
+            Paragraph logoTitle = new Paragraph("Logo:", fontBold);
+            logoTitle.setAlignment(Element.ALIGN_RIGHT);
+            avatarCell.addElement(logoTitle);
+            if (club.getAvatarUrl() != null && !club.getAvatarUrl().isBlank()) {
+                try {
+                    Image avatar = Image.getInstance(new URL(club.getAvatarUrl()));
+                    avatar.scaleToFit(80, 80);
+                    avatar.setAlignment(Image.ALIGN_RIGHT);
+                    avatarCell.addElement(avatar);
+                } catch (Exception e) {
+                    // bỏ qua nếu lỗi ảnh
+                }
+            }
+
+            nameTable.addCell(avatarCell);
+
+            // ===== ADD =====
+            document.add(nameTable);
+            addParagraph(document, "Giới thiệu:", club.getIntroduction(), fontBold, fontNormal);
+            addParagraph(document, "Lí do:", club.getPurpose(), fontBold, fontNormal);
+            addParagraph(document, "Luật:", club.getRule(), fontBold, fontNormal);
+
+            // ===== MEMBERS =====
+            document.add(new Paragraph("Thành viên:", fontBold));
+            if (club.getMembers() != null && !club.getMembers().isEmpty()) {
+                for (MemberResponse m : club.getMembers()) {
+
+                    ClubRole role = clubRoleRepository.findById(UUID.fromString(m.getClubRole()))
+                            .orElseThrow(() -> new RuntimeException("Role Not Found!"));
+
+                    UserResponse user = userClient.getUserById(m.getUserId());
+
+                    document.add(new Paragraph(
+                            "- " + safe(user.getName())
+                                    + " | " + safe(user.getCode())
+                                    + " | " + safe(role.getName()),
+                            fontNormal
+                    ));
+                }
+            } else {
+                document.add(new Paragraph("- Không có", fontNormal));
+            }
+
+            document.add(Chunk.NEWLINE);
+
+            PdfPTable signTable = new PdfPTable(2);
+            signTable.setWidthPercentage(100);
+            signTable.setWidths(new float[]{2.5f, 1.5f});
+            signTable.setSpacingBefore(20);
+
+            // ===== LEFT EMPTY CELL =====
+            PdfPCell leftCell = new PdfPCell();
+            leftCell.setBorder(Rectangle.NO_BORDER);
+            signTable.addCell(leftCell);
+
+            // ===== RIGHT CONTENT CELL =====
+            PdfPCell rightCell = new PdfPCell();
+            rightCell.setBorder(Rectangle.NO_BORDER);
+
+            rightCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            rightCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+
+            // Date
+            Paragraph date = new Paragraph(formatDateVN(club.getCreatedAt()), fontNormal);
+            date.setAlignment(Element.ALIGN_CENTER);
+            rightCell.addElement(date);
+
+            // Signer title
+            Paragraph signer = new Paragraph("Người sáng lập", fontBold);
+            signer.setAlignment(Element.ALIGN_CENTER);
+            rightCell.addElement(signer);
+
+            // signature
+            if (club.getSignatureUrl() != null && !club.getSignatureUrl().isBlank()) {
+                try {
+                    Image signature = Image.getInstance(new URL(club.getSignatureUrl()));
+                    signature.scaleToFit(120, 60);
+                    signature.setAlignment(Image.ALIGN_RIGHT);
+                    document.add(signature);
+                } catch (Exception ex) {
+                    rightCell.addElement(new Paragraph("(Đã ký điện tử)", fontNormal));
+                }
+                }
+
+            // Founder name
+            Paragraph founderName = new Paragraph(founder.getName(), fontBold);
+            founderName.setAlignment(Element.ALIGN_CENTER);
+            rightCell.addElement(founderName);
+
+            signTable.addCell(rightCell);
+
+            // ===== ADD TO DOCUMENT =====
+            document.add(signTable);
+
+            document.close();
+            return out.toByteArray();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Export club PDF failed", e);
+        }
+    }
+
+
     // ==================== Các helper methods ====================
 
     private void validateDraftMembers(List<MemberRequest> draftMembers, UUID founderId) {
@@ -349,7 +517,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 !(contentType.equals("application/pdf")
                         || contentType.equals("application/msword")
                         || contentType
-                                .equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) {
+                        .equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) {
             throw new IllegalArgumentException("Rule/Plan must be PDF or Word file");
         }
     }

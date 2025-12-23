@@ -2,13 +2,19 @@ package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
+import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.CreateClubService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -54,5 +60,25 @@ public class CreateClubController {
     public ResponseEntity<Void> cancelProposal(@PathVariable UUID id) {
         createClubService.cancelProposal(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/export")
+    public ResponseEntity<?> exportForm(@PathVariable UUID id) {
+        try  {
+            byte[] pdf = createClubService.exportClubPdf(id);
+
+            return ResponseEntity.ok()
+                    .header(
+                            HttpHeaders.CONTENT_DISPOSITION,
+                            "attachment; filename=club-" + id + ".pdf"
+                    )
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .body(pdf);
+
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
     }
 }

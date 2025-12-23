@@ -287,7 +287,7 @@ public class ClubData {
                                                         List.of(
                                                                 new SampleVoteAnswerRequest("Duong Anh Tuyet"),
                                                                 new SampleVoteAnswerRequest("Dang Gia Bao"),
-                                                                new SampleVoteAnswerRequest("Do Doan Yen Nhi")
+                                                                new SampleVoteAnswerRequest("Doan Yen Nhi")
                                                         )
                                                 ),
                                                 new SampleVoteOptionRequest(
@@ -318,7 +318,7 @@ public class ClubData {
                                                         List.of(
                                                                 new SampleVoteAnswerRequest("Duong Anh Tuyet"),
                                                                 new SampleVoteAnswerRequest("Dang Gia Bao"),
-                                                                new SampleVoteAnswerRequest("Do Doan Yen Nhi"),
+                                                                new SampleVoteAnswerRequest("Doan Yen Nhi"),
                                                                 new SampleVoteAnswerRequest("Nguyen Thuy Hang")
                                                         )
                                                 ),
@@ -344,7 +344,7 @@ public class ClubData {
                                                         List.of(
                                                                 new SampleVoteAnswerRequest("Duong Anh Tuyet"),
                                                                 new SampleVoteAnswerRequest("Dang Gia Bao"),
-                                                                new SampleVoteAnswerRequest("Do Doan Yen Nhi"),
+                                                                new SampleVoteAnswerRequest("Doan Yen Nhi"),
                                                                 new SampleVoteAnswerRequest("Nguyen Thuy Hang"),
                                                                 new SampleVoteAnswerRequest("Trieu Minh Quang")
                                                         )
