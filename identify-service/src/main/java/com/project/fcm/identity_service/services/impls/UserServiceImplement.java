@@ -396,7 +396,16 @@ public class UserServiceImplement implements UserService {
 
 
         // ===== Dropdown: MAJOR =====
-        String[] majors = {"IT", "Business", "Design", "AI"};
+        String[] majors = {
+                "Software Engineering",
+                "Information Assurance",
+                "Artificial Intelligence",
+                "Information Systems",
+                "Digital Marketing",
+                "Business Administration",
+                "Graphic Design",
+                "Multimedia Communications"
+        };
 
         Sheet majorSheet = workbook.createSheet("Majors");
         for (int i = 0; i < majors.length; i++) {
