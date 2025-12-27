@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 
 public interface CommentRepository extends JpaRepository<Comment, UUID> {
-    Page<Comment> findByPostComment_PostIdAndIsDeletedFalseOrderByCreatedAtDesc(UUID postId, Pageable pageable);
+    Page<Comment> findByPostComment_PostIdAndParentCommentIsNullAndIsDeletedFalseOrderByCreatedAtDesc(UUID postId, Pageable pageable);
 
     Boolean existsByUserIdAndContentIgnoreCase(UUID userId, String content);
 

@@ -71,7 +71,7 @@ public class CommentController {
     @PostMapping("/comment/{commentId}/reply")
     public ResponseEntity<?> replyComment (Authentication auth,
                                            @PathVariable UUID commentId,
-                                            @RequestBody ReplyCommentRequest request) {
+                                           @RequestBody ReplyCommentRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(
