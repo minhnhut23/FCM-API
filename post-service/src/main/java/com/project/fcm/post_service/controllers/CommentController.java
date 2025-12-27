@@ -85,10 +85,10 @@ public class CommentController {
     }
 
     @DeleteMapping("/comment/{commentId}")
-    public ResponseEntity<?> deleteComment(Authentication auth, @PathVariable UUID id) {
+    public ResponseEntity<?> deleteComment(Authentication auth, @PathVariable UUID commentId) {
         try {
             String userId = (String) auth.getPrincipal();
-            commentService.deleteComment(id, UUID.fromString(userId));
+            commentService.deleteComment(commentId, UUID.fromString(userId));
 
             return ResponseEntity.ok().build();
         } catch (RuntimeException ex) {
