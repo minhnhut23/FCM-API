@@ -15,12 +15,6 @@ services:
       - app-network
     mem_limit: 1g
     cpus: '1.0'
-    healthcheck:
-      test:
-        ['CMD-SHELL', 'pg_isready -U postgres']
-      interval: 5s
-      timeout: 5s
-      retries: 5
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -38,6 +32,8 @@ services:
 
   redis:
     image: redis:7.2-alpine
+    mem_limit: 128m
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru
     container_name: redis
     restart: always
     ports:
@@ -48,6 +44,7 @@ services:
   rabbitmq:
     image: rabbitmq:3-management
     container_name: rabbitmq
+    mem_limit: 256m
     ports:
       - '5673:5672'
       - '15673:15672'
@@ -60,23 +57,15 @@ services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.18.1
     container_name: elasticsearch
-    mem_limit: 2g
+    mem_limit: 512m
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m
     ports:
       - '9200:9200'
     networks:
       - app-network
-    healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'curl -s http://localhost:9200 >/dev/null || exit 1',
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
 
   identity-service:
     build: ./identify-service
@@ -95,17 +84,9 @@ services:
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      JAVA_OPTS: '-Xms128m -Xmx256m'
     env_file:
       - .env
-    healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'curl -f http://localhost:8081/actuator/health || exit 1',
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
     dns:
       - 8.8.8.8
       - 8.8.4.4
@@ -123,13 +104,6 @@ services:
       - redis
       - identity-service
       - elasticsearch
-    command: >
-      sh -c "
-        echo 'Waiting for other service...';
-        sleep 40;
-        echo 'Starting club-service';
-        java -jar /app/club-service.jar
-      "
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_club
       SPRING_DATASOURCE_USERNAME: postgres
@@ -137,6 +111,7 @@ services:
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      JAVA_OPTS: '-Xms128m -Xmx256m'
     env_file:
       - .env
     networks:
@@ -159,6 +134,7 @@ services:
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      JAVA_OPTS: '-Xms128m -Xmx256m'
     env_file:
       - .env
     networks:
@@ -174,13 +150,6 @@ services:
       - postgres
       - redis
       - elasticsearch
-    command: >
-      sh -c "
-        echo 'Waiting for other service...';
-        sleep 40;
-        echo 'Starting event-service';
-        java -jar /app/event-service.jar
-      "
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_event
       SPRING_DATASOURCE_USERNAME: postgres
@@ -188,6 +157,7 @@ services:
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      JAVA_OPTS: '-Xms128m -Xmx256m'
     env_file:
       - .env
     networks:
@@ -205,13 +175,6 @@ services:
       - identity-service
       - elasticsearch
       - club-service
-    command: >
-      sh -c "
-        echo 'Waiting for other service...';
-        sleep 50;
-        echo 'Starting post-service';
-        java -jar /app/post-service.jar
-      "
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_post
       SPRING_DATASOURCE_USERNAME: postgres
@@ -219,6 +182,7 @@ services:
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      JAVA_OPTS: '-Xms128m -Xmx256m'
     env_file:
       - .env
     networks:
@@ -235,7 +199,6 @@ services:
       - redis
       - identity-service
       - club-service
-
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_application
       SPRING_DATASOURCE_USERNAME: postgres
@@ -243,11 +206,11 @@ services:
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      JAVA_OPTS: '-Xms128m -Xmx256m'
     env_file:
       - .env
     networks:
       - app-network
-    command: sh -c "./wait-for-it.sh redis:6379 -- java -jar /app/form-service.jar"
 
   conversation-service:
     build: ./conversation-service
@@ -266,6 +229,7 @@ services:
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_ELASTICSEARCH_URIS: http://elasticsearch:9200
+      JAVA_OPTS: '-Xms128m -Xmx256m'
     env_file:
       - .env
     networks:
@@ -285,6 +249,8 @@ services:
       - post-service
       - form-service
       - conversation-service
+    environment:
+      JAVA_OPTS: '-Xms128m -Xmx256m'
     networks:
       - app-network
 
