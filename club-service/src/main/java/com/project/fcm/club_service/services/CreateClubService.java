@@ -19,4 +19,6 @@ public interface CreateClubService {
     CreateClubResponse rejectProposal(UUID id, String reason);
 
     void cancelProposal(UUID id);
+
+    byte[] exportClubPdf(UUID id);
 }

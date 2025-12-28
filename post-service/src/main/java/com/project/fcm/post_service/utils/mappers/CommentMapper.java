@@ -23,15 +23,9 @@ public class CommentMapper {
         response.setContent(comment.getContent());
         response.setUserId(comment.getUserId());
         response.setCreatedAt(comment.getCreatedAt());
-        response.setParentId(comment.getParentComment() != null ? comment.getParentComment().getId() : null);
+        response.setParentId(null); 
 
-        if (comment.getReplies() != null && !comment.getReplies().isEmpty()) {
-            List<CommentResponse> replyResponses = comment.getReplies().stream()
-                    .map(CommentMapper::toResponse)
-                    .toList();
-            response.setReplies(replyResponses);
-        }
-
+        response.setReplies(List.of());
         return response;
     }
 }

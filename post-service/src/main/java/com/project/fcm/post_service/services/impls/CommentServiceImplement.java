@@ -84,18 +84,17 @@ public class CommentServiceImplement implements CommentService {
 
         Pageable pageable = PageRequest.of(page, size);
 
-        Page<Comment> comments = commentRepository.findByPostComment_PostIdAndIsDeletedFalseOrderByCreatedAtDesc(postId, pageable);
+        Page<Comment> roots = commentRepository
+                .findByPostComment_PostIdAndParentCommentIsNullAndIsDeletedFalseOrderByCreatedAtDesc(
+                        postId, pageable
+                );
 
-        List<CommentResponse> roots = comments.getContent().stream()
-                .filter(c -> c.getParentComment() == null)
+        List<CommentResponse> responses = roots.getContent()
+                .stream()
                 .map(CommentMapper::toPostResponse)
                 .toList();
 
-        long totalRoots = comments.getContent().stream()
-                .filter(c -> c.getParentComment() == null)
-                .count();
-
-        return new PageImpl<>(roots, pageable, totalRoots);
+        return new PageImpl<>(responses, pageable, roots.getTotalElements());
     }
 
     @Override

@@ -22,6 +22,7 @@ import com.project.fcm.identity_service.utils.mappers.UserMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -216,7 +217,7 @@ public class UserServiceImplement implements UserService {
             }
 
             if(request.getEmail() == null || request.getEmail().isEmpty()) {
-                errors.add("Name cannot be null: " + request.getEmail());
+                errors.add("Email cannot be null");
                 continue;
             }
 
@@ -338,15 +339,14 @@ public class UserServiceImplement implements UserService {
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Template");
 
-        // Header
-        String[] columns = {"name", "mail", "code", "major", "GENDER", "birthday"};
+        // ===== Header =====
+        String[] columns = {"name", "email", "code", "major", "gender", "birthday"};
         Row headerRow = sheet.createRow(0);
         for (int i = 0; i < columns.length; i++) {
-            Cell cell = headerRow.createCell(i);
-            cell.setCellValue(columns[i]);
+            headerRow.createCell(i).setCellValue(columns[i]);
         }
 
-        // Sample row
+        // ===== Sample row =====
         Row sampleRow = sheet.createRow(1);
         sampleRow.createCell(0).setCellValue("Nguyen Van A");
         sampleRow.createCell(1).setCellValue("a@example.com");
@@ -354,16 +354,95 @@ public class UserServiceImplement implements UserService {
         sampleRow.createCell(3).setCellValue("IT");
         sampleRow.createCell(4).setCellValue("MALE");
 
-        // Birthday with format MM-dd-yyyy
-        Cell birthdayCell = sampleRow.createCell(5);
+        // Birthday
+        DataValidationHelper helper = sheet.getDataValidationHelper();
+
+        CellRangeAddressList birthdayAddress =
+                new CellRangeAddressList(1, 1000, 5, 5);
+
+        DataValidationConstraint birthdayConstraint =
+                helper.createDateConstraint(
+                        DataValidationConstraint.OperatorType.BETWEEN,
+                        "01/01/1900",
+                        "31/12/2100",
+                        "dd/MM/yyyy"
+                );
+
+        DataValidation birthdayValidation =
+                helper.createValidation(birthdayConstraint, birthdayAddress);
+
+        birthdayValidation.createPromptBox(
+                "Birthday format",
+                "dd/MM/yyyy"
+        );
+
+        birthdayValidation.setShowPromptBox(true);
+        birthdayValidation.setShowErrorBox(true);
+
+        sheet.addValidationData(birthdayValidation);
+
         CreationHelper createHelper = workbook.getCreationHelper();
         CellStyle dateStyle = workbook.createCellStyle();
-        short dateFormat = createHelper.createDataFormat().getFormat("dd/MM/yyyy");
-        dateStyle.setDataFormat(dateFormat);
-        birthdayCell.setCellStyle(dateStyle);
-        birthdayCell.setCellValue(java.sql.Date.valueOf(LocalDate.of(2000, 1, 1)));
+        dateStyle.setDataFormat(
+                createHelper.createDataFormat().getFormat("dd/MM/yyyy")
+        );
 
-        // Auto size
+        // sample birthday
+        Cell birthdayCell = sampleRow.createCell(5);
+        birthdayCell.setCellStyle(dateStyle);
+        birthdayCell.setCellValue(
+                java.sql.Date.valueOf(LocalDate.of(2000, 1, 1))
+        );
+
+
+        // ===== Dropdown: MAJOR =====
+        String[] majors = {
+                "Software Engineering",
+                "Information Assurance",
+                "Artificial Intelligence",
+                "Information Systems",
+                "Digital Marketing",
+                "Business Administration",
+                "Graphic Design",
+                "Multimedia Communications"
+        };
+
+        Sheet majorSheet = workbook.createSheet("Majors");
+        for (int i = 0; i < majors.length; i++) {
+            majorSheet.createRow(i).createCell(0).setCellValue(majors[i]);
+        }
+        workbook.setSheetHidden(workbook.getSheetIndex(majorSheet), true);
+
+        Name majorRange = workbook.createName();
+        majorRange.setNameName("MAJOR_LIST");
+        majorRange.setRefersToFormula("Majors!$A$1:$A$" + majors.length);
+
+        CellRangeAddressList majorAddress =
+                new CellRangeAddressList(1, 1000, 3, 3);
+
+        DataValidationConstraint majorConstraint =
+                helper.createFormulaListConstraint("MAJOR_LIST");
+
+        sheet.addValidationData(
+                helper.createValidation(majorConstraint, majorAddress)
+        );
+
+        // ===== Dropdown: GENDER =====
+        String[] genders = {"MALE", "FEMALE", "OTHER"};
+        CellRangeAddressList genderAddress =
+                new CellRangeAddressList(1, 1000, 4, 4);
+
+        DataValidationConstraint genderConstraint =
+                helper.createExplicitListConstraint(genders);
+
+        sheet.addValidationData(
+                helper.createValidation(genderConstraint, genderAddress)
+        );
+
+        // ===== Freeze header =====
+        sheet.createFreezePane(0, 1);
+
+        // ===== Auto size =====
         for (int i = 0; i < columns.length; i++) {
             sheet.autoSizeColumn(i);
         }
