@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -40,16 +41,21 @@ public class EventCreateRequest {
     @NotNull(message = "End time is required")
     private LocalTime endTime;
 
-    @NotBlank(message = "Location list must not be empty")
-    private String locationIds;
+    @NotBlank(message = "Location must not be empty")
+    private String location;
 
-    @NotBlank(message = "Organizer list must not be empty")
-    private String organizerIds;
+    @NotEmpty(message = "Organizer list must not be empty")
+    private List<UUID> organizers;
 
     private List<MultipartFile> images;
 
     @PositiveOrZero(message = "Budget must be >= 0")
     private Double budget;
 
-    private MultipartFile planFile;
+    @NotBlank(message = "Plan must not be empty")
+    private String plan;
+
+    @NotNull(message = "Signature file is required")
+    private MultipartFile signatureFile;
+
 }

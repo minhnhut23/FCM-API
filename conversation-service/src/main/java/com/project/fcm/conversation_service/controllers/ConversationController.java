@@ -3,7 +3,6 @@ package com.project.fcm.conversation_service.controllers;
 import com.project.fcm.conversation_service.dtos.request.AddUserRequest;
 import com.project.fcm.conversation_service.dtos.request.CreateConversationRequest;
 import com.project.fcm.conversation_service.dtos.request.UpdateConversationRequest;
-import com.project.fcm.conversation_service.messaging.CreateConversationMessage;
 import com.project.fcm.conversation_service.dtos.request.DeleteUserRequest;
 import com.project.fcm.conversation_service.dtos.response.ErrorResponse;
 import com.project.fcm.conversation_service.services.ConversationService;
@@ -37,7 +36,7 @@ public class ConversationController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(Authentication auth,
-                                     @PathVariable UUID id) {
+            @PathVariable UUID id) {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(conversationService.getById(id, UUID.fromString(userId)));
@@ -51,7 +50,7 @@ public class ConversationController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/user")
     public ResponseEntity<?> addUserToConversation(Authentication auth,
-                                                   @RequestBody AddUserRequest request) {
+            @RequestBody AddUserRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             conversationService.addUserToConversation(request, UUID.fromString(userId));
@@ -64,9 +63,9 @@ public class ConversationController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping(value = "/create", consumes = {"multipart/form-data"})
+    @PostMapping(value = "/create", consumes = { "multipart/form-data" })
     public ResponseEntity<?> createConversation(Authentication auth,
-                                                @ModelAttribute CreateConversationRequest request) {
+            @ModelAttribute CreateConversationRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(conversationService.createConversationByAdmin(request, UUID.fromString(userId)));
@@ -78,9 +77,9 @@ public class ConversationController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping(value = "/update", consumes = {"multipart/form-data"})
+    @PutMapping(value = "/update", consumes = { "multipart/form-data" })
     public ResponseEntity<?> updateConversation(Authentication auth,
-                                                @ModelAttribute UpdateConversationRequest request) {
+            @ModelAttribute UpdateConversationRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(conversationService.updateConversation(request, UUID.fromString(userId)));
@@ -94,7 +93,7 @@ public class ConversationController {
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteConversation(Authentication auth,
-                                                @PathVariable UUID id) {
+            @PathVariable UUID id) {
         try {
             String userId = (String) auth.getPrincipal();
             conversationService.deleteConversation(id, UUID.fromString(userId));
@@ -109,7 +108,7 @@ public class ConversationController {
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/user")
     public ResponseEntity<?> deleteUserConversation(Authentication auth,
-                                                    @RequestBody DeleteUserRequest request) {
+            @RequestBody DeleteUserRequest request) {
         try {
             String userId = (String) auth.getPrincipal();
             conversationService.deleteUserConversation(request, UUID.fromString(userId));
@@ -123,7 +122,7 @@ public class ConversationController {
 
     @GetMapping("/search")
     public ResponseEntity<?> searchUser(Authentication auth,
-                                        @RequestParam(required = false) String name) {
+            @RequestParam(required = false) String name) {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(conversationService.searchConversation(name, UUID.fromString(userId)));

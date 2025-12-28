@@ -16,7 +16,7 @@ public interface CreateClubService {
 
     CreateClubResponse approveProposal(UUID id);
 
-    CreateClubResponse rejectProposal(UUID id);
+    CreateClubResponse rejectProposal(UUID id, String reason);
 
     void cancelProposal(UUID id);
 }

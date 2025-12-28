@@ -1,12 +1,13 @@
 package com.project.fcm.club_service.services;
 
-import com.project.fcm.club_service.dtos.requests.LeaveClubFormRequest;
-import com.project.fcm.club_service.dtos.requests.MemberRequest;
+import com.project.fcm.club_service.dtos.requests.MemberDraft;
+import com.project.fcm.club_service.dtos.requests.MemberRequestDTO;
 import com.project.fcm.club_service.dtos.responses.CleanupResponse;
-import com.project.fcm.club_service.dtos.responses.KickMemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
-import com.project.fcm.club_service.dtos.responses.LeaveClubFormResponse;
+import com.project.fcm.club_service.dtos.responses.MemberRequestResponse;
 import com.project.fcm.club_service.models.Club;
+import com.project.fcm.club_service.models.enums.MemberRequestStatus;
+import com.project.fcm.club_service.models.enums.MemberRequestType;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,48 +17,34 @@ import java.util.UUID;
 
 public interface MemberService {
 
-    // === Members ===
     Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable);
-
-    void joinClub(UUID clubId);
-
-    void cancelJoinClub(UUID clubId);
-
-    void updateMemberRole(UUID memberId, UUID newRoleId);
-
-    void updateMemberStatus(UUID memberId, MemberStatus newStatus);
-
-    boolean hasRole(UUID userId, UUID clubId, String roleName);
 
     MemberResponse getMemberById(UUID clubId, UUID memberId);
 
-    void deleteMember(UUID memberId);
-
-    KickMemberResponse kickMember(UUID memberId, UUID clubId, String reason);
-
     String getJoinStatus(UUID userId, UUID clubId);
 
-    CleanupResponse cleanUpOutMembers(UUID clubId);
+    List<UUID> getManagedClub(UUID userId);
 
     List<UUID> getClubIdsUserJoined(UUID userId);
 
     boolean isPresidentOfClub(UUID userId, UUID clubId);
 
-    boolean isPresident(UUID userId);
+    List<UUID> createMembersFromDraft(List<MemberDraft> memberRequests, Club club);
 
-    List<UUID> createMembersFromDraft(List<MemberRequest> memberRequests, Club club);
+    Page<MemberRequestResponse> getAllMemberRequests(
+            UUID clubId,
+            MemberRequestType type,
+            MemberRequestStatus status,
+            Pageable pageable);
 
-    List<UUID> getManagedClub(UUID userId);
+    MemberRequestResponse getMemberRequestById(UUID requestId);
 
-    // === Leave Club Requests ===
-    LeaveClubFormResponse createLeaveRequest(LeaveClubFormRequest request);
+    MemberRequestResponse createMemberRequest(MemberRequestDTO requestDTO);
 
-    Page<LeaveClubFormResponse> getAllLeaveRequests(UUID clubId, Pageable pageable);
+    void cancelMemberRequest(UUID clubId);
 
-    LeaveClubFormResponse getLeaveRequestById(UUID requestId);
+    MemberRequestResponse processMemberRequest(UUID requestId, MemberRequestType type, boolean approved);
 
-    void cancelLeaveRequest(UUID clubId);
-
-    LeaveClubFormResponse processLeaveRequest(UUID requestId, boolean approved);
+    MemberRequestResponse kickMember(UUID memberId, String reason);
 
 }

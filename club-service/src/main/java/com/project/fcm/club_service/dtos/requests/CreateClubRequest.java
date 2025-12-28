@@ -1,7 +1,6 @@
 package com.project.fcm.club_service.dtos.requests;
 
 import org.springframework.web.multipart.MultipartFile;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -20,7 +19,8 @@ public class CreateClubRequest {
     @NotBlank(message = "Purpose must not be empty")
     private String purpose;
 
-    private String ruleText;
+    private String rule; // rule text trực tiếp
+    private String plan; // plan text trực tiếp
 
     @NotNull(message = "Avatar file is required")
     private MultipartFile avatarFile;
@@ -28,9 +28,8 @@ public class CreateClubRequest {
     @NotNull(message = "Signature file is required")
     private MultipartFile signatureFile;
 
-    private MultipartFile ruleFile;
-    private MultipartFile planFile;
-
     @NotBlank(message = "Member list JSON must not be empty")
     private String membersJson;
+
+    private String reason;
 }

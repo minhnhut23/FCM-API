@@ -1,4 +1,4 @@
-package com.project.fcm.club_service.dtos.requests;
+package com.project.fcm.club_service.dtos.samples;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,5 +7,5 @@ import lombok.Data;
 @AllArgsConstructor
 public class CreateMemberSampleRequest {
     private String email;
-    private String role;
+    private int priority;
 }

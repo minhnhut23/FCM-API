@@ -1,9 +1,11 @@
-package com.project.fcm.club_service.dtos.requests;
+package com.project.fcm.club_service.dtos.samples;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.util.List;
+
+import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
 
 @Data
 @AllArgsConstructor
@@ -16,7 +18,8 @@ public class CreateClubSampleRequest {
     private List<CreateTransactionRequest> transactions;
     private List<CreateSampleVoteRequest> votes;
 
-    public CreateClubSampleRequest(String name, String introduction, String avatarUrl, String backgroundUrl, List<CreateMemberSampleRequest> members, List<CreateTransactionRequest> transactions) {
+    public CreateClubSampleRequest(String name, String introduction, String avatarUrl, String backgroundUrl,
+            List<CreateMemberSampleRequest> members, List<CreateTransactionRequest> transactions) {
         this.name = name;
         this.introduction = introduction;
         this.avatarUrl = avatarUrl;
@@ -24,7 +27,5 @@ public class CreateClubSampleRequest {
         this.members = members;
         this.transactions = transactions;
     }
-
-
 
 }

@@ -4,9 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
-import com.project.fcm.club_service.dtos.requests.MemberRequest;
+import com.project.fcm.club_service.dtos.requests.MemberDraft;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
-import com.project.fcm.club_service.dtos.responses.DocumentResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.*;
 import com.project.fcm.club_service.models.enums.CreateClubStatus;
@@ -22,18 +21,18 @@ public class CreateClubMapper {
         private static final ObjectMapper objectMapper = new ObjectMapper();
 
         // ----- MEMBER -----
-        public static List<MemberRequest> parseMembersJson(String membersJson) {
+        public static List<MemberDraft> parseMembersJson(String membersJson) {
                 if (membersJson == null || membersJson.isEmpty())
                         return new ArrayList<>();
                 try {
-                        return objectMapper.readValue(membersJson, new TypeReference<List<MemberRequest>>() {
+                        return objectMapper.readValue(membersJson, new TypeReference<List<MemberDraft>>() {
                         });
                 } catch (JsonProcessingException e) {
                         throw new RuntimeException("Failed to parse membersJson", e);
                 }
         }
 
-        public static List<Member> toDraftMemberList(List<MemberRequest> requests, Club club) {
+        public static List<Member> toDraftMemberList(List<MemberDraft> requests, Club club) {
                 if (requests == null)
                         return new ArrayList<>();
 
@@ -54,7 +53,7 @@ public class CreateClubMapper {
                                 .collect(Collectors.toList());
         }
 
-        public static String membersToJson(List<MemberRequest> memberRequests) {
+        public static String membersToJson(List<MemberDraft> memberRequests) {
                 try {
                         return objectMapper.writeValueAsString(memberRequests);
                 } catch (JsonProcessingException e) {
@@ -62,18 +61,18 @@ public class CreateClubMapper {
                 }
         }
 
-        public static List<MemberRequest> jsonToMemberRequests(String json) {
+        public static List<MemberDraft> jsonToMemberRequests(String json) {
                 if (json == null || json.isEmpty())
                         return new ArrayList<>();
                 try {
-                        return objectMapper.readValue(json, new TypeReference<List<MemberRequest>>() {
+                        return objectMapper.readValue(json, new TypeReference<List<MemberDraft>>() {
                         });
                 } catch (JsonProcessingException e) {
                         throw new RuntimeException("Failed to parse members JSON", e);
                 }
         }
 
-        public static List<MemberResponse> toMemberResponses(List<MemberRequest> memberRequests) {
+        public static List<MemberResponse> toMemberResponses(List<MemberDraft> memberRequests) {
                 if (memberRequests == null)
                         return new ArrayList<>();
 
@@ -86,55 +85,43 @@ public class CreateClubMapper {
                                 .collect(Collectors.toList());
         }
 
-        // ----- DOCUMENT -----
-        public static List<DocumentResponse> toDocumentResponses(List<ClubDocument> docs) {
-                if (docs == null)
-                        return new ArrayList<>();
-                return docs.stream()
-                                .map(d -> DocumentResponse.builder()
-                                                .fileName(d.getFileName())
-                                                .fileURL(d.getFileURL())
-                                                .fileType(d.getFileType())
-                                                .type(d.getType() != null ? d.getType().name() : null)
-                                                .build())
-                                .collect(Collectors.toList());
-        }
-
         // ----- CREATE CLUB -----
         public static CreateClubForm fromRequest(CreateClubRequest request, UUID founderId, Club club,
-                        List<ClubDocument> documents,
-                        String avatarUrl) {
+                        String avatarUrl, String signatureUrl) {
 
-                // lưu trực tiếp member JSON
                 String membersJson = request.getMembersJson();
 
                 return CreateClubForm.builder()
                                 .name(request.getName())
                                 .introduction(request.getIntroduction())
                                 .purpose(request.getPurpose())
-                                .rule(request.getRuleText())
+                                .rule(request.getRule())
+                                .plan(request.getPlan())
                                 .avatarURL(avatarUrl)
-                                .status(CreateClubStatus.PENDING) // set trạng thái sau
+                                .signatureURL(signatureUrl)
+                                .status(CreateClubStatus.PENDING)
                                 .founderId(founderId)
                                 .club(club)
-                                .documents(documents)
                                 .draftMembersJson(membersJson)
                                 .build();
         }
 
         public static CreateClubResponse toResponse(CreateClubForm form) {
-                List<MemberRequest> memberRequests = jsonToMemberRequests(form.getDraftMembersJson());
+                List<MemberDraft> memberRequests = jsonToMemberRequests(form.getDraftMembersJson());
 
                 return CreateClubResponse.builder()
                                 .id(form.getId())
                                 .name(form.getName())
                                 .introduction(form.getIntroduction())
+                                .purpose(form.getPurpose())
                                 .rule(form.getRule())
+                                .plan(form.getPlan())
+                                .reason(form.getReason())
                                 .avatarUrl(form.getAvatarURL())
+                                .signatureUrl(form.getSignatureURL())
                                 .status(form.getStatus() != null ? form.getStatus().name() : null)
                                 .founderId(form.getFounderId())
                                 .clubId(form.getClub() != null ? form.getClub().getId() : null)
-                                .documents(toDocumentResponses(form.getDocuments()))
                                 .members(toMemberResponses(memberRequests))
                                 .createdAt(form.getCreatedAt())
                                 .updatedAt(form.getUpdatedAt())
@@ -146,9 +133,12 @@ public class CreateClubMapper {
                                 .id(form.getId())
                                 .name(form.getName())
                                 .introduction(form.getIntroduction())
-                                .rule(form.getRule())
-                                .avatarUrl(form.getAvatarURL())
                                 .purpose(form.getPurpose())
+                                .rule(form.getRule())
+                                .plan(form.getPlan())
+                                .reason(form.getReason())
+                                .avatarUrl(form.getAvatarURL())
+                                .signatureUrl(form.getSignatureURL())
                                 .status(form.getStatus() != null ? form.getStatus().name() : null)
                                 .founderId(form.getFounderId())
                                 .clubId(form.getClub() != null ? form.getClub().getId() : null)
@@ -156,5 +146,4 @@ public class CreateClubMapper {
                                 .updatedAt(form.getUpdatedAt())
                                 .build();
         }
-
 }

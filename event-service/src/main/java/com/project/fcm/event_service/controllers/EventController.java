@@ -3,7 +3,6 @@ package com.project.fcm.event_service.controllers;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
-import com.project.fcm.event_service.search.EventSearchDocument;
 import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.services.EventService;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +28,15 @@ public class EventController {
 
     // ================== Events ==================
     @GetMapping
-    public ResponseEntity<Page<EventResponse>> getAllEvents(Pageable pageable) {
-        return ResponseEntity.ok(eventService.getAllEvents(pageable));
+    public ResponseEntity<Page<EventResponse>> getAllEvents(
+            Pageable pageable,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
+
+        return ResponseEntity.ok(
+                eventService.getAllEvents(pageable, keyword, status, fromDate, toDate));
     }
 
     @GetMapping("/club/{clubId}")
@@ -57,20 +63,10 @@ public class EventController {
     }
 
     @PostMapping("/{eventId}/reject")
-    public ResponseEntity<EventResponse> rejectEvent(@PathVariable UUID eventId) {
-        return ResponseEntity.ok(eventService.rejectEvent(eventId));
-    }
-
-    // ================== Search ==================
-    @GetMapping("/search")
-    public List<EventSearchDocument> search(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
-            @RequestParam(required = false) List<UUID> organizerIds) {
-
-        return eventService.searchEvents(keyword, status, fromDate, toDate, organizerIds);
+    public ResponseEntity<EventResponse> rejectEvent(
+            @PathVariable UUID eventId,
+            @RequestParam String reason) {
+        return ResponseEntity.ok(eventService.rejectEvent(eventId, reason));
     }
 
     // ================== My Events ==================

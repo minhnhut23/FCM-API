@@ -1,7 +1,5 @@
 package com.project.fcm.club_service.models;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
@@ -31,8 +29,14 @@ public class CreateClubForm extends BaseAuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String rule;
 
+    @Column(columnDefinition = "TEXT")
+    private String plan;
+
     @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarURL;
+
+    @Column(name = "signature_url", columnDefinition = "TEXT")
+    private String signatureURL;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -45,11 +49,10 @@ public class CreateClubForm extends BaseAuditableEntity {
     @Column(name = "founder_id", nullable = false, unique = true)
     private UUID founderId;
 
-    @OneToMany(mappedBy = "createClubForm", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<ClubDocument> documents = new ArrayList<>();
-
     @Column(name = "draft_members", columnDefinition = "TEXT")
     private String draftMembersJson;
+
+    @Column(columnDefinition = "TEXT")
+    private String reason;
 
 }

@@ -15,8 +15,8 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(callSuper = true, exclude = { "organizers", "images", "locations", "plan" })
-@ToString(callSuper = true, exclude = { "organizers", "images", "locations", "plan" })
+@EqualsAndHashCode(callSuper = true, exclude = { "organizers", "images" })
+@ToString(callSuper = true, exclude = { "organizers", "images" })
 @Entity
 @Table(name = "events")
 public class Event extends BaseAuditableEntity {
@@ -37,17 +37,16 @@ public class Event extends BaseAuditableEntity {
     @Enumerated(EnumType.STRING)
     private EventStatus status;
 
-    @Column(name = "created_by", nullable = false)
+    @Column(name = "created_by")
     private UUID createdBy;
 
     private Double budget;
 
-    @Column(name = "plan_url", columnDefinition = "TEXT")
-    private String planUrl;
+    @Column(columnDefinition = "TEXT")
+    private String plan;
 
-    @Builder.Default
-    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<EventLocation> locations = new HashSet<>();
+    @Column(columnDefinition = "TEXT")
+    private String location;
 
     @Builder.Default
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -57,6 +56,12 @@ public class Event extends BaseAuditableEntity {
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<EventImage> images = new HashSet<>();
 
+    @Column(name = "signature_url", columnDefinition = "TEXT")
+    private String signatureUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String rejectReason;
+
     public void addOrganizer(EventOrganizer organizer) {
         organizers.add(organizer);
         organizer.setEvent(this);
@@ -65,11 +70,6 @@ public class Event extends BaseAuditableEntity {
     public void addImage(EventImage image) {
         images.add(image);
         image.setEvent(this);
-    }
-
-    public void addEventRoom(EventLocation eventLocation) {
-        locations.add(eventLocation);
-        eventLocation.setEvent(this);
     }
 
 }

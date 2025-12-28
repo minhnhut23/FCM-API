@@ -18,47 +18,43 @@ import java.util.UUID;
 public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecificationExecutor<Member> {
 
   @Query("""
-      SELECT m
-      FROM Member m
-      WHERE m.club.id = :clubId
-        AND (:status IS NULL OR m.status = :status)
-        AND (
-              :search IS NULL
-              OR CAST(:search AS string) = ''
-              OR LOWER(m.name) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
-              OR LOWER(m.code) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
-            )
+          SELECT m
+          FROM Member m
+          WHERE m.club.id = :clubId
+            AND (:status IS NULL OR m.status = :status)
+            AND (
+                  :keyword IS NULL
+                  OR :keyword = ''
+                  OR LOWER(m.name) LIKE CONCAT('%', LOWER(:keyword), '%')
+                  OR LOWER(m.code) LIKE CONCAT('%', LOWER(:keyword), '%')
+                )
       """)
   Page<Member> findByClubWithFilter(
       @Param("clubId") UUID clubId,
       @Param("status") MemberStatus status,
-      @Param("search") String search,
+      @Param("keyword") String keyword,
       Pageable pageable);
-
-  Optional<Member> findByUserIdAndClubId(UUID userId, UUID clubId);
-
-  boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
-
-  int countByClubId(UUID clubId);
 
   List<Member> findByClub(Club club);
 
-  List<Member> findByClubId(UUID clubId);
-
-  Optional<Member> findByClubAndClubRole_Name(Club club, String roleName);
-
-  boolean existsByUserIdAndClubRole_NameIgnoreCase(UUID userId, String roleName);
-
-  List<Member> findByClubIdAndClubRoleNameNot(UUID clubId, String roleName);
-
   List<Member> findByUserIdAndStatus(UUID userId, MemberStatus status);
 
-  List<Member> findByUserIdAndClubRole_NameIgnoreCaseNot(UUID userId, String excludedRoleName);
+  List<Member> findByUserIdAndClubRole_PriorityLessThan(UUID userId, int priority);
 
-  boolean existsByUserIdAndClubIdAndClubRole_NameIgnoreCase(UUID userId, UUID clubId, String roleName);
+  Optional<Member> findByUserIdAndClubRole_Priority(UUID userId, int priority);
+
+  Optional<Member> findByClubAndClubRole_Priority(Club club, int priority);
+
+  Optional<Member> findByUserIdAndClubId(UUID userId, UUID clubId);
 
   Optional<Member> findByClubIdAndClubRoleId(UUID clubId, UUID clubRoleId);
 
-  Optional<Member> findByClubAndNameIgnoreCase(Club club, String name);
+  boolean existsByUserIdAndClubId(UUID userId, UUID clubId);
+
+  boolean existsByClubAndClubRole_Priority(Club club, int priority);
+
+  boolean existsByUserIdAndClubIdAndClubRole_Priority(UUID userId, UUID clubId, int priority);
+
+  boolean existsByUserIdAndClubRole_Priority(UUID userId, int priority);
 
 }

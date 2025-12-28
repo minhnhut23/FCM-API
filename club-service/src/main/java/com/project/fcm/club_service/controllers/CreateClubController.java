@@ -45,8 +45,10 @@ public class CreateClubController {
     }
 
     @PutMapping("/{id}/reject")
-    public ResponseEntity<CreateClubResponse> rejectClub(@PathVariable UUID id) {
-        CreateClubResponse response = createClubService.rejectProposal(id);
+    public ResponseEntity<CreateClubResponse> rejectClub(
+            @PathVariable UUID id,
+            @RequestParam(required = false) String reason) { // optional
+        CreateClubResponse response = createClubService.rejectProposal(id, reason);
         return ResponseEntity.ok(response);
     }
 

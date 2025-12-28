@@ -14,6 +14,8 @@ import java.util.UUID;
 public class ClubRoleResponse {
     private UUID id;
     private String name;
+    private Integer priority;
+    private UUID clubId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

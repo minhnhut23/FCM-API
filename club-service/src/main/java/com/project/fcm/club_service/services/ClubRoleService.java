@@ -7,8 +7,9 @@ import java.util.UUID;
 
 public interface ClubRoleService {
 
-    List<ClubRoleResponse> getAllRoles();
+    List<ClubRoleResponse> getRolesByClub(UUID clubId);
 
     ClubRoleResponse getRoleById(UUID id);
 
+    List<ClubRoleResponse> getBasicRoles();
 }

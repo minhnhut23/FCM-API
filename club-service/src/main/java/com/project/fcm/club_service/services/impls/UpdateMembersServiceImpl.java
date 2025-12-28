@@ -1,260 +1,220 @@
-package com.project.fcm.club_service.services.impls;
+// package com.project.fcm.club_service.services.impls;
 
-import com.project.fcm.club_service.dtos.requests.UpdateMembersRequest;
-import com.project.fcm.club_service.dtos.responses.MemberUpdateItemResponse;
-import com.project.fcm.club_service.dtos.requests.MemberUpdateItemRequest;
-import com.project.fcm.club_service.models.Club;
-import com.project.fcm.club_service.models.ClubRole;
-import com.project.fcm.club_service.models.Member;
-import com.project.fcm.club_service.models.TreasurerBankInfo;
-import com.project.fcm.club_service.models.UpdateMemberItem;
-import com.project.fcm.club_service.models.UpdateMembersRecord;
-import com.project.fcm.club_service.models.enums.RequestStatus;
-import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.repositories.UpdateMembersRecordRepository;
-import com.project.fcm.club_service.repositories.ClubRoleRepository;
-import com.project.fcm.club_service.repositories.MemberRepository;
-import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
-import com.project.fcm.club_service.services.MemberService;
-import com.project.fcm.club_service.services.UpdateMembersService;
-import com.project.fcm.club_service.utils.SecurityUtil;
-import com.project.fcm.club_service.utils.mappers.UpdateMembersMapper;
+// import com.project.fcm.club_service.dtos.requests.UpdateMembersRequestDTO;
+// import com.project.fcm.club_service.dtos.responses.MemberUpdateItemResponse;
+// import com.project.fcm.club_service.dtos.responses.UpdateMembersResponse;
+// import com.project.fcm.club_service.dtos.requests.UpdateMembersItemRequest;
+// import com.project.fcm.club_service.models.Club;
+// import com.project.fcm.club_service.models.ClubRole;
+// import com.project.fcm.club_service.models.Member;
+// import com.project.fcm.club_service.models.TreasurerBankInfo;
+// import com.project.fcm.club_service.models.UpdateMemberItem;
+// import com.project.fcm.club_service.models.UpdateMembersRequest;
+// import com.project.fcm.club_service.models.enums.MemberRequestStatus;
+// import com.project.fcm.club_service.repositories.ClubRepository;
+// import
+// com.project.fcm.club_service.repositories.UpdateMembersRecordRepository;
+// import com.project.fcm.club_service.repositories.ClubRoleRepository;
+// import com.project.fcm.club_service.repositories.MemberRepository;
+// import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
+// import com.project.fcm.club_service.services.MemberService;
+// import com.project.fcm.club_service.services.UpdateMembersService;
+// import com.project.fcm.club_service.utils.SecurityUtil;
+// import com.project.fcm.club_service.utils.mappers.UpdateMembersMapper;
 
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+// import lombok.RequiredArgsConstructor;
+// import org.springframework.security.access.AccessDeniedException;
+// import org.springframework.stereotype.Service;
+// import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.stream.Collectors;
+// import java.util.*;
+// import java.util.stream.Collectors;
 
-@Service
-@RequiredArgsConstructor
-public class UpdateMembersServiceImpl implements UpdateMembersService {
+// @Service
+// @RequiredArgsConstructor
+// public class UpdateMembersServiceImpl implements UpdateMembersService {
 
-    private final MemberService memberService;
-    private final UpdateMembersRecordRepository recordRepository;
-    private final ClubRepository clubRepository;
-    private final MemberRepository memberRepository;
-    private final ClubRoleRepository roleRepository;
-    private final TreasurerBankInfoRepository bankInfoRepository;
+// private final UpdateMembersRecordRepository updateRequestRepository;
+// private final MemberRepository memberRepository;
+// private final ClubRoleRepository clubRoleRepository;
 
-    /**
-     * President gửi yêu cầu update roles cho member.
-     * Trả về danh sách item gửi lên để frontend hiển thị.
-     */
-    @Override
-    @Transactional
-    public List<MemberUpdateItemRequest> sendUpdateMembersRequest(UUID clubId, UpdateMembersRequest request) {
-        UUID senderId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new IllegalStateException("User is not logged in"));
+// @Override
+// @Transactional
+// public UpdateMembersResponse send(UpdateMembersRequestDTO requestDTO) {
+// UUID senderId = SecurityUtil.getCurrentUserId()
+// .orElseThrow(() -> new IllegalStateException("User not logged in"));
 
-        // 1. Kiểm tra sender là president trong club
-        if (!memberService.hasRole(senderId, clubId, "PRESIDENT")) {
-            throw new AccessDeniedException("Only president can send update request");
-        }
+// Member president =
+// memberRepository.findByUserIdAndClubRole_Priority(senderId, 0)
+// .orElseThrow(() -> new AccessDeniedException("Only president can send update
+// request"));
 
-        // 2. Check danh sách roles có đủ chức
-        Set<UUID> roleIds = request.getMembers().stream()
-                .map(MemberUpdateItemRequest::getRoleId)
-                .collect(Collectors.toSet());
+// Club club = president.getClub();
 
-        List<String> requiredRoles = Arrays.asList("PRESIDENT", "TREASURER", "VICE-PRESIDENT");
-        List<String> existingRoles = roleRepository.findAllById(roleIds)
-                .stream()
-                .map(r -> r.getName().toUpperCase())
-                .collect(Collectors.toList());
+// if (requestDTO.getMembers().size() < 5) {
+// throw new IllegalArgumentException("The update request must include at least
+// 5 members");
+// }
 
-        for (String reqRole : requiredRoles) {
-            if (!existingRoles.contains(reqRole)) {
-                throw new IllegalArgumentException("Update request must include role: " + reqRole);
-            }
-        }
+// List<ClubRole> roles = clubRoleRepository.findAllById(
+// requestDTO.getMembers().stream()
+// .map(UpdateMembersItemRequest::getRoleId)
+// .toList());
 
-        Club club = clubRepository.findById(clubId)
-                .orElseThrow(() -> new RuntimeException("Club not found!"));
+// // Map priority => số lượng
+// Map<Integer, Long> priorityCount = roles.stream()
+// .collect(Collectors.groupingBy(ClubRole::getPriority,
+// Collectors.counting()));
 
-        // Lấy tất cả memberId từ request
-        Set<UUID> memberIds = request.getMembers().stream()
-                .map(MemberUpdateItemRequest::getMemberId)
-                .collect(Collectors.toSet());
+// // Validate priority
+// if (priorityCount.getOrDefault(0, 0L) != 1) {
+// throw new IllegalArgumentException("There must be exactly 1 member with
+// priority 0 (PRESIDENT)");
+// }
+// if (priorityCount.getOrDefault(1, 0L) < 1) {
+// throw new IllegalArgumentException("There must be at least 1 member with
+// priority 1 (VICE-PRESIDENT)");
+// }
+// if (priorityCount.getOrDefault(2, 0L) < 1) {
+// throw new IllegalArgumentException("There must be at least 1 member with
+// priority 2 (TREASURER)");
+// }
 
-        // Query tất cả member 1 lần
-        Map<UUID, Member> memberMap = memberRepository.findAllById(memberIds)
-                .stream()
-                .collect(Collectors.toMap(Member::getId, m -> m));
+// // Query tất cả member 1 lần
+// Set<UUID> memberIds = requestDTO.getMembers().stream()
+// .map(UpdateMembersItemRequest::getMemberId)
+// .collect(Collectors.toSet());
 
-        // 3. Tạo entity UpdateMembersRecord + items
-        UpdateMembersRecord record = new UpdateMembersRecord();
-        record.setClub(club);
-        record.setSenderId(senderId);
-        record.setStatus(RequestStatus.PENDING);
+// Map<UUID, Member> memberMap = memberRepository.findAllById(memberIds)
+// .stream()
+// .collect(Collectors.toMap(Member::getId, m -> m));
 
-        List<UpdateMemberItem> items = request.getMembers().stream()
-                .map(m -> {
-                    Member memberEntity = memberMap.get(m.getMemberId());
-                    if (memberEntity == null) {
-                        throw new RuntimeException("Member not found: " + m.getMemberId());
-                    }
+// // Tạo entity UpdateMembersRecord + items
+// UpdateMembersRequest record = new UpdateMembersRequest();
+// record.setClub(club);
+// record.setSenderId(senderId);
+// record.setStatus(MemberRequestStatus.PENDING);
 
-                    UpdateMemberItem item = new UpdateMemberItem();
-                    item.setMember(memberEntity);
-                    item.setRole(roleRepository.findById(m.getRoleId())
-                            .orElseThrow(() -> new RuntimeException("Role not found!")));
-                    item.setRequest(record);
-                    return item;
-                })
-                .collect(Collectors.toList());
+// List<UpdateMemberItem> items = requestDTO.getMembers().stream()
+// .map(m -> {
+// Member memberEntity = memberMap.get(m.getMemberId());
+// if (memberEntity == null)
+// throw new RuntimeException("Member not found: " + m.getMemberId());
 
-        record.setItems(items);
+// ClubRole role = clubRoleRepository.findById(m.getRoleId())
+// .orElseThrow(() -> new RuntimeException("Role not found!"));
 
-        // 3. Tạo entity UpdateMembersRecord + items
-        // UpdateMembersRecord record = UpdateMembersMapper.toRecord(club, senderId,
-        // request);
-        record.setStatus(RequestStatus.PENDING);
-        recordRepository.save(record);
+// UpdateMemberItem item = new UpdateMemberItem();
+// item.setMember(memberEntity);
+// item.setRole(role);
+// item.setRequest(record);
+// return item;
+// }).toList();
 
-        // 4. Trả về DTO để frontend hiển thị
-        return UpdateMembersMapper.toResponseList(record);
-    }
+// record.setItems(items);
+// updateRequestRepository.save(record);
 
-    /**
-     * Admin approve yêu cầu update member roles.
-     * Trả về danh sách member sau khi cập nhật role.
-     */
-    @Override
-    @Transactional
-    public List<MemberUpdateItemResponse> approveUpdateMembersRequest(UUID requestId) {
+// // Trả về DTO response
+// return UpdateMembersMapper.toResponse(record);
+// }
 
-        if (!SecurityUtil.isCurrentUserAdmin()) {
-            throw new AccessDeniedException("Only admin can approve requests");
-        }
+// // @Override
+// // @Transactional
+// // public List<MemberUpdateItemResponse> approveUpdateMembersRequest(UUID
+// // requestId) {
 
-        UpdateMembersRecord record = recordRepository.findById(requestId)
-                .orElseThrow(() -> new NoSuchElementException("Request not found"));
+// // if (!SecurityUtil.isCurrentUserAdmin()) {
+// // throw new AccessDeniedException("Only admin can approve requests");
+// // }
 
-        if (record.getStatus() != RequestStatus.PENDING) {
-            throw new IllegalStateException("Request already processed");
-        }
+// // UpdateMembersRecord record = recordRepository.findById(requestId)
+// // .orElseThrow(() -> new NoSuchElementException("Request not found"));
 
-        UUID clubId = record.getClub().getId();
+// // if (record.getStatus() != MemberRequestStatus.PENDING) {
+// // throw new IllegalStateException("Request already processed");
+// // }
 
-        // Lấy tất cả member hiện tại trong club
-        List<Member> currentMembers = memberRepository.findByClubId(clubId);
+// // UUID clubId = record.getClub().getId();
 
-        // Convert request items → Map(memberId → newRoleId)
-        Map<UUID, UUID> requestRoleMap = record.getItems().stream()
-                .collect(Collectors.toMap(
-                        i -> i.getMember().getId(),
-                        i -> i.getRole().getId()));
+// // // Lấy tất cả member hiện tại trong club
+// // List<Member> currentMembers = memberRepository.findByClubId(clubId);
 
-        // Lấy role MEMBER ID để downgrade
-        UUID memberRoleId = roleRepository.findByNameIgnoreCase("MEMBER")
-                .orElseThrow(() -> new RuntimeException("MEMBER role not found"))
-                .getId();
+// // // Convert request items → Map(memberId → newRoleId)
+// // Map<UUID, UUID> requestRoleMap = record.getItems().stream()
+// // .collect(Collectors.toMap(
+// // i -> i.getMember().getId(),
+// // i -> i.getRole().getId()));
 
-        List<MemberUpdateItemResponse> results = new ArrayList<>();
+// // // Lấy role MEMBER theo priority 4
+// // ClubRole memberRole =
+// // clubRoleRepository.findByClubAndPriority(record.getClub(), 4)
+// // .orElseThrow(() -> new RuntimeException("Default MEMBER role not found"));
 
-        for (Member member : currentMembers) {
+// // List<MemberUpdateItemResponse> results = new ArrayList<>();
 
-            UUID oldRoleId = member.getClubRole().getId();
-            UUID newRoleId = requestRoleMap.get(member.getId());
-            if (newRoleId != null) {
-                // CASE 1: Nằm trong request → UPDATE role
+// // for (Member member : currentMembers) {
 
-                if (!oldRoleId.equals(newRoleId)) {
-                    memberService.updateMemberRole(member.getId(), newRoleId);
+// // UUID oldRoleId = member.getClubRole().getId();
+// // UUID newRoleId = requestRoleMap.get(member.getId());
 
-                    // ========= BỔ SUNG: HANDLE TREASURER =========
-                    ClubRole newRole = roleRepository.findById(newRoleId)
-                            .orElseThrow(() -> new NoSuchElementException("ClubRole not found"));
+// // if (newRoleId != null) {
+// // // CASE 1: Nằm trong request → UPDATE role
+// // if (!oldRoleId.equals(newRoleId)) {
+// // memberService.updateMemberRole(member.getId(), newRoleId);
 
-                    if (newRole.getName().equalsIgnoreCase("treasurer")) {
+// // // Xử lý Treasuer nếu priority = 2
+// // ClubRole newRole = clubRoleRepository.findById(newRoleId)
+// // .orElseThrow(() -> new NoSuchElementException("ClubRole not found"));
 
-                        TreasurerBankInfo bankInfo = bankInfoRepository.findByTreasurer(member)
-                                .orElseGet(() -> {
-                                    TreasurerBankInfo info = new TreasurerBankInfo();
-                                    info.setTreasurer(member);
-                                    return info;
-                                });
+// // if (newRole.getPriority() == 2) {
+// // TreasurerBankInfo bankInfo = bankInfoRepository.findByTreasurer(member)
+// // .orElseGet(() -> {
+// // TreasurerBankInfo info = new TreasurerBankInfo();
+// // info.setTreasurer(member);
+// // return info;
+// // });
+// // bankInfoRepository.save(bankInfo);
+// // }
 
-                        bankInfoRepository.save(bankInfo);
-                    }
-                    // ========= END TREASURER LOGIC ===============
-                    results.add(MemberUpdateItemResponse.builder()
-                            .memberId(member.getId())
-                            .oldRoleId(oldRoleId)
-                            .newRoleId(newRoleId)
-                            .action("UPDATE")
-                            .build());
-                } else {
-                    // CASE 2: Role giữ nguyên → KEEP (trừ MEMBER)
-                    if (!oldRoleId.equals(memberRoleId)) {
-                        results.add(MemberUpdateItemResponse.builder()
-                                .memberId(member.getId())
-                                .oldRoleId(oldRoleId)
-                                .newRoleId(oldRoleId)
-                                .action("KEEP")
-                                .build());
-                    }
-                }
+// // results.add(MemberUpdateItemResponse.builder()
+// // .memberId(member.getId())
+// // .oldRoleId(oldRoleId)
+// // .newRoleId(newRoleId)
+// // .action("UPDATE")
+// // .build());
+// // } else {
+// // // CASE 2: Role giữ nguyên → KEEP (trừ MEMBER priority 4)
+// // if (member.getClubRole().getPriority() != 4) {
+// // results.add(MemberUpdateItemResponse.builder()
+// // .memberId(member.getId())
+// // .oldRoleId(oldRoleId)
+// // .newRoleId(oldRoleId)
+// // .action("KEEP")
+// // .build());
+// // }
+// // }
 
-            } else {
-                // CASE 3: Không có trong request → DOWNGRADE về MEMBER
-                if (!oldRoleId.equals(memberRoleId)) {
-                    memberService.updateMemberRole(member.getId(), memberRoleId);
+// // } else {
+// // // CASE 3: Không có trong request → DOWNGRADE về MEMBER (priority 4)
+// // if (member.getClubRole().getPriority() != 4) {
+// // memberService.updateMemberRole(member.getId(), memberRole.getId());
 
-                    results.add(MemberUpdateItemResponse.builder()
-                            .memberId(member.getId())
-                            .oldRoleId(oldRoleId)
-                            .newRoleId(memberRoleId)
-                            .action("DOWNGRADE")
-                            .build());
-                }
-                // CASE 4: đang MEMBER và giữ nguyên → KHÔNG GHI
-            }
-        }
+// // results.add(MemberUpdateItemResponse.builder()
+// // .memberId(member.getId())
+// // .oldRoleId(oldRoleId)
+// // .newRoleId(memberRole.getId())
+// // .action("DOWNGRADE")
+// // .build());
+// // }
+// // // CASE 4: đang MEMBER và giữ nguyên → KHÔNG GHI
+// // }
+// // }
 
-        // Đổi trạng thái request
-        record.setStatus(RequestStatus.APPROVED);
-        recordRepository.save(record);
+// // // Đổi trạng thái request
+// // record.setStatus(MemberRequestStatus.APPROVED);
+// // recordRepository.save(record);
 
-        return results;
-    }
+// // return results;
+// // }
 
-    /**
-     * Admin reject yêu cầu update member roles.
-     */
-    @Override
-    @Transactional
-    public String rejectUpdateMembersRequest(UUID requestId) {
-        if (!SecurityUtil.isCurrentUserAdmin()) {
-            throw new AccessDeniedException("Only admin can reject requests");
-        }
-
-        UpdateMembersRecord record = recordRepository.findById(requestId)
-                .orElseThrow(() -> new NoSuchElementException("UpdateMembersRequest not found: " + requestId));
-
-        if (record.getStatus() != RequestStatus.PENDING) {
-            throw new IllegalStateException("Request is already processed: " + record.getStatus());
-        }
-
-        record.setStatus(RequestStatus.REJECTED);
-        recordRepository.save(record);
-        return "Request rejected successfully";
-    }
-
-    @Override
-    public List<UpdateMembersRecord> getRequestsByClub(UUID clubId, RequestStatus status) {
-        if (status != null) {
-            return recordRepository.findByClubIdAndStatus(clubId, status);
-        } else {
-            return recordRepository.findByClubId(clubId);
-        }
-    }
-
-    @Override
-    public List<UpdateMembersRecord> getRequestsBySender(UUID senderId) {
-        return recordRepository.findBySenderId(senderId);
-    }
-}
+// }

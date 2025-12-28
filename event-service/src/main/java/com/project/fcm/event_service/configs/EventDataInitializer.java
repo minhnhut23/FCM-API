@@ -2,21 +2,18 @@ package com.project.fcm.event_service.configs;
 
 import com.project.fcm.event_service.clients.ClubClient;
 import com.project.fcm.event_service.dtos.responses.ClubResponse;
-import com.project.fcm.event_service.models.*;
+import com.project.fcm.event_service.models.Event;
+import com.project.fcm.event_service.models.EventImage;
+import com.project.fcm.event_service.models.EventOrganizer;
 import com.project.fcm.event_service.models.enums.OrganizerStatus;
 import com.project.fcm.event_service.models.enums.OrganizerType;
 import com.project.fcm.event_service.repositories.EventRepository;
-import com.project.fcm.event_service.repositories.LocationRepository;
 import com.project.fcm.event_service.seed.EventData;
-import com.project.fcm.event_service.seed.LocationData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Random;
 
 @Configuration
 @RequiredArgsConstructor
@@ -25,28 +22,15 @@ public class EventDataInitializer {
     private final ClubClient clientNoAuth;
 
     @Bean
-    CommandLineRunner init(EventRepository eventRepository, LocationRepository locationRepository) {
-        return args -> seedData(eventRepository, locationRepository);
+    CommandLineRunner init(EventRepository eventRepository) {
+        return args -> seedData(eventRepository);
     }
 
     @Transactional
-    public void seedData(EventRepository eventRepository, LocationRepository locationRepository) {
-        System.out.println("=== INIT LOCATIONS ===");
-
-        // Seed locations nếu chưa có
-        List<Location> locations;
-        if (locationRepository.count() == 0) {
-            locations = LocationData.generateLocations();
-            locationRepository.saveAll(locations);
-            System.out.println("✔ Created " + locations.size() + " locations");
-        } else {
-            locations = locationRepository.findAll();
-        }
-
+    public void seedData(EventRepository eventRepository) {
         System.out.println("=== INIT EVENTS ===");
 
-        Random random = new Random();
-
+        // Seed sampleEvents
         EventData.sampleEvents().forEach(sample -> {
             if (eventRepository.existsByName(sample.getName())) {
                 System.out.println("Event existed: " + sample.getName());
@@ -63,6 +47,9 @@ public class EventDataInitializer {
                     .endTime(sample.getEndTime())
                     .status(sample.getStatus())
                     .createdBy(sample.getCreatedBy())
+                    .location(sample.getLocation())
+                    .plan(sample.getPlan())
+                    .signatureUrl(sample.getSignatureUrl())
                     .build();
 
             // Organizers
@@ -85,27 +72,11 @@ public class EventDataInitializer {
                 event.addImage(ei);
             });
 
-            // Locations → random từ danh sách đã seed
-            sample.getLocations().forEach(l -> {
-                Location randomLoc = locations.get(random.nextInt(locations.size()));
-
-                EventLocation el = EventLocation.builder()
-                        .event(event)
-                        .location(randomLoc)
-                        .date(l.getDate())
-                        .startTime(l.getStart())
-                        .endTime(l.getEnd())
-                        .note(l.getNote())
-                        .build();
-
-                randomLoc.addEventRoom(el);
-                event.addEventRoom(el);
-            });
-
             eventRepository.save(event);
             System.out.println("✔ Created event: " + sample.getName());
         });
 
+        // Seed sampleEventsWithClub
         EventData.sampleEventsWithClub().forEach(sample -> {
             if (eventRepository.existsByName(sample.getName())) {
                 System.out.println("Event existed: " + sample.getName());
@@ -122,9 +93,12 @@ public class EventDataInitializer {
                     .endTime(sample.getEndTime())
                     .status(sample.getStatus())
                     .createdBy(sample.getCreatedBy())
+                    .location(sample.getLocation())
+                    .plan(sample.getPlan())
+                    .signatureUrl(sample.getSignatureUrl())
                     .build();
 
-            // Organizers
+            // Organizers from sample
             sample.getOrganizers().forEach(o -> {
                 EventOrganizer eo = EventOrganizer.builder()
                         .event(event)
@@ -135,9 +109,9 @@ public class EventDataInitializer {
                 event.addOrganizer(eo);
             });
 
+            // Main organizer từ ClubClient
             try {
                 ClubResponse club = clientNoAuth.getClubByName(sample.getClubName());
-
                 if (club != null && club.getId() != null) {
                     EventOrganizer eo = EventOrganizer.builder()
                             .event(event)
@@ -150,7 +124,6 @@ public class EventDataInitializer {
                     System.err.println(" ERROR: Club '" + sample.getClubName()
                             + "' not found or ID is missing. Main organizer skipped.");
                 }
-
             } catch (Exception e) {
                 System.err
                         .println("ERROR during ClubClient call for '" + sample.getClubName() + "': " + e.getMessage());
@@ -164,23 +137,6 @@ public class EventDataInitializer {
                         .imageUrl(img.getUrl())
                         .build();
                 event.addImage(ei);
-            });
-
-            // Locations → random từ danh sách đã seed
-            sample.getLocations().forEach(l -> {
-                Location randomLoc = locations.get(random.nextInt(locations.size()));
-
-                EventLocation el = EventLocation.builder()
-                        .event(event)
-                        .location(randomLoc)
-                        .date(l.getDate())
-                        .startTime(l.getStart())
-                        .endTime(l.getEnd())
-                        .note(l.getNote())
-                        .build();
-
-                // randomLoc.addEventRoom(el);
-                event.addEventRoom(el);
             });
 
             eventRepository.save(event);

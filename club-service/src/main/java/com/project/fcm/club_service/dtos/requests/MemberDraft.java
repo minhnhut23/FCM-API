@@ -4,7 +4,7 @@ import lombok.Data;
 import java.util.UUID;
 
 @Data
-public class MemberRequest {
+public class MemberDraft {
     private UUID userId;
     private UUID roleId;
 }

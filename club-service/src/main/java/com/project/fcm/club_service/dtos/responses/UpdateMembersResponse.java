@@ -1,17 +1,26 @@
 package com.project.fcm.club_service.dtos.responses;
 
+import com.project.fcm.club_service.models.enums.MemberRequestStatus;
+import lombok.Builder;
+import lombok.Getter;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-import com.project.fcm.club_service.dtos.requests.MemberUpdateItemRequest;
-
-import lombok.Data;
-
-@Data
+@Getter
+@Builder
 public class UpdateMembersResponse {
+
     private UUID requestId;
+
     private UUID clubId;
+
     private UUID senderId;
-    private String status; // PENDING, APPROVED, REJECTED
-    private List<MemberUpdateItemRequest> items; // danh sách member + role
+
+    private MemberRequestStatus status;
+
+    private LocalDateTime createdAt;
+
+    private List<UpdateMembersItemResponse> members;
 }

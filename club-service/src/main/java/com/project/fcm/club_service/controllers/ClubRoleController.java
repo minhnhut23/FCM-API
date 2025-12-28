@@ -10,18 +10,23 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/clubs/roles")
+@RequestMapping("/clubs/clubroles")
 @RequiredArgsConstructor
 public class ClubRoleController {
 
     private final ClubRoleService clubRoleService;
 
-    @GetMapping
-    public ResponseEntity<List<ClubRoleResponse>> getAllRoles() {
-        return ResponseEntity.ok(clubRoleService.getAllRoles());
+    @GetMapping("/basic")
+    public ResponseEntity<List<ClubRoleResponse>> getBasicRoles() {
+        return ResponseEntity.ok(clubRoleService.getBasicRoles());
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{clubId}")
+    public ResponseEntity<List<ClubRoleResponse>> getRolesByClub(@PathVariable UUID clubId) {
+        return ResponseEntity.ok(clubRoleService.getRolesByClub(clubId));
+    }
+
+    @GetMapping("/role/{id}")
     public ResponseEntity<ClubRoleResponse> getRoleById(@PathVariable UUID id) {
         return ResponseEntity.ok(clubRoleService.getRoleById(id));
     }

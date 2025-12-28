@@ -1,38 +1,27 @@
 package com.project.fcm.event_service.utils.mappers;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.*;
 import com.project.fcm.event_service.models.*;
 import com.project.fcm.event_service.models.enums.EventStatus;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 public final class EventMapper {
 
-        private EventMapper() {
-        }
-
-        private static final ObjectMapper objectMapper = new ObjectMapper();
-
-        public static List<UUID> toUuidList(String json) {
-                if (json == null || json.isBlank()) {
-                        return List.of();
-                }
-                try {
-                        return objectMapper.readValue(json, new TypeReference<List<UUID>>() {
-                        });
-                } catch (Exception e) {
-                        throw new IllegalArgumentException("Invalid UUID JSON array");
-                }
-        }
-
         public static EventResponse toResponse(Event event) {
                 if (event == null)
                         return null;
+
+                List<String> images = event.getImages().stream()
+                                .map(EventImage::getImageUrl)
+                                .limit(1)
+                                .collect(Collectors.toList());
+
+                List<EventOrganizerResponse> organizers = event.getOrganizers().stream()
+                                .map(EventMapper::toOrganizerResponse)
+                                .collect(Collectors.toList());
 
                 return EventResponse.builder()
                                 .id(event.getId())
@@ -44,7 +33,8 @@ public final class EventMapper {
                                 .startTime(event.getStartTime())
                                 .endTime(event.getEndTime())
                                 .status(event.getStatus() != null ? event.getStatus().name() : null)
-                                .createdBy(event.getCreatedBy())
+                                .images(images)
+                                .organizers(organizers)
                                 .build();
         }
 
@@ -52,16 +42,12 @@ public final class EventMapper {
                 if (event == null)
                         return null;
 
-                List<EventImageResponse> images = event.getImages().stream()
-                                .map(EventMapper::toImageResponse)
+                List<String> images = event.getImages().stream()
+                                .map(EventImage::getImageUrl)
                                 .collect(Collectors.toList());
 
                 List<EventOrganizerResponse> organizers = event.getOrganizers().stream()
                                 .map(EventMapper::toOrganizerResponse)
-                                .collect(Collectors.toList());
-
-                List<EventLocationResponse> locations = event.getLocations().stream()
-                                .map(EventMapper::toEventLocationResponse)
                                 .collect(Collectors.toList());
 
                 return EventResponse.builder()
@@ -75,18 +61,12 @@ public final class EventMapper {
                                 .endTime(event.getEndTime())
                                 .status(event.getStatus() != null ? event.getStatus().name() : null)
                                 .createdBy(event.getCreatedBy())
+                                .budget(event.getBudget())
+                                .plan(event.getPlan())
+                                .location(event.getLocation())
+                                .signatureUrl(event.getSignatureUrl())
                                 .images(images)
                                 .organizers(organizers)
-                                .locations(locations)
-                                .build();
-        }
-
-        private static EventImageResponse toImageResponse(EventImage image) {
-                if (image == null)
-                        return null;
-                return EventImageResponse.builder()
-                                .id(image.getId())
-                                .imageUrl(image.getImageUrl())
                                 .build();
         }
 
@@ -104,35 +84,10 @@ public final class EventMapper {
                                 .build();
         }
 
-        private static EventLocationResponse toEventLocationResponse(EventLocation eventLocation) {
-                if (eventLocation == null)
-                        return null;
-                return EventLocationResponse.builder()
-                                .id(eventLocation.getId())
-                                .date(eventLocation.getDate())
-                                .startTime(eventLocation.getStartTime())
-                                .endTime(eventLocation.getEndTime())
-                                .note(eventLocation.getNote())
-                                .location(toLocationResponse(eventLocation.getLocation()))
-                                .build();
-        }
-
-        private static LocationResponse toLocationResponse(Location location) {
-                if (location == null)
-                        return null;
-                return LocationResponse.builder()
-                                .id(location.getId())
-                                .name(location.getName())
-                                .area(location.getArea() != null ? location.getArea().name() : null)
-                                .capacity(location.getCapacity())
-                                .build();
-        }
-
         public static Event toEntity(EventCreateRequest request) {
                 if (request == null)
                         return null;
-
-                Event event = Event.builder()
+                return Event.builder()
                                 .name(request.getName())
                                 .introduction(request.getIntroduction())
                                 .content(request.getContent())
@@ -141,7 +96,9 @@ public final class EventMapper {
                                 .startTime(request.getStartTime())
                                 .endTime(request.getEndTime())
                                 .status(EventStatus.PENDING)
+                                .budget(request.getBudget())
+                                .plan(request.getPlan())
+                                .location(request.getLocation())
                                 .build();
-                return event;
         }
 }

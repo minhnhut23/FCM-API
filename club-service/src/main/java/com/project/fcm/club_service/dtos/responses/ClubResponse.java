@@ -1,7 +1,5 @@
 package com.project.fcm.club_service.dtos.responses;
 
-import com.project.fcm.club_service.models.enums.ClubStatus;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

@@ -1,4 +1,4 @@
-package com.project.fcm.club_service.dtos.requests;
+package com.project.fcm.club_service.dtos.samples;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

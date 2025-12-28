@@ -1,20 +1,30 @@
 package com.project.fcm.club_service.dtos.responses;
 
-import lombok.Data;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import com.project.fcm.club_service.models.enums.LeaveClubStatus;
+import lombok.Builder;
+import lombok.Data;
 
 @Data
-public class LeaveClubFormResponse {
+@Builder
+public class MemberRequestResponse {
+
     private UUID id;
-    private UUID memberId;
+
     private UUID clubId;
+
+    private UUID userId;
+    private String userName;
+    private String userCode;
+
+    private String type; // JOIN | LEAVE
+    private String status; // PENDING | APPROVED | REJECTED | CANCELED
+
     private String reason;
-    private LeaveClubStatus status;
+
     private UUID processedBy;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

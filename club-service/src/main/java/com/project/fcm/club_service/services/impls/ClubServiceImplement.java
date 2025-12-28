@@ -4,9 +4,10 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.ClubStatus;
-import com.project.fcm.club_service.models.enums.LeaveClubStatus;
+import com.project.fcm.club_service.models.enums.MemberRequestStatus;
+import com.project.fcm.club_service.models.enums.MemberRequestType;
 import com.project.fcm.club_service.repositories.ClubRepository;
-import com.project.fcm.club_service.repositories.LeaveClubRepository;
+import com.project.fcm.club_service.repositories.MemberRequestRepository;
 import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.ClubService;
@@ -34,10 +35,10 @@ public class ClubServiceImplement implements ClubService {
     private final ClubRepository clubRepository;
     private final CloudinaryService cloudinaryService;
     private final MemberService memberService;
+    private final MemberRequestRepository memberRequestRepository;
     private final ClubSearchService clubSearchService;
     private final FollowerService followerService;
     private final ConversationSender conversationSender;
-    private final LeaveClubRepository leaveClubRepository;
 
     @Override
     public Page<ClubResponse> getAllClubs(Pageable pageable, String keyword) {
@@ -265,17 +266,15 @@ public class ClubServiceImplement implements ClubService {
             res.setFollowedStatus("NONE");
             return;
         }
-        boolean hasPendingLeave = leaveClubRepository
-                .existsByMember_UserIdAndMember_Club_IdAndStatus(
-                        currentUserId,
-                        clubId,
-                        LeaveClubStatus.PENDING);
+        boolean hasPendingLeave = memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
+                currentUserId,
+                clubId,
+                MemberRequestType.LEAVE,
+                MemberRequestStatus.PENDING);
 
-        if (hasPendingLeave) {
-            res.setJoinedStatus("LEAVE_PENDING");
-        } else {
-            res.setJoinedStatus(memberService.getJoinStatus(currentUserId, clubId));
-        }
+        res.setJoinedStatus(
+                hasPendingLeave ? "LEAVE_PENDING" : memberService.getJoinStatus(currentUserId, clubId));
+        res.setFollowedStatus(followerService.getFollowStatus(currentUserId, clubId));
 
         res.setFollowedStatus(followerService.getFollowStatus(currentUserId, clubId));
     }

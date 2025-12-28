@@ -25,9 +25,12 @@ public class EventResponse {
     private UUID createdBy;
 
     private Double budget;
-    private String planUrl;
+    private String plan;
+    private String location;
+    private String signatureUrl;
 
-    private List<EventImageResponse> images;
-    private List<EventLocationResponse> locations;
+    private List<String> images;
     private List<EventOrganizerResponse> organizers;
+
+    private String rejectReason;
 }
