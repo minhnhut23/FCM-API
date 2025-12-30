@@ -2,7 +2,6 @@ package com.project.fcm.club_service.services;
 
 import com.project.fcm.club_service.dtos.requests.MemberDraft;
 import com.project.fcm.club_service.dtos.requests.MemberRequestDTO;
-import com.project.fcm.club_service.dtos.responses.CleanupResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberRequestResponse;
 import com.project.fcm.club_service.models.Club;

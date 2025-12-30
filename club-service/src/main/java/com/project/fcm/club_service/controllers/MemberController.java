@@ -1,7 +1,6 @@
 package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.MemberRequestDTO;
-import com.project.fcm.club_service.dtos.responses.CleanupResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.dtos.responses.MemberRequestResponse;

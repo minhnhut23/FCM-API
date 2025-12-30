@@ -16,7 +16,6 @@ public class CloudinaryServiceImplement implements CloudinaryService {
 
     private final Cloudinary cloudinary;
 
-    // Upload hình ảnh vào folder "clubs/images"
     public String uploadImage(MultipartFile file) {
         try {
             Map uploadResult = cloudinary.uploader().upload(file.getBytes(),

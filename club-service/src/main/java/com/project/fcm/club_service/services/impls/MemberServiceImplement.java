@@ -140,6 +140,32 @@ public class MemberServiceImplement implements MemberService {
                                 PRESIDENT_PRIORITY);
         }
 
+        private ClubRole getOrCreateClubRoleFromBasic(UUID basicRoleId, Club club) {
+
+                // 1. role basic
+                ClubRole basicRole = clubRoleRepository
+                                .findById(basicRoleId)
+                                .filter(r -> r.getClub() == null)
+                                .orElseThrow(() -> new IllegalArgumentException("Role is not basic role"));
+
+                int priority = basicRole.getPriority();
+
+                // 2. role đã clone cho club?
+                Optional<ClubRole> existingRole = clubRoleRepository.findByClubAndPriority(club, priority);
+
+                if (existingRole.isPresent()) {
+                        return existingRole.get(); // dùng lại, KHÔNG clone
+                }
+
+                // 3. clone đúng 1 lần
+                return clubRoleRepository.save(
+                                ClubRole.builder()
+                                                .name(basicRole.getName())
+                                                .priority(priority)
+                                                .club(club)
+                                                .build());
+        }
+
         @Override
         @Transactional
         public List<UUID> createMembersFromDraft(List<MemberDraft> memberRequests, Club club) {
@@ -150,9 +176,7 @@ public class MemberServiceImplement implements MemberService {
 
                                         ClubRole role = null;
                                         if (mr.getRoleId() != null) {
-                                                role = clubRoleRepository.findById(mr.getRoleId())
-                                                                .orElseThrow(() -> new IllegalArgumentException(
-                                                                                "Role not found: " + mr.getRoleId()));
+                                                role = getOrCreateClubRoleFromBasic(mr.getRoleId(), club);
                                         }
 
                                         return Member.builder()

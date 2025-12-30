@@ -19,8 +19,8 @@ public class CreateClubRequest {
     @NotBlank(message = "Purpose must not be empty")
     private String purpose;
 
-    private String rule; // rule text trực tiếp
-    private String plan; // plan text trực tiếp
+    private String rule;
+    private String plan;
 
     @NotNull(message = "Avatar file is required")
     private MultipartFile avatarFile;

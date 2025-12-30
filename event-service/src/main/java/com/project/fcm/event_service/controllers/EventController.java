@@ -1,6 +1,7 @@
 package com.project.fcm.event_service.controllers;
 
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
+import com.project.fcm.event_service.dtos.requests.RejectEventRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
 import com.project.fcm.event_service.services.EventParticipantService;
@@ -65,8 +66,10 @@ public class EventController {
     @PostMapping("/{eventId}/reject")
     public ResponseEntity<EventResponse> rejectEvent(
             @PathVariable UUID eventId,
-            @RequestParam String reason) {
-        return ResponseEntity.ok(eventService.rejectEvent(eventId, reason));
+            @RequestBody RejectEventRequest request) {
+
+        return ResponseEntity.ok(
+                eventService.rejectEvent(eventId, request.getReason()));
     }
 
     // ================== My Events ==================

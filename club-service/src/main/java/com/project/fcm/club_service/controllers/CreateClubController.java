@@ -1,6 +1,7 @@
 package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
+import com.project.fcm.club_service.dtos.requests.RejectClubRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.CreateClubService;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -53,8 +55,10 @@ public class CreateClubController {
     @PutMapping("/{id}/reject")
     public ResponseEntity<CreateClubResponse> rejectClub(
             @PathVariable UUID id,
-            @RequestParam(required = false) String reason) { // optional
-        CreateClubResponse response = createClubService.rejectProposal(id, reason);
+            @RequestBody RejectClubRequest request) {
+
+        CreateClubResponse response = createClubService.rejectProposal(id, request.getReason());
+
         return ResponseEntity.ok(response);
     }
 
@@ -66,14 +70,13 @@ public class CreateClubController {
 
     @GetMapping("/{id}/export")
     public ResponseEntity<?> exportForm(@PathVariable UUID id) {
-        try  {
+        try {
             byte[] pdf = createClubService.exportClubPdf(id);
 
             return ResponseEntity.ok()
                     .header(
                             HttpHeaders.CONTENT_DISPOSITION,
-                            "attachment; filename=club-" + id + ".pdf"
-                    )
+                            "attachment; filename=club-" + id + ".pdf")
                     .contentType(MediaType.APPLICATION_PDF)
                     .body(pdf);
 
