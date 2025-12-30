@@ -23,9 +23,16 @@ public class CommentMapper {
         response.setContent(comment.getContent());
         response.setUserId(comment.getUserId());
         response.setCreatedAt(comment.getCreatedAt());
-        response.setParentId(null); 
+        response.setParentId(null);
 
-        response.setReplies(List.of());
+        if (comment.getReplies() != null) {
+            response.setReplies(
+                    comment.getReplies().stream()
+                            .filter(r -> !r.getIsDeleted())
+                            .map(CommentMapper::toResponse)
+                            .toList()
+            );
+        }
         return response;
     }
 }
