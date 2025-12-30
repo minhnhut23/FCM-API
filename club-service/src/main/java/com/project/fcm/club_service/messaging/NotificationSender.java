@@ -22,7 +22,7 @@ public class NotificationSender {
 
     public void sendNotificationToAdmin(String message, String redirectURL) {
         rabbitTemplate.convertAndSend(
-                RabbitMQConfig.QUEUE_NOTIFICATIONS,
+                RabbitMQConfig.QUEUE_ADMIN_NOTIFICATIONS,
                 new AdminNotificationMessage(message, redirectURL)
         );
     }

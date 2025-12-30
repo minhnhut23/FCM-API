@@ -21,7 +21,7 @@ public class NotificationListener {
         notificationService.addNotification(message);
     }
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE_NOTIFICATIONS)
+    @RabbitListener(queues = RabbitMQConfig.QUEUE_ADMIN_NOTIFICATIONS)
     public void handleAdminNotification(AdminNotificationMessage message) {
 
         UserResponse user = userClient.getUserByEmail("minhnhut23.work@gmail.com");

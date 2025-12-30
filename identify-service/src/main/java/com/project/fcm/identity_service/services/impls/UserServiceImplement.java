@@ -142,8 +142,10 @@ public class UserServiceImplement implements UserService {
 
         userRepository.save(user);
 
+        System.out.println("================= User Id: " + user.getId());
+
         notificationSender.sendNotification(
-                userId,
+                user.getId(),
                 "Your information has been updated by Admin!",
                 "http://localhost:666/profile"
         );

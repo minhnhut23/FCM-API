@@ -13,6 +13,8 @@ import org.springframework.context.annotation.Configuration;
 public class RabbitMQConfig {
     public static final String QUEUE_NOTIFICATIONS = "notifications";
     public static final String QUEUE_EMAILS = "emails";
+    public static final String QUEUE_ADMIN_NOTIFICATIONS = "admin_notifications";
+
 
     @Bean
     public Queue notificationQueue() {
@@ -23,6 +25,12 @@ public class RabbitMQConfig {
     public Queue emailQueue() {
         return new Queue(QUEUE_EMAILS, false);
     }
+
+    @Bean
+    public Queue adminNotificationQueue() {
+        return new Queue(QUEUE_ADMIN_NOTIFICATIONS, false);
+    }
+
 
     @Bean
     public MessageConverter jsonMessageConverter() {

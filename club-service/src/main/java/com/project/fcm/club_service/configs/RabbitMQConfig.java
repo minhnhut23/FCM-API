@@ -17,11 +17,17 @@ public class RabbitMQConfig {
     public static final String QUEUE_UPDATE_CONVERSATION = "update-conversation";
     public static final String QUEUE_ADD_USER_TO_CONVERSATION = "add-user-to-conversation";
     public static final String QUEUE_DELETE_USER_CONVERSATION = "delete-user-conversation";
+    public static final String QUEUE_ADMIN_NOTIFICATIONS = "admin_notifications";
 
 
     @Bean
     public Queue notificationQueue() {
         return new Queue(QUEUE_NOTIFICATIONS, false);
+    }
+
+    @Bean
+    public Queue adminNotificationQueue() {
+        return new Queue(QUEUE_ADMIN_NOTIFICATIONS, false);
     }
 
     @Bean
