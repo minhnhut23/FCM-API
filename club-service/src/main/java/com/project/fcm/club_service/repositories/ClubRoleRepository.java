@@ -19,4 +19,5 @@ public interface ClubRoleRepository extends JpaRepository<ClubRole, UUID> {
     List<ClubRole> findByClubIsNull();
 
     List<ClubRole> findByClub_Id(UUID clubId);
+
 }
