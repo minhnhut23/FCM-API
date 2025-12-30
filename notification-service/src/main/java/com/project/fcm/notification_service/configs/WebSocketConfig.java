@@ -25,6 +25,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws-notification")
+                .setAllowedOriginPatterns("*");
+
+        registry.addEndpoint("/ws-notification")
                 .setAllowedOriginPatterns("*")
                 .withSockJS();
     }
