@@ -201,6 +201,11 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         createClubFormRepository.save(proposal);
 
+        notificationSender.sendNotification(
+                proposal.getFounderId(),
+                "CLB của bạn đã được chấp thuận",
+                null);
+
         return CreateClubMapper.toResponse(proposal);
     }
 
@@ -218,6 +223,11 @@ public class CreateClubServiceImplement implements CreateClubService {
         proposal.setReason(reason != null ? reason.trim() : null);
 
         createClubFormRepository.save(proposal);
+
+        notificationSender.sendNotification(
+                proposal.getFounderId(),
+                "CLB của bạn đã bị từ chối, vui lòng kiểm tra email.",
+                null);
 
         return CreateClubMapper.toResponse(proposal);
     }

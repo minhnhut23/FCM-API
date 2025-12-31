@@ -3,6 +3,7 @@ package com.project.fcm.event_service.services.impls;
 import com.project.fcm.event_service.clients.ClubClient;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
+import com.project.fcm.event_service.messages.NotificationSender;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventImage;
 import com.project.fcm.event_service.models.EventOrganizer;
@@ -34,6 +35,8 @@ public class EventServiceImplement implements EventService {
     private final CloudinaryService cloudinaryService;
     private final EventSearchService searchService;
     private final ClubClient clubMemberClient;
+    private final NotificationSender notificationSender;
+
 
     @Override
     public Page<EventResponse> getAllEvents(Pageable pageable,
@@ -133,6 +136,11 @@ public class EventServiceImplement implements EventService {
         }
 
         Event saved = eventRepository.save(event);
+
+        notificationSender.sendNotificationToAdmin(
+                "Thông báo tổ chức sự kiện mới",
+                null);
+
         return EventMapper.toDetailResponse(saved);
     }
 
@@ -146,6 +154,10 @@ public class EventServiceImplement implements EventService {
         if (event.getStatus() == EventStatus.REJECTED)
             throw new RuntimeException("Cannot approve rejected");
         event.setStatus(EventStatus.ACTIVE);
+        notificationSender.sendNotification(
+                event.getCreatedBy(),
+                "Đơn tổ chức sự kiện đã được duyệt",
+                null);
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
 
@@ -160,6 +172,11 @@ public class EventServiceImplement implements EventService {
 
         event.setStatus(EventStatus.REJECTED);
         event.setRejectReason(reason);
+
+        notificationSender.sendNotification(
+                event.getCreatedBy(),
+                "Đơn tổ chức sự kiện đã bị từ chối",
+                null);
 
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
