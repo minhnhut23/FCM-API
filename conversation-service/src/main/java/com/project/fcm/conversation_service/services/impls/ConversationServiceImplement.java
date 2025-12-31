@@ -18,6 +18,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -247,5 +248,17 @@ public class ConversationServiceImplement implements ConversationService {
         return conversations.stream()
                 .map(conversation -> ConversationMapper.toConversationResponse(conversation, userId))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public void markAsRead(UUID conversationId, UUID userId) {
+        Conversation cv = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new RuntimeException("Conversation not found"));
+
+        ConversationUser userLink = userRepository.findByUserIdAndConversation(userId, cv)
+                .orElseThrow(() -> new RuntimeException("User not in conversation"));
+
+        userLink.setReadTime(LocalDateTime.now());
+        userRepository.save(userLink);
     }
 }

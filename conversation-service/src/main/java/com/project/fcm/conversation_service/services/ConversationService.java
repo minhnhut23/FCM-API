@@ -33,4 +33,6 @@ public interface ConversationService {
     ConversationResponse updateConversation(UpdateConversationRequest request, UUID userId);
 
     List<ConversationResponse> searchConversation(String keyword, UUID userId);
+
+    void markAsRead(UUID conversationId, UUID userId);
 }
