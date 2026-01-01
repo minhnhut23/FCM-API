@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 public class MessageMapper {
     public static MessageResponse toMessageResponse(Message message) {
         MessageResponse res = new MessageResponse();
+        res.setConversationId(message.getConversation().getId());
         res.setId(message.getId());
         res.setSenderId(message.getSenderId());
         res.setMessage(message.getContent());

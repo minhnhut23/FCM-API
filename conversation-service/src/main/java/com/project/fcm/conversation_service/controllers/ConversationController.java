@@ -47,6 +47,20 @@ public class ConversationController {
         }
     }
 
+    @PutMapping("/{id}/read")
+    public ResponseEntity<?> readMessage(Authentication auth,
+                                     @PathVariable UUID id) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            conversationService.markAsRead(id, UUID.fromString(userId));
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/user")
     public ResponseEntity<?> addUserToConversation(Authentication auth,

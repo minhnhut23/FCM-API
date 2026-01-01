@@ -8,6 +8,7 @@ import java.util.List;
 
 @Data
 public class MessageResponse {
+    private UUID conversationId;
     private UUID id;
     private UUID senderId;
     private String message;
