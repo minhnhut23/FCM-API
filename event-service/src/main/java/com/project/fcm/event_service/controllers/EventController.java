@@ -6,6 +6,8 @@ import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
 import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.services.EventService;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -16,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -53,8 +54,8 @@ public class EventController {
     }
 
     @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> create(
-            @ModelAttribute EventCreateRequest request) {
+    public ResponseEntity<EventResponse> create(
+            @Valid @ModelAttribute EventCreateRequest request) {
         return ResponseEntity.ok(eventService.createEvent(request));
     }
 
@@ -76,6 +77,11 @@ public class EventController {
     @GetMapping("/me")
     public ResponseEntity<Page<EventResponse>> getMyJoinedEvents(Pageable pageable) {
         return ResponseEntity.ok(participantService.getMyEvents(pageable));
+    }
+
+    @GetMapping("/managed")
+    public Page<EventResponse> getManagedClubEvents(Pageable pageable) {
+        return eventService.getManagedClubEvents(pageable);
     }
 
     @GetMapping("/{eventId}/check-join")

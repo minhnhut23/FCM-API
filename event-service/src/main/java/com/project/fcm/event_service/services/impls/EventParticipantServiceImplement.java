@@ -1,8 +1,10 @@
 package com.project.fcm.event_service.services.impls;
 
+import com.project.fcm.event_service.clients.UserClient;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
+import com.project.fcm.event_service.dtos.responses.UserResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventParticipant;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
@@ -21,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -30,6 +33,7 @@ public class EventParticipantServiceImplement implements EventParticipantService
 
         private final EventParticipantRepository participantRepository;
         private final EventRepository eventRepository;
+        private final UserClient userClient;
 
         @Override
         public EventParticipantResponse joinEvent(UUID eventId) {
@@ -73,7 +77,7 @@ public class EventParticipantServiceImplement implements EventParticipantService
         }
 
         @Override
-        public EventParticipantResponse markAttendance(UUID eventId) {
+        public EventParticipantResponse checkIn(UUID eventId) {
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                                                 "Unauthorized"));
@@ -81,6 +85,51 @@ public class EventParticipantServiceImplement implements EventParticipantService
                 EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
                                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                                                 "You are not a participant"));
+
+                participant.setStatus(ParticipantStatus.ATTENDED);
+                participant.setAttendedAt(LocalDateTime.now());
+
+                participantRepository.save(participant);
+                return EventParticipantMapper.toResponse(participant);
+        }
+
+        @Override
+        public List<EventParticipantResponse> searchParticipants(
+                        UUID eventId,
+                        String keyword) {
+                // search user từ identity-service
+                Page<UserResponse> users = userClient.searchUsers(keyword, 0, 50);
+
+                List<UUID> userIds = users.getContent()
+                                .stream()
+                                .map(UserResponse::getId)
+                                .toList();
+
+                if (userIds.isEmpty()) {
+                        return List.of();
+                }
+
+                // lọc participant theo event
+                return participantRepository
+                                .findByEventIdAndUserIdIn(eventId, userIds)
+                                .stream()
+                                .map(EventParticipantMapper::toResponse)
+                                .toList();
+        }
+
+        @Override
+        @Transactional
+        public EventParticipantResponse markAttendanceByManager(
+                        UUID eventId,
+                        UUID participantId) {
+                Event event = eventRepository.findById(eventId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Event not found"));
+
+                EventParticipant participant = participantRepository
+                                .findByEventIdAndUserId(eventId, participantId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Participant not found"));
 
                 participant.setStatus(ParticipantStatus.ATTENDED);
                 participant.setAttendedAt(LocalDateTime.now());

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -37,10 +38,18 @@ public class EventParticipantController {
         return ResponseEntity.ok(participantService.cancelJoinEvent(eventId));
     }
 
-    @PostMapping("/attendance")
-    public ResponseEntity<EventParticipantResponse> markAttendance(
+    @PostMapping("/check-in")
+    public ResponseEntity<EventParticipantResponse> checkIn(
             @PathVariable UUID eventId) {
-        return ResponseEntity.ok(participantService.markAttendance(eventId));
+        return ResponseEntity.ok(participantService.checkIn(eventId));
+    }
+
+    @PostMapping("/mark-attendance")
+    public ResponseEntity<EventParticipantResponse> markAttendanceByManager(
+            @PathVariable UUID eventId,
+            @RequestParam UUID participantId) {
+        return ResponseEntity.ok(
+                participantService.markAttendanceByManager(eventId, participantId));
     }
 
     @GetMapping
@@ -73,6 +82,13 @@ public class EventParticipantController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.IMAGE_PNG_VALUE)
                 .body(qrImage);
+    }
+
+    @GetMapping("/search")
+    public List<EventParticipantResponse> searchParticipants(
+            @PathVariable UUID eventId,
+            @RequestParam String keyword) {
+        return participantService.searchParticipants(eventId, keyword);
     }
 
 }

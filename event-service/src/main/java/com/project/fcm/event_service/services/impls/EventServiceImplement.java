@@ -8,8 +8,8 @@ import com.project.fcm.event_service.models.EventImage;
 import com.project.fcm.event_service.models.EventOrganizer;
 import com.project.fcm.event_service.models.enums.EventStatus;
 import com.project.fcm.event_service.models.enums.OrganizerStatus;
+import com.project.fcm.event_service.models.enums.OrganizerType;
 import com.project.fcm.event_service.repositories.EventRepository;
-import com.project.fcm.event_service.search.EventSearchService;
 import com.project.fcm.event_service.services.CloudinaryService;
 import com.project.fcm.event_service.services.EventService;
 import com.project.fcm.event_service.utils.SecurityUtil;
@@ -20,7 +20,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -32,8 +34,7 @@ public class EventServiceImplement implements EventService {
 
     private final EventRepository eventRepository;
     private final CloudinaryService cloudinaryService;
-    private final EventSearchService searchService;
-    private final ClubClient clubMemberClient;
+    private final ClubClient clubClient;
 
     @Override
     public Page<EventResponse> getAllEvents(Pageable pageable,
@@ -67,71 +68,72 @@ public class EventServiceImplement implements EventService {
     @Transactional
     public EventResponse createEvent(EventCreateRequest request) {
 
+        // ===== Lấy user hiện tại =====
         UUID userId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not logged in"));
 
-        validateEventTime(request);
+        // ===== Validate thời gian =====
+        validateEventTime(request); // nếu sai sẽ throw IllegalArgumentException bên trong
 
+        // ===== Validate organizers =====
         if (request.getOrganizers() == null || request.getOrganizers().isEmpty()) {
             throw new IllegalArgumentException("Organizers must not be empty");
         }
 
-        boolean isPresidentOfAnyClub = request.getOrganizers().stream()
-                .anyMatch(clubId -> {
-                    try {
-                        return clubMemberClient.isPresidentOfClub(clubId, userId);
-                    } catch (Exception e) {
-                        return false;
-                    }
-                });
+        // Chuyển danh sách organizer string sang UUID
+        List<UUID> organizerIds = request.getOrganizers()
+                .stream()
+                .map(UUID::fromString)
+                .toList();
 
-        if (!isPresidentOfAnyClub) {
-            throw new RuntimeException("Creator must be president of at least one organizing club");
+        // ===== Lấy danh sách CLB mà user là President & Manager =====
+        List<UUID> presidentClubIds = clubClient.getPresidentClubIds();
+        List<UUID> managedClubIds = clubClient.getManagedClubIds();
+
+        // ===== Check quyền tạo =====
+        boolean hasPermission = organizerIds.stream()
+                .anyMatch(clubId -> presidentClubIds.contains(clubId) || managedClubIds.contains(clubId));
+
+        if (!hasPermission) {
+            throw new RuntimeException("Creator must be president or manager of at least one organizing club");
         }
 
+        // ===== Tạo entity Event từ mapper (đã parse eventType) =====
         Event event = EventMapper.toEntity(request);
         event.setCreatedBy(userId);
         event.setStatus(EventStatus.PENDING);
 
-        // Organizers
-        Set<EventOrganizer> organizers = request.getOrganizers().stream().map(clubId -> {
-            EventOrganizer eo = new EventOrganizer();
-            eo.setEvent(event);
-            eo.setClubId(clubId);
-            try {
-                boolean isPresident = clubMemberClient.isPresidentOfClub(clubId, userId);
-                eo.setStatus(isPresident ? OrganizerStatus.JOINED : OrganizerStatus.INVITED);
-            } catch (Exception e) {
-                eo.setStatus(OrganizerStatus.INVITED);
-            }
-            return eo;
-        }).collect(Collectors.toSet());
+        // ===== Tạo organizers =====
+        Set<EventOrganizer> organizers = organizerIds.stream()
+                .map(clubId -> {
+                    boolean isPresident = presidentClubIds.contains(clubId);
+                    return EventOrganizer.builder()
+                            .event(event)
+                            .clubId(clubId)
+                            .organizerType(isPresident ? OrganizerType.MAIN : OrganizerType.CO_HOST)
+                            .status(isPresident ? OrganizerStatus.JOINED : OrganizerStatus.INVITED)
+                            .build();
+                })
+                .collect(Collectors.toSet());
         event.setOrganizers(organizers);
 
-        // Plan & location text
-        event.setPlan(request.getPlan());
-        event.setLocation(request.getLocation());
-
-        // Signature file
+        // ===== Upload signature =====
         if (request.getSignatureFile() != null) {
             event.setSignatureUrl(cloudinaryService.uploadDocument(request.getSignatureFile()));
         }
 
-        // Budget
-        event.setBudget(request.getBudget());
-
-        // Images
+        // ===== Upload images =====
         if (request.getImages() != null && !request.getImages().isEmpty()) {
             Set<EventImage> images = request.getImages().stream()
-                    .map(file -> {
-                        EventImage img = new EventImage();
-                        img.setEvent(event);
-                        img.setImageUrl(cloudinaryService.uploadImage(file));
-                        return img;
-                    }).collect(Collectors.toSet());
+                    .map(file -> EventImage.builder()
+                            .event(event)
+                            .imageUrl(cloudinaryService.uploadImage(file))
+                            .build())
+                    .collect(Collectors.toSet());
             event.setImages(images);
         }
 
+        // ===== Lưu vào database và trả response =====
         Event saved = eventRepository.save(event);
         return EventMapper.toDetailResponse(saved);
     }
@@ -139,22 +141,37 @@ public class EventServiceImplement implements EventService {
     @Override
     @Transactional
     public EventResponse approveEvent(UUID eventId) {
+        // Kiểm tra admin
+        if (!SecurityUtil.isCurrentUserAdmin()) {
+            throw new RuntimeException("Only admin can approve events");
+        }
+
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
+
         if (event.getStatus() == EventStatus.ACTIVE)
             throw new RuntimeException("Already approved");
+
         if (event.getStatus() == EventStatus.REJECTED)
             throw new RuntimeException("Cannot approve rejected");
+
         event.setStatus(EventStatus.ACTIVE);
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
 
     @Transactional
     public EventResponse rejectEvent(UUID eventId, String reason) {
+        // Kiểm tra admin
+        if (!SecurityUtil.isCurrentUserAdmin()) {
+            throw new RuntimeException("Only admin can reject events");
+        }
+
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
+
         if (event.getStatus() == EventStatus.REJECTED)
             throw new RuntimeException("Already rejected");
+
         if (event.getStatus() == EventStatus.ACTIVE)
             throw new RuntimeException("Cannot reject approved");
 
@@ -166,12 +183,32 @@ public class EventServiceImplement implements EventService {
 
     private void validateEventTime(EventCreateRequest request) {
         LocalDate today = LocalDate.now();
-        if (request.getStartDate().isAfter(request.getEndDate()))
+
+        if (request.getStartDate().isAfter(request.getEndDate())) {
             throw new IllegalArgumentException("startDate cannot be after endDate");
-        if (request.getStartDate().isBefore(today))
+        }
+
+        if (request.getStartDate().isBefore(today)) {
             throw new IllegalArgumentException("startDate cannot be in the past");
+        }
+
         if (request.getStartDate().isEqual(request.getEndDate()) &&
-                !request.getStartTime().isBefore(request.getEndTime()))
+                !request.getStartTime().isBefore(request.getEndTime())) {
             throw new IllegalArgumentException("For single-day events, startTime must be before endTime");
+        }
     }
+
+    @Override
+    public Page<EventResponse> getManagedClubEvents(Pageable pageable) {
+
+        List<UUID> clubIds = clubClient.getManagedClubIds();
+
+        if (clubIds.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        return eventRepository.findDistinctByOrganizers_ClubIdIn(clubIds, pageable)
+                .map(EventMapper::toResponse);
+    }
+
 }

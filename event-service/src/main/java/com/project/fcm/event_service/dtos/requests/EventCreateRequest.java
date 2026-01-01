@@ -44,8 +44,11 @@ public class EventCreateRequest {
     @NotBlank(message = "Location must not be empty")
     private String location;
 
+    @NotNull(message = "Event type is required")
+    private String eventType;
+
     @NotEmpty(message = "Organizer list must not be empty")
-    private List<UUID> organizers;
+    private List<String> organizers;
 
     private List<MultipartFile> images;
 

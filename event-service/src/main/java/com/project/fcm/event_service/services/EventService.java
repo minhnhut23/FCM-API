@@ -20,6 +20,8 @@ public interface EventService {
 
     Page<EventResponse> getEventsByClub(UUID clubId, Pageable pageable);
 
+    Page<EventResponse> getManagedClubEvents(Pageable pageable);
+
     EventResponse getEventDetail(UUID id);
 
     EventResponse createEvent(EventCreateRequest request);

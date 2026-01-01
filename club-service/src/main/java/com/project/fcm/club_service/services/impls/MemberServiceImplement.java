@@ -211,6 +211,24 @@ public class MemberServiceImplement implements MemberService {
         }
 
         @Override
+        public List<UUID> getPresidentClubIds() {
+
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+                int PRESIDENT_PRIORITY = 0;
+
+                return memberRepository
+                                .findByUserIdAndClubRole_Priority(userId, PRESIDENT_PRIORITY)
+                                .stream()
+                                .map(Member::getClub)
+                                .filter(club -> club.getStatus() != ClubStatus.DELETED)
+                                .map(Club::getId)
+                                .distinct()
+                                .toList();
+        }
+
+        @Override
         public Page<MemberRequestResponse> getAllMemberRequests(
                         UUID clubId,
                         MemberRequestType type,

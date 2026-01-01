@@ -4,6 +4,7 @@ import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.*;
 import com.project.fcm.event_service.models.*;
 import com.project.fcm.event_service.models.enums.EventStatus;
+import com.project.fcm.event_service.models.enums.EventType;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -33,6 +34,7 @@ public final class EventMapper {
                                 .startTime(event.getStartTime())
                                 .endTime(event.getEndTime())
                                 .status(event.getStatus() != null ? event.getStatus().name() : null)
+                                .eventType(event.getEventType() != null ? event.getEventType().name() : null)
                                 .images(images)
                                 .organizers(organizers)
                                 .build();
@@ -60,6 +62,7 @@ public final class EventMapper {
                                 .startTime(event.getStartTime())
                                 .endTime(event.getEndTime())
                                 .status(event.getStatus() != null ? event.getStatus().name() : null)
+                                .eventType(event.getEventType() != null ? event.getEventType().name() : null)
                                 .createdBy(event.getCreatedBy())
                                 .budget(event.getBudget())
                                 .plan(event.getPlan())
@@ -97,6 +100,8 @@ public final class EventMapper {
                                 .endTime(request.getEndTime())
                                 .status(EventStatus.PENDING)
                                 .budget(request.getBudget())
+                                .eventType(request.getEventType() != null ? EventType.valueOf(request.getEventType())
+                                                : null)
                                 .plan(request.getPlan())
                                 .location(request.getLocation())
                                 .build();

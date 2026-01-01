@@ -20,4 +20,7 @@ public interface EventParticipantRepository extends JpaRepository<EventParticipa
 
     Page<EventParticipant> findAllByUserId(UUID userId, Pageable pageable);
 
+    List<EventParticipant> findByEventIdAndUserIdIn(
+            UUID eventId,
+            List<UUID> userIds);
 }

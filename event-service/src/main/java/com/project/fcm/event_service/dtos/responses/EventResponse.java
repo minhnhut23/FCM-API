@@ -24,6 +24,8 @@ public class EventResponse {
     private String status;
     private UUID createdBy;
 
+    private String eventType;
+
     private Double budget;
     private String plan;
     private String location;
