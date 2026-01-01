@@ -66,7 +66,7 @@ public class Event extends BaseAuditableEntity {
     private String signatureUrl;
 
     @Column(columnDefinition = "TEXT")
-    private String rejectReason;
+    private String note;
 
     public void addOrganizer(EventOrganizer organizer) {
         organizers.add(organizer);

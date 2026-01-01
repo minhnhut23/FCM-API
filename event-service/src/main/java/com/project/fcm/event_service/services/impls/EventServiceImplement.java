@@ -54,7 +54,9 @@ public class EventServiceImplement implements EventService {
 
     @Override
     public Page<EventResponse> getEventsByClub(UUID clubId, Pageable pageable) {
-        return eventRepository.findAllByOrganizers_ClubId(clubId, pageable)
+        return eventRepository
+                .findDistinctByOrganizers_ClubIdInAndOrganizers_StatusNot(List.of(clubId), OrganizerStatus.INVITED,
+                        pageable)
                 .map(EventMapper::toDetailResponse);
     }
 
@@ -147,8 +149,7 @@ public class EventServiceImplement implements EventService {
 
     @Override
     @Transactional
-    public EventResponse approveEvent(UUID eventId) {
-        // Kiểm tra admin
+    public EventResponse approveEvent(UUID eventId, String note) {
         if (!SecurityUtil.isCurrentUserAdmin()) {
             throw new RuntimeException("Only admin can approve events");
         }
@@ -158,41 +159,42 @@ public class EventServiceImplement implements EventService {
 
         if (event.getStatus() == EventStatus.ACTIVE)
             throw new RuntimeException("Already approved");
-
         if (event.getStatus() == EventStatus.REJECTED)
             throw new RuntimeException("Cannot approve rejected");
 
         event.setStatus(EventStatus.ACTIVE);
+        if (note != null && !note.isBlank()) {
+            event.setNote(note);
+        }
+
         notificationSender.sendNotification(
                 event.getCreatedBy(),
                 "Đơn tổ chức sự kiện đã được duyệt",
-                null);
+                note);
+
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
 
+    @Override
     @Transactional
     public EventResponse rejectEvent(UUID eventId, String reason) {
-        // Kiểm tra admin
-        if (!SecurityUtil.isCurrentUserAdmin()) {
-            throw new RuntimeException("Only admin can reject events");
-        }
-
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new RuntimeException("Event not found"));
 
         if (event.getStatus() == EventStatus.REJECTED)
             throw new RuntimeException("Already rejected");
-
         if (event.getStatus() == EventStatus.ACTIVE)
             throw new RuntimeException("Cannot reject approved");
 
         event.setStatus(EventStatus.REJECTED);
-        event.setRejectReason(reason);
+        if (reason != null && !reason.isBlank()) {
+            event.setNote(reason); // trước là rejectReason
+        }
 
         notificationSender.sendNotification(
                 event.getCreatedBy(),
                 "Đơn tổ chức sự kiện đã bị từ chối",
-                null);
+                reason);
 
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
@@ -215,7 +217,7 @@ public class EventServiceImplement implements EventService {
     }
 
     @Override
-    public Page<EventResponse> getManagedClubEvents(Pageable pageable) {
+    public Page<EventResponse> getManagedEvents(Pageable pageable) {
 
         List<UUID> clubIds = clubClient.getManagedClubIds();
 
@@ -223,7 +225,11 @@ public class EventServiceImplement implements EventService {
             return Page.empty(pageable);
         }
 
-        return eventRepository.findDistinctByOrganizers_ClubIdIn(clubIds, pageable)
+        return eventRepository
+                .findDistinctByOrganizers_ClubIdInAndOrganizers_StatusNot(
+                        clubIds,
+                        OrganizerStatus.INVITED,
+                        pageable)
                 .map(EventMapper::toResponse);
     }
 

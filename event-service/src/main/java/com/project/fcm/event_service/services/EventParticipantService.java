@@ -24,7 +24,7 @@ public interface EventParticipantService {
 
     ParticipationCheckResponse checkMyParticipation(UUID eventId);
 
-    EventParticipantResponse markAttendanceByManager(UUID eventId, UUID participantId);
+    EventParticipantResponse markAttendanceByManager(UUID participantId);
 
     List<EventParticipantResponse> searchParticipants(UUID eventId, String keyword);
 }

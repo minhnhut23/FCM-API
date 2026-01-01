@@ -9,7 +9,7 @@ public interface EventOrganizerService {
 
     List<EventOrganizerResponse> getOrganizerRequests();
 
-    void acceptOrganizer(UUID organizerId);
+    EventOrganizerResponse acceptOrganizer(UUID organizerId);
 
-    void rejectOrganizer(UUID organizerId);
+    EventOrganizerResponse rejectOrganizer(UUID organizerId);
 }

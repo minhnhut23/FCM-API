@@ -46,41 +46,39 @@ public class EventOrganizerServiceImplement implements EventOrganizerService {
 
     // ================== ACCEPT ==================
     @Override
-    public void acceptOrganizer(UUID organizerId) {
+    public EventOrganizerResponse acceptOrganizer(UUID organizerId) {
 
         EventOrganizer organizer = getAuthorizedOrganizer(organizerId);
         organizer.setStatus(OrganizerStatus.JOINED);
         eventOrganizerRepository.save(organizer);
+        return EventOrganizerMapper.toResponse(organizer);
     }
 
     // ================== REJECT ==================
     @Override
-    public void rejectOrganizer(UUID organizerId) {
+    public EventOrganizerResponse rejectOrganizer(UUID organizerId) {
 
         EventOrganizer organizer = getAuthorizedOrganizer(organizerId);
         organizer.setStatus(OrganizerStatus.DECLINED);
         eventOrganizerRepository.save(organizer);
+        return EventOrganizerMapper.toResponse(organizer);
     }
 
-    // ================== PRIVATE ==================
     private EventOrganizer getAuthorizedOrganizer(UUID organizerId) {
-
         EventOrganizer organizer = eventOrganizerRepository.findById(organizerId)
                 .orElseThrow(() -> new RuntimeException("Organizer not found"));
 
-        // 1. Lấy CLB user là president
+        List<UUID> managedClubIds = clubClient.getManagedClubIds();
         List<UUID> presidentClubIds = clubClient.getPresidentClubIds();
 
-        // 2. Check quyền
-        if (!presidentClubIds.contains(organizer.getClubId())) {
-            throw new RuntimeException("No permission to handle this organizer");
-        }
+        boolean hasPermission = managedClubIds.contains(organizer.getClubId()) ||
+                presidentClubIds.contains(organizer.getClubId());
 
-        // 3. Chỉ xử lý INVITED
-        if (organizer.getStatus() != OrganizerStatus.INVITED) {
-            throw new RuntimeException("Organizer request already processed");
+        if (!hasPermission) {
+            throw new RuntimeException("You are not authorized to modify this organizer");
         }
 
         return organizer;
     }
+
 }

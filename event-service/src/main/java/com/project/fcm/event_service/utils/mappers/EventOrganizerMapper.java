@@ -5,20 +5,21 @@ import com.project.fcm.event_service.models.EventOrganizer;
 
 public class EventOrganizerMapper {
 
-    private EventOrganizerMapper() {
-    }
+        private EventOrganizerMapper() {
+        }
 
-    public static EventOrganizerResponse toResponse(EventOrganizer eo) {
-        return EventOrganizerResponse.builder()
-                .clubId(eo.getClubId())
-                .organizerType(
-                        eo.getOrganizerType() != null
-                                ? eo.getOrganizerType().name()
-                                : null)
-                .status(
-                        eo.getStatus() != null
-                                ? eo.getStatus().name()
-                                : null)
-                .build();
-    }
+        public static EventOrganizerResponse toResponse(EventOrganizer eo) {
+                return EventOrganizerResponse.builder()
+                                .id(eo.getId())
+                                .clubId(eo.getClubId())
+                                .organizerType(
+                                                eo.getOrganizerType() != null
+                                                                ? eo.getOrganizerType().name()
+                                                                : null)
+                                .status(
+                                                eo.getStatus() != null
+                                                                ? eo.getStatus().name()
+                                                                : null)
+                                .build();
+        }
 }

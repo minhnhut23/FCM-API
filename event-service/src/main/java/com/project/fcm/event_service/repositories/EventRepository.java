@@ -1,6 +1,8 @@
 package com.project.fcm.event_service.repositories;
 
 import com.project.fcm.event_service.models.Event;
+import com.project.fcm.event_service.models.enums.OrganizerStatus;
+
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,51 +18,51 @@ import java.util.UUID;
 
 @Repository
 public interface EventRepository extends JpaRepository<Event, UUID> {
-    @EntityGraph(attributePaths = { "images", "organizers" })
-    Page<Event> findAllByIdIn(List<UUID> ids, Pageable pageable);
+        @EntityGraph(attributePaths = { "images", "organizers" })
+        Page<Event> findAllByIdIn(List<UUID> ids, Pageable pageable);
 
-    Page<Event> findAllByOrderByStartDateDesc(Pageable pageable);
+        Page<Event> findAllByOrderByStartDateDesc(Pageable pageable);
 
-    @EntityGraph(attributePaths = { "images", "organizers" })
-    Optional<Event> findWithDetailById(UUID id);
+        @EntityGraph(attributePaths = { "images", "organizers" })
+        Optional<Event> findWithDetailById(UUID id);
 
-    @EntityGraph(attributePaths = { "organizers", "images" })
-    Page<Event> findAllByOrganizers_ClubId(UUID clubId, Pageable pageable);
+        @EntityGraph(attributePaths = { "organizers", "images" })
+        Page<Event> findAllByOrganizers_ClubId(UUID clubId, Pageable pageable);
 
-    boolean existsByName(String name);
+        boolean existsByName(String name);
 
-    boolean existsByNameIgnoreCaseAndOrganizers_ClubIdAndEndDateGreaterThanEqual(
-            String name,
-            UUID clubId,
-            LocalDate date);
+        boolean existsByNameIgnoreCaseAndOrganizers_ClubIdAndEndDateGreaterThanEqual(
+                        String name,
+                        UUID clubId,
+                        LocalDate date);
 
-    @Query("""
-            SELECT CASE WHEN COUNT(e) > 0 THEN TRUE ELSE FALSE END
-            FROM Event e
-            JOIN e.organizers o
-            WHERE LOWER(e.name) = LOWER(:name)
-              AND o.clubId IN :clubIds
-              AND e.endDate >= :today
-            """)
-    boolean existsByNameInAnyClub(
-            @Param("name") String name,
-            @Param("clubIds") List<UUID> clubIds,
-            @Param("today") LocalDate today);
+        @Query("""
+                        SELECT CASE WHEN COUNT(e) > 0 THEN TRUE ELSE FALSE END
+                        FROM Event e
+                        JOIN e.organizers o
+                        WHERE LOWER(e.name) = LOWER(:name)
+                          AND o.clubId IN :clubIds
+                          AND e.endDate >= :today
+                        """)
+        boolean existsByNameInAnyClub(
+                        @Param("name") String name,
+                        @Param("clubIds") List<UUID> clubIds,
+                        @Param("today") LocalDate today);
 
-    @Query("""
-            SELECT CASE WHEN COUNT(e) > 0 THEN TRUE ELSE FALSE END
-            FROM Event e
-            JOIN e.organizers o
-            WHERE o.clubId = :clubId AND e.name = :name AND e.endDate >= :today
-            """)
-    boolean existsByNameInClub(
-            @Param("name") String name,
-            @Param("clubId") UUID clubId,
-            @Param("today") LocalDate today);
+        @Query("""
+                        SELECT CASE WHEN COUNT(e) > 0 THEN TRUE ELSE FALSE END
+                        FROM Event e
+                        JOIN e.organizers o
+                        WHERE o.clubId = :clubId AND e.name = :name AND e.endDate >= :today
+                        """)
+        boolean existsByNameInClub(
+                        @Param("name") String name,
+                        @Param("clubId") UUID clubId,
+                        @Param("today") LocalDate today);
 
-    @EntityGraph(attributePaths = { "organizers", "images" })
-    Page<Event> findDistinctByOrganizers_ClubIdIn(
-            List<UUID> clubIds,
-            Pageable pageable);
+        Page<Event> findDistinctByOrganizers_ClubIdInAndOrganizers_StatusNot(
+                        List<UUID> clubIds,
+                        OrganizerStatus excludedStatus,
+                        Pageable pageable);
 
 }

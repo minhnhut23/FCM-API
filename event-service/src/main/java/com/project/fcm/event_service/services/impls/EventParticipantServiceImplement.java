@@ -22,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -77,17 +78,25 @@ public class EventParticipantServiceImplement implements EventParticipantService
         }
 
         @Override
+        @Transactional
         public EventParticipantResponse checkIn(UUID eventId) {
                 UUID userId = SecurityUtil.getCurrentUserId()
-                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                                                "Unauthorized"));
+                                .orElseThrow(() -> new IllegalArgumentException("Unauthorized"));
+
+                Event event = eventRepository.findById(eventId)
+                                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+                LocalDateTime now = LocalDateTime.now();
+                LocalDateTime eventStart = LocalDateTime.of(event.getStartDate(), event.getStartTime());
+                if (now.isBefore(eventStart)) {
+                        throw new IllegalArgumentException("Event has not started yet");
+                }
 
                 EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
-                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                                                "You are not a participant"));
+                                .orElseThrow(() -> new IllegalArgumentException("You are not a participant"));
 
                 participant.setStatus(ParticipantStatus.ATTENDED);
-                participant.setAttendedAt(LocalDateTime.now());
+                participant.setAttendedAt(now);
 
                 participantRepository.save(participant);
                 return EventParticipantMapper.toResponse(participant);
@@ -119,22 +128,24 @@ public class EventParticipantServiceImplement implements EventParticipantService
 
         @Override
         @Transactional
-        public EventParticipantResponse markAttendanceByManager(
-                        UUID eventId,
-                        UUID participantId) {
-                Event event = eventRepository.findById(eventId)
-                                .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND, "Event not found"));
+        public EventParticipantResponse markAttendanceByManager(UUID participantId) {
+                // ===== Lấy participant =====
+                EventParticipant participant = participantRepository.findById(participantId)
+                                .orElseThrow(() -> new IllegalArgumentException("Participant not found"));
 
-                EventParticipant participant = participantRepository
-                                .findByEventIdAndUserId(eventId, participantId)
-                                .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND, "Participant not found"));
+                // ===== Kiểm tra thời gian sự kiện =====
+                Event event = participant.getEvent();
+                LocalDateTime now = LocalDateTime.now();
+                LocalDateTime eventStart = LocalDateTime.of(event.getStartDate(), event.getStartTime());
+                if (now.isBefore(eventStart)) {
+                        throw new IllegalArgumentException("Event has not started yet");
+                }
 
+                // ===== Mark attendance =====
                 participant.setStatus(ParticipantStatus.ATTENDED);
-                participant.setAttendedAt(LocalDateTime.now());
-
+                participant.setAttendedAt(now);
                 participantRepository.save(participant);
+
                 return EventParticipantMapper.toResponse(participant);
         }
 

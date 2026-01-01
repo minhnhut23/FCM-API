@@ -1,5 +1,6 @@
 package com.project.fcm.event_service.controllers;
 
+import com.project.fcm.event_service.dtos.requests.AttendanceRequest;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
 import com.project.fcm.event_service.services.EventParticipantService;
@@ -46,10 +47,9 @@ public class EventParticipantController {
 
     @PostMapping("/mark-attendance")
     public ResponseEntity<EventParticipantResponse> markAttendanceByManager(
-            @PathVariable UUID eventId,
-            @RequestParam UUID participantId) {
+            @RequestBody AttendanceRequest request) {
         return ResponseEntity.ok(
-                participantService.markAttendanceByManager(eventId, participantId));
+                participantService.markAttendanceByManager(request.getParticipantId()));
     }
 
     @GetMapping

@@ -1,5 +1,6 @@
 package com.project.fcm.event_service.controllers;
 
+import com.project.fcm.event_service.dtos.requests.ApproveEventRequest;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.requests.RejectEventRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
@@ -60,8 +61,11 @@ public class EventController {
     }
 
     @PostMapping("/{eventId}/approve")
-    public ResponseEntity<EventResponse> approveEvent(@PathVariable UUID eventId) {
-        return ResponseEntity.ok(eventService.approveEvent(eventId));
+    public ResponseEntity<EventResponse> approveEvent(
+            @PathVariable UUID eventId,
+            @RequestBody(required = false) ApproveEventRequest request) {
+
+        return ResponseEntity.ok(eventService.approveEvent(eventId, request.getNote()));
     }
 
     @PostMapping("/{eventId}/reject")
@@ -80,8 +84,8 @@ public class EventController {
     }
 
     @GetMapping("/managed")
-    public Page<EventResponse> getManagedClubEvents(Pageable pageable) {
-        return eventService.getManagedClubEvents(pageable);
+    public Page<EventResponse> getManagedEvents(Pageable pageable) {
+        return eventService.getManagedEvents(pageable);
     }
 
     @GetMapping("/{eventId}/check-join")

@@ -5,7 +5,6 @@ import java.util.UUID;
 import lombok.Data;
 
 @Data
-public class AttendanceUpdateRequest {
+public class AttendanceRequest {
     private UUID participantId;
-    private boolean attended;
 }
