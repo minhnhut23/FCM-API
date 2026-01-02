@@ -20,11 +20,13 @@ public interface EventService {
 
     Page<EventResponse> getEventsByClub(UUID clubId, Pageable pageable);
 
+    Page<EventResponse> getManagedEvents(Pageable pageable);
+
     EventResponse getEventDetail(UUID id);
 
     EventResponse createEvent(EventCreateRequest request);
 
-    EventResponse approveEvent(UUID eventId);
+    EventResponse approveEvent(UUID eventId, String note);
 
     EventResponse rejectEvent(UUID eventId, String reason);
 }

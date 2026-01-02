@@ -1,9 +1,11 @@
 package com.project.fcm.event_service.services.impls;
 
+import com.project.fcm.event_service.clients.UserClient;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
 import com.project.fcm.event_service.messages.NotificationSender;
+import com.project.fcm.event_service.dtos.responses.UserResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventParticipant;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
@@ -21,7 +23,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -32,6 +36,7 @@ public class EventParticipantServiceImplement implements EventParticipantService
         private final EventParticipantRepository participantRepository;
         private final EventRepository eventRepository;
         private final NotificationSender notificationSender;
+        private final UserClient userClient;
 
         @Override
         public EventParticipantResponse joinEvent(UUID eventId) {
@@ -75,19 +80,74 @@ public class EventParticipantServiceImplement implements EventParticipantService
         }
 
         @Override
-        public EventParticipantResponse markAttendance(UUID eventId) {
+        @Transactional
+        public EventParticipantResponse checkIn(UUID eventId) {
                 UUID userId = SecurityUtil.getCurrentUserId()
-                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                                                "Unauthorized"));
+                                .orElseThrow(() -> new IllegalArgumentException("Unauthorized"));
+
+                Event event = eventRepository.findById(eventId)
+                                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+                LocalDateTime now = LocalDateTime.now();
+                LocalDateTime eventStart = LocalDateTime.of(event.getStartDate(), event.getStartTime());
+                if (now.isBefore(eventStart)) {
+                        throw new IllegalArgumentException("Event has not started yet");
+                }
 
                 EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
-                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                                                "You are not a participant"));
+                                .orElseThrow(() -> new IllegalArgumentException("You are not a participant"));
 
                 participant.setStatus(ParticipantStatus.ATTENDED);
-                participant.setAttendedAt(LocalDateTime.now());
+                participant.setAttendedAt(now);
 
                 participantRepository.save(participant);
+                return EventParticipantMapper.toResponse(participant);
+        }
+
+        @Override
+        public List<EventParticipantResponse> searchParticipants(
+                        UUID eventId,
+                        String keyword) {
+                // search user từ identity-service
+                Page<UserResponse> users = userClient.searchUsers(keyword, 0, 50);
+
+                List<UUID> userIds = users.getContent()
+                                .stream()
+                                .map(UserResponse::getId)
+                                .toList();
+
+                if (userIds.isEmpty()) {
+                        return List.of();
+                }
+
+                // lọc participant theo event
+                return participantRepository
+                                .findByEventIdAndUserIdIn(eventId, userIds)
+                                .stream()
+                                .map(EventParticipantMapper::toResponse)
+                                .toList();
+        }
+
+        @Override
+        @Transactional
+        public EventParticipantResponse markAttendanceByManager(UUID participantId) {
+                // ===== Lấy participant =====
+                EventParticipant participant = participantRepository.findById(participantId)
+                                .orElseThrow(() -> new IllegalArgumentException("Participant not found"));
+
+                // ===== Kiểm tra thời gian sự kiện =====
+                Event event = participant.getEvent();
+                LocalDateTime now = LocalDateTime.now();
+                LocalDateTime eventStart = LocalDateTime.of(event.getStartDate(), event.getStartTime());
+                if (now.isBefore(eventStart)) {
+                        throw new IllegalArgumentException("Event has not started yet");
+                }
+
+                // ===== Mark attendance =====
+                participant.setStatus(ParticipantStatus.ATTENDED);
+                participant.setAttendedAt(now);
+                participantRepository.save(participant);
+
                 return EventParticipantMapper.toResponse(participant);
         }
 

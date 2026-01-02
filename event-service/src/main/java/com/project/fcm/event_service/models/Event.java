@@ -2,6 +2,8 @@ package com.project.fcm.event_service.models;
 
 import com.project.fcm.event_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.event_service.models.enums.EventStatus;
+import com.project.fcm.event_service.models.enums.EventType;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -37,6 +39,10 @@ public class Event extends BaseAuditableEntity {
     @Enumerated(EnumType.STRING)
     private EventStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "event_type")
+    private EventType eventType;
+
     @Column(name = "created_by")
     private UUID createdBy;
 
@@ -60,7 +66,7 @@ public class Event extends BaseAuditableEntity {
     private String signatureUrl;
 
     @Column(columnDefinition = "TEXT")
-    private String rejectReason;
+    private String note;
 
     public void addOrganizer(EventOrganizer organizer) {
         organizers.add(organizer);

@@ -11,4 +11,10 @@ public interface EventOrganizerRepository extends JpaRepository<EventOrganizer, 
     List<EventOrganizer> findByEventId(UUID eventId);
 
     List<EventOrganizer> findByEventIdAndStatus(UUID eventId, OrganizerStatus status);
+
+    List<EventOrganizer> findByClubId(UUID clubId);
+
+    List<EventOrganizer> findByClubIdIn(List<UUID> clubIds);
+
+    List<EventOrganizer> findByClubIdAndStatus(UUID clubId, OrganizerStatus status);
 }

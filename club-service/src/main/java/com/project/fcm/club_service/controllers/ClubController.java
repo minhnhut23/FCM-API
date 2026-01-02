@@ -4,6 +4,7 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.ClubService;
+import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class ClubController {
 
     private final ClubService clubService;
+    private final MemberService memberService;
 
     @GetMapping
     public ResponseEntity<Page<ClubResponse>> getAllClubs(
@@ -83,6 +85,18 @@ public class ClubController {
             throw new AccessDeniedException("Only admin can delete club");
         }
         return ResponseEntity.ok(clubService.deleteClub(id));
+    }
+
+    @GetMapping("/president-clubs")
+    public List<UUID> getMyPresidentClubs() {
+        return memberService.getPresidentClubIds();
+    }
+
+    @GetMapping("/managed-clubs")
+    public List<UUID> getManagedClubs() {
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not logged in"));
+        return memberService.getManagedClub(userId);
     }
 
 }

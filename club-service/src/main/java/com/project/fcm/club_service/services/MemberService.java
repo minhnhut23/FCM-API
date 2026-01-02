@@ -26,6 +26,8 @@ public interface MemberService {
 
     List<UUID> getClubIdsUserJoined(UUID userId);
 
+    List<UUID> getPresidentClubIds();
+
     boolean isPresidentOfClub(UUID userId, UUID clubId);
 
     List<UUID> createMembersFromDraft(List<MemberDraft> memberRequests, Club club);

@@ -9,6 +9,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EventOrganizerResponse {
+    private UUID id;
     private UUID clubId;
     private String organizerType;
     private String status;
