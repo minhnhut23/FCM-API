@@ -203,7 +203,7 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         notificationSender.sendNotification(
                 proposal.getFounderId(),
-                "CLB của bạn đã được chấp thuận",
+                "Your club creation request for " + proposal.getClub().getName() + " has been approve.",
                 null);
 
         return CreateClubMapper.toResponse(proposal);
@@ -226,7 +226,7 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         notificationSender.sendNotification(
                 proposal.getFounderId(),
-                "CLB của bạn đã bị từ chối, vui lòng kiểm tra email.",
+                "Your club creation request for " + proposal.getClub().getName() + " has been rejected.",
                 null);
 
         return CreateClubMapper.toResponse(proposal);
@@ -319,6 +319,8 @@ public class CreateClubServiceImplement implements CreateClubService {
             addParagraph(document, "Giới thiệu:", club.getIntroduction(), fontBold, fontNormal);
             addParagraph(document, "Lí do:", club.getPurpose(), fontBold, fontNormal);
             addParagraph(document, "Luật:", club.getRule(), fontBold, fontNormal);
+            addParagraph(document, "Kế hoạch:", club.getPlan(), fontBold, fontNormal);
+
 
             // ===== MEMBERS =====
             document.add(new Paragraph("Thành viên:", fontBold));
