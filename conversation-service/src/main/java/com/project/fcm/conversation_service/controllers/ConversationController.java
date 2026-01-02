@@ -135,7 +135,7 @@ public class ConversationController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<?> searchUser(Authentication auth,
+    public ResponseEntity<?> searchConversation(Authentication auth,
             @RequestParam(required = false) String name) {
         try {
             String userId = (String) auth.getPrincipal();
