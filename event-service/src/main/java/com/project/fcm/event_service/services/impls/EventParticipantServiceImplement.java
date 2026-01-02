@@ -3,6 +3,7 @@ package com.project.fcm.event_service.services.impls;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
+import com.project.fcm.event_service.messages.NotificationSender;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventParticipant;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
@@ -30,6 +31,7 @@ public class EventParticipantServiceImplement implements EventParticipantService
 
         private final EventParticipantRepository participantRepository;
         private final EventRepository eventRepository;
+        private final NotificationSender notificationSender;
 
         @Override
         public EventParticipantResponse joinEvent(UUID eventId) {
