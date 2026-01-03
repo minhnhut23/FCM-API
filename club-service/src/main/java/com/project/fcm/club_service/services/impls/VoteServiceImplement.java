@@ -108,7 +108,7 @@ public class VoteServiceImplement implements VoteService {
         for (Member m : members) {
             notificationSender.sendNotification(
                     m.getUserId(),
-                    "has created a new vote: "+ voteQuestion.getName() +". Go vote!",
+                    member.getName() + " has created a new vote: " + voteQuestion.getName() + ". Go vote!",
                     ""
             );
         }

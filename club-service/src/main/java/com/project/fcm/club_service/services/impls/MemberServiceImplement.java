@@ -477,6 +477,12 @@ public class MemberServiceImplement implements MemberService {
 
                 memberRequestRepository.save(kickRequest);
 
+                notificationSender.sendNotification(
+                        member.getUserId(),
+                        "You have been removed from the club " + member.getClub().getName(),
+                        null
+                );
+
                 return MemberRequestMapper.toResponse(kickRequest);
         }
 

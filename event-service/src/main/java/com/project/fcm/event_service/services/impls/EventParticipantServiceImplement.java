@@ -6,6 +6,7 @@ import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.EventStatisticItem;
 import com.project.fcm.event_service.dtos.responses.EventStatisticsResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
+import com.project.fcm.event_service.messages.NotificationSender;
 import com.project.fcm.event_service.dtos.responses.UserResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventParticipant;
@@ -38,6 +39,7 @@ public class EventParticipantServiceImplement implements EventParticipantService
 
         private final EventParticipantRepository participantRepository;
         private final EventRepository eventRepository;
+        private final NotificationSender notificationSender;
         private final UserClient userClient;
 
         @Override

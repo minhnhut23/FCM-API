@@ -123,13 +123,13 @@ public class CreateClubServiceImplement implements CreateClubService {
                 "clubName", clubForm.getName(),
                 "clubDescription", clubForm.getIntroduction());
         emailSender.sendEmail(founderId,
-                "Thông báo thành lập CLB mới",
+                "Club Creation Approval Request",
                 "create-club-request",
                 variables);
 
         notificationSender.sendNotificationToAdmin(
-                "Thông báo thành lập CLB mới",
-                null);
+                "New club creation request",
+                "http://localhost:666/management/club/create/" + clubForm.getId());
 
         return CreateClubMapper.toResponse(clubForm);
     }
@@ -200,8 +200,8 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         notificationSender.sendNotification(
                 proposal.getFounderId(),
-                "CLB của bạn đã được chấp thuận",
-                null);
+                "Your club creation request for " + proposal.getClub().getName() + " has been approve.",
+                "http://localhost:666/club/" + proposal.getClub().getId());
 
         return CreateClubMapper.toResponse(proposal);
     }
@@ -223,7 +223,7 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         notificationSender.sendNotification(
                 proposal.getFounderId(),
-                "CLB của bạn đã bị từ chối, vui lòng kiểm tra email.",
+                "Your club creation request for " + proposal.getClub().getName() + " has been rejected.",
                 null);
 
         return CreateClubMapper.toResponse(proposal);
@@ -315,6 +315,8 @@ public class CreateClubServiceImplement implements CreateClubService {
             addParagraph(document, "Giới thiệu:", club.getIntroduction(), fontBold, fontNormal);
             addParagraph(document, "Lí do:", club.getPurpose(), fontBold, fontNormal);
             addParagraph(document, "Luật:", club.getRule(), fontBold, fontNormal);
+            addParagraph(document, "Kế hoạch:", club.getPlan(), fontBold, fontNormal);
+
 
             // ===== MEMBERS =====
             document.add(new Paragraph("Thành viên:", fontBold));

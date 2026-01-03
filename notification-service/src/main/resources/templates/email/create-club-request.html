@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'[FCM SYSTEM] Xin phép phê duyệt thành lập CLB ' + ${clubName} + ' - Năm học ' + ${schoolYear}"></title>
+    <title th:text="'[FCM SYSTEM] Club creation approval request"></title>
     <style>
         /* CSS tối thiểu để dễ đọc */
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
@@ -13,49 +13,49 @@
 </head>
 <body>
 
-<h2>[FCM SYSTEM] Xin phép phê duyệt thành lập CLB <span th:text="${clubName}">[TÊN CLB]</span> - Năm học <span th:text="${schoolYear}">[NĂM]</span></h2>
+<h2>[FCM SYSTEM] Club creation approval request <span th:text="${clubName}">[Club Name]</span> - Academic Year <span th:text="${schoolYear}">[Year]</span></h2>
 
-<p><strong>Kính gửi: Phòng Công tác Sinh viên</strong></p>
+<p><strong>Dear Student Affairs Office,</strong></p>
 
-<i style="color: #888;">Thông báo này được gửi tự động từ Hệ thống Quản lý Câu lạc bộ (FCM).</i>
+<i style="color: #888;">This is an automated notification from the Club Management System (FCM)..</i>
 
 <p>
-    CLB <strong><span th:text="${clubName}">[Tên CLB]</span></strong> trân trọng trình bày Hồ sơ và Kế hoạch hoạt động năm học <strong><span th:text="${schoolYear}">[Năm Học]</span></strong>, kính mong Nhà trường xem xét và cho phép hoạt động chính thức.
+    The <strong><span th:text="${clubName}">[Club name]</span></strong> Club respectfully presents its Creation Profile and Activity Plan for the <strong><span th:text="${schoolYear}">[Academic Year]</span></strong> academic year for your review and formal approval.
 </p>
 
-<div class="section-title">1. Thông tin Tổ chức:</div>
+<div class="section-title">1. Organization Details:</div>
 <ul>
-    <li><strong>Tên chính thức:</strong> <span th:text="${clubName}">[Tên CLB]</span></li>
-    <li><strong>Đại diện (Chủ nhiệm):</strong> <span th:text="${userName}">[Họ Tên]</span> - MSSV: <span th:text="${code}">[MSSV]</span></li>
+    <li><strong>Official Name:</strong> <span th:text="${clubName}">[Club name]</span></li>
+    <li><strong>Representative (President):</strong> <span th:text="${userName}">[Full name]</span> - ID: <span th:text="${code}">[ID]</span></li>
 </ul>
 
-<div class="section-title">2. Các thông tin chi tiết tại web gồm:</div>
+<div class="section-title">2. Detailed Information (Available on FCM):</div>
 <ul>
-    <li>Điều lệ Hoạt động của CLB.</li>
-    <li>Kế hoạch hoạt động tổng thể năm học <span th:text="${schoolYear}">[Năm Học]</span>.</li>
-    <li>Danh sách Ban Chủ nhiệm và Thành viên.</li>
+    <li>Club Charter and Bylaws.</li>
+    <li>Master Activity Plan for the academic year <span th:text="${schoolYear}">[Academic Year]</span>.</li>
+    <li>Board of Management and Member List.</li>
 </ul>
 
 <p style="margin-top: 20px;">
-    Quý Thầy Cô vui lòng xem xét và xác nhận tại:
+    Please review the application and provide confirmation at the following link:
 </p>
 
 <!-- Confirmation Link -->
 <p>
     <a th:href="${confirmationLink}" target="_blank" >
-        Truy cập hệ thống FCM
+        Access FCM System
     </a>
 </p>
 
 <p style="margin-top: 20px;">
-    Kính mong nhận được sự xem xét và phản hồi sớm từ Quý Thầy Cô. CLB cam kết tuân thủ nghiêm túc các quy định của Nhà trường trong suốt quá trình hoạt động.
+    We look forward to receiving your feedback. The club pledges to strictly comply with University regulations throughout its operations.
 </p>
 
-<p style="font-weight: bold;">Trân trọng,</p>
-<p>Hệ thống Quản lý CLB (FCM)</p>
+<p style="font-weight: bold;">Best regards,</p>
+<p>FCM Management System</p>
 
 <div class="footer">
-    Email tự động bởi Hệ thống quản lý CLB, vui lòng không phản hồi qua địa chỉ email này.
+    This is an automated email; please do not reply directly to this address.
 </div>
 </body>
 </html>

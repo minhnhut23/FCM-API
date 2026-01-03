@@ -154,7 +154,7 @@ public class EventServiceImplement implements EventService {
 
         // ===== Gửi notification cho admin =====
         notificationSender.sendNotificationToAdmin(
-                "Thông báo tổ chức sự kiện mới",
+                event.getCreatedBy() + " has submitted a new event creation request: " + event.getName(),
                 null);
 
         return EventMapper.toDetailResponse(saved);
@@ -182,9 +182,8 @@ public class EventServiceImplement implements EventService {
 
         notificationSender.sendNotification(
                 event.getCreatedBy(),
-                "Đơn tổ chức sự kiện đã được duyệt",
-                note);
-
+                "Your club event " + event.getName() + " has been approved by Admin.",
+                null);
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
 
@@ -206,8 +205,8 @@ public class EventServiceImplement implements EventService {
 
         notificationSender.sendNotification(
                 event.getCreatedBy(),
-                "Đơn tổ chức sự kiện đã bị từ chối",
-                reason);
+                "Your club event " + event.getName() + " has been rejected by Admin.",
+                null);
 
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }

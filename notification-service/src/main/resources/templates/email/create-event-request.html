@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'[FCM SYSTEM] Xin phép Phê duyệt Tổ chức Sự kiện ' + ${eventName}"></title>
+    <title th:text="'[FCM SYSTEM] Event Approval Request'"></title>
     <style>
         /* CSS tối thiểu để dễ đọc */
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
@@ -13,48 +13,48 @@
 </head>
 <body>
 
-<h2>[FCM SYSTEM] Xin phép Phê duyệt Tổ chức Sự kiện <span th:text="${eventName}">[Tên Sự kiện]</span></h2>
+<h2>[FCM SYSTEM] Event creation approval request <span th:text="${eventName}">[Event Name]</span></h2>
 
-<p><strong>Kính gửi: Phòng Công tác Sinh viên</strong></p>
+<p><strong>Dear Student Affairs Office,</strong></p>
 
-<i style="color: #888;">Thông báo này được gửi tự động từ Hệ thống Quản lý Câu lạc bộ (FCM).</i>
+<i style="color: #888;">This is an automated notification from the Club Management System (FCM).</i>
 
 <p>
-    CLB <strong><span th:text="${clubName}">[Tên CLB]</span></strong> trân trọng trình Kế hoạch Tổ chức Sự kiện <strong><span th:text="${eventName}">[Tên Sự kiện]</span></strong>. Kính mong Nhà trường xem xét và phê duyệt.
+    Club <strong><span th:text="${clubName}">[Club name]</span></strong> respectfully submits the proposal for  <strong><span th:text="${eventName}">[Event Name]</span></strong>.  We look forward to your review and approval.
 </p>
 
-<div class="section-title">1. Thông tin Tổng quan Sự kiện:</div>
+<div class="section-title">1. Event Overview:</div>
 <ul>
-    <li><strong>CLB tổ chức:</strong> <span th:text="${clubName}">[Tên CLB]</span></li>
-    <li><strong>Thời gian bắt đầu dự kiến:</strong> <span th:text="${eventStartTime}">[Ngày, Giờ Bắt đầu]</span></li>
-    <li><strong>Thời gian kết thúc dự kiến:</strong> <span th:text="${eventEndTime}">[Ngày, Giờ keets thusc]</span></li>
-    <li><strong>Địa điểm đề xuất:</strong> <span th:text="${eventLocation}">[Địa điểm]</span></li>
+    <li><strong>Organizing Club:</strong> <span th:text="${clubName}">[Club name]</span></li>
+    <li><strong>Expected start time:</strong> <span th:text="${eventStartTime}">[Start Time]</span></li>
+    <li><strong>Expected end time:</strong> <span th:text="${eventEndTime}">[End Time]</span></li>
+    <li><strong>Proposed Location::</strong> <span th:text="${eventLocation}">[Location:]</span></li>
 </ul>
 
-<div class="section-title">2. Các thông tin chi tiết tại web gồm:
+<div class="section-title">2.  Detailed Information (Available on FCM):
     <ul>
-        <li>Bản kế hoạch tổ chức sự kiện chi tiết (Bao gồm timeline, kịch bản,).</li>
-        <li>Bảng dự toán ngân sách.</li>
+        <li>Detailed event planning document (including timeline and script,...).</li>
+        <li>Budget Forecast.</li>
     </ul>
 </div>
-<p>Quý Thầy Cô vui lòng xem xét và xác nhận tại:</p>
+<p>Please review the application and provide confirmation at the following link:</p>
 
 <!-- Confirmation Link -->
 <p>
     <a th:href="${confirmationLink}" target="_blank" >
-        TRUY CẬP HỆ THỐNG FCM
+        Access FCM System
     </a>
 </p>
 
 <p style="margin-top: 20px;">
-    Kính mong nhận được sự xem xét và phản hồi sớm từ Quý Thầy Cô.CLB cam kết tuân thủ nghiêm túc các quy định của Nhà trường trong suốt quá trình hoạt động.
+    We look forward to receiving your feedback and approval. The club commits to organizing the event in compliance with university guidelines.
 </p>
 
-<p style="font-weight: bold;">Trân trọng,</p>
-<p>Hệ thống Quản lý CLB (FCM)</p>
+<p style="font-weight: bold;">Best regards,</p>
+<p>FCM Management System</p>
 
 <div class="footer">
-    Email tự động bởi Hệ thống quản lý CLB, vui lòng không phản hồi qua địa chỉ email này.
+    This is an automated email; please do not reply directly to this address.
 </div>
 </body>
 </html>
