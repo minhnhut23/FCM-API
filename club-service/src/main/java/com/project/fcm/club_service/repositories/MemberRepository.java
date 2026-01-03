@@ -37,6 +37,8 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
 
   List<Member> findByClub(Club club);
 
+  List<Member> findByUserId(UUID userId);
+
   List<Member> findByUserIdAndStatus(UUID userId, MemberStatus status);
 
   List<Member> findByUserIdAndClubRole_PriorityLessThan(UUID userId, int priority);

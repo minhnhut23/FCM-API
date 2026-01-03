@@ -3,6 +3,7 @@ package com.project.fcm.club_service.controllers;
 import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
+import com.project.fcm.club_service.dtos.responses.MemberStatistic;
 import com.project.fcm.club_service.services.ClubService;
 import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
@@ -17,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -97,6 +99,21 @@ public class ClubController {
         UUID userId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not logged in"));
         return memberService.getManagedClub(userId);
+    }
+
+    @GetMapping("/statistics")
+    public ResponseEntity<?> getMemberStatistics(
+            @RequestParam UUID userId,
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate) {
+
+        if (startDate.isAfter(endDate)) {
+            return ResponseEntity.badRequest()
+                    .body(new ErrorResponse("startDate must be before or equal to endDate"));
+        }
+
+        List<MemberStatistic> stats = memberService.getMemberStatistics(userId, startDate, endDate);
+        return ResponseEntity.ok(stats);
     }
 
 }

@@ -4,6 +4,7 @@ import com.project.fcm.event_service.dtos.requests.ApproveEventRequest;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.requests.RejectEventRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
+import com.project.fcm.event_service.dtos.responses.EventStatisticsResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
 import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.services.EventService;
@@ -19,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -95,4 +97,17 @@ public class EventController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/statistics")
+    public ResponseEntity<?> getUserEventStatistics(
+            @RequestParam UUID userId,
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate) {
+
+        if (startDate.isAfter(endDate)) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "startDate must be before or equal to endDate"));
+        }
+        EventStatisticsResponse statistics = participantService.getUserEventStatistics(userId, startDate, endDate);
+        return ResponseEntity.ok(statistics);
+    }
 }

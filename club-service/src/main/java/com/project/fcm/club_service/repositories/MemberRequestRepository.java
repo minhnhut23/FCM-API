@@ -23,4 +23,6 @@ public interface MemberRequestRepository extends JpaRepository<MemberRequest, UU
 
         boolean existsByUserIdAndClub_IdAndTypeAndStatus(UUID userId, UUID clubId, MemberRequestType type,
                         MemberRequestStatus status);
+
+        List<MemberRequest> findByUserIdAndStatus(UUID userId, MemberRequestStatus status);
 }

@@ -3,6 +3,8 @@ package com.project.fcm.event_service.services.impls;
 import com.project.fcm.event_service.clients.UserClient;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
+import com.project.fcm.event_service.dtos.responses.EventStatisticItem;
+import com.project.fcm.event_service.dtos.responses.EventStatisticsResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
 import com.project.fcm.event_service.dtos.responses.UserResponse;
 import com.project.fcm.event_service.models.Event;
@@ -25,7 +27,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -180,5 +184,54 @@ public class EventParticipantServiceImplement implements EventParticipantService
                                                 true,
                                                 participant.getStatus() == ParticipantStatus.ATTENDED))
                                 .orElse(new ParticipationCheckResponse(false, false));
+        }
+
+        @Override
+        public EventStatisticsResponse getUserEventStatistics(UUID userId, LocalDate startDate, LocalDate endDate) {
+
+                // 1. Lấy tất cả event participant của user trong khoảng
+                List<EventParticipant> participants = participantRepository
+                                .findByUserIdAndEvent_StartDateBetween(userId, startDate, endDate);
+
+                // 2. Tổng số event tham gia
+                long totalJoined = participants.size();
+
+                // 3. Tổng số event đã điểm danh
+                long totalAttended = participants.stream()
+                                .filter(p -> p.getStatus() == ParticipantStatus.ATTENDED)
+                                .count();
+
+                // 4. Phân loại theo eventType
+                Map<String, Integer> joinedByType = participants.stream()
+                                .collect(Collectors.groupingBy(
+                                                p -> p.getEvent().getEventType().name(), // dùng getEventType()
+                                                Collectors.summingInt(e -> 1) // dùng summingInt thay cho reducing
+                                ));
+
+                Map<String, Integer> attendedByType = participants.stream()
+                                .filter(p -> p.getStatus() == ParticipantStatus.ATTENDED)
+                                .collect(Collectors.groupingBy(
+                                                p -> p.getEvent().getEventType().name(),
+                                                Collectors.summingInt(e -> 1)));
+
+                // 5. Danh sách chi tiết event + attended
+                List<EventStatisticItem> eventsJoined = participants.stream()
+                                .map(p -> EventStatisticItem.builder()
+                                                .eventId(p.getEvent().getId())
+                                                .eventName(p.getEvent().getName())
+                                                .eventType(p.getEvent().getEventType()) // enum EventType
+                                                .eventDate(p.getEvent().getStartDate()) // chỉ cần startDate
+                                                .attended(p.getStatus() == ParticipantStatus.ATTENDED)
+                                                .build())
+                                .toList();
+
+                // 6. Build response
+                return EventStatisticsResponse.builder()
+                                .totalJoined(totalJoined)
+                                .totalAttended(totalAttended)
+                                .joinedByType(joinedByType)
+                                .attendedByType(attendedByType)
+                                .eventsJoined(eventsJoined)
+                                .build();
         }
 }

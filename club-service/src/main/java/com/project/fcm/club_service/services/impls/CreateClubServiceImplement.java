@@ -136,18 +136,15 @@ public class CreateClubServiceImplement implements CreateClubService {
 
     @Override
     public CreateClubResponse getProposalById(UUID id) {
-        // --- Lấy proposal hiện tại ---
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
-        // --- Lấy user hiện tại ---
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new IllegalStateException("User not logged in"));
 
         boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
         boolean isOwner = proposal.getFounderId().equals(currentUserId);
 
-        // --- Chỉ admin hoặc người tạo được xem ---
         if (!isAdmin && !isOwner) {
             throw new AccessDeniedException("You are not allowed to view this proposal");
         }
@@ -184,7 +181,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
         proposal.setStatus(CreateClubStatus.ACCEPTED);
-        proposal.getClub().setStatus(ClubStatus.TRIAL);
+        proposal.getClub().setStatus(ClubStatus.ACTIVE);
 
         List<MemberDraft> memberRequests = CreateClubMapper.jsonToMemberRequests(proposal.getDraftMembersJson());
 
@@ -243,7 +240,6 @@ public class CreateClubServiceImplement implements CreateClubService {
         if (!proposal.getFounderId().equals(currentUserId)) {
             throw new AccessDeniedException("Only the creator can cancel this proposal");
         }
-
         createClubFormRepository.deleteById(id);
     }
 

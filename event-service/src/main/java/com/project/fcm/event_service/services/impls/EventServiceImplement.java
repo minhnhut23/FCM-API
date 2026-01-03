@@ -91,12 +91,11 @@ public class EventServiceImplement implements EventService {
                 .toList();
 
         // ===== Lấy danh sách CLB mà user là President & Manager =====
-        List<UUID> presidentClubIds = clubClient.getPresidentClubIds();
         List<UUID> managedClubIds = clubClient.getManagedClubIds();
 
         // ===== Check quyền tạo =====
         boolean hasPermission = organizerIds.stream()
-                .anyMatch(clubId -> presidentClubIds.contains(clubId) || managedClubIds.contains(clubId));
+                .anyMatch(clubId -> managedClubIds.contains(clubId));
 
         if (!hasPermission) {
             throw new RuntimeException("Creator must be president or manager of at least one organizing club");
@@ -107,18 +106,31 @@ public class EventServiceImplement implements EventService {
         event.setCreatedBy(userId);
         event.setStatus(EventStatus.PENDING);
 
+        // ===== Xác định club chính (MAIN) =====
+        UUID primaryClub = organizerIds.get(0);
+        if (!managedClubIds.contains(primaryClub)) {
+            throw new RuntimeException("User has no permission for the primary organizing club");
+        }
+
         // ===== Tạo organizers =====
         Set<EventOrganizer> organizers = organizerIds.stream()
                 .map(clubId -> {
-                    boolean isPresident = presidentClubIds.contains(clubId);
+                    boolean isPrimary = clubId.equals(primaryClub);
+                    OrganizerType type = isPrimary ? OrganizerType.MAIN : OrganizerType.CO_HOST;
+
+                    OrganizerStatus status = (isPrimary)
+                            ? OrganizerStatus.JOINED
+                            : OrganizerStatus.INVITED;
+
                     return EventOrganizer.builder()
                             .event(event)
                             .clubId(clubId)
-                            .organizerType(isPresident ? OrganizerType.MAIN : OrganizerType.CO_HOST)
-                            .status(isPresident ? OrganizerStatus.JOINED : OrganizerStatus.INVITED)
+                            .organizerType(type)
+                            .status(status)
                             .build();
                 })
                 .collect(Collectors.toSet());
+
         event.setOrganizers(organizers);
 
         // ===== Upload signature =====
@@ -140,6 +152,7 @@ public class EventServiceImplement implements EventService {
         // ===== Lưu vào database và trả response =====
         Event saved = eventRepository.save(event);
 
+        // ===== Gửi notification cho admin =====
         notificationSender.sendNotificationToAdmin(
                 "Thông báo tổ chức sự kiện mới",
                 null);

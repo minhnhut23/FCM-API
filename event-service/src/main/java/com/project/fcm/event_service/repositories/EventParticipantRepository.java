@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.*;
 
 @Repository
@@ -23,4 +24,7 @@ public interface EventParticipantRepository extends JpaRepository<EventParticipa
     List<EventParticipant> findByEventIdAndUserIdIn(
             UUID eventId,
             List<UUID> userIds);
+
+    List<EventParticipant> findByUserIdAndEvent_StartDateBetween(
+            UUID userId, LocalDate startDate, LocalDate endDate);
 }

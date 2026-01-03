@@ -7,13 +7,6 @@ import com.project.fcm.club_service.dtos.samples.CreateSampleVoteRequest;
 import com.project.fcm.club_service.dtos.samples.SampleVoteAnswerRequest;
 import com.project.fcm.club_service.dtos.samples.SampleVoteOptionRequest;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 public class ClubData {
