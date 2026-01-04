@@ -1,6 +1,6 @@
 package com.project.fcm.notification_service.clients;
 
-import com.project.fcm.notification_service.dtos.response.UserResponse;
+import com.project.fcm.notification_service.dtos.responses.UserResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

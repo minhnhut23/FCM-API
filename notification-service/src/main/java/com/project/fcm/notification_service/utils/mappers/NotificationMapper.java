@@ -1,6 +1,6 @@
 package com.project.fcm.notification_service.utils.mappers;
 
-import com.project.fcm.notification_service.dtos.response.NotificationResponse;
+import com.project.fcm.notification_service.dtos.responses.NotificationResponse;
 import com.project.fcm.notification_service.models.Notification;
 import com.project.fcm.notification_service.models.UserNotification;
 

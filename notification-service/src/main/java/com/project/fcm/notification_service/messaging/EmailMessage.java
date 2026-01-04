@@ -13,6 +13,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class EmailMessage {
     private UUID userId;
+    private UUID clubId;
     private String subject;
     private String templateName;
     private Map<String, Object> variables;
