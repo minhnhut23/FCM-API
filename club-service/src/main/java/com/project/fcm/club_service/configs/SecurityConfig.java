@@ -42,9 +42,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/clubs/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/clubs/*").hasAuthority("ADMIN")
 
-                        // ===== CLUB MEMBER MANAGEMENT=====
-                        .requestMatchers(HttpMethod.GET, "/clubs/*/members/is-president/*").permitAll()
-                        .requestMatchers("/clubs/{clubId}/members/**").authenticated()
+                        // ===== MEMBER MANAGEMENT=====
+                        .requestMatchers(HttpMethod.GET, "/clubs/*/members").permitAll()
+                        .requestMatchers("/clubs/*/members/**").authenticated()
 
                         // === CREATE CLUB PROPOSAL ===
                         .requestMatchers(HttpMethod.POST, "/clubs/create").authenticated()
@@ -52,8 +52,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/clubs/create/**/approve").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/clubs/create/**/reject").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/clubs/create/**").authenticated()
-
-                        // ===== MEMBER MANAGEMENT =====
 
                         // ===== PUBLIC ROUTES =====
                         .anyRequest().permitAll())
