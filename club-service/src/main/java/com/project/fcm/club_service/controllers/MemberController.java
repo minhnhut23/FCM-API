@@ -103,7 +103,7 @@ public class MemberController {
         return memberService.getMemberRequestById(requestId);
     }
 
-    @DeleteMapping("requests/cancel")
+    @DeleteMapping("/requests/cancel")
     public ResponseEntity<?> cancelRequest(@PathVariable UUID clubId) {
         try {
             memberService.cancelMemberRequest(clubId);

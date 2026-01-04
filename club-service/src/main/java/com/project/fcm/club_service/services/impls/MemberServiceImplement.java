@@ -279,6 +279,7 @@ public class MemberServiceImplement implements MemberService {
         }
 
         @Override
+        @Transactional
         public Page<MemberRequestResponse> getAllMemberRequests(
                         UUID clubId,
                         MemberRequestType type,
@@ -478,10 +479,9 @@ public class MemberServiceImplement implements MemberService {
                 memberRequestRepository.save(kickRequest);
 
                 notificationSender.sendNotification(
-                        member.getUserId(),
-                        "You have been removed from the club " + member.getClub().getName(),
-                        null
-                );
+                                member.getUserId(),
+                                "You have been removed from the club " + member.getClub().getName(),
+                                null);
 
                 return MemberRequestMapper.toResponse(kickRequest);
         }

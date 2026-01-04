@@ -5,16 +5,20 @@ import com.project.fcm.club_service.models.enums.MemberRequestType;
 import com.project.fcm.club_service.models.enums.MemberRequestStatus;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Entity
 @EqualsAndHashCode(callSuper = true)
 @Data
-@Entity
-@Builder
 @Table(name = "member_requests")
 public class MemberRequest extends BaseAuditableEntity {
 
