@@ -33,6 +33,7 @@ public class InteractionMapper {
     public static List<EmojiResponse> toEmojiResponse(List<Emoji> emojis) {
         return emojis.stream()
                 .map(e -> new EmojiResponse(
+                        e.getId(),
                         e.getCode(),
                         e.getIcon()
                 ))
