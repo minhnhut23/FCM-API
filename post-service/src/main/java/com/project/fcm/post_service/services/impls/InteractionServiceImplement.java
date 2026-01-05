@@ -1,6 +1,7 @@
 package com.project.fcm.post_service.services.impls;
 
 import com.project.fcm.post_service.dtos.requests.ReactPostRequest;
+import com.project.fcm.post_service.dtos.responses.EmojiResponse;
 import com.project.fcm.post_service.dtos.responses.PostReactResponse;
 import com.project.fcm.post_service.messaging.NotificationSender;
 import com.project.fcm.post_service.models.Emoji;
@@ -100,8 +101,8 @@ public class InteractionServiceImplement implements InteractionService {
     }
 
     @Override
-    public List<Emoji> getAllEmoji() {
+    public List<EmojiResponse> getAllEmoji() {
 
-        return emojiRepository.findAll();
+        return InteractionMapper.toEmojiResponse(emojiRepository.findAll());
     }
 }

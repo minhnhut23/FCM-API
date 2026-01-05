@@ -1,7 +1,9 @@
 package com.project.fcm.post_service.utils.mappers;
 
+import com.project.fcm.post_service.dtos.responses.EmojiResponse;
 import com.project.fcm.post_service.dtos.responses.PostReactResponse;
 import com.project.fcm.post_service.dtos.responses.UserEmojiResponse;
+import com.project.fcm.post_service.models.Emoji;
 import com.project.fcm.post_service.models.PostInteraction;
 
 import java.util.List;
@@ -26,5 +28,14 @@ public class InteractionMapper {
                 .collect(Collectors.toList());
 
         return new PostReactResponse(postId, total, reactions);
+    }
+
+    public static List<EmojiResponse> toEmojiResponse(List<Emoji> emojis) {
+        return emojis.stream()
+                .map(e -> new EmojiResponse(
+                        e.getCode(),
+                        e.getIcon()
+                ))
+                .toList();
     }
 }
