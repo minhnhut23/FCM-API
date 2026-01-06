@@ -158,7 +158,7 @@ public class EventServiceImplement implements EventService {
         // ===== Gửi notification cho admin =====
         notificationSender.sendNotificationToAdmin(
                 event.getCreatedBy() + " has submitted a new event creation request: " + event.getName(),
-                null);
+                "http://localhost:666/event/detail/"+ event.getId());
 
         Map<String, Object> variables = Map.of(
                 "eventName", event.getName(),
@@ -197,7 +197,7 @@ public class EventServiceImplement implements EventService {
         notificationSender.sendNotification(
                 event.getCreatedBy(),
                 "Your club event " + event.getName() + " has been approved by Admin.",
-                null);
+                "/event/detail/"+ event.getId());
 
         EventOrganizer mainOrganizer = event.getOrganizers().stream()
                 .filter(o -> o.getOrganizerType() == OrganizerType.MAIN)
