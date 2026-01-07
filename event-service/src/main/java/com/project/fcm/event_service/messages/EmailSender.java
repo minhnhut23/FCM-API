@@ -13,9 +13,9 @@ import java.util.UUID;
 public class EmailSender {
     private final RabbitTemplate rabbitTemplate;
 
-    public void sendEmail(UUID userId, String subject, String templateName, Map<String, Object> variables) {
+    public void sendEmail(UUID userId, UUID clubId, String subject, String templateName, Map<String, Object> variables) {
 
         rabbitTemplate.convertAndSend(RabbitMQConfig.QUEUE_EMAILS,
-                new EmailMessage(userId, subject, templateName, variables));
+                new EmailMessage(userId, clubId, subject, templateName, variables));
     }
 }

@@ -120,10 +120,9 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         // Notify admin & founder
         Map<String, Object> variables = Map.of(
-                "clubName", clubForm.getName(),
-                "clubDescription", clubForm.getIntroduction());
+                "clubName", clubForm.getName());
         emailSender.sendEmail(founderId,
-                "Club Creation Approval Request",
+                "[FCM SYSTEM] Club creation approval request",
                 "create-club-request",
                 variables);
 
@@ -203,6 +202,13 @@ public class CreateClubServiceImplement implements CreateClubService {
                 "Your club creation request for " + proposal.getClub().getName() + " has been approve.",
                 "http://localhost:666/club/" + proposal.getClub().getId());
 
+        Map<String, Object> variables = Map.of(
+                "clubName", proposal.getClub().getName());
+        emailSender.sendEmail(proposal.getFounderId(),
+                "[FCM SYSTEM] Club approval",
+                "approved-club-request",
+                variables);
+
         return CreateClubMapper.toResponse(proposal);
     }
 
@@ -225,6 +231,14 @@ public class CreateClubServiceImplement implements CreateClubService {
                 proposal.getFounderId(),
                 "Your club creation request for " + proposal.getClub().getName() + " has been rejected.",
                 null);
+
+        Map<String, Object> variables = Map.of(
+                "clubName", proposal.getClub().getName(),
+                "reason", proposal.getReason());
+        emailSender.sendEmail(proposal.getFounderId(),
+                "[FCM SYSTEM] Club result",
+                "reject-club-request",
+                variables);
 
         return CreateClubMapper.toResponse(proposal);
     }

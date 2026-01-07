@@ -3,6 +3,7 @@ package com.project.fcm.event_service.services.impls;
 import com.project.fcm.event_service.clients.ClubClient;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
+import com.project.fcm.event_service.messages.EmailSender;
 import com.project.fcm.event_service.messages.NotificationSender;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventImage;
@@ -25,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -38,6 +40,7 @@ public class EventServiceImplement implements EventService {
     private final CloudinaryService cloudinaryService;
     private final ClubClient clubClient;
     private final NotificationSender notificationSender;
+    private final EmailSender emailSender;
 
     @Override
     public Page<EventResponse> getAllEvents(Pageable pageable,
@@ -171,7 +174,18 @@ public class EventServiceImplement implements EventService {
         // ===== Gửi notification cho admin =====
         notificationSender.sendNotificationToAdmin(
                 event.getCreatedBy() + " has submitted a new event creation request: " + event.getName(),
-                null);
+                "http://localhost:666/event/detail/"+ event.getId());
+
+        Map<String, Object> variables = Map.of(
+                "eventName", event.getName(),
+                "eventStartTime", event.getStartDate() + " " + event.getStartTime(),
+                "eventEndTime", event.getEndDate() + " " + event.getEndTime(),
+                "eventLocation", event.getLocation());
+        emailSender.sendEmail(event.getCreatedBy(),
+                primaryClub,
+                "[FCM SYSTEM] Event Approval Request",
+                "create-event-request",
+                variables);
 
         return EventMapper.toDetailResponse(saved);
     }
@@ -199,7 +213,21 @@ public class EventServiceImplement implements EventService {
         notificationSender.sendNotification(
                 event.getCreatedBy(),
                 "Your club event " + event.getName() + " has been approved by Admin.",
-                null);
+                "/event/detail/"+ event.getId());
+
+        EventOrganizer mainOrganizer = event.getOrganizers().stream()
+                .filter(o -> o.getOrganizerType() == OrganizerType.MAIN)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("MAIN organizer not found"));
+
+        Map<String, Object> variables = Map.of(
+                "eventName", event.getName());
+        emailSender.sendEmail(event.getCreatedBy(),
+                mainOrganizer.getClubId(),
+                "[FCM SYSTEM] Event approval",
+                "approved-event-request",
+                variables);
+
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }
 
@@ -223,6 +251,20 @@ public class EventServiceImplement implements EventService {
                 event.getCreatedBy(),
                 "Your club event " + event.getName() + " has been rejected by Admin.",
                 null);
+
+        EventOrganizer mainOrganizer = event.getOrganizers().stream()
+                .filter(o -> o.getOrganizerType() == OrganizerType.MAIN)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("MAIN organizer not found"));
+
+        Map<String, Object> variables = Map.of(
+                "eventName", event.getName(),
+                "reason", event.getNote());
+        emailSender.sendEmail(event.getCreatedBy(),
+                mainOrganizer.getClubId(),
+                "Event Creation Rejected",
+                "[FCM SYSTEM] Event result",
+                variables);
 
         return EventMapper.toDetailResponse(eventRepository.save(event));
     }

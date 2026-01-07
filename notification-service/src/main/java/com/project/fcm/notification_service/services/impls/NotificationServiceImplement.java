@@ -1,8 +1,7 @@
 package com.project.fcm.notification_service.services.impls;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.fcm.notification_service.messaging.NotificationMessage;
-import com.project.fcm.notification_service.dtos.response.NotificationResponse;
+import com.project.fcm.notification_service.dtos.responses.NotificationResponse;
 import com.project.fcm.notification_service.models.Notification;
 import com.project.fcm.notification_service.models.UserNotification;
 import com.project.fcm.notification_service.repositories.NotificationRepository;

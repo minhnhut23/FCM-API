@@ -1,19 +1,16 @@
 package com.project.fcm.notification_service.services.impls;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.project.fcm.notification_service.clients.ClubClient;
 import com.project.fcm.notification_service.clients.UserClient;
-import com.project.fcm.notification_service.configs.RedisConfig;
 import com.project.fcm.notification_service.dtos.OtpCache;
-import com.project.fcm.notification_service.dtos.response.UserResponse;
+import com.project.fcm.notification_service.dtos.responses.ClubResponse;
+import com.project.fcm.notification_service.dtos.responses.UserResponse;
 import com.project.fcm.notification_service.messaging.EmailMessage;
 import com.project.fcm.notification_service.services.EmailService;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,16 +42,21 @@ public class EmailServiceImplement implements EmailService {
     @Autowired
     private final PasswordEncoder passwordEncoder;
 
-
     private static final String DEFAULT_RECEIVER = "minhnhut23.work@gmail.com";
     private final UserClient userClient;
+    private final ClubClient clubClient;
 
     public void sendEmailFromTemplate(EmailMessage message) {
         try {
             UserResponse user = userClient.getUserById(message.getUserId());
 
+
             Map<String, Object> vars = new HashMap<>(message.getVariables());
             vars.put("userName", user.getName());
+            if (message.getClubId() != null) {
+                ClubResponse club = clubClient.getClubDetail(message.getClubId());
+                vars.put("clubName", club.getName());
+            }
             vars.put("code", user.getCode());
             vars.put("schoolYear", Calendar.getInstance().get(Calendar.YEAR));
             vars.put("confirmationLink", "localhost:666");
@@ -64,8 +66,8 @@ public class EmailServiceImplement implements EmailService {
             String htmlContent = templateEngine.process("email/" + message.getTemplateName(), context);
 
             MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
-
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            
             helper.setTo(DEFAULT_RECEIVER);
             helper.setCc(user.getEmail());
             helper.setSubject(message.getSubject());
@@ -84,6 +86,7 @@ public class EmailServiceImplement implements EmailService {
 
         EmailMessage message = new EmailMessage(
                 userId,
+                null,
                 "OTP Verification Code",
                 "otp-verification",
                 vars
