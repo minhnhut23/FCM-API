@@ -173,8 +173,8 @@ public class EventServiceImplement implements EventService {
 
         // ===== Gửi notification cho admin =====
         notificationSender.sendNotificationToAdmin(
-                event.getCreatedBy() + " has submitted a new event creation request: " + event.getName(),
-                "http://localhost:666/event/detail/"+ event.getId());
+                "New event creation request: " + event.getName(),
+                "/event/detail/"+ event.getId());
 
         Map<String, Object> variables = Map.of(
                 "eventName", event.getName(),
@@ -182,7 +182,7 @@ public class EventServiceImplement implements EventService {
                 "eventEndTime", event.getEndDate() + " " + event.getEndTime(),
                 "eventLocation", event.getLocation());
         emailSender.sendEmail(event.getCreatedBy(),
-                primaryClub,
+                organizerIds.get(0),
                 "[FCM SYSTEM] Event Approval Request",
                 "create-event-request",
                 variables);
@@ -262,8 +262,8 @@ public class EventServiceImplement implements EventService {
                 "reason", event.getNote());
         emailSender.sendEmail(event.getCreatedBy(),
                 mainOrganizer.getClubId(),
-                "Event Creation Rejected",
                 "[FCM SYSTEM] Event result",
+                "reject-event-request",
                 variables);
 
         return EventMapper.toDetailResponse(eventRepository.save(event));
