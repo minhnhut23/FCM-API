@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -92,13 +93,14 @@ public class EventServiceImplement implements EventService {
 
         // ===== Lấy danh sách CLB mà user là President & Manager =====
         List<UUID> managedClubIds = clubClient.getManagedClubIds();
-
         // ===== Check quyền tạo =====
-        boolean hasPermission = organizerIds.stream()
-                .anyMatch(clubId -> managedClubIds.contains(clubId));
-
+        boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
+        boolean hasPermission = isAdmin
+                || organizerIds.stream()
+                        .anyMatch(clubId -> managedClubIds.contains(clubId));
         if (!hasPermission) {
-            throw new RuntimeException("Creator must be president or manager of at least one organizing club");
+            throw new RuntimeException(
+                    "Creator must be admin or president/manager of at least one organizing club");
         }
 
         // ===== Tạo entity Event từ mapper (đã parse eventType) =====
@@ -106,30 +108,44 @@ public class EventServiceImplement implements EventService {
         event.setCreatedBy(userId);
         event.setStatus(EventStatus.PENDING);
 
-        // ===== Xác định club chính (MAIN) =====
-        UUID primaryClub = organizerIds.get(0);
-        if (!managedClubIds.contains(primaryClub)) {
-            throw new RuntimeException("User has no permission for the primary organizing club");
-        }
+        Set<EventOrganizer> organizers = new HashSet<>();
 
-        // ===== Tạo organizers =====
-        Set<EventOrganizer> organizers = organizerIds.stream()
-                .map(clubId -> {
-                    boolean isPrimary = clubId.equals(primaryClub);
-                    OrganizerType type = isPrimary ? OrganizerType.MAIN : OrganizerType.CO_HOST;
-
-                    OrganizerStatus status = (isPrimary)
-                            ? OrganizerStatus.JOINED
-                            : OrganizerStatus.INVITED;
-
-                    return EventOrganizer.builder()
+        if (isAdmin) {
+            // ADMIN: không có MAIN
+            organizers = organizerIds.stream()
+                    .map(clubId -> EventOrganizer.builder()
                             .event(event)
                             .clubId(clubId)
-                            .organizerType(type)
-                            .status(status)
-                            .build();
-                })
-                .collect(Collectors.toSet());
+                            .organizerType(OrganizerType.CO_HOST)
+                            .status(OrganizerStatus.JOINED)
+                            .build())
+                    .collect(Collectors.toSet());
+
+        } else {
+            // NON-ADMIN: bắt buộc có MAIN
+            UUID primaryClub = organizerIds.get(0);
+
+            if (!managedClubIds.contains(primaryClub)) {
+                throw new RuntimeException(
+                        "User has no permission for the main organizing club");
+            }
+
+            organizers = organizerIds.stream()
+                    .map(clubId -> {
+                        boolean isPrimary = clubId.equals(primaryClub);
+                        return EventOrganizer.builder()
+                                .event(event)
+                                .clubId(clubId)
+                                .organizerType(isPrimary
+                                        ? OrganizerType.MAIN
+                                        : OrganizerType.CO_HOST)
+                                .status(isPrimary
+                                        ? OrganizerStatus.JOINED
+                                        : OrganizerStatus.INVITED)
+                                .build();
+                    })
+                    .collect(Collectors.toSet());
+        }
 
         event.setOrganizers(organizers);
 

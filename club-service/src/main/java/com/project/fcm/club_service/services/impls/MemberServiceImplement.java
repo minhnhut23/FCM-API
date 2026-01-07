@@ -25,6 +25,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -125,50 +126,32 @@ public class MemberServiceImplement implements MemberService {
                                 .collect(Collectors.toList());
         }
 
+        @Override
+        @Transactional
         public List<MemberStatistic> getMemberStatistics(UUID userId, LocalDate startDate, LocalDate endDate) {
-                List<MemberRequest> requests = memberRequestRepository.findByUserIdAndStatus(userId,
-                                MemberRequestStatus.APPROVED);
+                // Lấy tất cả member của user
+                List<Member> members = memberRepository.findByUserId(userId);
 
-                Set<UUID> clubsJoined = new HashSet<>();
-                Map<UUID, Boolean> activeAtEnd = new HashMap<>();
-                Map<UUID, LocalDate> joinDates = new HashMap<>();
-                Map<UUID, LocalDate> leaveDates = new HashMap<>();
-
-                requests.stream()
-                                .sorted(Comparator.comparing(MemberRequest::getUpdatedAt))
-                                .forEach(req -> {
-                                        UUID clubId = req.getClub().getId();
-                                        LocalDate actionDate = req.getUpdatedAt().toLocalDate();
-
-                                        switch (req.getType()) {
-                                                case JOIN:
-                                                        if (!actionDate.isAfter(endDate)) {
-                                                                clubsJoined.add(clubId);
-                                                                activeAtEnd.put(clubId, true);
-                                                                joinDates.put(clubId, joinDates.getOrDefault(clubId,
-                                                                                actionDate));
-                                                        }
-                                                        break;
-                                                case LEAVE:
-                                                case KICK:
-                                                        if (!actionDate.isAfter(endDate)) {
-                                                                activeAtEnd.put(clubId, false);
-                                                                leaveDates.put(clubId, actionDate);
-                                                        }
-                                                        break;
-                                        }
-                                });
-
-                // Map sang MemberStatistic
                 List<MemberStatistic> statistics = new ArrayList<>();
-                for (UUID clubId : clubsJoined) {
-                        statistics.add(MemberStatistic.builder()
-                                        .clubId(clubId)
-                                        .clubName(clubRepository.findById(clubId).map(c -> c.getName()).orElse(""))
-                                        .activeAtEnd(activeAtEnd.getOrDefault(clubId, false))
-                                        .joinDate(joinDates.get(clubId))
-                                        .leaveDate(leaveDates.get(clubId))
-                                        .build());
+
+                for (Member member : members) {
+                        LocalDate joined = member.getJoinedDate().toLocalDate(); // lấy LocalDate
+                        LocalDate left = member.getLeftDate() != null ? member.getLeftDate().toLocalDate() : null;
+
+                        // Xét active trong khoảng endDate
+                        boolean activeAtEnd = (joined.isBefore(endDate) || joined.isEqual(endDate))
+                                        && (left == null || left.isAfter(endDate));
+
+                        // Chỉ lấy những member mà joined trước endDate
+                        if (!joined.isAfter(endDate)) {
+                                statistics.add(MemberStatistic.builder()
+                                                .clubId(member.getClub().getId())
+                                                .clubName(member.getClub().getName())
+                                                .joinDate(joined)
+                                                .leaveDate(left)
+                                                .activeAtEnd(activeAtEnd)
+                                                .build());
+                        }
                 }
 
                 return statistics;
@@ -235,6 +218,7 @@ public class MemberServiceImplement implements MemberService {
                                                         .code(user.getCode())
                                                         .clubRole(role)
                                                         .status(MemberStatus.ACTIVE)
+                                                        .joinedDate(LocalDateTime.now())
                                                         .club(club)
                                                         .build();
                                 })
@@ -429,6 +413,7 @@ public class MemberServiceImplement implements MemberService {
                                                 .orElseThrow(() -> new NoSuchElementException("Member not found"));
 
                                 member.setStatus(MemberStatus.OUT);
+                                member.setLeftDate(LocalDateTime.now());
                                 memberRepository.save(member);
                                 request.setStatus(MemberRequestStatus.APPROVED);
 
@@ -465,6 +450,7 @@ public class MemberServiceImplement implements MemberService {
                 }
 
                 member.setStatus(MemberStatus.OUT);
+                member.setLeftDate(LocalDateTime.now());
                 memberRepository.save(member);
 
                 MemberRequest kickRequest = MemberRequest.builder()

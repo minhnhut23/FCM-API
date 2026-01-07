@@ -113,6 +113,7 @@ public class ClubController {
         }
 
         List<MemberStatistic> stats = memberService.getMemberStatistics(userId, startDate, endDate);
+        System.out.println("DEBUG: Member statistics returned: " + stats);
         return ResponseEntity.ok(stats);
     }
 

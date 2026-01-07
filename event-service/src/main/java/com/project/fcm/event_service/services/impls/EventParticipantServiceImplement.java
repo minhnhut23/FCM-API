@@ -190,10 +190,25 @@ public class EventParticipantServiceImplement implements EventParticipantService
 
         @Override
         public EventStatisticsResponse getUserEventStatistics(UUID userId, LocalDate startDate, LocalDate endDate) {
-
+                System.out.println("Request = " + userId + " | " + startDate + " | " + endDate);
                 // 1. Lấy tất cả event participant của user trong khoảng
-                List<EventParticipant> participants = participantRepository
-                                .findByUserIdAndEvent_StartDateBetween(userId, startDate, endDate);
+                List<EventParticipant> participants = participantRepository.findByUserIdAndEvent_StartDateBetween(
+                                userId, startDate,
+                                endDate);
+                System.out.println("******************Participants size = " + participants.size());
+                System.out.println("COUNT = " + participantRepository.countParticipants());
+
+                participants.forEach(p -> {
+                        System.out.println("---- PARTICIPANT ----");
+                        System.out.println("ParticipantId = " + p.getId());
+                        System.out.println("Status        = " + p.getStatus());
+                        System.out.println("EventId       = " + (p.getEvent() != null ? p.getEvent().getId() : null));
+                        System.out.println("EventName     = " + (p.getEvent() != null ? p.getEvent().getName() : null));
+                        System.out.println("EventType     = "
+                                        + (p.getEvent() != null ? p.getEvent().getEventType() : null));
+                        System.out.println("StartDate     = "
+                                        + (p.getEvent() != null ? p.getEvent().getStartDate() : null));
+                });
 
                 // 2. Tổng số event tham gia
                 long totalJoined = participants.size();
@@ -205,10 +220,10 @@ public class EventParticipantServiceImplement implements EventParticipantService
 
                 // 4. Phân loại theo eventType
                 Map<String, Integer> joinedByType = participants.stream()
+                                .filter(p -> p.getEvent() != null && p.getEvent().getEventType() != null)
                                 .collect(Collectors.groupingBy(
-                                                p -> p.getEvent().getEventType().name(), // dùng getEventType()
-                                                Collectors.summingInt(e -> 1) // dùng summingInt thay cho reducing
-                                ));
+                                                p -> p.getEvent().getEventType().name(),
+                                                Collectors.summingInt(e -> 1)));
 
                 Map<String, Integer> attendedByType = participants.stream()
                                 .filter(p -> p.getStatus() == ParticipantStatus.ATTENDED)

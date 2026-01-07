@@ -78,7 +78,10 @@ public class GlobalExceptionHandler {
     // ================= Catch-All =================
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleServerError(Exception ex) {
+        ex.printStackTrace(); // BẮT BUỘC để Docker có log
+
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse("Unexpected server error"));
+                .body(new ErrorResponse(ex.getMessage()));
     }
+
 }

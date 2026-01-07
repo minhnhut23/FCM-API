@@ -6,6 +6,7 @@ import com.project.fcm.event_service.dtos.requests.RejectEventRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.EventStatisticsResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
+import com.project.fcm.event_service.search.EventSearchService;
 import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.services.EventService;
 
@@ -15,13 +16,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/events")
@@ -30,18 +33,16 @@ public class EventController {
 
     private final EventService eventService;
     private final EventParticipantService participantService;
+    private final EventSearchService eventSearchService;
 
     // ================== Events ==================
     @GetMapping
-    public ResponseEntity<Page<EventResponse>> getAllEvents(
-            Pageable pageable,
+    public List<EventResponse> getAllEvents(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
-
-        return ResponseEntity.ok(
-                eventService.getAllEvents(pageable, keyword, status, fromDate, toDate));
+        return eventSearchService.searchAndFilter(keyword, status, fromDate, toDate);
     }
 
     @GetMapping("/club/{clubId}")
@@ -56,7 +57,7 @@ public class EventController {
         return eventService.getEventDetail(eventId);
     }
 
-    @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping("/create")
     public ResponseEntity<EventResponse> create(
             @Valid @ModelAttribute EventCreateRequest request) {
         return ResponseEntity.ok(eventService.createEvent(request));
@@ -100,13 +101,14 @@ public class EventController {
     @GetMapping("/statistics")
     public ResponseEntity<?> getUserEventStatistics(
             @RequestParam UUID userId,
-            @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate) {
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
 
         if (startDate.isAfter(endDate)) {
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "startDate must be before or equal to endDate"));
         }
+        System.out.println("RAW = " + startDate + " | " + endDate);
         EventStatisticsResponse statistics = participantService.getUserEventStatistics(userId, startDate, endDate);
         return ResponseEntity.ok(statistics);
     }

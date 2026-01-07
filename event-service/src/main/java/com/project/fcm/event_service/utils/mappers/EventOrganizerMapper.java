@@ -11,6 +11,7 @@ public class EventOrganizerMapper {
         public static EventOrganizerResponse toResponse(EventOrganizer eo) {
                 return EventOrganizerResponse.builder()
                                 .id(eo.getId())
+                                .eventId(eo.getEvent().getId())
                                 .clubId(eo.getClubId())
                                 .organizerType(
                                                 eo.getOrganizerType() != null
