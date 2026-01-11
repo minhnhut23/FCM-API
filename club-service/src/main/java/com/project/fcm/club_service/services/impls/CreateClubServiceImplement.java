@@ -128,7 +128,7 @@ public class CreateClubServiceImplement implements CreateClubService {
 
         notificationSender.sendNotificationToAdmin(
                 "New club creation request",
-                "http://localhost:666/management/club/create/" + clubForm.getId());
+                "/management/club/create/" + clubForm.getId());
 
         return CreateClubMapper.toResponse(clubForm);
     }
@@ -200,7 +200,7 @@ public class CreateClubServiceImplement implements CreateClubService {
         notificationSender.sendNotification(
                 proposal.getFounderId(),
                 "Your club creation request for " + proposal.getClub().getName() + " has been approve.",
-                "http://localhost:666/club/" + proposal.getClub().getId());
+                "/club/" + proposal.getClub().getId());
 
         Map<String, Object> variables = Map.of(
                 "clubName", proposal.getClub().getName());
