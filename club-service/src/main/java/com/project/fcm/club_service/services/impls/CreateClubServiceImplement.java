@@ -222,18 +222,32 @@ public class CreateClubServiceImplement implements CreateClubService {
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
+        // Set trạng thái REJECTED và lý do
         proposal.setStatus(CreateClubStatus.REJECTED);
         proposal.setReason(reason != null ? reason.trim() : null);
 
+        // Xóa club nếu nó là draft
+        Club club = proposal.getClub();
+        if (club != null && club.getStatus() == ClubStatus.DRAFT) {
+            // Trước tiên "detach" club khỏi proposal để không còn FK constraint
+            proposal.setClub(null);
+            createClubFormRepository.save(proposal); // flush để DB không còn FK ràng buộc
+
+            // Sau đó mới xóa club
+            clubRepository.delete(club);
+        }
+
         createClubFormRepository.save(proposal);
 
+        // Gửi thông báo
         notificationSender.sendNotification(
                 proposal.getFounderId(),
-                "Your club creation request for " + proposal.getClub().getName() + " has been rejected.",
+                "Your club creation request for " + (club != null ? club.getName() : "") + " has been rejected.",
                 null);
 
+        // Gửi email
         Map<String, Object> variables = Map.of(
-                "clubName", proposal.getClub().getName(),
+                "clubName", club != null ? club.getName() : "",
                 "reason", proposal.getReason());
         emailSender.sendEmail(proposal.getFounderId(),
                 "[FCM SYSTEM] Club result",
@@ -244,6 +258,7 @@ public class CreateClubServiceImplement implements CreateClubService {
     }
 
     @Override
+    @Transactional
     public void cancelProposal(UUID id) {
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User is not logged in"));
@@ -254,7 +269,16 @@ public class CreateClubServiceImplement implements CreateClubService {
         if (!proposal.getFounderId().equals(currentUserId)) {
             throw new AccessDeniedException("Only the creator can cancel this proposal");
         }
-        createClubFormRepository.deleteById(id);
+
+        Club club = proposal.getClub();
+        if (club != null && club.getStatus() == ClubStatus.DRAFT) {
+            // Xóa club draft
+            clubRepository.delete(club);
+            proposal.setClub(null); // tránh lỗi FK
+        }
+
+        // Không xóa proposal, chỉ giữ lại để xem
+        createClubFormRepository.save(proposal);
     }
 
     @Override
@@ -330,7 +354,6 @@ public class CreateClubServiceImplement implements CreateClubService {
             addParagraph(document, "Lí do:", club.getPurpose(), fontBold, fontNormal);
             addParagraph(document, "Luật:", club.getRule(), fontBold, fontNormal);
             addParagraph(document, "Kế hoạch:", club.getPlan(), fontBold, fontNormal);
-
 
             // ===== MEMBERS =====
             document.add(new Paragraph("Thành viên:", fontBold));

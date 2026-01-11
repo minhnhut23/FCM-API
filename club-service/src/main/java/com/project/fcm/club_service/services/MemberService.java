@@ -48,7 +48,7 @@ public interface MemberService {
 
     void cancelMemberRequest(UUID clubId);
 
-    MemberRequestResponse processMemberRequest(UUID requestId, MemberRequestType type, boolean approved);
+    MemberRequestResponse processMemberRequest(UUID requestId, boolean approved);
 
     MemberRequestResponse kickMember(UUID memberId, String reason);
 

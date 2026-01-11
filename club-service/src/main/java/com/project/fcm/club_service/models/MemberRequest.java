@@ -31,8 +31,7 @@ public class MemberRequest extends BaseAuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private MemberRequestType type; // JOIN | LEAVE | KICK
-
+    private MemberRequestType type;
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
