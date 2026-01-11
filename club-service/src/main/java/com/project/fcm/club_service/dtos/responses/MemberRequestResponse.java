@@ -15,8 +15,6 @@ public class MemberRequestResponse {
     private UUID clubId;
 
     private UUID userId;
-    private String userName;
-    private String userCode;
 
     private String type; // JOIN | LEAVE
     private String status; // PENDING | APPROVED | REJECTED | CANCELED

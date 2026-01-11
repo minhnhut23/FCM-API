@@ -30,6 +30,8 @@ import com.project.fcm.club_service.services.MemberService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.CreateClubMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -76,7 +78,9 @@ public class CreateClubServiceImplement implements CreateClubService {
             throw new IllegalStateException("You cannot create a new club while you are president of another club.");
         }
 
-        if (clubRepository.findByName(request.getName().trim()).isPresent()) {
+        if (clubRepository.existsByNameIgnoreCaseAndStatusIn(
+                request.getName().trim(),
+                List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL))) {
             throw new IllegalArgumentException("Club name already exists");
         }
 
@@ -117,18 +121,23 @@ public class CreateClubServiceImplement implements CreateClubService {
                 signatureUrl);
 
         createClubFormRepository.save(clubForm);
-
         // Notify admin & founder
-        Map<String, Object> variables = Map.of(
-                "clubName", clubForm.getName());
-        emailSender.sendEmail(founderId,
-                "[FCM SYSTEM] Club creation approval request",
-                "create-club-request",
-                variables);
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        Map<String, Object> variables = Map.of(
+                                "clubName", clubForm.getName());
+                        emailSender.sendEmail(founderId,
+                                "[FCM SYSTEM] Club creation approval request",
+                                "create-club-request",
+                                variables);
 
-        notificationSender.sendNotificationToAdmin(
-                "New club creation request",
-                "/management/club/create/" + clubForm.getId());
+                        notificationSender.sendNotificationToAdmin(
+                                "New club creation request",
+                                "/management/club/create/" + clubForm.getId());
+                    }
+                });
 
         return CreateClubMapper.toResponse(clubForm);
     }
@@ -222,37 +231,35 @@ public class CreateClubServiceImplement implements CreateClubService {
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
-        // Set trạng thái REJECTED và lý do
         proposal.setStatus(CreateClubStatus.REJECTED);
         proposal.setReason(reason != null ? reason.trim() : null);
 
-        // Xóa club nếu nó là draft
         Club club = proposal.getClub();
-        if (club != null && club.getStatus() == ClubStatus.DRAFT) {
-            // Trước tiên "detach" club khỏi proposal để không còn FK constraint
-            proposal.setClub(null);
-            createClubFormRepository.save(proposal); // flush để DB không còn FK ràng buộc
-
-            // Sau đó mới xóa club
-            clubRepository.delete(club);
-        }
 
         createClubFormRepository.save(proposal);
 
-        // Gửi thông báo
-        notificationSender.sendNotification(
-                proposal.getFounderId(),
-                "Your club creation request for " + (club != null ? club.getName() : "") + " has been rejected.",
-                null);
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        notificationSender.sendNotification(
+                                proposal.getFounderId(),
+                                "Your club creation request for "
+                                        + (club != null ? club.getName() : "")
+                                        + " has been rejected.",
+                                null);
 
-        // Gửi email
-        Map<String, Object> variables = Map.of(
-                "clubName", club != null ? club.getName() : "",
-                "reason", proposal.getReason());
-        emailSender.sendEmail(proposal.getFounderId(),
-                "[FCM SYSTEM] Club result",
-                "reject-club-request",
-                variables);
+                        Map<String, Object> variables = Map.of(
+                                "clubName", club != null ? club.getName() : "",
+                                "reason", proposal.getReason());
+
+                        emailSender.sendEmail(
+                                proposal.getFounderId(),
+                                "[FCM SYSTEM] Club result",
+                                "reject-club-request",
+                                variables);
+                    }
+                });
 
         return CreateClubMapper.toResponse(proposal);
     }
@@ -260,24 +267,23 @@ public class CreateClubServiceImplement implements CreateClubService {
     @Override
     @Transactional
     public void cancelProposal(UUID id) {
+
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User is not logged in"));
 
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
+        if (proposal.getStatus() != CreateClubStatus.PENDING) {
+            throw new IllegalStateException("Only pending proposals can be cancelled");
+        }
         if (!proposal.getFounderId().equals(currentUserId)) {
             throw new AccessDeniedException("Only the creator can cancel this proposal");
         }
 
-        Club club = proposal.getClub();
-        if (club != null && club.getStatus() == ClubStatus.DRAFT) {
-            // Xóa club draft
-            clubRepository.delete(club);
-            proposal.setClub(null); // tránh lỗi FK
-        }
+        proposal.setStatus(CreateClubStatus.CANCELLED);
+        proposal.setReason("Cancelled by founder");
 
-        // Không xóa proposal, chỉ giữ lại để xem
         createClubFormRepository.save(proposal);
     }
 
