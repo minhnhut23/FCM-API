@@ -35,8 +35,6 @@ public class PostServiceImplement implements PostService {
     private final PostClubRepository postClubRepository;
     private final ClubClient clubClient;
     private final NotificationSender notificationSender;
-    private final HashtagRepository hashtagRepository;
-    private final PostHashtagRepository postHashtagRepository;
     private final CloudinaryService cloudinaryService;
     private final PostImageRepository postImageRepository;
 
@@ -89,45 +87,6 @@ public class PostServiceImplement implements PostService {
             post.setAdmin(postAdmin);
         } else {
             throw new RuntimeException("Invalid Role!");
-        }
-
-        List<String> tags = extractHashtags(request.getContent());
-
-        if (!tags.isEmpty()) {
-            List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
-
-            Set<String> existingNames = existingTags.stream()
-                    .map(h -> h.getName().toLowerCase())
-                    .collect(Collectors.toSet());
-
-            List<Hashtag> newTags = tags.stream()
-                    .map(String::toLowerCase)
-                    .filter(name -> !existingNames.contains(name))
-                    .map(name -> {
-                        Hashtag h = new Hashtag();
-                        h.setName(name);
-                        return h;
-                    })
-                    .toList();
-
-            List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
-
-            List<Hashtag> allTags = new ArrayList<>(existingTags);
-            allTags.addAll(savedNewTags);
-
-            if (post.getHashtags() == null) {
-                post.setHashtags(new ArrayList<>());
-            } else {
-                post.getHashtags().clear();
-            }
-
-            for (Hashtag tag : allTags) {
-                PostHashtag ph = new PostHashtag();
-                ph.setPost(post);
-                ph.setHashtag(tag);
-                postHashtagRepository.save(ph);
-                post.getHashtags().add(ph);
-            }
         }
 
         if (request.getImages() != null && !request.getImages().isEmpty()) {
@@ -222,47 +181,6 @@ public class PostServiceImplement implements PostService {
 
         post = postRepository.save(post);
 
-        List<String> tags = extractHashtags(request.getContent());
-
-        postHashtagRepository.deleteAllByPost(post);
-
-        if (!tags.isEmpty()) {
-            List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
-
-            Set<String> existingNames = existingTags.stream()
-                    .map(h -> h.getName().toLowerCase())
-                    .collect(Collectors.toSet());
-
-            List<Hashtag> newTags = tags.stream()
-                    .map(String::toLowerCase)
-                    .filter(name -> !existingNames.contains(name))
-                    .map(name -> {
-                        Hashtag h = new Hashtag();
-                        h.setName(name);
-                        return h;
-                    })
-                    .toList();
-
-            List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
-
-            List<Hashtag> allTags = new ArrayList<>(existingTags);
-            allTags.addAll(savedNewTags);
-
-            if (post.getHashtags() == null) {
-                post.setHashtags(new ArrayList<>());
-            } else {
-                post.getHashtags().clear();
-            }
-
-            for (Hashtag tag : allTags) {
-                PostHashtag ph = new PostHashtag();
-                ph.setPost(post);
-                ph.setHashtag(tag);
-                postHashtagRepository.save(ph);
-                post.getHashtags().add(ph);
-            }
-        }
-
         try {
             if (images != null && !images.isEmpty()) {
                 // Xóa ảnh cũ
@@ -293,27 +211,6 @@ public class PostServiceImplement implements PostService {
         }
 
         return PostMapper.toResponse(post);
-    }
-
-    @Override
-    @Transactional
-    public Page<PostResponse> getByHashtag(String hashtag, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-
-        List<PostHashtag> postHashtags = postHashtagRepository.findAllByHashtag_NameIgnoreCase(hashtag);
-
-        List<Post> posts = postHashtags.stream()
-                .map(PostHashtag::getPost)
-                .filter(Objects::nonNull)
-                .sorted(Comparator.comparing(Post::getCreatedAt).reversed())
-                .toList();
-
-        List<PostResponse> responses = posts.stream()
-                .filter(post -> !Boolean.TRUE.equals(post.getIsDeleted()))
-                .map(PostMapper::toResponse)
-                .toList();
-
-        return new PageImpl<>(responses, pageable, posts.size());
     }
 
     @Override
