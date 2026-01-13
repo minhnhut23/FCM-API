@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class RejectClubRequest {
+public class RejectRequest {
     private String reason;
 }

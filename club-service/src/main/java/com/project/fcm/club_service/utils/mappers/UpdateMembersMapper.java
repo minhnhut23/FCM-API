@@ -1,7 +1,8 @@
 package com.project.fcm.club_service.utils.mappers;
 
-import com.project.fcm.club_service.dtos.responses.UpdateMembersResponse;
 import com.project.fcm.club_service.dtos.responses.UpdateMembersItemResponse;
+import com.project.fcm.club_service.dtos.responses.UpdateMembersResponse;
+import com.project.fcm.club_service.models.Member;
 import com.project.fcm.club_service.models.UpdateMemberItem;
 import com.project.fcm.club_service.models.UpdateMembersRequest;
 
@@ -16,22 +17,34 @@ public class UpdateMembersMapper {
                                 .clubId(req.getClub().getId())
                                 .senderId(req.getSenderId())
                                 .status(req.getStatus())
+                                .rejectReason(req.getRejectReason())
                                 .createdAt(req.getCreatedAt())
                                 .members(
-                                                req.getItems().stream()
-                                                                .map(UpdateMembersMapper::toItemResponse) // sửa ở đây
+                                                req.getItems()
+                                                                .stream()
+                                                                .map(UpdateMembersMapper::toItemResponse)
                                                                 .toList())
                                 .build();
         }
 
         private static UpdateMembersItemResponse toItemResponse(UpdateMemberItem item) {
+
+                Member oldMember = item.getOldMember();
+                Member newMember = item.getNewMember();
+
                 return UpdateMembersItemResponse.builder()
-                                .userId(item.getMember().getUserId())
-                                .userName(item.getMember().getName())
-                                .oldRoleId(item.getMember().getClubRole().getId())
-                                .oldRoleName(item.getMember().getClubRole().getName())
-                                .newRoleId(item.getRole().getId())
-                                .newRoleName(item.getRole().getName())
+                                // ROLE
+                                .roleId(item.getRole().getId())
+                                .roleName(item.getRole().getName())
+
+                                // OLD USER (đang giữ role)
+                                .oldUserId(oldMember != null ? oldMember.getUserId() : null)
+                                .oldUserName(oldMember != null ? oldMember.getName() : null)
+
+                                // NEW USER (sẽ giữ role)
+                                .newUserId(newMember != null ? newMember.getUserId() : null)
+                                .newUserName(newMember != null ? newMember.getName() : null)
                                 .build();
         }
+
 }

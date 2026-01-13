@@ -4,5 +4,6 @@ public enum MemberStatus {
     DRAFT,
     PENDING,
     ACTIVE,
+    INACTIVE,
     OUT
 }

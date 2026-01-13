@@ -1,82 +1,70 @@
-// package com.project.fcm.club_service.controllers;
+package com.project.fcm.club_service.controllers;
 
-// import com.project.fcm.club_service.dtos.requests.UpdateMembersRequestDTO;
-// import com.project.fcm.club_service.dtos.responses.MemberUpdateItemResponse;
-// import com.project.fcm.club_service.models.UpdateMembersRecord;
-// import com.project.fcm.club_service.models.enums.MemberRequestStatus;
-// import com.project.fcm.club_service.services.UpdateMembersService;
+import com.project.fcm.club_service.dtos.requests.RejectRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateMembersRequestDTO;
+import com.project.fcm.club_service.dtos.responses.UpdateMembersResponse;
+import com.project.fcm.club_service.models.enums.MemberRequestStatus;
+import com.project.fcm.club_service.services.UpdateMembersService;
 
-// import lombok.RequiredArgsConstructor;
-// import org.springframework.http.ResponseEntity;
-// import org.springframework.web.bind.annotation.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-// import java.util.List;
-// import java.util.UUID;
+import java.util.UUID;
 
-// @RestController
-// @RequestMapping("/clubs/{clubId}/update-members")
-// @RequiredArgsConstructor
-// public class UpdateMembersController {
+@RestController
+@RequestMapping("/update-members")
+@RequiredArgsConstructor
+public class UpdateMembersController {
 
-// private final UpdateMembersService updateMembersService;
+    private final UpdateMembersService service;
 
-// /**
-// * President gửi request update roles
-// */
-// @PostMapping
-// public ResponseEntity<?> sendUpdateMembersRequest(
-// @PathVariable UUID clubId,
-// @RequestBody UpdateMembersRequestDTO request) {
-// return
-// ResponseEntity.ok(updateMembersService.sendUpdateMembersRequest(clubId,
-// request));
-// }
+    // ================= CREATE =================
+    @PostMapping("/clubs/{clubId}")
+    public ResponseEntity<UpdateMembersResponse> create(
+            @PathVariable UUID clubId,
+            @RequestBody UpdateMembersRequestDTO form) {
+        return ResponseEntity.ok(service.createRequest(clubId, form));
+    }
 
-// /**
-// * Admin approve request update roles
-// */
-// @PutMapping("/{requestId}/approve")
-// public ResponseEntity<List<MemberUpdateItemResponse>>
-// approveUpdateMembersRequest(
-// @PathVariable UUID clubId,
-// @PathVariable UUID requestId) {
-// List<MemberUpdateItemResponse> result =
-// updateMembersService.approveUpdateMembersRequest(requestId);
-// return ResponseEntity.ok(result);
-// }
+    // ================= GET ALL (GLOBAL) =================
+    @GetMapping
+    public ResponseEntity<Page<UpdateMembersResponse>> getAll(
+            @RequestParam(required = false) MemberRequestStatus status,
+            Pageable pageable) {
+        return ResponseEntity.ok(service.getAll(status, pageable));
+    }
 
-// /**
-// * Admin reject request update roles
-// */
-// @PutMapping("/{requestId}/reject")
-// public ResponseEntity<String> rejectUpdateMembersRequest(
-// @PathVariable UUID clubId,
-// @PathVariable UUID requestId) {
-// return
-// ResponseEntity.ok(updateMembersService.rejectUpdateMembersRequest(requestId));
-// }
+    // ================= GET DETAIL =================
+    @GetMapping("/{requestId}")
+    public ResponseEntity<UpdateMembersResponse> getById(
+            @PathVariable UUID requestId) {
+        return ResponseEntity.ok(service.getById(requestId));
+    }
 
-// /**
-// * Lấy tất cả request của club
-// */
-// @GetMapping
-// public ResponseEntity<List<UpdateMembersRecord>> getRequestsByClub(
-// @PathVariable UUID clubId,
-// @RequestParam(required = false) MemberRequestStatus status) {
-// return ResponseEntity.ok(updateMembersService.getRequestsByClub(clubId,
-// status));
-// }
+    // ================= UPDATE (PENDING ONLY) =================
+    @PutMapping("/{requestId}")
+    public ResponseEntity<UpdateMembersResponse> update(
+            @PathVariable UUID requestId,
+            @RequestBody UpdateMembersRequestDTO form) {
+        return ResponseEntity.ok(service.updateRequest(requestId, form));
+    }
 
-// /**
-// * Lấy tất cả request của sender (current user)
-// */
-// @GetMapping("/my-requests")
-// public ResponseEntity<List<UpdateMembersRecord>> getMyRequests(
-// @PathVariable UUID clubId) {
-// UUID senderId = UUID.fromString("00000000-0000-0000-0000-000000000000"); //
-// sẽ thay bằng SecurityUtil nếu cần
+    // ================= APPROVE =================
+    @PostMapping("/{requestId}/approve")
+    public ResponseEntity<UpdateMembersResponse> approve(
+            @PathVariable UUID requestId) {
+        return ResponseEntity.ok(service.approve(requestId));
+    }
 
-// return ResponseEntity.ok(updateMembersService.getRequestsBySender(senderId));
-// }
+    // ================= REJECT =================
+    @PostMapping("/{requestId}/reject")
+    public ResponseEntity<UpdateMembersResponse> reject(
+            @PathVariable UUID requestId,
+            @RequestBody RejectRequest body) {
+        return ResponseEntity.ok(service.reject(requestId, body.getReason()));
+    }
 
-// }
+}

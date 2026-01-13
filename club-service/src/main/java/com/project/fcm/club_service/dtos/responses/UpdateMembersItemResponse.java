@@ -9,12 +9,12 @@ import java.util.UUID;
 @Builder
 public class UpdateMembersItemResponse {
 
-    private UUID userId;
-    private String userName;
+    private UUID roleId;
+    private String roleName;
 
-    private UUID oldRoleId;
-    private String oldRoleName;
+    private UUID oldUserId;
+    private String oldUserName;
 
-    private UUID newRoleId;
-    private String newRoleName;
+    private UUID newUserId;
+    private String newUserName;
 }
