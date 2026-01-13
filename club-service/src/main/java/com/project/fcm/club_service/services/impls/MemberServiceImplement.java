@@ -360,13 +360,13 @@ public class MemberServiceImplement implements MemberService {
 
         @Override
         @Transactional
-        public MemberRequestResponse processMemberRequest(UUID requestId, MemberRequestType type, boolean approved) {
+        public MemberRequestResponse processMemberRequest(UUID requestId, boolean approved) {
                 UUID currentUserId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new IllegalStateException("User is not logged in"));
 
                 MemberRequest request = memberRequestRepository.findById(requestId)
                                 .orElseThrow(() -> new NoSuchElementException("Request not found"));
-
+                MemberRequestType type = request.getType();
                 UUID clubId = request.getClub().getId();
 
                 // Lấy role hiện tại của user trong club

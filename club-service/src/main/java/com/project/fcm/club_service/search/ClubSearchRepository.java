@@ -11,4 +11,5 @@ public interface ClubSearchRepository extends ElasticsearchRepository<ClubSearch
     List<ClubSearchResponse> findByNameContainingIgnoreCase(String keyword);
 
     List<ClubSearchResponse> findByIntroductionContainingIgnoreCase(String keyword);
+
 }

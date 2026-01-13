@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
+import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.utils.mappers.ClubMapper;
 
@@ -22,9 +23,12 @@ public class ClubSearchService {
 
     private void syncDbToEsIfEmpty() {
         if (clubSearchRepository.count() == 0) {
-            List<ClubSearchResponse> items = clubRepository.findAll().stream()
+            List<ClubSearchResponse> items = clubRepository
+                    .findByStatus(ClubStatus.ACTIVE)
+                    .stream()
                     .map(ClubMapper::toSearchResponse)
                     .collect(Collectors.toList());
+
             clubSearchRepository.saveAll(items);
         }
     }

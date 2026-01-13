@@ -19,10 +19,14 @@ public class UpdateMemberItem extends BaseAuditableEntity {
     private UpdateMembersRequest request;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id", nullable = false)
     private ClubRole role;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "old_member_id")
+    private Member oldMember;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "new_member_id")
+    private Member newMember;
 }

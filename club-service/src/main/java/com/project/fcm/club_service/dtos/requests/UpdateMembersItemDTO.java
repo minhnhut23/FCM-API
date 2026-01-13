@@ -8,11 +8,12 @@ import lombok.Data;
 
 @Data
 @Builder
-public class UpdateMembersItemRequest {
-
-    @NotNull
-    private UUID memberId;
+public class UpdateMembersItemDTO {
 
     @NotNull
     private UUID roleId;
+
+    private UUID oldMemberId;
+
+    private UUID newMemberId;
 }

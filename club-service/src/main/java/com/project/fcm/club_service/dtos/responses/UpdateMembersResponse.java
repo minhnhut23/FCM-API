@@ -20,6 +20,8 @@ public class UpdateMembersResponse {
 
     private MemberRequestStatus status;
 
+    private String rejectReason;
+
     private LocalDateTime createdAt;
 
     private List<UpdateMembersItemResponse> members;

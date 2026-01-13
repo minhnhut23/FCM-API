@@ -1,7 +1,7 @@
 package com.project.fcm.club_service.controllers;
 
 import com.project.fcm.club_service.dtos.requests.CreateClubRequest;
-import com.project.fcm.club_service.dtos.requests.RejectClubRequest;
+import com.project.fcm.club_service.dtos.requests.RejectRequest;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.CreateClubService;
@@ -52,7 +52,7 @@ public class CreateClubController {
     @PutMapping("/{id}/reject")
     public ResponseEntity<CreateClubResponse> rejectClub(
             @PathVariable UUID id,
-            @RequestBody RejectClubRequest request) {
+            @RequestBody RejectRequest request) {
 
         CreateClubResponse response = createClubService.rejectProposal(id, request.getReason());
 

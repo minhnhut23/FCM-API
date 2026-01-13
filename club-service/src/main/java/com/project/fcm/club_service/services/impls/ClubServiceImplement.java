@@ -50,23 +50,25 @@ public class ClubServiceImplement implements ClubService {
         Page<Club> page;
 
         boolean hasKeyword = keyword != null && !keyword.isBlank();
-        List<ClubStatus> userVisibleStatuses = List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL);
+        List<ClubStatus> userVisibleStatuses = List.of(ClubStatus.ACTIVE);
+        List<ClubStatus> adminVisibleStatuses = List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL, ClubStatus.DELETED);
 
         if (isAdmin) {
             // ADMIN
             if (!hasKeyword) {
-                page = clubRepository.findAll(pageable);
+                page = clubRepository.findByStatusIn(adminVisibleStatuses, pageable);
             } else {
-                page = clubRepository
-                        .findByNameContainingIgnoreCaseOrIntroductionContainingIgnoreCase(
-                                keyword, keyword, pageable);
+                page = clubRepository.getByKeywordForStatuses(
+                        adminVisibleStatuses,
+                        keyword,
+                        pageable);
             }
         } else {
             // USER -> active ,
             if (!hasKeyword) {
                 page = clubRepository.findByStatusIn(userVisibleStatuses, pageable);
             } else {
-                page = clubRepository.searchByKeywordForStatuses(
+                page = clubRepository.getByKeywordForStatuses(
                         userVisibleStatuses,
                         keyword,
                         pageable);
