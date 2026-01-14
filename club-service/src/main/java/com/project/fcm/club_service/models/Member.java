@@ -1,15 +1,18 @@
 package com.project.fcm.club_service.models;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import org.hibernate.annotations.CreationTimestamp;
 
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 
 import jakarta.persistence.*;
 import lombok.*;
-import lombok.Builder;
 
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -47,6 +50,10 @@ public class Member extends BaseAuditableEntity {
     @OneToMany(mappedBy = "member", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FundSemesterMemberStatus> fundStatus = new ArrayList<>();
 
-    @OneToMany(mappedBy = "member", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<UpdateMemberItem> updateMemberItem;
+    @Column(name = "joined_date")
+    private LocalDateTime joinedDate;
+
+    @Column(name = "left_date")
+    private LocalDateTime leftDate;
+
 }

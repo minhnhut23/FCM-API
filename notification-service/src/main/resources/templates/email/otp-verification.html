@@ -8,7 +8,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0" />
     <title
-      th:text="'[FCM SYSTEM] Mã xác thực OTP - ' + ${userName}"></title>
+      th:text="'[FCM SYSTEM] OTP verification code - ' + ${userName}"></title>
     <style>
       /* Đồng bộ style với trang FCM */
       body {
@@ -46,10 +46,10 @@
     </style>
   </head>
   <body>
-    <h2>[FCM SYSTEM] Xác nhận mã OTP</h2>
+    <h2>[FCM SYSTEM] OTP verification code</h2>
 
     <p>
-      Xin chào
+      Dear
       <strong
         ><span th:text="${userName}"
           >[Tên người dùng]</span
@@ -58,13 +58,11 @@
     </p>
 
     <i style="color: #888"
-      >Thông báo này được gửi tự động từ Hệ thống
-      Quản lý Câu lạc bộ (FCM).</i
+      >This is an automated notification from the Club Management System (FCM).</i
     >
 
     <p>
-      Bạn đang thực hiện yêu cầu xác thực trên hệ
-      thống. Mã OTP của bạn là:
+      You are submitting an authentication request to the system. Your OTP code is:
     </p>
 
     <div>
@@ -74,29 +72,25 @@
     </div>
 
     <p>
-      Mã này sẽ hết hạn sau
-      <span class="highlight">5 phút</span>. Vui
-      lòng <strong>không chia sẻ</strong> mã này
-      cho bất kỳ ai để bảo mật tài khoản.
+      This code will expire after
+      <span class="highlight">5 mins</span>.
+      Please <strong>do not share</strong> this code with anyone to protect your account security.
     </p>
 
     <p style="margin-top: 20px">
-      Nếu bạn không thực hiện yêu cầu này, vui
-      lòng bỏ qua email hoặc liên hệ với Ban quản
-      trị hệ thống.
+      If you do not comply with this request,
+      please disregard this email or contact the System Administrators.
     </p>
 
     <p
       style="font-weight: bold; margin-top: 30px">
-      Trân trọng,
+      Best regards,
     </p>
-    <p>Hệ thống Quản lý CLB (FCM)</p>
+    <p>FCM Management System</p>
 
     <div class="footer">
-      © <span th:text="${schoolYear}"></span> FPT
-      University - Email tự động bởi Hệ thống quản
-      lý CLB, vui lòng không phản hồi qua địa chỉ
-      email này.
+      © <span th:text="${schoolYear}"></span> FPT University -
+      This is an automated email; please do not reply directly to this address.
     </div>
   </body>
 </html>

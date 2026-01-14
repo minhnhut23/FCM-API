@@ -103,7 +103,7 @@ public class MemberController {
         return memberService.getMemberRequestById(requestId);
     }
 
-    @DeleteMapping("requests/cancel")
+    @DeleteMapping("/requests/cancel")
     public ResponseEntity<?> cancelRequest(@PathVariable UUID clubId) {
         try {
             memberService.cancelMemberRequest(clubId);
@@ -115,15 +115,13 @@ public class MemberController {
     }
 
     @PutMapping("/requests/{requestId}/approve")
-    public MemberRequestResponse approveRequest(@PathVariable UUID requestId,
-            @RequestParam MemberRequestType type) {
-        return memberService.processMemberRequest(requestId, type, true);
+    public MemberRequestResponse approveRequest(@PathVariable UUID requestId) {
+        return memberService.processMemberRequest(requestId, true);
     }
 
     @PutMapping("/requests/{requestId}/reject")
-    public MemberRequestResponse rejectRequest(@PathVariable UUID requestId,
-            @RequestParam MemberRequestType type) {
-        return memberService.processMemberRequest(requestId, type, false);
+    public MemberRequestResponse rejectRequest(@PathVariable UUID requestId) {
+        return memberService.processMemberRequest(requestId, false);
     }
 
 }

@@ -2,6 +2,7 @@ package com.project.fcm.event_service.services;
 
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
+import com.project.fcm.event_service.dtos.responses.EventStatisticsResponse;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
@@ -29,4 +30,5 @@ public interface EventService {
     EventResponse approveEvent(UUID eventId, String note);
 
     EventResponse rejectEvent(UUID eventId, String reason);
+
 }

@@ -1,8 +1,7 @@
 package com.project.fcm.notification_service.controllers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.project.fcm.notification_service.dtos.requests.VerifyOtpRequest;
-import com.project.fcm.notification_service.dtos.response.ErrorResponse;
+import com.project.fcm.notification_service.dtos.responses.ErrorResponse;
 import com.project.fcm.notification_service.services.EmailService;
 import com.project.fcm.notification_service.services.NotificationService;
 import lombok.RequiredArgsConstructor;

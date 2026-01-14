@@ -7,6 +7,7 @@ import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.MemberRequestStatus;
 import com.project.fcm.club_service.models.enums.MemberRequestType;
 import com.project.fcm.club_service.repositories.ClubRepository;
+import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.repositories.MemberRequestRepository;
 import com.project.fcm.club_service.search.ClubSearchService;
 import com.project.fcm.club_service.services.CloudinaryService;
@@ -36,6 +37,7 @@ public class ClubServiceImplement implements ClubService {
     private final CloudinaryService cloudinaryService;
     private final MemberService memberService;
     private final MemberRequestRepository memberRequestRepository;
+    private final MemberRepository memberRepository;
     private final ClubSearchService clubSearchService;
     private final FollowerService followerService;
     private final ConversationSender conversationSender;
@@ -48,23 +50,25 @@ public class ClubServiceImplement implements ClubService {
         Page<Club> page;
 
         boolean hasKeyword = keyword != null && !keyword.isBlank();
-        List<ClubStatus> userVisibleStatuses = List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL);
+        List<ClubStatus> userVisibleStatuses = List.of(ClubStatus.ACTIVE);
+        List<ClubStatus> adminVisibleStatuses = List.of(ClubStatus.ACTIVE, ClubStatus.TRIAL, ClubStatus.DELETED);
 
         if (isAdmin) {
             // ADMIN
             if (!hasKeyword) {
-                page = clubRepository.findAll(pageable);
+                page = clubRepository.findByStatusIn(adminVisibleStatuses, pageable);
             } else {
-                page = clubRepository
-                        .findByNameContainingIgnoreCaseOrIntroductionContainingIgnoreCase(
-                                keyword, keyword, pageable);
+                page = clubRepository.getByKeywordForStatuses(
+                        adminVisibleStatuses,
+                        keyword,
+                        pageable);
             }
         } else {
             // USER -> active ,
             if (!hasKeyword) {
                 page = clubRepository.findByStatusIn(userVisibleStatuses, pageable);
             } else {
-                page = clubRepository.searchByKeywordForStatuses(
+                page = clubRepository.getByKeywordForStatuses(
                         userVisibleStatuses,
                         keyword,
                         pageable);
@@ -260,23 +264,36 @@ public class ClubServiceImplement implements ClubService {
         }
     }
 
-    private void applyStatusesMemberAndFollow(ClubResponse res, UUID currentUserId, UUID clubId) {
+    private void applyStatusesMemberAndFollow(
+            ClubResponse res,
+            UUID currentUserId,
+            UUID clubId) {
         if (currentUserId == null) {
             res.setJoinedStatus("NONE");
             res.setFollowedStatus("NONE");
             return;
         }
-        boolean hasPendingLeave = memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
+
+        if (memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
+                currentUserId,
+                clubId,
+                MemberRequestType.JOIN,
+                MemberRequestStatus.PENDING)) {
+            res.setJoinedStatus("PENDING");
+        } else if (memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
                 currentUserId,
                 clubId,
                 MemberRequestType.LEAVE,
-                MemberRequestStatus.PENDING);
+                MemberRequestStatus.PENDING)) {
+            res.setJoinedStatus("LEAVE_PENDING");
+        } else if (memberRepository.existsByUserIdAndClubId(currentUserId, clubId)) {
+            res.setJoinedStatus("ACTIVE");
+        } else {
+            res.setJoinedStatus("NONE");
+        }
 
-        res.setJoinedStatus(
-                hasPendingLeave ? "LEAVE_PENDING" : memberService.getJoinStatus(currentUserId, clubId));
-        res.setFollowedStatus(followerService.getFollowStatus(currentUserId, clubId));
-
-        res.setFollowedStatus(followerService.getFollowStatus(currentUserId, clubId));
+        res.setFollowedStatus(
+                followerService.getFollowStatus(currentUserId, clubId));
     }
 
     @Override

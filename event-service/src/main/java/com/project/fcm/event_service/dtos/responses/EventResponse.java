@@ -34,5 +34,5 @@ public class EventResponse {
     private List<String> images;
     private List<EventOrganizerResponse> organizers;
 
-    private String rejectReason;
+    private String note;
 }

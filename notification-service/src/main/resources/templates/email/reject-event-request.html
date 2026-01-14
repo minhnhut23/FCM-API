@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'[FCM SYSTEM] Event result'"></title>
+    <style>
+        /* CSS tối thiểu để dễ đọc */
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .footer { font-size: 10px; color: #777; margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px; }
+        .section-title { font-size: 16px; font-weight: bold; margin-top: 15px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<h2>[FCM SYSTEM]  Event Application Result: <span th:text="${eventName}">[Event Name]</span></h2>
+
+<p><strong>Dear <span th:text="${userName}">[Full name]</span>,</strong></p>
+
+<i style="color: #888;">This is an automated notification from the Club Management System (FCM).</i>
+
+<p>
+    Regarding the event proposal <strong><span th:text="${eventName}">[Event name]</span> from club <strong><span th:text="${clubName}">[Club name]</span></strong>,
+    the Student Affairs Office has determined that the request is NOT APPROVED at this time.
+</p>
+<div class="reason-box">
+    <span class="reason-title">Reason for rejection:</span>
+    <span th:text="${reason}">[Admin's input will appear here]</span>
+</div>
+
+<p style="margin-top: 20px;">
+    You may adjust your event plan and resubmit for reconsideration via the link below:
+</p>
+
+<!-- Confirmation Link -->
+<p>
+    <a th:href="${confirmationLink}" target="_blank" >
+        Access FCM System
+    </a>
+</p>
+
+<p style="margin-top: 20px;">
+    If you have any questions, please contact the Student Affairs Office for further clarification.
+</p>
+
+<p style="font-weight: bold;">Best regards,</p>
+<p>FCM Management System</p>
+
+<div class="footer">
+    This is an automated email; please do not reply directly to this address.
+</div>
+</body>
+</html>

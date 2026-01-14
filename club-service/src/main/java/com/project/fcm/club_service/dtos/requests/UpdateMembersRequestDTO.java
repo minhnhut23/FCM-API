@@ -5,5 +5,5 @@ import lombok.Data;
 
 @Data
 public class UpdateMembersRequestDTO {
-    private List<UpdateMembersItemRequest> members;
+    private List<UpdateMembersItemDTO> members;
 }

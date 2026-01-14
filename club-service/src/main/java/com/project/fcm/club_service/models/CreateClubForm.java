@@ -17,7 +17,7 @@ import lombok.*;
 @Table(name = "create_club_forms")
 public class CreateClubForm extends BaseAuditableEntity {
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String name;
 
     @Column(columnDefinition = "TEXT")
@@ -46,7 +46,7 @@ public class CreateClubForm extends BaseAuditableEntity {
     @JoinColumn(name = "club_id", nullable = false, unique = true)
     private Club club;
 
-    @Column(name = "founder_id", nullable = false, unique = true)
+    @Column(name = "founder_id", nullable = false)
     private UUID founderId;
 
     @Column(name = "draft_members", columnDefinition = "TEXT")

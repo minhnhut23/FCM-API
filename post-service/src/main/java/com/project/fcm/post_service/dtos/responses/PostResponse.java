@@ -23,7 +23,5 @@ public class PostResponse {
 
     private List<String> imagesUrl;
 
-    private List<String> hashtags;
-
     private LocalDateTime createdAt;
 }

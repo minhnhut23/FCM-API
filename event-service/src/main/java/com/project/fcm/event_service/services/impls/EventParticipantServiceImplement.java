@@ -3,7 +3,10 @@ package com.project.fcm.event_service.services.impls;
 import com.project.fcm.event_service.clients.UserClient;
 import com.project.fcm.event_service.dtos.responses.EventParticipantResponse;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
+import com.project.fcm.event_service.dtos.responses.EventStatisticItem;
+import com.project.fcm.event_service.dtos.responses.EventStatisticsResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
+import com.project.fcm.event_service.messages.NotificationSender;
 import com.project.fcm.event_service.dtos.responses.UserResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventParticipant;
@@ -25,7 +28,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +39,7 @@ public class EventParticipantServiceImplement implements EventParticipantService
 
         private final EventParticipantRepository participantRepository;
         private final EventRepository eventRepository;
+        private final NotificationSender notificationSender;
         private final UserClient userClient;
 
         @Override
@@ -180,5 +186,69 @@ public class EventParticipantServiceImplement implements EventParticipantService
                                                 true,
                                                 participant.getStatus() == ParticipantStatus.ATTENDED))
                                 .orElse(new ParticipationCheckResponse(false, false));
+        }
+
+        @Override
+        public EventStatisticsResponse getUserEventStatistics(UUID userId, LocalDate startDate, LocalDate endDate) {
+                System.out.println("Request = " + userId + " | " + startDate + " | " + endDate);
+                // 1. Lấy tất cả event participant của user trong khoảng
+                List<EventParticipant> participants = participantRepository.findByUserIdAndEvent_StartDateBetween(
+                                userId, startDate,
+                                endDate);
+                System.out.println("******************Participants size = " + participants.size());
+                System.out.println("COUNT = " + participantRepository.countParticipants());
+
+                participants.forEach(p -> {
+                        System.out.println("---- PARTICIPANT ----");
+                        System.out.println("ParticipantId = " + p.getId());
+                        System.out.println("Status        = " + p.getStatus());
+                        System.out.println("EventId       = " + (p.getEvent() != null ? p.getEvent().getId() : null));
+                        System.out.println("EventName     = " + (p.getEvent() != null ? p.getEvent().getName() : null));
+                        System.out.println("EventType     = "
+                                        + (p.getEvent() != null ? p.getEvent().getEventType() : null));
+                        System.out.println("StartDate     = "
+                                        + (p.getEvent() != null ? p.getEvent().getStartDate() : null));
+                });
+
+                // 2. Tổng số event tham gia
+                long totalJoined = participants.size();
+
+                // 3. Tổng số event đã điểm danh
+                long totalAttended = participants.stream()
+                                .filter(p -> p.getStatus() == ParticipantStatus.ATTENDED)
+                                .count();
+
+                // 4. Phân loại theo eventType
+                Map<String, Integer> joinedByType = participants.stream()
+                                .filter(p -> p.getEvent() != null && p.getEvent().getEventType() != null)
+                                .collect(Collectors.groupingBy(
+                                                p -> p.getEvent().getEventType().name(),
+                                                Collectors.summingInt(e -> 1)));
+
+                Map<String, Integer> attendedByType = participants.stream()
+                                .filter(p -> p.getStatus() == ParticipantStatus.ATTENDED)
+                                .collect(Collectors.groupingBy(
+                                                p -> p.getEvent().getEventType().name(),
+                                                Collectors.summingInt(e -> 1)));
+
+                // 5. Danh sách chi tiết event + attended
+                List<EventStatisticItem> eventsJoined = participants.stream()
+                                .map(p -> EventStatisticItem.builder()
+                                                .eventId(p.getEvent().getId())
+                                                .eventName(p.getEvent().getName())
+                                                .eventType(p.getEvent().getEventType()) // enum EventType
+                                                .eventDate(p.getEvent().getStartDate()) // chỉ cần startDate
+                                                .attended(p.getStatus() == ParticipantStatus.ATTENDED)
+                                                .build())
+                                .toList();
+
+                // 6. Build response
+                return EventStatisticsResponse.builder()
+                                .totalJoined(totalJoined)
+                                .totalAttended(totalAttended)
+                                .joinedByType(joinedByType)
+                                .attendedByType(attendedByType)
+                                .eventsJoined(eventsJoined)
+                                .build();
         }
 }

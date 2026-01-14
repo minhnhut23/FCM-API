@@ -1,4 +1,4 @@
-package com.project.fcm.notification_service.dtos.response;
+package com.project.fcm.notification_service.dtos.responses;
 
 import com.project.fcm.notification_service.models.enums.Gender;
 import lombok.Data;

@@ -10,6 +10,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class EventOrganizerResponse {
     private UUID id;
+    private UUID eventId;
     private UUID clubId;
     private String organizerType;
     private String status;

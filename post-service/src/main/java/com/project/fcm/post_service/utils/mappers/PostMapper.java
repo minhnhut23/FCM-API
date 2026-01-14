@@ -1,12 +1,8 @@
 package com.project.fcm.post_service.utils.mappers;
 
-import com.project.fcm.post_service.clients.ClubClient;
 import com.project.fcm.post_service.dtos.responses.PostResponse;
-import com.project.fcm.post_service.models.Hashtag;
 import com.project.fcm.post_service.models.Post;
 import com.project.fcm.post_service.models.PostImage;
-
-import java.util.UUID;
 
 public class PostMapper {
 
@@ -23,14 +19,6 @@ public class PostMapper {
                     + " & User_id" + post.getClub().getUserId());
             res.setUserId(post.getClub().getUserId());
             res.setClubId(post.getClub().getClubId());
-        }
-
-        if (post.getHashtags() != null) {
-            res.setHashtags(
-                    post.getHashtags()
-                            .stream()
-                            .map(ph -> ph.getHashtag().getName())
-                            .toList());
         }
 
         if (post.getImages() != null) {

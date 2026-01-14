@@ -24,6 +24,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -125,6 +127,37 @@ public class MemberServiceImplement implements MemberService {
         }
 
         @Override
+        @Transactional
+        public List<MemberStatistic> getMemberStatistics(UUID userId, LocalDate startDate, LocalDate endDate) {
+                // Lấy tất cả member của user
+                List<Member> members = memberRepository.findByUserId(userId);
+
+                List<MemberStatistic> statistics = new ArrayList<>();
+
+                for (Member member : members) {
+                        LocalDate joined = member.getJoinedDate().toLocalDate(); // lấy LocalDate
+                        LocalDate left = member.getLeftDate() != null ? member.getLeftDate().toLocalDate() : null;
+
+                        // Xét active trong khoảng endDate
+                        boolean activeAtEnd = (joined.isBefore(endDate) || joined.isEqual(endDate))
+                                        && (left == null || left.isAfter(endDate));
+
+                        // Chỉ lấy những member mà joined trước endDate
+                        if (!joined.isAfter(endDate)) {
+                                statistics.add(MemberStatistic.builder()
+                                                .clubId(member.getClub().getId())
+                                                .clubName(member.getClub().getName())
+                                                .joinDate(joined)
+                                                .leaveDate(left)
+                                                .activeAtEnd(activeAtEnd)
+                                                .build());
+                        }
+                }
+
+                return statistics;
+        }
+
+        @Override
         public boolean isPresidentOfClub(UUID userId, UUID clubId) {
                 int PRESIDENT_PRIORITY = 0;
 
@@ -185,6 +218,7 @@ public class MemberServiceImplement implements MemberService {
                                                         .code(user.getCode())
                                                         .clubRole(role)
                                                         .status(MemberStatus.ACTIVE)
+                                                        .joinedDate(LocalDateTime.now())
                                                         .club(club)
                                                         .build();
                                 })
@@ -229,6 +263,7 @@ public class MemberServiceImplement implements MemberService {
         }
 
         @Override
+        @Transactional
         public Page<MemberRequestResponse> getAllMemberRequests(
                         UUID clubId,
                         MemberRequestType type,
@@ -325,13 +360,13 @@ public class MemberServiceImplement implements MemberService {
 
         @Override
         @Transactional
-        public MemberRequestResponse processMemberRequest(UUID requestId, MemberRequestType type, boolean approved) {
+        public MemberRequestResponse processMemberRequest(UUID requestId, boolean approved) {
                 UUID currentUserId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new IllegalStateException("User is not logged in"));
 
                 MemberRequest request = memberRequestRepository.findById(requestId)
                                 .orElseThrow(() -> new NoSuchElementException("Request not found"));
-
+                MemberRequestType type = request.getType();
                 UUID clubId = request.getClub().getId();
 
                 // Lấy role hiện tại của user trong club
@@ -378,6 +413,7 @@ public class MemberServiceImplement implements MemberService {
                                                 .orElseThrow(() -> new NoSuchElementException("Member not found"));
 
                                 member.setStatus(MemberStatus.OUT);
+                                member.setLeftDate(LocalDateTime.now());
                                 memberRepository.save(member);
                                 request.setStatus(MemberRequestStatus.APPROVED);
 
@@ -414,6 +450,7 @@ public class MemberServiceImplement implements MemberService {
                 }
 
                 member.setStatus(MemberStatus.OUT);
+                member.setLeftDate(LocalDateTime.now());
                 memberRepository.save(member);
 
                 MemberRequest kickRequest = MemberRequest.builder()
@@ -426,6 +463,11 @@ public class MemberServiceImplement implements MemberService {
                                 .build();
 
                 memberRequestRepository.save(kickRequest);
+
+                notificationSender.sendNotification(
+                                member.getUserId(),
+                                "You have been removed from the club " + member.getClub().getName(),
+                                null);
 
                 return MemberRequestMapper.toResponse(kickRequest);
         }

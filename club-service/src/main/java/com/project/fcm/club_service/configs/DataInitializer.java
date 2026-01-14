@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -164,7 +165,7 @@ public class DataInitializer {
                     member.setName(user.getName());
                     member.setCode(user.getCode());
                     member.setStatus(MemberStatus.ACTIVE);
-
+                    member.setJoinedDate(LocalDateTime.now());
                     memberRepository.save(member);
 
                 } catch (Exception e) {
