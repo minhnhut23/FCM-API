@@ -300,6 +300,8 @@ public class MemberServiceImplement implements MemberService {
                 Club club = clubRepository.findById(requestDTO.getClubId())
                                 .orElseThrow(() -> new NoSuchElementException("Club not found"));
 
+                List<Member> members = memberRepository.findByClub(club);
+
                 // Kiểm tra loại request
                 if (requestDTO.getType() == MemberRequestType.JOIN) {
                         if (memberRepository.existsByUserIdAndClubId(userId, club.getId())) {
@@ -310,6 +312,20 @@ public class MemberServiceImplement implements MemberService {
                                 throw new IllegalStateException(
                                                 "You already have a pending join request for this club");
                         }
+
+                        members.stream()
+                                .filter(m ->
+                                        "PRESIDENT".equals(m.getClubRole().getName())
+                                                || "VICE_PRESIDENT".equals(m.getClubRole().getName())
+                                )
+                                .forEach(m -> {
+                                        notificationSender.sendNotification(
+                                                m.getUserId(),
+                                                "New student send join club request" ,
+                                                "/clubs/" + club.getId() + "/member/requests"
+                                        );
+                                });
+
                 } else if (requestDTO.getType() == MemberRequestType.LEAVE) {
                         Member member = memberRepository.findByUserIdAndClubId(userId, club.getId())
                                         .orElseThrow(() -> new IllegalStateException(
@@ -319,6 +335,19 @@ public class MemberServiceImplement implements MemberService {
                                 throw new IllegalStateException(
                                                 "You already have a pending leave request for this club");
                         }
+
+                        members.stream()
+                                .filter(m ->
+                                        "PRESIDENT".equals(m.getClubRole().getName())
+                                                || "VICE_PRESIDENT".equals(m.getClubRole().getName())
+                                )
+                                .forEach(m -> {
+                                        notificationSender.sendNotification(
+                                                m.getUserId(),
+                                                "A member send leave club request" ,
+                                                "/clubs/" + club.getId() + "/member/requests"
+                                        );
+                                });
                 }
 
                 MemberRequest memberRequest = MemberRequest.builder()

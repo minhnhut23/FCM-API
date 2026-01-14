@@ -12,5 +12,5 @@ public interface UpdateMemberItemRepository extends JpaRepository<UpdateMemberIt
 
     List<UpdateMemberItem> findByRequest_Id(UUID requestId);
 
-    boolean existsByMember_IdAndRole_Id(UUID memberId, UUID roleId);
+//    boolean existsByMember_IdAndRole_Id(UUID memberId, UUID roleId);
 }
