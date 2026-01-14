@@ -11,6 +11,9 @@ import java.util.UUID;
 
 @FeignClient(name = "club-service", url = "${club.service.url}", configuration = AuthFeignConfig.class)
 public interface ClubClient {
+    @GetMapping("/clubs/{id}")
+    ClubResponse getClubById(@PathVariable UUID id);
+
     @GetMapping("/clubs/name/{name}")
     ClubResponse getClubByName(@PathVariable String name);
 

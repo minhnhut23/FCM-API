@@ -6,6 +6,7 @@ import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.ClubStatus;
 import com.project.fcm.club_service.models.enums.MemberRequestStatus;
 import com.project.fcm.club_service.models.enums.MemberRequestType;
+import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.repositories.MemberRequestRepository;
@@ -212,16 +213,12 @@ public class ClubServiceImplement implements ClubService {
         UUID userId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not login"));
 
-        // Lấy danh sách UUID các club mà user đang follow
         List<UUID> clubIds = followerService.getMyFollowedClubs();
-
         if (clubIds.isEmpty())
             return List.of();
 
-        // Lấy danh sách Club từ DB
         List<Club> clubs = clubRepository.findByIdIn(clubIds);
 
-        // Chuyển thành ClubResponse và áp dụng trạng thái
         return clubs.stream()
                 .map(club -> {
                     ClubResponse res = ClubMapper.toResponse(club);
@@ -275,22 +272,18 @@ public class ClubServiceImplement implements ClubService {
         }
 
         if (memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
-                currentUserId,
-                clubId,
-                MemberRequestType.JOIN,
-                MemberRequestStatus.PENDING)) {
+                currentUserId, clubId, MemberRequestType.JOIN, MemberRequestStatus.PENDING))
             res.setJoinedStatus("PENDING");
-        } else if (memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
-                currentUserId,
-                clubId,
-                MemberRequestType.LEAVE,
-                MemberRequestStatus.PENDING)) {
+
+        else if (memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
+                currentUserId, clubId, MemberRequestType.LEAVE, MemberRequestStatus.PENDING))
             res.setJoinedStatus("LEAVE_PENDING");
-        } else if (memberRepository.existsByUserIdAndClubId(currentUserId, clubId)) {
+
+        else if (memberRepository.existsByUserIdAndClubIdAndStatus(
+                currentUserId, clubId, MemberStatus.ACTIVE))
             res.setJoinedStatus("ACTIVE");
-        } else {
+        else
             res.setJoinedStatus("NONE");
-        }
 
         res.setFollowedStatus(
                 followerService.getFollowStatus(currentUserId, clubId));

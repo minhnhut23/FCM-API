@@ -260,6 +260,15 @@ public class UserData {
                         Gender.MALE,
                         LocalDate.of(2006, 12, 3),
                         "student"
+                ),
+                new CreateUserRequest(
+                        "Pham Bao Nam",
+                        "nhannqtce150124@fpt.edu.vn",
+                        "CE0112",
+                        randomMajor(),
+                        Gender.MALE,
+                        LocalDate.of(2006, 12, 3),
+                        "admin"
                 )
 
         );

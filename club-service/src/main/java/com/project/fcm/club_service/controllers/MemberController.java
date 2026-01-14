@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -46,6 +47,11 @@ public class MemberController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ErrorResponse("Get member failed: " + ex.getMessage()));
         }
+    }
+
+    @GetMapping("/managers")
+    public List<MemberResponse> getManagerMembers(@PathVariable UUID clubId) {
+        return memberService.getManagerMembers(clubId);
     }
 
     // ================== Join Club ==================

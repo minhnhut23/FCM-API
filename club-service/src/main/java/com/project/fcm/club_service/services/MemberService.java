@@ -20,6 +20,8 @@ public interface MemberService {
 
     Page<MemberResponse> getMembersByClubId(UUID clubId, MemberStatus status, String search, Pageable pageable);
 
+    List<MemberResponse> getManagerMembers(UUID clubId);
+
     MemberResponse getMemberById(UUID clubId, UUID memberId);
 
     String getJoinStatus(UUID userId, UUID clubId);

@@ -10,7 +10,4 @@ import java.util.UUID;
 @Repository
 public interface UpdateMemberItemRepository extends JpaRepository<UpdateMemberItem, UUID> {
 
-    List<UpdateMemberItem> findByRequest_Id(UUID requestId);
-
-//    boolean existsByMember_IdAndRole_Id(UUID memberId, UUID roleId);
 }

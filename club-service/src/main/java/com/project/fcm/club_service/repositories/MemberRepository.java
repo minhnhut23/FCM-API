@@ -35,6 +35,8 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
       @Param("keyword") String keyword,
       Pageable pageable);
 
+  boolean existsByUserIdAndClubIdAndStatus(UUID userId, UUID clubId, MemberStatus status);
+
   List<Member> findByClub(Club club);
 
   List<Member> findByUserId(UUID userId);
@@ -44,6 +46,8 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
   List<Member> findByUserIdAndClubRole_PriorityLessThan(UUID userId, int priority);
 
   Optional<Member> findByUserIdAndClubRole_Priority(UUID userId, int priority);
+
+  List<Member> findByClub_IdAndStatusAndClubRole_PriorityLessThan(UUID clubId, MemberStatus status, int priority);
 
   Optional<Member> findByClubAndClubRole_Priority(Club club, int priority);
 
