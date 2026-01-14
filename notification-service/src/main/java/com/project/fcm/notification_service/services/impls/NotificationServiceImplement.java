@@ -7,7 +7,6 @@ import com.project.fcm.notification_service.models.UserNotification;
 import com.project.fcm.notification_service.repositories.NotificationRepository;
 import com.project.fcm.notification_service.repositories.UserNotificationRepository;
 import com.project.fcm.notification_service.services.NotificationService;
-import com.project.fcm.notification_service.utils.NotificationUtil;
 import com.project.fcm.notification_service.utils.mappers.NotificationMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -33,9 +32,7 @@ public class NotificationServiceImplement implements NotificationService {
         Notification noti = new Notification();
         noti.setTitle(message.getTitle());
 
-        if (NotificationUtil.isValidRedirectUrl(message.getRedirectURL())) {
-            noti.setRedirectURL(message.getRedirectURL());
-        }
+        noti.setRedirectURL(message.getRedirectURL());
 
         notificationRepository.save(noti);
 

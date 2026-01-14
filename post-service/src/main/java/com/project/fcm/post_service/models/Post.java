@@ -33,9 +33,6 @@ public class Post extends BaseAuditableEntity {
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostInteraction> interactions = new ArrayList<>();
 
-    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<PostHashtag> hashtags = new ArrayList<>();
-
     @Column(nullable = false)
     private Boolean isDeleted = false;
 

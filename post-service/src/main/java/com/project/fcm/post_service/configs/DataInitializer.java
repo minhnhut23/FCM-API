@@ -42,8 +42,6 @@ public class DataInitializer {
                                CommentRepository commentRepository,
                                PostCommentRepository postCommentRepository,
                                PostInteractionRepository interactionRepository,
-                               HashtagRepository hashtagRepository,
-                               PostHashtagRepository postHashtagRepository,
                                PostImageRepository imageRepository) {
         return args -> {
 
@@ -62,7 +60,6 @@ public class DataInitializer {
             });
 
             System.out.println("✔ Sample emojis initialized.");
-
 
                 List<CreatePostDataRequest> sampleData = PostData.samplePost();
                 System.out.println("Total posts to process: " + sampleData.size());
@@ -84,38 +81,6 @@ public class DataInitializer {
                     postRepository.save(post);
 
                     handleStudentPost(club, member, post, userPost, clubRepository);
-
-                    List<String> tags = extractHashtags(req.getContent());
-
-                    if (!tags.isEmpty()) {
-                        List<Hashtag> existingTags = hashtagRepository.findAllByNameInIgnoreCase(tags);
-
-                        Set<String> existingNames = existingTags.stream()
-                                .map(h -> h.getName().toLowerCase())
-                                .collect(Collectors.toSet());
-
-                        List<Hashtag> newTags = tags.stream()
-                                .map(String::toLowerCase)
-                                .filter(name -> !existingNames.contains(name))
-                                .map(name -> {
-                                    Hashtag h = new Hashtag();
-                                    h.setName(name);
-                                    return h;
-                                })
-                                .toList();
-
-                        List<Hashtag> savedNewTags = hashtagRepository.saveAll(newTags);
-
-                        List<Hashtag> allTags = new ArrayList<>(existingTags);
-                        allTags.addAll(savedNewTags);
-
-                        for (Hashtag tag : allTags) {
-                            PostHashtag ph = new PostHashtag();
-                            ph.setPost(post);
-                            ph.setHashtag(tag);
-                            postHashtagRepository.save(ph);
-                        }
-                    }
 
                     if (req.getComments() != null) {
                         req.getComments().forEach(cm -> handleComment(cm, post, commentRepository, postCommentRepository));
