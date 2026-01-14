@@ -2,6 +2,7 @@ package com.project.fcm.event_service.services.impls;
 
 import com.project.fcm.event_service.clients.ClubClient;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
+import com.project.fcm.event_service.dtos.responses.ClubResponse;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.messages.EmailSender;
 import com.project.fcm.event_service.messages.NotificationSender;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -96,18 +98,33 @@ public class EventServiceImplement implements EventService {
                                 .toList();
 
                 // ===== Lấy danh sách CLB mà user là President & Manager =====
-                List<UUID> managedClubIds = clubClient.getManagedClubIds();
-                // ===== Check quyền tạo =====
+                List<UUID> userManagedClubIds = clubClient.getManagedClubIds();
+                // NON-ADMIN: bắt buộc có MAIN
+                UUID primaryClubId = organizerIds.get(0);
+
                 boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
-                boolean hasPermission = isAdmin
-                                || organizerIds.stream()
-                                                .anyMatch(clubId -> managedClubIds.contains(clubId));
-                if (!hasPermission) {
-                        throw new RuntimeException(
-                                        "Creator must be admin or president/manager of at least one organizing club");
+
+                if (!isAdmin && !userManagedClubIds.contains(primaryClubId)) {
+                        throw new RuntimeException("Creator must be admin or manager of the organizing club");
+                }
+                for (UUID clubId : organizerIds) {
+                        String eventNameTrimmed = request.getName().trim();
+
+                        boolean exists = eventRepository.existsByOrganizerAndNameAndEndDateAfter(
+                                        clubId,
+                                        eventNameTrimmed,
+                                        LocalDateTime.now());
+
+                        if (exists) {
+                                ClubResponse club = clubClient.getClubById(clubId);
+
+                                throw new IllegalArgumentException(
+                                                "An event with the name '" + eventNameTrimmed +
+                                                                "' already exists in the club '" + club.getName() +
+                                                                "' and has not ended yet");
+                        }
                 }
 
-                // ===== Tạo entity Event từ mapper (đã parse eventType) =====
                 Event event = EventMapper.toEntity(request);
                 event.setCreatedBy(userId);
                 event.setStatus(EventStatus.PENDING);
@@ -126,17 +143,9 @@ public class EventServiceImplement implements EventService {
                                         .collect(Collectors.toSet());
 
                 } else {
-                        // NON-ADMIN: bắt buộc có MAIN
-                        UUID primaryClub = organizerIds.get(0);
-
-                        if (!managedClubIds.contains(primaryClub)) {
-                                throw new RuntimeException(
-                                                "User has no permission for the main organizing club");
-                        }
-
                         organizers = organizerIds.stream()
                                         .map(clubId -> {
-                                                boolean isPrimary = clubId.equals(primaryClub);
+                                                boolean isPrimary = clubId.equals(primaryClubId);
                                                 return EventOrganizer.builder()
                                                                 .event(event)
                                                                 .clubId(clubId)

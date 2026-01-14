@@ -6,6 +6,7 @@ import com.project.fcm.club_service.dtos.responses.UpdateMembersResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.Member;
+import com.project.fcm.club_service.models.TreasurerBankInfo;
 import com.project.fcm.club_service.models.UpdateMemberItem;
 import com.project.fcm.club_service.models.UpdateMembersRequest;
 import com.project.fcm.club_service.models.enums.MemberRequestStatus;
@@ -13,6 +14,7 @@ import com.project.fcm.club_service.repositories.UpdateMembersRequestRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
+import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
 import com.project.fcm.club_service.services.UpdateMembersService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.UpdateMembersMapper;
@@ -25,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +37,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
     private final MemberRepository memberRepository;
     private final ClubRepository clubRepository;
     private final ClubRoleRepository clubRoleRepository;
+    private final TreasurerBankInfoRepository bankInfoRepository;
 
     @Override
     public Page<UpdateMembersResponse> getAll(
@@ -79,7 +83,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
             throw new IllegalStateException(
                     "There is already a pending update members request for this club");
         }
-
+        validateUpdateMembersItems(requestForm.getMembers());
         UpdateMembersRequest request = UpdateMembersRequest.builder()
                 .club(club)
                 .status(MemberRequestStatus.PENDING)
@@ -133,7 +137,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
         if (!request.getSenderId().equals(currentUserId)) {
             throw new AccessDeniedException("No permission to update this request");
         }
-
+        validateUpdateMembersItems(form.getMembers());
         request.getItems().clear();
 
         for (UpdateMembersItemDTO dto : form.getMembers()) {
@@ -169,9 +173,12 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
     @Transactional
     public UpdateMembersResponse approve(UUID requestId) {
 
+        // 1. Check quyền
         if (!SecurityUtil.isCurrentUserAdmin()) {
             throw new AccessDeniedException("Only admin can approve update members request");
         }
+
+        // 2. Lấy request
         UpdateMembersRequest request = updateMembersRequestRepository.findById(requestId)
                 .orElseThrow(() -> new IllegalArgumentException("Request not found"));
 
@@ -179,27 +186,62 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
             throw new IllegalStateException("Request already processed");
         }
 
+        Club club = request.getClub();
+
+        // 3. Lấy role MEMBER
+        ClubRole memberRole = clubRoleRepository
+                .findByClubAndPriority(club, 4)
+                .orElseThrow(() -> new IllegalStateException("MEMBER role not found"));
+
+        // 4. Gom tất cả newMemberId (để phân biệt đổi role vs rời role)
+        Set<UUID> newMemberIds = request.getItems().stream()
+                .map(UpdateMemberItem::getNewMember)
+                .filter(Objects::nonNull)
+                .map(Member::getId)
+                .collect(Collectors.toSet());
+
+        // 5. Xử lý từng item
         for (UpdateMemberItem item : request.getItems()) {
 
-            ClubRole role = item.getRole();
+            ClubRole targetRole = item.getRole();
             Member oldMember = item.getOldMember();
             Member newMember = item.getNewMember();
 
-            if (oldMember != null) {
-                ClubRole memberRole = clubRoleRepository
-                        .findByClubAndPriority(request.getClub(), 4)
-                        .orElseThrow(() -> new IllegalStateException("MEMBER role not found"));
+            // Case old == new → giữ nguyên
+            if (oldMember != null && newMember != null
+                    && oldMember.getId().equals(newMember.getId())) {
+                continue;
+            }
+
+            // 5.1 Old member rời role (CHỈ khi có người thay & không đổi role)
+            if (oldMember != null
+                    && newMember != null
+                    && !newMemberIds.contains(oldMember.getId())) {
 
                 oldMember.setClubRole(memberRole);
                 memberRepository.save(oldMember);
             }
 
+            // 5.2 New member nhận role
             if (newMember != null) {
-                newMember.setClubRole(role);
+                newMember.setClubRole(targetRole);
                 memberRepository.save(newMember);
+
+                // 5.3 XỬ LÝ TREASURER
+                if (targetRole.getPriority() == 2) {
+                    TreasurerBankInfo bankInfo = bankInfoRepository
+                            .findByTreasurer(newMember)
+                            .orElseGet(() -> {
+                                TreasurerBankInfo info = new TreasurerBankInfo();
+                                info.setTreasurer(newMember);
+                                return info;
+                            });
+
+                    bankInfoRepository.save(bankInfo);
+                }
             }
         }
-
+        // 6. Update status request
         request.setStatus(MemberRequestStatus.APPROVED);
         updateMembersRequestRepository.save(request);
 
@@ -260,6 +302,40 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
                 .orElseThrow(() -> new IllegalArgumentException("Update members request not found"));
 
         return UpdateMembersMapper.toResponse(request);
+    }
+
+    private void validateUpdateMembersItems(List<UpdateMembersItemDTO> members) {
+
+        Map<UUID, UUID> memberToRole = new HashMap<>();
+
+        for (UpdateMembersItemDTO dto : members) {
+
+            UUID roleId = dto.getRoleId();
+            UUID oldId = dto.getOldMemberId();
+            UUID newId = dto.getNewMemberId();
+
+            // Rule 1: role không được trống sau update
+            if (oldId == null && newId == null) {
+                throw new IllegalStateException(
+                        "Role " + roleId + " must have a member");
+            }
+
+            // Member thực sự giữ role sau update
+            UUID effectiveMemberId = (newId != null) ? newId : oldId;
+
+            // Rule 2: 1 member chỉ được giữ 1 role
+            UUID existedRole = memberToRole.putIfAbsent(effectiveMemberId, roleId);
+            if (existedRole != null) {
+
+                Member member = memberRepository.findById(effectiveMemberId)
+                        .orElseThrow(() -> new IllegalStateException(
+                                "Member not found: " + effectiveMemberId));
+
+                throw new IllegalStateException(
+                        "Member '" + member.getName()
+                                + "' cannot be assigned to multiple roles");
+            }
+        }
     }
 
 }

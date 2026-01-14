@@ -8,10 +8,7 @@ import org.springframework.data.elasticsearch.annotations.Document;
 import com.project.fcm.event_service.dtos.responses.EventOrganizerResponse;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
-import java.util.UUID;
-
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
 

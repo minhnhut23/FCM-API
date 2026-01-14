@@ -48,61 +48,17 @@ public class MemberServiceImplement implements MemberService {
                                 .map(MemberMapper::toResponse);
         }
 
-        // @Override
-        // @Transactional
-        // public void updateMemberRole(UUID memberId, int newPriority) {
-
-        // UUID currentUserId = SecurityUtil.getCurrentUserId()
-        // .orElseThrow(() -> new IllegalStateException("User is not logged in"));
-
-        // Member member = memberRepository.findById(memberId)
-        // .orElseThrow(() -> new NoSuchElementException("Member not found"));
-
-        // Club club = member.getClub();
-
-        // // current user trong club
-        // Member currentUser = memberRepository.findByUserIdAndClubId(currentUserId,
-        // club.getId())
-        // .orElseThrow(() -> new AccessDeniedException("You are not a member of this
-        // club"));
-
-        // int currentUserPriority = currentUser.getClubRole().getPriority();
-        // if (currentUserPriority > 1) {
-        // throw new AccessDeniedException("Only high-priority roles can update member
-        // roles");
-        // }
-
-        // // role mới theo priority
-        // ClubRole newRole = clubRoleRepository.findByClubAndPriority(club,
-        // newPriority)
-        // .orElseThrow(() -> new NoSuchElementException("Club role not found"));
-
-        // // nếu role này chỉ được 1 người giữ → đẩy người cũ xuống MEMBER (priority 4)
-        // memberRepository.findByClubAndClubRole_Priority(club, newPriority)
-        // .filter(holder -> !holder.getId().equals(memberId))
-        // .ifPresent(holder -> {
-        // memberRole = clubRoleRepository.findByClubAndPriority(club, 4)
-        // .orElseThrow(() -> new NoSuchElementException(
-        // "Default MEMBER role not found"));
-        // holder.setClubRole(memberRole);
-        // memberRepository.save(holder);
-        // });
-
-        // // gán role mới
-        // member.setClubRole(newRole);
-        // memberRepository.save(member);
-
-        // // Treasurer (priority 2) → tạo bank info
-        // if (newPriority == 2) {
-        // TreasurerBankInfo bankInfo = bankInfoRepository.findByTreasurer(member)
-        // .orElseGet(() -> {
-        // TreasurerBankInfo info = new TreasurerBankInfo();
-        // info.setTreasurer(member);
-        // return info;
-        // });
-        // bankInfoRepository.save(bankInfo);
-        // }
-        // }
+        @Override
+        public List<MemberResponse> getManagerMembers(UUID clubId) {
+                return memberRepository
+                                .findByClub_IdAndStatusAndClubRole_PriorityLessThan(
+                                                clubId,
+                                                MemberStatus.ACTIVE,
+                                                4)
+                                .stream()
+                                .map(MemberMapper::toResponse)
+                                .toList();
+        }
 
         @Override
         public String getJoinStatus(UUID userId, UUID clubId) {

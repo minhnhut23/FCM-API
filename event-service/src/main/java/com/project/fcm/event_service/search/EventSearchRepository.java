@@ -2,14 +2,13 @@ package com.project.fcm.event_service.search;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EventSearchRepository
-                extends ElasticsearchRepository<EventSearchDocument, UUID> {
+                extends ElasticsearchRepository<EventSearchDocument, String> {
 
         // Search text
         List<EventSearchDocument> findByNameContainingIgnoreCaseOrIntroductionContainingIgnoreCase(String name,

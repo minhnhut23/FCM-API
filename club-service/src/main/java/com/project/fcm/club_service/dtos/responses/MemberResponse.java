@@ -18,6 +18,7 @@ public class MemberResponse {
     private UUID userId;
     private String name;
     private String code;
+    private UUID clubRoleId;
     private String clubRole;
     private String status;
     private LocalDateTime joinedDate;

@@ -90,7 +90,7 @@ public class ClubController {
     }
 
     @GetMapping("/president-clubs")
-    public List<UUID> getMyPresidentClubs() {
+    public List<UUID> getMyPresidentClub() {
         return memberService.getPresidentClubIds();
     }
 
