@@ -11,5 +11,5 @@ public class UpdateClubRequestDTO {
     private String rule;
 
     private MultipartFile avatarFile;
-    private MultipartFile backgroundFile;
+    private MultipartFile signatureFile;
 }

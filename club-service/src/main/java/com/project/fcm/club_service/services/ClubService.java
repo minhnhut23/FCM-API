@@ -5,6 +5,7 @@ import com.project.fcm.club_service.dtos.requests.UpdateClubRequestDTO;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +18,8 @@ public interface ClubService {
     Page<ClubResponse> getAllClubs(Pageable pageable, String keyword);
 
     ClubResponse deleteClub(UUID clubId);
+
+    ClubResponse updateBackground(UUID clubId, MultipartFile backgroundFile);
 
     List<ClubResponse> getMyClubs();
 

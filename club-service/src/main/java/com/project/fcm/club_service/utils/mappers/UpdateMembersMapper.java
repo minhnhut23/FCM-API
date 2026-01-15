@@ -19,6 +19,7 @@ public class UpdateMembersMapper {
                                 .status(req.getStatus())
                                 .rejectReason(req.getRejectReason())
                                 .createdAt(req.getCreatedAt())
+                                .signatureUrl(req.getSignatureUrl())
                                 .members(
                                                 req.getItems()
                                                                 .stream()

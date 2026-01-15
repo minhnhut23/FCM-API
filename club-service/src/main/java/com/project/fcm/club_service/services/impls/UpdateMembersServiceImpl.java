@@ -15,6 +15,7 @@ import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
 import com.project.fcm.club_service.repositories.MemberRepository;
 import com.project.fcm.club_service.repositories.TreasurerBankInfoRepository;
+import com.project.fcm.club_service.services.CloudinaryService;
 import com.project.fcm.club_service.services.UpdateMembersService;
 import com.project.fcm.club_service.utils.SecurityUtil;
 import com.project.fcm.club_service.utils.mappers.UpdateMembersMapper;
@@ -26,6 +27,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -38,6 +41,7 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
     private final ClubRepository clubRepository;
     private final ClubRoleRepository clubRoleRepository;
     private final TreasurerBankInfoRepository bankInfoRepository;
+    private final CloudinaryService cloudinaryService;
 
     @Override
     public Page<UpdateMembersResponse> getAll(
@@ -71,7 +75,8 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
 
     @Override
     @Transactional
-    public UpdateMembersResponse createRequest(UUID clubId, UpdateMembersRequestDTO requestForm) {
+    public UpdateMembersResponse createRequest(UUID clubId, UpdateMembersRequestDTO requestForm,
+            MultipartFile signatureFile) {
 
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new IllegalArgumentException("Club not found"));
@@ -115,6 +120,10 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
         }
 
         request.setItems(items);
+        if (signatureFile != null && !signatureFile.isEmpty()) {
+            request.setSignatureUrl(
+                    cloudinaryService.uploadImage(signatureFile));
+        }
         updateMembersRequestRepository.save(request);
 
         return UpdateMembersMapper.toResponse(request);

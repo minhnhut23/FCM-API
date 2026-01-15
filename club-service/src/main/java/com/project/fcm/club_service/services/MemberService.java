@@ -36,6 +36,8 @@ public interface MemberService {
 
     boolean isPresidentOfClub(UUID userId, UUID clubId);
 
+    boolean isManagerOfClub(UUID userId, UUID clubId);
+
     List<UUID> createMembersFromDraft(List<MemberDraft> memberRequests, Club club);
 
     Page<MemberRequestResponse> getAllMemberRequests(

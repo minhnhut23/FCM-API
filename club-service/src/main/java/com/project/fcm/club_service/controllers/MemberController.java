@@ -8,11 +8,14 @@ import com.project.fcm.club_service.models.enums.MemberRequestStatus;
 import com.project.fcm.club_service.models.enums.MemberRequestType;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 import com.project.fcm.club_service.services.MemberService;
+import com.project.fcm.club_service.utils.SecurityUtil;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -130,4 +133,23 @@ public class MemberController {
         return memberService.processMemberRequest(requestId, false);
     }
 
+    @GetMapping("/permission/president")
+    public ResponseEntity<Boolean> isPresident(@PathVariable UUID clubId) {
+
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new AccessDeniedException("Not logged in"));
+
+        return ResponseEntity.ok(
+                memberService.isPresidentOfClub(userId, clubId));
+    }
+
+    @GetMapping("/permission/manager")
+    public ResponseEntity<Boolean> isManager(@PathVariable UUID clubId) {
+
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new AccessDeniedException("Not logged in"));
+
+        return ResponseEntity.ok(
+                memberService.isManagerOfClub(userId, clubId));
+    }
 }

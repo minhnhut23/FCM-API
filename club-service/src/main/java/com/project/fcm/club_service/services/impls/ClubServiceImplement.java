@@ -189,6 +189,24 @@ public class ClubServiceImplement implements ClubService {
     }
 
     @Override
+    @Transactional
+    public ClubResponse updateBackground(UUID clubId, MultipartFile backgroundFile) {
+
+        if (backgroundFile == null || backgroundFile.isEmpty()) {
+            throw new IllegalArgumentException("Background file is required");
+        }
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new NoSuchElementException("Club not found"));
+
+        String backgroundUrl = cloudinaryService.uploadImage(backgroundFile);
+        club.setBackgroundUrl(backgroundUrl);
+
+        clubRepository.save(club);
+        return ClubMapper.toResponse(club);
+    }
+
+    @Override
     public ClubResponse getClubByName(String name) {
         UUID currentUserId = SecurityUtil.getCurrentUserId().orElse(null);
         boolean isAdmin = SecurityUtil.isCurrentUserAdmin();

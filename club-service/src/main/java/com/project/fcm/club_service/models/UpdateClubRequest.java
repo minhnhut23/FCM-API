@@ -41,6 +41,7 @@ public class UpdateClubRequest extends BaseAuditableEntity {
     private String rule;
     private String avatarUrl;
     private String backgroundUrl;
+    private String signatureUrl;
 
     @Column(columnDefinition = "TEXT")
     private String rejectReason;

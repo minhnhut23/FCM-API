@@ -19,15 +19,13 @@ public class UpdateClubMapper {
                 .currentIntroduction(club.getIntroduction())
                 .currentRule(club.getRule())
                 .currentAvatarUrl(club.getAvatarUrl())
-                .currentBackgroundUrl(club.getBackgroundUrl())
 
                 // ===== PROPOSED UPDATE =====
                 .newName(req.getName())
                 .newIntroduction(req.getIntroduction())
                 .newRule(req.getRule())
                 .newAvatarUrl(req.getAvatarUrl())
-                .newBackgroundUrl(req.getBackgroundUrl())
-
+                .signatureUrl(req.getSignatureUrl())
                 .rejectReason(req.getRejectReason())
                 .build();
     }
