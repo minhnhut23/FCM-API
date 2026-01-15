@@ -131,7 +131,7 @@ public class MemberServiceImplement implements MemberService {
 
         @Override
         public boolean isManagerOfClub(UUID userId, UUID clubId) {
-                return memberRepository.existsByUserIdAndClub_IdAndPriorityLessThan(
+                return memberRepository.existsByUserIdAndClub_IdAndClubRole_PriorityLessThan(
                                 userId,
                                 clubId,
                                 4);

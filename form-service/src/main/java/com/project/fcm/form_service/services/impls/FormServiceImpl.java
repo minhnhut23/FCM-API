@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -238,4 +239,21 @@ public class FormServiceImpl implements FormService {
         return FormMapper.toResponse(formRepository.findFirstByTypeAndClubIdIsNull(FormType.REPORT)
                 .orElseThrow(() -> new RuntimeException("Report template not found")));
     }
+
+    @Override
+    public List<FormResponse> getClubReport() {
+
+        List<Form> forms = formRepository
+                .findByTypeAndClubIdIsNull(FormType.CLUB_REPORT);
+
+        if (forms.isEmpty()) {
+            throw new RuntimeException("Template not found");
+        }
+
+        return forms.stream()
+                .map(FormMapper::toResponse)
+                .toList();
+    }
+
+
 }

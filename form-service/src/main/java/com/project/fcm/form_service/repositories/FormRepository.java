@@ -14,6 +14,8 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
+
 
 @Repository
 public interface FormRepository extends JpaRepository<Form, UUID> {
@@ -42,4 +44,6 @@ public interface FormRepository extends JpaRepository<Form, UUID> {
   boolean existsByTitle(String title);
 
   Optional<Form> findFirstByTypeAndClubIdIsNull(FormType type);
+
+  List<Form> findByTypeAndClubIdIsNull(FormType type);
 }

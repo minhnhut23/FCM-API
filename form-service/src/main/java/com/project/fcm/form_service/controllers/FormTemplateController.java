@@ -3,6 +3,8 @@ package com.project.fcm.form_service.controllers;
 import com.project.fcm.form_service.dtos.responses.FormResponse;
 import com.project.fcm.form_service.services.FormService;
 
+import java.util.List;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,5 +30,10 @@ public class FormTemplateController {
     @GetMapping("/report")
     public FormResponse getReportTemplate() {
         return templateService.getReportTemplate();
+    }
+
+    @GetMapping("/club-report")
+    public List<FormResponse> getClubReportTemplate() {
+        return templateService.getClubReport();
     }
 }
