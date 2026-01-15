@@ -63,7 +63,7 @@ public class CommentServiceImplement implements CommentService {
                 notificationSender.sendNotification(
                         post.getClub().getUserId(),
                         "Your post get new comment",
-                        ""
+                        "/post/" + post.getId()
                 );
             }
         } else if (post.getAdmin() != null) {
@@ -71,7 +71,7 @@ public class CommentServiceImplement implements CommentService {
                 notificationSender.sendNotification(
                         post.getAdmin().getUserId(),
                         "Your post get new comment",
-                        ""
+                        "/post/" + post.getId()
                 );
             }
         }
@@ -139,7 +139,7 @@ public class CommentServiceImplement implements CommentService {
                 notificationSender.sendNotification(
                         post.getClub().getUserId(),
                         "You get new replied to your comment",
-                        ""
+                        "/post/" + post.getId()
                 );
             }
         } else if (post.getAdmin() != null) {
@@ -147,7 +147,7 @@ public class CommentServiceImplement implements CommentService {
                 notificationSender.sendNotification(
                         post.getAdmin().getUserId(),
                         "Your post get new comment",
-                        ""
+                        "/post/" + post.getId()
                 );
             }
         }
@@ -156,7 +156,7 @@ public class CommentServiceImplement implements CommentService {
             notificationSender.sendNotification(
                     comment.getUserId(),
                     "Your comment get new reply",
-                    ""
+                    "/post/" + post.getId()
             );
         }
 
