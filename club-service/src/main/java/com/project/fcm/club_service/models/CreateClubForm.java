@@ -42,7 +42,7 @@ public class CreateClubForm extends BaseAuditableEntity {
     @Column(nullable = false)
     private CreateClubStatus status;
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "club_id", nullable = false, unique = true)
     private Club club;
 

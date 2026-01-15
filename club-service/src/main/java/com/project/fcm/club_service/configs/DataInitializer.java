@@ -36,12 +36,13 @@ public class DataInitializer {
             FundTransactionRepository transactionRepository,
             FundService fundService,
             VoteQuestionRepository voteQuestionRepository,
-            VoteOptionRepository optionRepository) {
+            VoteOptionRepository optionRepository,
+            CreateClubRepository createClubRepository) {
 
         return args -> init(roleRepository, clubRepository, memberRepository,
                 clubFundRepository, conversationSender,
                 transactionRepository, fundService,
-                voteQuestionRepository, optionRepository);
+                voteQuestionRepository, optionRepository, createClubRepository);
     }
 
     @Transactional
@@ -54,7 +55,8 @@ public class DataInitializer {
             FundTransactionRepository transactionRepository,
             FundService fundService,
             VoteQuestionRepository voteQuestionRepository,
-            VoteOptionRepository optionRepository) {
+            VoteOptionRepository optionRepository,
+            CreateClubRepository createClubRepository) {
 
         /*
          * =======================
@@ -98,6 +100,13 @@ public class DataInitializer {
                 return;
             }
 
+            CreateClubForm form = new CreateClubForm();
+            form.setName(req.getName());
+            form.setRule(req.getRule());
+            form.setIntroduction(req.getIntroduction());
+            form.setAvatarURL(req.getAvatarUrl());
+            form.setStatus(CreateClubStatus.ACCEPTED);
+
             Club club = new Club();
             club.setName(req.getName());
             club.setIntroduction(req.getIntroduction());
@@ -105,6 +114,8 @@ public class DataInitializer {
             club.setAvatarUrl(req.getAvatarUrl());
             club.setBackgroundUrl(req.getBackgroundUrl());
             clubRepository.save(club);
+
+            form.setClub(club);
 
             ClubFund fund = new ClubFund();
             fund.setClub(club);
@@ -156,6 +167,11 @@ public class DataInitializer {
                     if (role == null) {
                         System.err.println("Role not found for priority " + m.getPriority());
                         return;
+                    }
+
+                    if (role.getPriority() == 0) {
+                        form.setFounderId(user.getId());
+                        createClubRepository.save(form);
                     }
 
                     Member member = new Member();
