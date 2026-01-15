@@ -24,8 +24,7 @@ public interface UpdateMembersService {
 
         UpdateMembersResponse createRequest(
                         UUID clubId,
-                        UpdateMembersRequestDTO form,
-                        MultipartFile signatureFile);
+                        UpdateMembersRequestDTO form);
 
         UpdateMembersResponse updateRequest(UUID requestId, UpdateMembersRequestDTO form);
 

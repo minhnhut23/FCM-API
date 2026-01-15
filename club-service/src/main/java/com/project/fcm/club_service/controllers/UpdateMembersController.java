@@ -24,13 +24,14 @@ public class UpdateMembersController {
     private final UpdateMembersService service;
 
     // ================= CREATE =================
-    @PostMapping(value = "/clubs/{clubId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<UpdateMembersResponse> create(
+    @PostMapping("/clubs/{clubId}")
+    public ResponseEntity<?> create(
             @PathVariable UUID clubId,
-            @RequestPart("data") UpdateMembersRequestDTO form,
-            @RequestPart(value = "signatureFile", required = false) MultipartFile signatureFile) {
+            @ModelAttribute UpdateMembersRequestDTO form) {
+        System.out.println(form.getMembers());
+
         return ResponseEntity.ok(
-                service.createRequest(clubId, form, signatureFile));
+                service.createRequest(clubId, form));
     }
 
     // ================= GET ALL (GLOBAL) =================
