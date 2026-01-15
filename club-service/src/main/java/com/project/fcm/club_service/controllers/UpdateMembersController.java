@@ -25,7 +25,7 @@ public class UpdateMembersController {
 
     // ================= CREATE =================
     @PostMapping("/clubs/{clubId}")
-    public ResponseEntity<?> create(
+    public ResponseEntity<?> createUpdateRequest(
             @PathVariable UUID clubId,
             @ModelAttribute UpdateMembersRequestDTO form) {
         System.out.println(form.getMembers());
