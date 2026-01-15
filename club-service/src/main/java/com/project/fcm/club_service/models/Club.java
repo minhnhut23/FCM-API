@@ -33,6 +33,9 @@ public class Club extends BaseAuditableEntity {
     @Column(name = "background_url", columnDefinition = "TEXT")
     private String backgroundUrl;
 
+    @Column(columnDefinition = "TEXT")
+    private String rule;
+
     @Builder.Default
     @OneToMany(mappedBy = "club", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Member> members = new ArrayList<>();

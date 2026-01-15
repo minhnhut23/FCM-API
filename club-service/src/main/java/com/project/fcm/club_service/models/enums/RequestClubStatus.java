@@ -1,8 +1,8 @@
 package com.project.fcm.club_service.models.enums;
 
-public enum CreateClubStatus {
+public enum RequestClubStatus {
     PENDING,
     CANCELLED,
-    ACCEPTED,
+    APPROVED,
     REJECTED
 }

@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -70,14 +71,28 @@ public class EventParticipantServiceImplement implements EventParticipantService
         }
 
         @Override
+        @Transactional
         public EventParticipantResponse cancelJoinEvent(UUID eventId) {
                 UUID userId = SecurityUtil.getCurrentUserId()
-                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                                                "Unauthorized"));
+                                .orElseThrow(() -> new IllegalStateException("Unauthorized"));
 
-                EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
-                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                EventParticipant participant = participantRepository
+                                .findByEventIdAndUserId(eventId, userId)
+                                .orElseThrow(() -> new IllegalStateException(
                                                 "You haven't joined this event"));
+
+                Event event = participant.getEvent();
+
+                LocalDate today = LocalDate.now();
+                LocalTime now = LocalTime.now();
+
+                boolean eventStarted = today.isAfter(event.getStartDate()) ||
+                                (today.isEqual(event.getStartDate())
+                                                && now.compareTo(event.getStartTime()) >= 0);
+
+                if (eventStarted) {
+                        throw new IllegalStateException("Event has already started");
+                }
 
                 participantRepository.delete(participant);
                 return EventParticipantMapper.toResponse(participant);
@@ -135,6 +150,7 @@ public class EventParticipantServiceImplement implements EventParticipantService
         @Override
         @Transactional
         public EventParticipantResponse markAttendanceByManager(UUID participantId) {
+
                 // ===== Lấy participant =====
                 EventParticipant participant = participantRepository.findById(participantId)
                                 .orElseThrow(() -> new IllegalArgumentException("Participant not found"));
@@ -142,16 +158,26 @@ public class EventParticipantServiceImplement implements EventParticipantService
                 // ===== Kiểm tra thời gian sự kiện =====
                 Event event = participant.getEvent();
                 LocalDateTime now = LocalDateTime.now();
-                LocalDateTime eventStart = LocalDateTime.of(event.getStartDate(), event.getStartTime());
+                LocalDateTime eventStart = LocalDateTime.of(
+                                event.getStartDate(),
+                                event.getStartTime());
+
                 if (now.isBefore(eventStart)) {
                         throw new IllegalArgumentException("Event has not started yet");
                 }
 
-                // ===== Mark attendance =====
-                participant.setStatus(ParticipantStatus.ATTENDED);
-                participant.setAttendedAt(now);
-                participantRepository.save(participant);
+                // ===== Toggle attendance =====
+                if (participant.getStatus() == ParticipantStatus.ATTENDED) {
+                        // Đã điểm danh → hoàn tác
+                        participant.setStatus(ParticipantStatus.JOINED); // hoặc JOINED
+                        participant.setAttendedAt(null);
+                } else {
+                        // Chưa điểm danh → điểm danh
+                        participant.setStatus(ParticipantStatus.ATTENDED);
+                        participant.setAttendedAt(now);
+                }
 
+                participantRepository.save(participant);
                 return EventParticipantMapper.toResponse(participant);
         }
 
