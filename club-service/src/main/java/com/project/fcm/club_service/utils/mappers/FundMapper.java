@@ -68,17 +68,17 @@ public class FundMapper {
 
 
         // Chi trong tháng hiện tại
-        YearMonth now = YearMonth.now();
-
-        BigDecimal monthExpense = transactions.stream()
-                .filter(t -> t.getType() == TransactionType.EXPENSE)
-                .filter(t -> {
-                    LocalDateTime created = t.getCreatedAt();
-                    return created.getYear() == now.getYear()
-                            && created.getMonthValue() == now.getMonthValue();
-                })
-                .map(FundTransaction::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+//        YearMonth now = YearMonth.now();
+//
+//        BigDecimal monthExpense = transactions.stream()
+//                .filter(t -> t.getType() == TransactionType.EXPENSE)
+//                .filter(t -> {
+//                    LocalDateTime created = t.getCreatedAt();
+//                    return created.getYear() == now.getYear()
+//                            && created.getMonthValue() == now.getMonthValue();
+//                })
+//                .map(FundTransaction::getAmount)
+//                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return new FundResponse(
                 club.getId(),
@@ -87,9 +87,7 @@ public class FundMapper {
                 percentageMembersNotPayYet,
                 currentBalance,
                 totalExpense,
-                totalIncome,
-                totalExpense,
-                monthExpense
+                totalIncome
         );
     }
 

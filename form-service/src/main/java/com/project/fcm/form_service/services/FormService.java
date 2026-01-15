@@ -5,6 +5,7 @@ import com.project.fcm.form_service.dtos.responses.FormResponse;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -51,4 +52,6 @@ public interface FormService {
     FormResponse getEventFeedbackTemplate();
 
     FormResponse getReportTemplate();
+
+    List<FormResponse> getClubReport();
 }

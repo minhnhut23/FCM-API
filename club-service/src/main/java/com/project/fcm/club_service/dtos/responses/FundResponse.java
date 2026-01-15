@@ -21,9 +21,5 @@ public class FundResponse {
 
     private BigDecimal totalExpense;
 
-    private BigDecimal totalIncomeSemester;
-
-    private BigDecimal totalExpenseSemester;
-
-    private BigDecimal monthExpenseSemester;
+    private BigDecimal totalIncome;
 }

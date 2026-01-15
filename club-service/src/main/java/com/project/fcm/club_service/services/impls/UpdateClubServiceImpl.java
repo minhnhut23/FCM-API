@@ -190,7 +190,7 @@ public class UpdateClubServiceImpl implements UpdateClubService {
             conversationSender.sendUpdateConversationRequest(
                     club.getName(), // old name
                     request.getName(), // new name
-                    club.getAvatarUrl());
+                    request.getAvatarUrl());
         }
 
         applyUpdateToClub(request);
