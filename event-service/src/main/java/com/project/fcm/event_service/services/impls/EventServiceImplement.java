@@ -10,6 +10,7 @@ import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventImage;
 import com.project.fcm.event_service.models.EventOrganizer;
 import com.project.fcm.event_service.models.enums.EventStatus;
+import com.project.fcm.event_service.models.enums.EventType;
 import com.project.fcm.event_service.models.enums.OrganizerStatus;
 import com.project.fcm.event_service.models.enums.OrganizerType;
 import com.project.fcm.event_service.repositories.EventRepository;
@@ -45,24 +46,39 @@ public class EventServiceImplement implements EventService {
         private final EmailSender emailSender;
 
         @Override
-        public Page<EventResponse> getAllEvents(Pageable pageable,
+        public Page<EventResponse> getAllEvents(
+                        Pageable pageable,
                         String keyword,
                         String status,
                         LocalDate fromDate,
                         LocalDate toDate) {
 
-                // Lấy tất cả event, áp dụng pageable trực tiếp
-                Page<Event> eventsPage = eventRepository.findAll(pageable);
+                EventStatus eventStatus = null;
 
-                // Map Entity -> Response
-                return eventsPage.map(EventMapper::toResponse);
+                if (status != null && !status.isBlank()) {
+                        eventStatus = EventStatus.valueOf(status.toUpperCase());
+                }
+
+                Page<Event> page = eventRepository.getAllEventWithFilter(
+                                keyword,
+                                eventStatus,
+                                fromDate,
+                                toDate,
+                                pageable);
+
+                return page.map(EventMapper::toResponse);
         }
 
         @Override
-        public Page<EventResponse> getEventsByClub(UUID clubId, Pageable pageable) {
+        public Page<EventResponse> getEventsByClub(
+                        UUID clubId,
+                        EventStatus status,
+                        Pageable pageable) {
                 return eventRepository
-                                .findDistinctByOrganizers_ClubIdInAndOrganizers_StatusNot(List.of(clubId),
+                                .findEventsByClubAndEventStatus(
+                                                List.of(clubId),
                                                 OrganizerStatus.INVITED,
+                                                status,
                                                 pageable)
                                 .map(EventMapper::toDetailResponse);
         }
@@ -110,10 +126,10 @@ public class EventServiceImplement implements EventService {
                 for (UUID clubId : organizerIds) {
                         String eventNameTrimmed = request.getName().trim();
 
-                        boolean exists = eventRepository.existsByOrganizerAndNameAndEndDateAfter(
+                        boolean exists = eventRepository.existsActiveEventInClub(
                                         clubId,
                                         eventNameTrimmed,
-                                        LocalDateTime.now());
+                                        LocalDate.now());
 
                         if (exists) {
                                 ClubResponse club = clubClient.getClubById(clubId);
@@ -127,7 +143,11 @@ public class EventServiceImplement implements EventService {
 
                 Event event = EventMapper.toEntity(request);
                 event.setCreatedBy(userId);
-                event.setStatus(EventStatus.PENDING);
+                if (EventType.CLUB_EVENT.name().equals(request.getEventType())) {
+                        event.setStatus(EventStatus.ACTIVE);
+                } else {
+                        event.setStatus(EventStatus.PENDING);
+                }
 
                 Set<EventOrganizer> organizers = new HashSet<>();
 
@@ -306,11 +326,40 @@ public class EventServiceImplement implements EventService {
                 }
 
                 return eventRepository
-                                .findDistinctByOrganizers_ClubIdInAndOrganizers_StatusNot(
+                                .findEventsByClubAndEventStatus(
                                                 clubIds,
                                                 OrganizerStatus.INVITED,
+                                                EventStatus.ACTIVE,
                                                 pageable)
                                 .map(EventMapper::toResponse);
+        }
+
+        public boolean isManagerOfEvent(Event event) {
+
+                UUID userId = SecurityUtil.getCurrentUserId().orElse(null);
+                if (userId == null) {
+                        return false;
+                }
+
+                // Các club mà user là manager / president
+                List<UUID> managedClubIds = clubClient.getManagedClubIds();
+                if (managedClubIds == null || managedClubIds.isEmpty()) {
+                        return false;
+                }
+
+                List<UUID> organizerClubIds = event.getOrganizers()
+                                .stream()
+                                .filter(o -> o.getStatus() == OrganizerStatus.JOINED)
+                                .map(EventOrganizer::getClubId)
+                                .toList();
+
+                if (organizerClubIds.isEmpty()) {
+                        return false;
+                }
+
+                // Check giao nhau
+                return organizerClubIds.stream()
+                                .anyMatch(managedClubIds::contains);
         }
 
 }

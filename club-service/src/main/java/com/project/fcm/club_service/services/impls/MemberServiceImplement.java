@@ -129,6 +129,14 @@ public class MemberServiceImplement implements MemberService {
                                 PRESIDENT_PRIORITY);
         }
 
+        @Override
+        public boolean isManagerOfClub(UUID userId, UUID clubId) {
+                return memberRepository.existsByUserIdAndClub_IdAndPriorityLessThan(
+                                userId,
+                                clubId,
+                                4);
+        }
+
         private ClubRole getOrCreateClubRoleFromBasic(UUID basicRoleId, Club club) {
 
                 // 1. role basic
@@ -270,17 +278,14 @@ public class MemberServiceImplement implements MemberService {
                         }
 
                         members.stream()
-                                .filter(m ->
-                                        "PRESIDENT".equals(m.getClubRole().getName())
-                                                || "VICE_PRESIDENT".equals(m.getClubRole().getName())
-                                )
-                                .forEach(m -> {
-                                        notificationSender.sendNotification(
-                                                m.getUserId(),
-                                                "New student send join club request" ,
-                                                "/clubs/" + club.getId() + "/member/requests"
-                                        );
-                                });
+                                        .filter(m -> "PRESIDENT".equals(m.getClubRole().getName())
+                                                        || "VICE_PRESIDENT".equals(m.getClubRole().getName()))
+                                        .forEach(m -> {
+                                                notificationSender.sendNotification(
+                                                                m.getUserId(),
+                                                                "New student send join club request",
+                                                                "/clubs/" + club.getId() + "/member/requests");
+                                        });
 
                 } else if (requestDTO.getType() == MemberRequestType.LEAVE) {
                         Member member = memberRepository.findByUserIdAndClubId(userId, club.getId())
@@ -293,17 +298,14 @@ public class MemberServiceImplement implements MemberService {
                         }
 
                         members.stream()
-                                .filter(m ->
-                                        "PRESIDENT".equals(m.getClubRole().getName())
-                                                || "VICE_PRESIDENT".equals(m.getClubRole().getName())
-                                )
-                                .forEach(m -> {
-                                        notificationSender.sendNotification(
-                                                m.getUserId(),
-                                                "A member send leave club request" ,
-                                                "/clubs/" + club.getId() + "/member/requests"
-                                        );
-                                });
+                                        .filter(m -> "PRESIDENT".equals(m.getClubRole().getName())
+                                                        || "VICE_PRESIDENT".equals(m.getClubRole().getName()))
+                                        .forEach(m -> {
+                                                notificationSender.sendNotification(
+                                                                m.getUserId(),
+                                                                "A member send leave club request",
+                                                                "/clubs/" + club.getId() + "/member/requests");
+                                        });
                 }
 
                 MemberRequest memberRequest = MemberRequest.builder()

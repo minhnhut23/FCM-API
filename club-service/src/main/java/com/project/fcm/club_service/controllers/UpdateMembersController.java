@@ -9,8 +9,10 @@ import com.project.fcm.club_service.services.UpdateMembersService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
@@ -22,11 +24,13 @@ public class UpdateMembersController {
     private final UpdateMembersService service;
 
     // ================= CREATE =================
-    @PostMapping("/clubs/{clubId}")
+    @PostMapping(value = "/clubs/{clubId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UpdateMembersResponse> create(
             @PathVariable UUID clubId,
-            @RequestBody UpdateMembersRequestDTO form) {
-        return ResponseEntity.ok(service.createRequest(clubId, form));
+            @RequestPart("data") UpdateMembersRequestDTO form,
+            @RequestPart(value = "signatureFile", required = false) MultipartFile signatureFile) {
+        return ResponseEntity.ok(
+                service.createRequest(clubId, form, signatureFile));
     }
 
     // ================= GET ALL (GLOBAL) =================

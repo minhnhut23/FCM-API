@@ -1,6 +1,6 @@
 package com.project.fcm.club_service.services.impls;
 
-import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateClubRequestDTO;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.models.Club;
 import com.project.fcm.club_service.models.enums.ClubStatus;
@@ -102,46 +102,6 @@ public class ClubServiceImplement implements ClubService {
 
     @Override
     @Transactional
-    public ClubResponse updateClub(UUID clubId, UpdateClubRequest updateInfo) {
-        UUID currentUserId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new RuntimeException("Please log in to continue."));
-
-        boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
-        boolean isPresident = memberService.isPresidentOfClub(currentUserId, clubId);
-
-        if (!isAdmin && !isPresident) {
-            throw new AccessDeniedException("Only club president or admin can update club info");
-        }
-
-        Club club = clubRepository.findById(clubId)
-                .orElseThrow(() -> new NoSuchElementException("The requested club could not be found."));
-
-        if (updateInfo.getName() != null &&
-                clubRepository.existsByNameIgnoreCaseAndIdNot(updateInfo.getName(), clubId)) {
-            throw new IllegalArgumentException("Club name '" + updateInfo.getName() + "' already exists.");
-        }
-        validateImageFile(updateInfo.getAvatarUrl());
-        validateImageFile(updateInfo.getBackgroundUrl());
-        club.setAvatarUrl(processImage(club.getAvatarUrl(), updateInfo.getAvatarUrl()));
-        club.setBackgroundUrl(processImage(club.getBackgroundUrl(), updateInfo.getBackgroundUrl()));
-
-        if (updateInfo.getName() != null) {
-            conversationSender.sendUpdateConversationRequest(club.getName(), updateInfo.getName(), club.getAvatarUrl());
-            club.setName(updateInfo.getName());
-        }
-
-        if (updateInfo.getIntroduction() != null)
-            club.setIntroduction(updateInfo.getIntroduction());
-
-        Club saved = clubRepository.save(club);
-
-        ClubResponse res = ClubMapper.toResponse(saved);
-        applyStatusesMemberAndFollow(res, currentUserId, club.getId());
-        return res;
-    }
-
-    @Override
-    @Transactional
     public ClubResponse deleteClub(UUID clubId) {
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("Please log in to continue."));
@@ -226,6 +186,24 @@ public class ClubServiceImplement implements ClubService {
                     return res;
                 })
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public ClubResponse updateBackground(UUID clubId, MultipartFile backgroundFile) {
+
+        if (backgroundFile == null || backgroundFile.isEmpty()) {
+            throw new IllegalArgumentException("Background file is required");
+        }
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new NoSuchElementException("Club not found"));
+
+        String backgroundUrl = cloudinaryService.uploadImage(backgroundFile);
+        club.setBackgroundUrl(backgroundUrl);
+
+        clubRepository.save(club);
+        return ClubMapper.toResponse(club);
     }
 
     @Override

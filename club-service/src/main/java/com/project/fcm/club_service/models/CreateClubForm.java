@@ -3,12 +3,13 @@ package com.project.fcm.club_service.models;
 import java.util.UUID;
 
 import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
-import com.project.fcm.club_service.models.enums.CreateClubStatus;
+import com.project.fcm.club_service.models.enums.RequestClubStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import net.minidev.json.annotate.JsonIgnore;
 
-@EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true)
+@ToString(exclude = "club")
+@EqualsAndHashCode(exclude = "club", callSuper = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -40,10 +41,11 @@ public class CreateClubForm extends BaseAuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private CreateClubStatus status;
+    private RequestClubStatus status;
 
-    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "club_id", nullable = false, unique = true)
+    @JsonIgnore
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "club_id", nullable = true)
     private Club club;
 
     @Column(name = "founder_id", nullable = false)
@@ -54,5 +56,4 @@ public class CreateClubForm extends BaseAuditableEntity {
 
     @Column(columnDefinition = "TEXT")
     private String reason;
-
 }

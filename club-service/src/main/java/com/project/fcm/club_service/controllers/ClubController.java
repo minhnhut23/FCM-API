@@ -1,6 +1,6 @@
 package com.project.fcm.club_service.controllers;
 
-import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateClubRequestDTO;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.dtos.responses.MemberStatistic;
@@ -17,6 +17,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -73,11 +74,12 @@ public class ClubController {
         return ResponseEntity.ok(clubService.searchClub(keyword));
     }
 
-    @PutMapping(value = "/{id}", consumes = { "multipart/form-data" })
-    public ResponseEntity<ClubResponse> updateClub(
+    @PutMapping(value = "/{id}/background", consumes = "multipart/form-data")
+    public ResponseEntity<ClubResponse> updateBackground(
             @PathVariable UUID id,
-            @ModelAttribute @Valid UpdateClubRequest request) {
-        return ResponseEntity.ok(clubService.updateClub(id, request));
+            @RequestParam("backgroundFile") MultipartFile backgroundFile) {
+
+        return ResponseEntity.ok(clubService.updateBackground(id, backgroundFile));
     }
 
     @DeleteMapping("/{id}")

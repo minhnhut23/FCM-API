@@ -1,7 +1,7 @@
 package com.project.fcm.club_service.repositories;
 
 import com.project.fcm.club_service.models.CreateClubForm;
-import com.project.fcm.club_service.models.enums.CreateClubStatus;
+import com.project.fcm.club_service.models.enums.RequestClubStatus;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -18,6 +18,6 @@ public interface CreateClubRepository extends JpaRepository<CreateClubForm, UUID
 
     boolean existsByName(String name);
 
-    boolean existsByFounderIdAndStatus(UUID founderId, CreateClubStatus status);
+    boolean existsByFounderIdAndStatus(UUID founderId, RequestClubStatus status);
 
 }

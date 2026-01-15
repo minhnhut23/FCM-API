@@ -7,6 +7,7 @@ import com.project.fcm.identity_service.dtos.responses.MemberStatisticResponse;
 import com.project.fcm.identity_service.dtos.responses.UserResponse;
 import com.project.fcm.identity_service.dtos.responses.UserStatisticsResponse;
 import com.project.fcm.identity_service.models.User;
+import com.project.fcm.identity_service.repositories.RoleRepository;
 import com.project.fcm.identity_service.repositories.UserRepository;
 import com.project.fcm.identity_service.services.UserStatisticsService;
 import com.project.fcm.identity_service.utils.SecurityUtil;
@@ -30,6 +31,7 @@ public class UserStatisticsServiceImplement implements UserStatisticsService {
         private final EventClient eventClient;
         private final UserService userService;
         private final UserRepository userRepository;
+        private final RoleRepository roleRepository;
 
         /**
          * Thống kê 1 user
@@ -81,7 +83,7 @@ public class UserStatisticsServiceImplement implements UserStatisticsService {
                 }
 
                 // 3. Lấy page user không bao gồm admin
-                Page<User> userPage = userRepository.findAllNonAdmin(pageable);
+                Page<User> userPage = userRepository.findByRole(roleRepository.findByName("student"), pageable);
 
                 // 4. Map sang UserStatisticsResponse và in debug
                 List<UserStatisticsResponse> content = userPage.getContent().stream()

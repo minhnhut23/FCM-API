@@ -73,7 +73,7 @@ public class PostServiceImplement implements PostService {
                         notificationSender.sendNotification(
                                 follower.getUserId(),
                                 "Your followed club has posted a new update",
-                                ""
+                                "/post/" + postClub.getPost().getId()
                         );
                     });
                 }

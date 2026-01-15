@@ -3,6 +3,8 @@ package com.project.fcm.event_service.services;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.EventStatisticsResponse;
+import com.project.fcm.event_service.models.Event;
+import com.project.fcm.event_service.models.enums.EventStatus;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Page;
@@ -19,7 +21,10 @@ public interface EventService {
             LocalDate fromDate,
             LocalDate toDate);
 
-    Page<EventResponse> getEventsByClub(UUID clubId, Pageable pageable);
+    Page<EventResponse> getEventsByClub(
+            UUID clubId,
+            EventStatus status,
+            Pageable pageable);
 
     Page<EventResponse> getManagedEvents(Pageable pageable);
 
@@ -31,4 +36,5 @@ public interface EventService {
 
     EventResponse rejectEvent(UUID eventId, String reason);
 
+    boolean isManagerOfEvent(Event event);
 }

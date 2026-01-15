@@ -52,7 +52,7 @@ public class InteractionServiceImplement implements InteractionService {
                 notificationSender.sendNotification(
                         post.getClub().getUserId(),
                         "You get new interact your post",
-                        ""
+                        "/post/" + post.getId()
                 );
             }
         } else if (post.getAdmin() != null) {
@@ -60,7 +60,7 @@ public class InteractionServiceImplement implements InteractionService {
                 notificationSender.sendNotification(
                         post.getAdmin().getUserId(),
                         "You get new interact your post",
-                        ""
+                        "/post/" + post.getId()
                 );
             }
         }

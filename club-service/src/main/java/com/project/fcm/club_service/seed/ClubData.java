@@ -1,11 +1,7 @@
 package com.project.fcm.club_service.seed;
 
-import com.project.fcm.club_service.dtos.requests.*;
-import com.project.fcm.club_service.dtos.samples.CreateClubSampleRequest;
-import com.project.fcm.club_service.dtos.samples.CreateMemberSampleRequest;
-import com.project.fcm.club_service.dtos.samples.CreateSampleVoteRequest;
-import com.project.fcm.club_service.dtos.samples.SampleVoteAnswerRequest;
-import com.project.fcm.club_service.dtos.samples.SampleVoteOptionRequest;
+import com.project.fcm.club_service.dtos.requests.CreateTransactionRequest;
+import com.project.fcm.club_service.dtos.samples.*;
 
 import java.util.List;
 
@@ -32,6 +28,15 @@ public class ClubData {
                                 "Do not worry if you lack experience! Just bring your passion, and we will help you nurture it into a beacon of technological growth.\n"
                                 +
                                 "Join F-Coder to begin your programming journey and turn your potential into reality!",
+                        "Attendance & Punctuality: Members must attend all regular meetings and club events on time. In case of absence or tardiness, please notify the Board of Management at least 24 hours in advance.\n" +
+                                "Task Fulfillment: Ensure all assigned tasks meet their deadlines. If any difficulties arise, proactively seek support early to avoid affecting the team’s overall progress.\n" +
+                                "Respect for Property: Take good care of all shared equipment, tools, and documents belonging to the Club.\n" +
+                                "Respect for Diversity: Always listen to and respect the opinions and personal styles of other members. No discrimination or personal attacks are tolerated.\n" +
+                                "Civil Communication: Use polite and constructive language in all group chats and during teamwork.\n" +
+                                "Solidarity & Support: Be ready to share knowledge and support teammates whenever they face challenges.\n" +
+                                "Image Preservation: Every member is an ambassador for the Club. Please act appropriately to maintain the Club's reputation and public image.\n" +
+                                "Clean & Mindful Coding: Follow the group’s shared coding conventions. Write clear comments so that teammates can easily understand and provide support.\n" +
+                                "Collaborative Debugging: Do not be afraid of making mistakes or hiding what you don't know. Always be willing to assist teammates in \"debugging\" and problem-solving.",
                         "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446288/z7316140920499_9197d36589d78634cb4e1dbdc2aa6d3f_nhzxbc.jpg",
                         "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446584/meme-chay-deadline-vua-thuc-te-vua-hai-huoc-nen-de-lan-toa-rong-rai_w6qs6p.jpg",
                         List.of(
@@ -199,6 +204,16 @@ public class ClubData {
                                 "Because life is more beautiful when it is full of color.\n"
                                 +
                                 "Let art guide you and bring more color into your world.",
+                        "Attendance & Punctuality: Members must attend all regular meetings and club events on time. In case of absence or tardiness, please notify the Board of Management at least 24 hours in advance.\n" +
+                                "Task Fulfillment: Ensure all assigned tasks meet their deadlines. If any difficulties arise, proactively seek support early to avoid affecting the team’s overall progress.\n" +
+                                "Respect for Property: Take good care of all shared equipment, tools, and documents belonging to the Club.\n" +
+                                "Respect for Diversity: Always listen to and respect the opinions and personal styles of other members. No discrimination or personal attacks are tolerated.\n" +
+                                "Civil Communication: Use polite and constructive language in all group chats and during teamwork.\n" +
+                                "Solidarity & Support: Be ready to share knowledge and support teammates whenever they face challenges.\n" +
+                                "Image Preservation: Every member is an ambassador for the Club. Please act appropriately to maintain the Club's reputation and public image.\n" +
+                                "Clean & Mindful Coding: Follow the group’s shared coding conventions. Write clear comments so that teammates can easily understand and provide support.\n" +
+                                "Authorship & Integrity: Plagiarism is strictly prohibited. Always credit your sources when using reference materials.\n" +
+                                "Workspace Etiquette: Members are responsible for cleaning their workspace and washing art supplies after every session or workshop.",
                         "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446721/images_rwlpyu.jpg",
                         "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446672/images_afdzlr.jpg",
                         List.of(
@@ -358,6 +373,16 @@ public class ClubData {
                                 "If you’re looking for a space to learn, connect, and ignite your passion for Japan, F-JPC is your destination!\n"
                                 +
                                 "Follow us to stay updated on our upcoming exciting activities!",
+                        "Attendance & Punctuality: Members must attend all regular meetings and club events on time. In case of absence or tardiness, please notify the Board of Management at least 24 hours in advance.\n" +
+                                "Task Fulfillment: Ensure all assigned tasks meet their deadlines. If any difficulties arise, proactively seek support early to avoid affecting the team’s overall progress.\n" +
+                                "Respect for Property: Take good care of all shared equipment, tools, and documents belonging to the Club.\n" +
+                                "Respect for Diversity: Always listen to and respect the opinions and personal styles of other members. No discrimination or personal attacks are tolerated.\n" +
+                                "Civil Communication: Use polite and constructive language in all group chats and during teamwork.\n" +
+                                "Solidarity & Support: Be ready to share knowledge and support teammates whenever they face challenges.\n" +
+                                "Image Preservation: Every member is an ambassador for the Club. Please act appropriately to maintain the Club's reputation and public image.\n" +
+                                "Clean & Mindful Coding: Follow the group’s shared coding conventions. Write clear comments so that teammates can easily understand and provide support.\n" +
+                                "Eagerness to Learn: Members are encouraged to use Japanese during specialized sessions to improve language proficiency.\n" +
+                                "Healthy Enjoyment Culture: Maintain an open-minded attitude when discussing Anime/Manga/Japanese culture. Do not impose personal preferences on others (No Toxic behavior).",
                         "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446228/z7316140906426_b9018e685d99421e3f9a659cecd3dcfb_x6xud2.jpg",
                         "https://res.cloudinary.com/dy2bmaqxa/image/upload/v1765446338/infinity-nikki-collage-of-momo-in-his-many-cloaks_zczj0q.jpg",
                         List.of(

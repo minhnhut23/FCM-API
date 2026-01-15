@@ -6,6 +6,7 @@ import com.project.fcm.event_service.dtos.requests.RejectEventRequest;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
 import com.project.fcm.event_service.dtos.responses.EventStatisticsResponse;
 import com.project.fcm.event_service.dtos.responses.ParticipationCheckResponse;
+import com.project.fcm.event_service.models.enums.EventStatus;
 import com.project.fcm.event_service.search.EventSearchService;
 import com.project.fcm.event_service.services.EventParticipantService;
 import com.project.fcm.event_service.services.EventService;
@@ -20,11 +21,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/events")
@@ -37,19 +36,23 @@ public class EventController {
 
     // ================== Events ==================
     @GetMapping
-    public List<EventResponse> getAllEvents(
+    public Page<EventResponse> getAllEvents(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
-        return eventSearchService.searchAndFilter(keyword, status, fromDate, toDate);
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            Pageable pageable) {
+        return eventService.getAllEvents(pageable, keyword, status, fromDate, toDate);
     }
 
     @GetMapping("/club/{clubId}")
     public ResponseEntity<Page<EventResponse>> getEventsByClub(
             @PathVariable UUID clubId,
+            @RequestParam(required = false) EventStatus status,
             Pageable pageable) {
-        return ResponseEntity.ok(eventService.getEventsByClub(clubId, pageable));
+
+        return ResponseEntity.ok(
+                eventService.getEventsByClub(clubId, status, pageable));
     }
 
     @GetMapping("/{eventId}")
