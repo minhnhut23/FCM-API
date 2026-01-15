@@ -87,10 +87,7 @@ public class UpdateClubServiceImpl implements UpdateClubService {
                         request.getAvatarFile() != null
                                 ? cloudinaryService.uploadImage(request.getAvatarFile())
                                 : null)
-                .backgroundUrl(
-                        request.getBackgroundFile() != null
-                                ? cloudinaryService.uploadImage(request.getBackgroundFile())
-                                : null)
+
                 // ===== Signature =====
                 .signatureUrl(
                         cloudinaryService.uploadDocument(request.getSignatureFile()))

@@ -17,6 +17,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -71,6 +72,14 @@ public class ClubController {
     @GetMapping("/search")
     public ResponseEntity<List<ClubResponse>> searchClubs(@RequestParam String keyword) {
         return ResponseEntity.ok(clubService.searchClub(keyword));
+    }
+
+    @PutMapping(value = "/{id}/background", consumes = "multipart/form-data")
+    public ResponseEntity<ClubResponse> updateBackground(
+            @PathVariable UUID id,
+            @RequestParam("backgroundFile") MultipartFile backgroundFile) {
+
+        return ResponseEntity.ok(clubService.updateBackground(id, backgroundFile));
     }
 
     @DeleteMapping("/{id}")

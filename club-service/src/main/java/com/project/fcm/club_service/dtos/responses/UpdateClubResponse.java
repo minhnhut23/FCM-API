@@ -20,14 +20,12 @@ public class UpdateClubResponse {
     private String currentIntroduction;
     private String currentRule;
     private String currentAvatarUrl;
-    private String currentBackgroundUrl;
 
     // ===== PROPOSED UPDATE =====
     private String newName;
     private String newIntroduction;
     private String newRule;
     private String newAvatarUrl;
-    private String newBackgroundUrl;
 
     private String signatureUrl;
     private String rejectReason;

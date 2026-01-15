@@ -63,4 +63,8 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
 
   boolean existsByUserIdAndClubRole_Priority(UUID userId, int priority);
 
+  boolean existsByUserIdAndClub_IdAndPriorityLessThan(
+      UUID userId,
+      UUID clubId,
+      int priority);
 }
