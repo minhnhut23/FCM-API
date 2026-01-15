@@ -60,6 +60,11 @@ public class UpdateClubServiceImpl implements UpdateClubService {
             throw new IllegalStateException("There is already a pending update request");
         }
 
+        // ===== Signature bắt buộc =====
+        if (request.getSignatureFile() == null) {
+            throw new IllegalArgumentException("Signature is required");
+        }
+
         // ===== NORMALIZE NAME =====
         String newName = request.getName() != null
                 ? request.getName().trim()
@@ -86,6 +91,9 @@ public class UpdateClubServiceImpl implements UpdateClubService {
                         request.getBackgroundFile() != null
                                 ? cloudinaryService.uploadImage(request.getBackgroundFile())
                                 : null)
+                // ===== Signature =====
+                .signatureUrl(
+                        cloudinaryService.uploadDocument(request.getSignatureFile()))
                 .build();
 
         requestRepository.save(entity);

@@ -27,7 +27,7 @@ public class UpdateClubMapper {
                 .newRule(req.getRule())
                 .newAvatarUrl(req.getAvatarUrl())
                 .newBackgroundUrl(req.getBackgroundUrl())
-
+                .signatureUrl(req.getSignatureUrl())
                 .rejectReason(req.getRejectReason())
                 .build();
     }

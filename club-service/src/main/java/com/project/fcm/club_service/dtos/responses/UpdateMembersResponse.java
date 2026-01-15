@@ -22,6 +22,8 @@ public class UpdateMembersResponse {
 
     private String rejectReason;
 
+    private String signatureUrl;
+
     private LocalDateTime createdAt;
 
     private List<UpdateMembersItemResponse> members;

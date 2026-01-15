@@ -30,7 +30,7 @@ public class UpdateMembersRequest extends BaseAuditableEntity {
 
     @Column(name = "reject_reason")
     private String rejectReason;
-
+    private String signatureUrl;
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UpdateMemberItem> items;
 }

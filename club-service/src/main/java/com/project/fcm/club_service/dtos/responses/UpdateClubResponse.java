@@ -29,5 +29,6 @@ public class UpdateClubResponse {
     private String newAvatarUrl;
     private String newBackgroundUrl;
 
+    private String signatureUrl;
     private String rejectReason;
 }
