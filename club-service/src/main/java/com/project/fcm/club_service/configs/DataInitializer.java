@@ -105,7 +105,7 @@ public class DataInitializer {
             form.setRule(req.getRule());
             form.setIntroduction(req.getIntroduction());
             form.setAvatarURL(req.getAvatarUrl());
-            form.setStatus(CreateClubStatus.ACCEPTED);
+            form.setStatus(RequestClubStatus.APPROVED);
 
             Club club = new Club();
             club.setName(req.getName());
