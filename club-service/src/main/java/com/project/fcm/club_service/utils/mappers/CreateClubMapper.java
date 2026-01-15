@@ -8,7 +8,7 @@ import com.project.fcm.club_service.dtos.requests.MemberDraft;
 import com.project.fcm.club_service.dtos.responses.CreateClubResponse;
 import com.project.fcm.club_service.dtos.responses.MemberResponse;
 import com.project.fcm.club_service.models.*;
-import com.project.fcm.club_service.models.enums.CreateClubStatus;
+import com.project.fcm.club_service.models.enums.RequestClubStatus;
 import com.project.fcm.club_service.models.enums.MemberStatus;
 
 import java.util.ArrayList;
@@ -99,7 +99,7 @@ public class CreateClubMapper {
                                 .plan(request.getPlan())
                                 .avatarURL(avatarUrl)
                                 .signatureURL(signatureUrl)
-                                .status(CreateClubStatus.PENDING)
+                                .status(RequestClubStatus.PENDING)
                                 .founderId(founderId)
                                 .club(club)
                                 .draftMembersJson(membersJson)

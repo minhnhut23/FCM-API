@@ -30,7 +30,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     List<User> findByRole(Role role);
 
-    @Query("SELECT u FROM User u WHERE u.role IS NULL OR LOWER(u.role.name) <> 'admin'")
-    Page<User> findAllNonAdmin(Pageable pageable);
+    Page<User> findByRole(Optional<Role> role, Pageable pageable);
 
 }

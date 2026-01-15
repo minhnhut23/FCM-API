@@ -1,6 +1,6 @@
 package com.project.fcm.club_service.controllers;
 
-import com.project.fcm.club_service.dtos.requests.UpdateClubRequest;
+import com.project.fcm.club_service.dtos.requests.UpdateClubRequestDTO;
 import com.project.fcm.club_service.dtos.responses.ClubResponse;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.dtos.responses.MemberStatistic;
@@ -71,13 +71,6 @@ public class ClubController {
     @GetMapping("/search")
     public ResponseEntity<List<ClubResponse>> searchClubs(@RequestParam String keyword) {
         return ResponseEntity.ok(clubService.searchClub(keyword));
-    }
-
-    @PutMapping(value = "/{id}", consumes = { "multipart/form-data" })
-    public ResponseEntity<ClubResponse> updateClub(
-            @PathVariable UUID id,
-            @ModelAttribute @Valid UpdateClubRequest request) {
-        return ResponseEntity.ok(clubService.updateClub(id, request));
     }
 
     @DeleteMapping("/{id}")

@@ -1,6 +1,7 @@
 package com.project.fcm.event_service.repositories;
 
 import com.project.fcm.event_service.models.Event;
+import com.project.fcm.event_service.models.enums.EventStatus;
 import com.project.fcm.event_service.models.enums.OrganizerStatus;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -50,9 +51,18 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
                         @Param("clubIds") List<UUID> clubIds,
                         @Param("today") LocalDate today);
 
-        Page<Event> findDistinctByOrganizers_ClubIdInAndOrganizers_StatusNot(
-                        List<UUID> clubIds,
-                        OrganizerStatus excludedStatus,
+        @Query("""
+                            select distinct e
+                            from Event e
+                            join e.organizers o
+                            where o.clubId in :clubIds
+                              and o.status <> :excludedStatus
+                              and (:eventStatus is null or e.status = :eventStatus)
+                        """)
+        Page<Event> findEventsByClubAndEventStatus(
+                        @Param("clubIds") List<UUID> clubIds,
+                        @Param("excludedStatus") OrganizerStatus excludedStatus,
+                        @Param("eventStatus") EventStatus eventStatus,
                         Pageable pageable);
 
         @Query("""
@@ -70,13 +80,35 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
                             select count(e) > 0
                             from Event e
                             join e.organizers o
-                            where o.id = :clubId
-                              and lower(e.name) = lower(:name)
-                              and e.endDate > :now
+                            where o.clubId = :clubId
+                              and lower(trim(e.name)) = lower(trim(:name))
+                              and e.endDate >= :today
                         """)
-        boolean existsByOrganizerAndNameAndEndDateAfter(
+        boolean existsActiveEventInClub(
                         @Param("clubId") UUID clubId,
                         @Param("name") String name,
-                        @Param("now") LocalDateTime now);
+                        @Param("today") LocalDate today);
 
+        @Query("""
+                            select e
+                            from Event e
+                            where
+                                (:keyword is null or :keyword = '' or
+                                    lower(e.name) like lower(concat('%', :keyword, '%')) or
+                                    lower(e.introduction) like lower(concat('%', :keyword, '%')) or
+                                    lower(e.content) like lower(concat('%', :keyword, '%'))
+                                )
+                            and
+                                (:status is null or :status = '' or e.status = :status)
+                            and
+                                (:fromDate is null or e.startDate >= :fromDate)
+                            and
+                                (:toDate is null or e.endDate <= :toDate)
+                        """)
+        Page<Event> getAllEventWithFilter(
+                        @Param("keyword") String keyword,
+                        @Param("status") EventStatus status,
+                        @Param("fromDate") LocalDate fromDate,
+                        @Param("toDate") LocalDate toDate,
+                        Pageable pageable);
 }

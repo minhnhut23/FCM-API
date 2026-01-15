@@ -19,7 +19,7 @@ import com.project.fcm.club_service.models.ClubFund;
 import com.project.fcm.club_service.models.ClubRole;
 import com.project.fcm.club_service.models.CreateClubForm;
 import com.project.fcm.club_service.models.enums.ClubStatus;
-import com.project.fcm.club_service.models.enums.CreateClubStatus;
+import com.project.fcm.club_service.models.enums.RequestClubStatus;
 import com.project.fcm.club_service.repositories.ClubFundRepository;
 import com.project.fcm.club_service.repositories.ClubRepository;
 import com.project.fcm.club_service.repositories.ClubRoleRepository;
@@ -69,7 +69,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 .orElseThrow(() -> new RuntimeException("User is not logged in"));
 
         boolean hasPending = createClubFormRepository.existsByFounderIdAndStatus(
-                founderId, CreateClubStatus.PENDING);
+                founderId, RequestClubStatus.PENDING);
         if (hasPending) {
             throw new IllegalStateException("You already have a pending club proposal");
         }
@@ -109,6 +109,7 @@ public class CreateClubServiceImplement implements CreateClubService {
                 .status(ClubStatus.DRAFT)
                 .introduction(request.getIntroduction())
                 .avatarUrl(avatarUrl)
+                .rule(request.getRule())
                 .build();
         clubRepository.save(club);
 
@@ -188,7 +189,7 @@ public class CreateClubServiceImplement implements CreateClubService {
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
-        proposal.setStatus(CreateClubStatus.ACCEPTED);
+        proposal.setStatus(RequestClubStatus.APPROVED);
         proposal.getClub().setStatus(ClubStatus.ACTIVE);
 
         List<MemberDraft> memberRequests = CreateClubMapper.jsonToMemberRequests(proposal.getDraftMembersJson());
@@ -231,7 +232,7 @@ public class CreateClubServiceImplement implements CreateClubService {
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
-        proposal.setStatus(CreateClubStatus.REJECTED);
+        proposal.setStatus(RequestClubStatus.REJECTED);
         proposal.setReason(reason != null ? reason.trim() : null);
 
         Club club = proposal.getClub();
@@ -274,14 +275,14 @@ public class CreateClubServiceImplement implements CreateClubService {
         CreateClubForm proposal = createClubFormRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Proposal not found"));
 
-        if (proposal.getStatus() != CreateClubStatus.PENDING) {
+        if (proposal.getStatus() != RequestClubStatus.PENDING) {
             throw new IllegalStateException("Only pending proposals can be cancelled");
         }
         if (!proposal.getFounderId().equals(currentUserId)) {
             throw new AccessDeniedException("Only the creator can cancel this proposal");
         }
 
-        proposal.setStatus(CreateClubStatus.CANCELLED);
+        proposal.setStatus(RequestClubStatus.CANCELLED);
         proposal.setReason("Cancelled by founder");
 
         createClubFormRepository.save(proposal);
@@ -487,24 +488,6 @@ public class CreateClubServiceImplement implements CreateClubService {
             throw new IllegalArgumentException("Invalid MemberList: founder must have president role");
         }
     }
-
-    // Validate: Rule = ruleText OR ruleFile
-    // private void validateRequiredFiles(String ruleText, MultipartFile ruleFile,
-    // MultipartFile planFile) {
-
-    // boolean hasRuleText = ruleText != null && !ruleText.isBlank();
-    // boolean hasRuleFile = (ruleFile != null && !ruleFile.isEmpty());
-    // boolean hasPlanFile = (planFile != null && !planFile.isEmpty());
-
-    // if (!hasRuleText && !hasRuleFile) {
-    // throw new IllegalArgumentException("Rule is required either as text or as a
-    // file.");
-    // }
-
-    // if (!hasPlanFile) {
-    // throw new IllegalArgumentException("Plan file is required.");
-    // }
-    // }
 
     private void validateImageFile(MultipartFile file) {
         if (file == null || file.isEmpty())
