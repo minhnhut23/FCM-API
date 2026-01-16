@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -49,41 +50,32 @@ public class FormController {
     public Page<FormResponse> getAllForms(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String status,
-            @RequestParam(required = false, defaultValue = "all") String clubId,
+            @RequestParam(required = false) String clubId,
             @RequestParam(required = false) String type,
-            @RequestParam(required = false) String from,
-            @RequestParam(required = false) String to,
             Pageable pageable) {
-
-        LocalDateTime fromLdt = (from != null && !from.isBlank())
-                ? LocalDate.parse(from).atStartOfDay()
-                : null;
-        LocalDateTime toLdt = (to != null && !to.isBlank())
-                ? LocalDate.parse(to).atTime(LocalTime.MAX)
-                : null;
-
-        return formService.getAll(search, status, clubId, type, fromLdt, toLdt, pageable);
+        return formService.getAll(search, status, clubId, type, pageable);
     }
 
-    @GetMapping("/club/{clubId}")
-    public Page<FormResponse> getFormsByClub(
-            @PathVariable UUID clubId,
-            @RequestParam(required = false) String search,
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String type,
-            @RequestParam(required = false) String from,
-            @RequestParam(required = false) String to,
-            Pageable pageable) {
+    // @GetMapping("/club/{clubId}")
+    // public Page<FormResponse> getFormsByClub(
+    // @PathVariable UUID clubId,
+    // @RequestParam(required = false) String search,
+    // @RequestParam(required = false) String status,
+    // @RequestParam(required = false) String type,
+    // @RequestParam(required = false) String from,
+    // @RequestParam(required = false) String to,
+    // Pageable pageable) {
 
-        LocalDateTime fromLdt = (from != null && !from.isBlank())
-                ? LocalDate.parse(from).atStartOfDay()
-                : null;
-        LocalDateTime toLdt = (to != null && !to.isBlank())
-                ? LocalDate.parse(to).atTime(LocalTime.MAX)
-                : null;
+    // LocalDateTime fromLdt = (from != null && !from.isBlank())
+    // ? LocalDate.parse(from).atStartOfDay()
+    // : null;
+    // LocalDateTime toLdt = (to != null && !to.isBlank())
+    // ? LocalDate.parse(to).atTime(LocalTime.MAX)
+    // : null;
 
-        return formService.getAll(search, status, clubId.toString(), type, fromLdt, toLdt, pageable);
-    }
+    // return formService.getAll(search, status, clubId.toString(), type, fromLdt,
+    // toLdt, pageable);
+    // }
 
     @PutMapping("/{formId}")
     public FormResponse updateForm(@PathVariable UUID formId, @RequestBody FormCreateRequest request) {

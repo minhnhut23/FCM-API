@@ -268,7 +268,8 @@ public class MemberServiceImplement implements MemberService {
 
                 // Kiểm tra loại request
                 if (requestDTO.getType() == MemberRequestType.JOIN) {
-                        if (memberRepository.existsByUserIdAndClubId(userId, club.getId())) {
+                        if (memberRepository.existsByUserIdAndClubIdAndStatus(
+                                        userId, club.getId(), MemberStatus.ACTIVE)) {
                                 throw new IllegalStateException("You are already a member of this club");
                         }
                         if (memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
@@ -276,7 +277,6 @@ public class MemberServiceImplement implements MemberService {
                                 throw new IllegalStateException(
                                                 "You already have a pending join request for this club");
                         }
-
                         members.stream()
                                         .filter(m -> "PRESIDENT".equals(m.getClubRole().getName())
                                                         || "VICE_PRESIDENT".equals(m.getClubRole().getName()))

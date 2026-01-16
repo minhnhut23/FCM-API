@@ -25,6 +25,8 @@ public interface EventParticipantService {
 
     Page<EventResponse> getMyEvents(Pageable pageable);
 
+    Page<EventResponse> getEventsByUserId(UUID userId, Pageable pageable);
+
     ParticipationCheckResponse checkMyParticipation(UUID eventId);
 
     EventParticipantResponse markAttendanceByManager(UUID participantId);

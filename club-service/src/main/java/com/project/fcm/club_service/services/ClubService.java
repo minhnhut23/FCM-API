@@ -21,6 +21,8 @@ public interface ClubService {
 
     ClubResponse updateBackground(UUID clubId, MultipartFile backgroundFile);
 
+    List<ClubResponse> getClubsByUserId(UUID userId);
+
     List<ClubResponse> getMyClubs();
 
     List<ClubResponse> getManagedClubs();

@@ -21,7 +21,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -84,6 +83,13 @@ public class EventController {
     }
 
     // ================== My Events ==================
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<Page<EventResponse>> getEventsByUserId(
+            @PathVariable UUID userId,
+            Pageable pageable) {
+        return ResponseEntity.ok(participantService.getEventsByUserId(userId, pageable));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<Page<EventResponse>> getMyJoinedEvents(Pageable pageable) {
         return ResponseEntity.ok(participantService.getMyEvents(pageable));

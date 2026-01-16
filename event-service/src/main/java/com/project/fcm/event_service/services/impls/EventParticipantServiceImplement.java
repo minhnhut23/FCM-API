@@ -202,6 +202,14 @@ public class EventParticipantServiceImplement implements EventParticipantService
         }
 
         @Override
+        public Page<EventResponse> getEventsByUserId(UUID userId, Pageable pageable) {
+
+                Page<EventParticipant> participants = participantRepository.findAllByUserId(userId, pageable);
+
+                return participants.map(p -> EventMapper.toDetailResponse(p.getEvent()));
+        }
+
+        @Override
         public ParticipationCheckResponse checkMyParticipation(UUID eventId) {
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,

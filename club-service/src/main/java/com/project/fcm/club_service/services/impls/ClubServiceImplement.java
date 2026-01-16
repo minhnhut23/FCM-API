@@ -125,6 +125,28 @@ public class ClubServiceImplement implements ClubService {
     }
 
     @Override
+    public List<ClubResponse> getClubsByUserId(UUID userId) {
+
+        List<UUID> clubIds = memberService.getClubIdsUserJoined(userId);
+
+        if (clubIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<Club> clubs = clubRepository.findByIdInAndStatusIn(
+                clubIds,
+                List.of(ClubStatus.ACTIVE, ClubStatus.DRAFT, ClubStatus.TRIAL));
+
+        return clubs.stream()
+                .map(club -> {
+                    ClubResponse res = ClubMapper.toResponse(club);
+                    applyStatusesMemberAndFollow(res, userId, club.getId());
+                    return res;
+                })
+                .toList();
+    }
+
+    @Override
     public List<ClubResponse> getMyClubs() {
         UUID currentUserId = SecurityUtil.getCurrentUserId()
                 .orElseThrow(() -> new RuntimeException("User not logged in"));

@@ -37,7 +37,6 @@ public class Form extends BaseAuditableEntity {
 
     private UUID clubId;
 
-    // Target cụ thể: eventId, postId, commentId, ...
     private UUID targetId;
 
     @Builder.Default

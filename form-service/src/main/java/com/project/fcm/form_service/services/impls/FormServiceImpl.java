@@ -20,7 +20,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -124,46 +126,30 @@ public class FormServiceImpl implements FormService {
             String status,
             String clubId,
             String type,
-            LocalDateTime from,
-            LocalDateTime to,
             Pageable pageable) {
 
-        String keywordFilter = (search == null || search.isBlank()) ? null : search.trim();
+        String keyword = (search == null || search.isBlank())
+                ? null
+                : "%" + search.trim() + "%";
 
-        FormStatus statusFilter = null;
-        if (status != null && !status.isBlank()) {
-            try {
-                statusFilter = FormStatus.valueOf(status.toUpperCase());
-            } catch (IllegalArgumentException e) {
-                throw new RuntimeException("Invalid form status: " + status);
-            }
-        }
+        FormStatus statusFilter = (status == null || status.isBlank())
+                ? null
+                : FormStatus.valueOf(status.trim().toUpperCase());
 
-        UUID clubIdFilter = null;
-        boolean filterClubId = false;
-        if (clubId != null && !clubId.isBlank()) {
-            if ("default".equalsIgnoreCase(clubId)) {
-                clubIdFilter = null;
-                filterClubId = true;
-            } else if (!"all".equalsIgnoreCase(clubId)) {
-                clubIdFilter = UUID.fromString(clubId);
-                filterClubId = true;
-            }
-        }
+        UUID clubUuid = (clubId == null || clubId.isBlank())
+                ? null
+                : UUID.fromString(clubId);
 
-        String typeFilter = (type == null || type.isBlank()) ? null : type.toUpperCase();
+        FormType typeFilter = (type == null || type.isBlank())
+                ? null
+                : FormType.valueOf(type.trim().toUpperCase());
 
-        Page<Form> forms = formRepository.searchForms(
-                keywordFilter,
+        return formRepository.searchForms(
+                keyword,
                 statusFilter,
-                filterClubId,
-                clubIdFilter,
+                clubUuid,
                 typeFilter,
-                from,
-                to,
-                pageable);
-
-        return forms.map(FormMapper::toResponse);
+                pageable).map(FormMapper::toResponse);
     }
 
     @Override
@@ -254,6 +240,5 @@ public class FormServiceImpl implements FormService {
                 .map(FormMapper::toResponse)
                 .toList();
     }
-
 
 }
