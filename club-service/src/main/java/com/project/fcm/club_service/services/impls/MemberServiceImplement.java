@@ -420,29 +420,42 @@ public class MemberServiceImplement implements MemberService {
         @Override
         @Transactional
         public MemberRequestResponse kickMember(UUID memberId, String reason) {
+
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new IllegalStateException("User is not logged in"));
 
-                Member member = memberRepository.findById(memberId)
+                Member targetMember = memberRepository.findById(memberId)
                                 .orElseThrow(() -> new NoSuchElementException("Member not found"));
 
-                UUID clubId = member.getClub().getId();
+                UUID clubId = targetMember.getClub().getId();
 
-                if (!memberRepository.existsByUserIdAndClubIdAndClubRole_Priority(userId, clubId, 0)) {
-                        throw new AccessDeniedException("Only president can kick members");
+                // ===== Người kick: priority < 2 (President hoặc Vice) =====
+                boolean canKick = memberRepository
+                                .existsByUserIdAndClub_IdAndClubRole_PriorityLessThan(userId, clubId, 2);
+
+                if (!canKick) {
+                        throw new AccessDeniedException("Only president or vice president can kick members");
+                }
+
+                // ===== Người bị kick: chỉ member thường (priority >= 3) =====
+                int targetPriority = targetMember.getClubRole().getPriority();
+                if (targetPriority < 4) {
+                        throw new IllegalStateException("Cannot kick club managers");
                 }
 
                 if (reason == null || reason.isBlank()) {
                         reason = "No reason provided";
                 }
 
-                member.setStatus(MemberStatus.OUT);
-                member.setLeftDate(LocalDateTime.now());
-                memberRepository.save(member);
+                // ===== Update member =====
+                targetMember.setStatus(MemberStatus.OUT);
+                targetMember.setLeftDate(LocalDateTime.now());
+                memberRepository.save(targetMember);
 
+                // ===== Lưu request =====
                 MemberRequest kickRequest = MemberRequest.builder()
-                                .userId(member.getUserId())
-                                .club(member.getClub())
+                                .userId(targetMember.getUserId())
+                                .club(targetMember.getClub())
                                 .type(MemberRequestType.KICK)
                                 .status(MemberRequestStatus.APPROVED)
                                 .reason(reason)
@@ -451,9 +464,10 @@ public class MemberServiceImplement implements MemberService {
 
                 memberRequestRepository.save(kickRequest);
 
+                // ===== Notify =====
                 notificationSender.sendNotification(
-                                member.getUserId(),
-                                "You have been removed from the club " + member.getClub().getName(),
+                                targetMember.getUserId(),
+                                "You have been removed from the club " + targetMember.getClub().getName(),
                                 null);
 
                 return MemberRequestMapper.toResponse(kickRequest);

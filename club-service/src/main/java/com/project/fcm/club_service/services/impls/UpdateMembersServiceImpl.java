@@ -1,5 +1,10 @@
 package com.project.fcm.club_service.services.impls;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.project.fcm.club_service.dtos.requests.MemberDraft;
 import com.project.fcm.club_service.dtos.requests.UpdateMembersItemDTO;
 import com.project.fcm.club_service.dtos.requests.UpdateMembersRequestDTO;
 import com.project.fcm.club_service.dtos.responses.UpdateMembersResponse;
@@ -75,8 +80,11 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
 
     @Override
     @Transactional
-    public UpdateMembersResponse createRequest(UUID clubId, UpdateMembersRequestDTO requestForm,
-            MultipartFile signatureFile) {
+    public UpdateMembersResponse createRequest(
+            UUID clubId,
+            UpdateMembersRequestDTO requestForm) {
+        UUID senderId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new IllegalStateException("User not logged in"));
 
         Club club = clubRepository.findById(clubId)
                 .orElseThrow(() -> new IllegalArgumentException("Club not found"));
@@ -88,15 +96,24 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
             throw new IllegalStateException(
                     "There is already a pending update members request for this club");
         }
-        validateUpdateMembersItems(requestForm.getMembers());
+
+        // ===== PARSE MEMBERS STRING -> LIST =====
+        if (requestForm.getMembers() == null || requestForm.getMembers().isBlank()) {
+            throw new IllegalArgumentException("Members is required");
+        }
+
+        List<UpdateMembersItemDTO> members = UpdateMembersMapper.jsonToMemberRequests(requestForm.getMembers().trim());
+        validateUpdateMembersItems(members);
+
         UpdateMembersRequest request = UpdateMembersRequest.builder()
                 .club(club)
+                .senderId(senderId)
                 .status(MemberRequestStatus.PENDING)
                 .build();
 
         List<UpdateMemberItem> items = new ArrayList<>();
 
-        for (UpdateMembersItemDTO dto : requestForm.getMembers()) {
+        for (UpdateMembersItemDTO dto : members) {
 
             ClubRole role = clubRoleRepository.findById(dto.getRoleId())
                     .orElseThrow(() -> new IllegalArgumentException("Role not found"));
@@ -105,7 +122,12 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
                     ? null
                     : memberRepository.findById(dto.getOldMemberId())
                             .orElseThrow(() -> new IllegalArgumentException("Old member not found"));
+            UUID currentRoleId = oldMember.getClubRole().getId();
 
+            if (!currentRoleId.equals(dto.getRoleId())) {
+                throw new IllegalArgumentException(
+                        "RoleId does not match old member's current role");
+            }
             Member newMember = dto.getNewMemberId() == null
                     ? null
                     : memberRepository.findById(dto.getNewMemberId())
@@ -120,10 +142,14 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
         }
 
         request.setItems(items);
+
+        // ===== FILE =====
+        MultipartFile signatureFile = requestForm.getSignatureFile();
         if (signatureFile != null && !signatureFile.isEmpty()) {
             request.setSignatureUrl(
                     cloudinaryService.uploadImage(signatureFile));
         }
+
         updateMembersRequestRepository.save(request);
 
         return UpdateMembersMapper.toResponse(request);
@@ -131,7 +157,9 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
 
     @Override
     @Transactional
-    public UpdateMembersResponse updateRequest(UUID requestId, UpdateMembersRequestDTO form) {
+    public UpdateMembersResponse updateRequest(
+            UUID requestId,
+            UpdateMembersRequestDTO form) {
 
         UpdateMembersRequest request = updateMembersRequestRepository.findById(requestId)
                 .orElseThrow(() -> new IllegalArgumentException("Update members request not found"));
@@ -146,10 +174,33 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
         if (!request.getSenderId().equals(currentUserId)) {
             throw new AccessDeniedException("No permission to update this request");
         }
-        validateUpdateMembersItems(form.getMembers());
+
+        // ===== PARSE members STRING → LIST =====
+        String raw = form.getMembers();
+
+        if (raw == null || raw.isBlank()) {
+            throw new IllegalArgumentException("Members is empty");
+        }
+
+        String cleanJson = raw.trim().replace("\uFEFF", "");
+
+        List<UpdateMembersItemDTO> members;
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            members = mapper.readValue(
+                    cleanJson,
+                    new TypeReference<List<UpdateMembersItemDTO>>() {
+                    });
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid members format", e);
+        }
+
+        validateUpdateMembersItems(members);
+
+        // ===== CLEAR OLD ITEMS =====
         request.getItems().clear();
 
-        for (UpdateMembersItemDTO dto : form.getMembers()) {
+        for (UpdateMembersItemDTO dto : members) {
 
             ClubRole role = clubRoleRepository.findById(dto.getRoleId())
                     .orElseThrow(() -> new IllegalArgumentException("Role not found"));
@@ -171,6 +222,13 @@ public class UpdateMembersServiceImpl implements UpdateMembersService {
                             .oldMember(oldMember)
                             .newMember(newMember)
                             .build());
+        }
+
+        // ===== UPDATE FILE IF PROVIDED =====
+        MultipartFile signatureFile = form.getSignatureFile();
+        if (signatureFile != null && !signatureFile.isEmpty()) {
+            request.setSignatureUrl(
+                    cloudinaryService.uploadImage(signatureFile));
         }
 
         updateMembersRequestRepository.save(request);

@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -42,6 +44,21 @@ public class ClubController {
     @GetMapping("/{id}")
     public ResponseEntity<ClubResponse> getClubDetail(@PathVariable UUID id) {
         return ResponseEntity.ok(clubService.getClubById(id));
+    }
+
+    @PutMapping(value = "/{id}/background", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ClubResponse> updateBackground(
+            @PathVariable UUID id,
+            @RequestPart("background") MultipartFile backgroundFile) {
+
+        Optional<UUID> userId = SecurityUtil.getCurrentUserId();
+
+        if (userId.isEmpty() || !memberService.isPresidentOfClub(userId.get(), id)) {
+            throw new AccessDeniedException("Only president can update club background");
+        }
+
+        return ResponseEntity.ok(
+                clubService.updateBackground(id, backgroundFile));
     }
 
     @GetMapping("/my-clubs")
@@ -72,14 +89,6 @@ public class ClubController {
     @GetMapping("/search")
     public ResponseEntity<List<ClubResponse>> searchClubs(@RequestParam String keyword) {
         return ResponseEntity.ok(clubService.searchClub(keyword));
-    }
-
-    @PutMapping(value = "/{id}/background", consumes = "multipart/form-data")
-    public ResponseEntity<ClubResponse> updateBackground(
-            @PathVariable UUID id,
-            @RequestParam("backgroundFile") MultipartFile backgroundFile) {
-
-        return ResponseEntity.ok(clubService.updateBackground(id, backgroundFile));
     }
 
     @DeleteMapping("/{id}")

@@ -1,5 +1,13 @@
 package com.project.fcm.club_service.utils.mappers;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.project.fcm.club_service.dtos.requests.MemberDraft;
+import com.project.fcm.club_service.dtos.requests.UpdateMembersItemDTO;
 import com.project.fcm.club_service.dtos.responses.UpdateMembersItemResponse;
 import com.project.fcm.club_service.dtos.responses.UpdateMembersResponse;
 import com.project.fcm.club_service.models.Member;
@@ -10,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public class UpdateMembersMapper {
+        private static final ObjectMapper objectMapper = new ObjectMapper();
 
         public static UpdateMembersResponse toResponse(UpdateMembersRequest req) {
                 return UpdateMembersResponse.builder()
@@ -26,6 +35,17 @@ public class UpdateMembersMapper {
                                                                 .map(UpdateMembersMapper::toItemResponse)
                                                                 .toList())
                                 .build();
+        }
+
+        public static List<UpdateMembersItemDTO> jsonToMemberRequests(String json) {
+                if (json == null || json.isEmpty())
+                        return new ArrayList<>();
+                try {
+                        return objectMapper.readValue(json, new TypeReference<List<UpdateMembersItemDTO>>() {
+                        });
+                } catch (JsonProcessingException e) {
+                        throw new RuntimeException("Failed to parse members JSON", e);
+                }
         }
 
         private static UpdateMembersItemResponse toItemResponse(UpdateMemberItem item) {

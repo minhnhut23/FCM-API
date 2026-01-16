@@ -18,6 +18,7 @@ public class ClubMapper {
                 .avatarUrl(club.getAvatarUrl())
                 .backgroundUrl(club.getBackgroundUrl())
                 .createdAt(club.getCreatedAt())
+                .rule(club.getRule())
                 .numberOfMember(club.getMembers() != null ? club.getMembers().size() : 0)
                 .numberOfFollowers(club.getFollowers() != null ? club.getFollowers().size() : 0)
                 .build();
