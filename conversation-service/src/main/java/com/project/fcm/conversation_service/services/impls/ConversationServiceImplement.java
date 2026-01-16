@@ -16,10 +16,13 @@ import com.project.fcm.conversation_service.utils.JsonExtractUtil;
 import com.project.fcm.conversation_service.utils.mappers.ConversationMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -29,6 +32,7 @@ public class ConversationServiceImplement implements ConversationService {
     private final ConversationRepository conversationRepository;
     private final ConversationUserRepository userRepository;
     private final CloudinaryService cloudinaryService;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Override
     public List<ConversationResponse> getConversationListByUserId(UUID userId) {
@@ -130,6 +134,12 @@ public class ConversationServiceImplement implements ConversationService {
             cu.setUserId(u);
 
             userRepository.save(cu);
+            ConversationResponse res = ConversationMapper.toConversationResponse(cv, u);
+            messagingTemplate.convertAndSendToUser(
+                    u.toString(),
+                    "/queue/messages", // Hoặc một queue riêng như /queue/conversations
+                    res
+            );
         }
 
     }
@@ -144,6 +154,22 @@ public class ConversationServiceImplement implements ConversationService {
         cv.setName(request.getConversationName());
 
         conversationRepository.save(cv);
+
+        // REALTIME: Lấy tất cả user trong group này
+        List<ConversationUser> members = userRepository.findAllByConversation(cv);
+
+        for (ConversationUser member : members) {
+            // Gửi thông tin hội thoại đã cập nhật
+            ConversationResponse response = ConversationMapper.toConversationResponse(cv, member.getUserId());
+            // Thêm flag để FE biết đây là lệnh UPDATE
+            response.setUpdateAction("UPDATE_INFO");
+
+            messagingTemplate.convertAndSendToUser(
+                    member.getUserId().toString(),
+                    "/queue/messages",
+                    response
+            );
+        }
     }
 
     @Override
@@ -162,7 +188,14 @@ public class ConversationServiceImplement implements ConversationService {
         cu.setUserId(request.getUserId());
 
         userRepository.save(cu);
+        ConversationResponse responseForNewUser = ConversationMapper.toConversationResponse(cv, request.getUserId());
+        responseForNewUser.setUpdateAction("NEW_CONVERSATION");
 
+        messagingTemplate.convertAndSendToUser(
+                request.getUserId().toString(),
+                "/queue/messages",
+                responseForNewUser
+        );
     }
 
     @Override
@@ -178,6 +211,16 @@ public class ConversationServiceImplement implements ConversationService {
                 .orElseThrow(() -> new RuntimeException("This user are not in this Conversation!"));
 
         userRepository.delete(user);
+
+        Map<String, Object> deletePayload = new HashMap<>();
+        deletePayload.put("conversationId", cv.getId());
+        deletePayload.put("updateAction", "REMOVE_CONVERSATION");
+
+        messagingTemplate.convertAndSendToUser(
+                request.getUserId().toString(),
+                "/queue/messages",
+                deletePayload
+        );
     }
 
     @Override

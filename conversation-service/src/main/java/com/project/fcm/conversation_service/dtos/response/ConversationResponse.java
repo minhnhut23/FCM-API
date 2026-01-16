@@ -15,4 +15,5 @@ public class ConversationResponse {
     private List<UUID> userIds;
     private MessageResponse lastMessage;
     private long unreadCount;
+    private String updateAction;
 }
