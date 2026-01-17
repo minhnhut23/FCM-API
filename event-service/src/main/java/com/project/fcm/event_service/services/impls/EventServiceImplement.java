@@ -240,23 +240,23 @@ public class EventServiceImplement implements EventService {
                         event.setNote(note);
                 }
 
-                notificationSender.sendNotification(
-                                event.getCreatedBy(),
-                                "Your club event " + event.getName() + " has been approved by Admin.",
-                                "/event/detail/" + event.getId());
+                // notificationSender.sendNotification(
+                // event.getCreatedBy(),
+                // "Your club event " + event.getName() + " has been approved by Admin.",
+                // "/event/detail/" + event.getId());
 
-                EventOrganizer mainOrganizer = event.getOrganizers().stream()
-                                .filter(o -> o.getOrganizerType() == OrganizerType.MAIN)
-                                .findFirst()
-                                .orElseThrow(() -> new RuntimeException("MAIN organizer not found"));
+                // EventOrganizer mainOrganizer = event.getOrganizers().stream()
+                // .filter(o -> o.getOrganizerType() == OrganizerType.MAIN)
+                // .findFirst()
+                // .orElseThrow(() -> new RuntimeException("MAIN organizer not found"));
 
-                Map<String, Object> variables = Map.of(
-                                "eventName", event.getName());
-                emailSender.sendEmail(event.getCreatedBy(),
-                                mainOrganizer.getClubId(),
-                                "[FCM SYSTEM] Event approval",
-                                "approved-event-request",
-                                variables);
+                // Map<String, Object> variables = Map.of(
+                // "eventName", event.getName());
+                // emailSender.sendEmail(event.getCreatedBy(),
+                // mainOrganizer.getClubId(),
+                // "[FCM SYSTEM] Event approval",
+                // "approved-event-request",
+                // variables);
 
                 return EventMapper.toDetailResponse(eventRepository.save(event));
         }
@@ -282,19 +282,19 @@ public class EventServiceImplement implements EventService {
                                 "Your club event " + event.getName() + " has been rejected by Admin.",
                                 null);
 
-                EventOrganizer mainOrganizer = event.getOrganizers().stream()
-                                .filter(o -> o.getOrganizerType() == OrganizerType.MAIN)
-                                .findFirst()
-                                .orElseThrow(() -> new RuntimeException("MAIN organizer not found"));
+                // EventOrganizer mainOrganizer = event.getOrganizers().stream()
+                // .filter(o -> o.getOrganizerType() == OrganizerType.MAIN)
+                // .findFirst()
+                // .orElseThrow(() -> new RuntimeException("MAIN organizer not found"));
 
-                Map<String, Object> variables = Map.of(
-                                "eventName", event.getName(),
-                                "reason", event.getNote());
-                emailSender.sendEmail(event.getCreatedBy(),
-                                mainOrganizer.getClubId(),
-                                "[FCM SYSTEM] Event result",
-                                "reject-event-request",
-                                variables);
+                // Map<String, Object> variables = Map.of(
+                // "eventName", event.getName(),
+                // "reason", event.getNote());
+                // emailSender.sendEmail(event.getCreatedBy(),
+                // mainOrganizer.getClubId(),
+                // "[FCM SYSTEM] Event result",
+                // "reject-event-request",
+                // variables);
 
                 return EventMapper.toDetailResponse(eventRepository.save(event));
         }

@@ -32,7 +32,6 @@ public final class EventMapper {
                                 .signatureUrl(e.getSignatureUrl())
                                 .images(e.getImages())
                                 .organizers(e.getOrganizers()) // đã là EventOrganizerResponse
-                                .note(e.getNote())
                                 .build();
         }
 
@@ -62,7 +61,6 @@ public final class EventMapper {
                                 .eventType(event.getEventType() != null ? event.getEventType().name() : null)
                                 .images(images)
                                 .organizers(organizers)
-                                .note(event.getNote())
                                 .build();
         }
 
@@ -96,7 +94,6 @@ public final class EventMapper {
                                 .signatureUrl(event.getSignatureUrl())
                                 .images(images)
                                 .organizers(organizers)
-                                .note(event.getNote())
                                 .build();
         }
 
