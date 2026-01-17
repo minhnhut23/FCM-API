@@ -124,7 +124,7 @@ public class EventDataInitializer {
 //            });
 
             // Main organizer từ ClubClient
-            try {
+
                 ClubResponse club = clientNoAuth.getClubByName(sample.getClubName());
                 if (club != null && club.getId() != null) {
                     EventOrganizer eo = EventOrganizer.builder()
@@ -135,14 +135,12 @@ public class EventDataInitializer {
                             .build();
                     event.addOrganizer(eo);
                 } else {
-                    System.err.println(" ERROR: Club '" + sample.getClubName()
+                    System.out.println(" ERROR: Club '" + sample.getClubName()
                             + "' not found or ID is missing. Main organizer skipped.");
                 }
-            } catch (Exception e) {
-                System.err
-                        .println("ERROR during ClubClient call for '" + sample.getClubName() + "': " + e.getMessage());
-                return;
-            }
+
+                System.out.println("ERROR during ClubClient call for '" + sample.getClubName());
+
 
             // Images
             sample.getImages().forEach(img -> {
