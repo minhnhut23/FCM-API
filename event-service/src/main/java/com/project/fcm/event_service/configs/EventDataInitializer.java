@@ -156,7 +156,7 @@ public class EventDataInitializer {
             if (!sample.getUserJoinEmail().isEmpty()) {
                 sample.getUserJoinEmail().forEach(
                         u -> {
-                            UserResponse userJoin = userClientNoAuth.getUserByEmail(sample.getCreatedBy());
+                            UserResponse userJoin = userClientNoAuth.getUserByEmail(u);
                             EventParticipant participant = EventParticipant.builder()
                                     .event(event)
                                     .userId(userJoin.getId())
