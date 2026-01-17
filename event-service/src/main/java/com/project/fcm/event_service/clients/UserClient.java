@@ -1,5 +1,6 @@
 package com.project.fcm.event_service.clients;
 
+import com.project.fcm.event_service.dtos.responses.PageDto;
 import com.project.fcm.event_service.dtos.responses.UserResponse;
 
 import org.springframework.cloud.openfeign.FeignClient;
@@ -21,4 +22,10 @@ public interface UserClient {
 
     @GetMapping("/users/{id}")
     UserResponse getUserById(@PathVariable UUID id);
+
+    @GetMapping("/users/all")
+    PageDto<UserResponse> getAllUsers(
+            @RequestParam int page,
+            @RequestParam int size,
+            @RequestParam String type);
 }

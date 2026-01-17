@@ -63,7 +63,7 @@ public class EventDataInitializer {
                     .signatureUrl(sample.getSignatureUrl())
                     .build();
 
-            // Organizers
+            /* ================= ORGANIZERS ================= */
             sample.getOrganizers().forEach(o -> {
                 EventOrganizer eo = EventOrganizer.builder()
                         .event(event)

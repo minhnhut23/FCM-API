@@ -11,34 +11,31 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.List;
 
-
 @Repository
 public interface FormRepository extends JpaRepository<Form, UUID> {
 
   @Query("""
-      SELECT f FROM Form f
-      WHERE (:status IS NULL OR f.status = :status)
-        AND (:filterClubId = false OR f.clubId = :clubId)
-        AND (:type IS NULL OR UPPER(f.type) = :type)
-        AND (:keyword IS NULL
-             OR LOWER(f.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
-             OR LOWER(f.description) LIKE LOWER(CONCAT('%', :keyword, '%')))
-        AND (:from IS NULL OR f.createdAt >= :from)
-        AND (:to IS NULL OR f.createdAt <= :to)
+          SELECT f FROM Form f
+          WHERE (:status IS NULL OR f.status = :status)
+            AND (:clubId IS NULL OR f.clubId = :clubId)
+            AND (:type IS NULL OR f.type = :type)
+            AND (
+                 :keyword IS NULL
+                 OR f.title ILIKE :keyword
+                 OR f.description ILIKE :keyword
+            )
       """)
   Page<Form> searchForms(
       @Param("keyword") String keyword,
       @Param("status") FormStatus status,
-      @Param("filterClubId") boolean filterClubId,
       @Param("clubId") UUID clubId,
-      @Param("type") String type,
-      @Param("from") LocalDateTime from,
-      @Param("to") LocalDateTime to,
+      @Param("type") FormType type,
       Pageable pageable);
 
   boolean existsByTitle(String title);

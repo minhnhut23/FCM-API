@@ -28,6 +28,7 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
                   OR LOWER(m.name) LIKE CONCAT('%', LOWER(:keyword), '%')
                   OR LOWER(m.code) LIKE CONCAT('%', LOWER(:keyword), '%')
                 )
+        ORDER BY m.clubRole.priority ASC, m.joinedDate ASC
       """)
   Page<Member> findByClubWithFilter(
       @Param("clubId") UUID clubId,

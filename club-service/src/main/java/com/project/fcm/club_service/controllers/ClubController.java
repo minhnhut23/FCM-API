@@ -61,6 +61,11 @@ public class ClubController {
                 clubService.updateBackground(id, backgroundFile));
     }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<ClubResponse>> getClubsByUserId(@PathVariable UUID userId) {
+        return ResponseEntity.ok(clubService.getClubsByUserId(userId));
+    }
+
     @GetMapping("/my-clubs")
     public ResponseEntity<List<ClubResponse>> getMyClubs() {
         return ResponseEntity.ok(clubService.getMyClubs());

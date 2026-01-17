@@ -3,6 +3,7 @@ package com.project.fcm.form_service.services;
 import com.project.fcm.form_service.dtos.requests.FormCreateRequest;
 import com.project.fcm.form_service.dtos.responses.FormResponse;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.List;
@@ -31,8 +32,6 @@ public interface FormService {
             String status,
             String clubId,
             String type,
-            LocalDateTime from,
-            LocalDateTime to,
             Pageable pageable);
 
     /** ------------------ HELPERS CHO FEEDBACK / REPORT ------------------ */
