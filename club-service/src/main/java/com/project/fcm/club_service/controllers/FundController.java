@@ -161,10 +161,12 @@ public class FundController {
     public ResponseEntity<?> getMemberFundStatus(@PathVariable UUID clubId,
                                                  Authentication auth,
                                                  @RequestParam(defaultValue = "0") int page,
-                                                 @RequestParam(defaultValue = "10") int size) {
+                                                 @RequestParam(defaultValue = "10") int size,
+                                                 @RequestParam(required = false) String semester,
+                                                 @RequestParam(required = false) Integer year) {
         try {
             String userId = (String) auth.getPrincipal();
-            return ResponseEntity.ok(fundService.getMemberFundStatus(page, size, clubId, UUID.fromString(userId)));
+            return ResponseEntity.ok(fundService.getMemberFundStatus(page, size, clubId, UUID.fromString(userId), semester, year));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)

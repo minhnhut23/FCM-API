@@ -4,6 +4,8 @@ import com.project.fcm.club_service.models.bases.BaseAuditableEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
@@ -31,4 +33,6 @@ public class FundSemesterMemberStatus extends BaseAuditableEntity {
 
     @Column(nullable = false)
     private Boolean confirmed = false;
+
+    private BigDecimal amount;
 }

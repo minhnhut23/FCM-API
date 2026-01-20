@@ -128,8 +128,7 @@ public class FundMapper {
 
     public static MemberFundStatusResponse toMemberFundStatusResponse(FundSemesterMemberStatus st,
                                                               Member m,
-                                                              UUID clubId,
-                                                              BigDecimal amount) {
+                                                              UUID clubId) {
         MemberFundStatusResponse res = new MemberFundStatusResponse();
 
         res.setId(st.getId());
@@ -138,7 +137,7 @@ public class FundMapper {
         res.setUserName(m.getName());
         res.setCode(m.getCode());
 
-        res.setAmount(amount != null ? "+" + amount.toString() : "0");
+        res.setAmount(st.getAmount() != null ? "+" + st.getAmount()  : "0");
         res.setIsRequested(st.getRequested());
         res.setIsConfirm(st.getConfirmed());
         res.setConfirmDate(st.getCreatedAt());

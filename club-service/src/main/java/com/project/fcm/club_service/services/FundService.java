@@ -22,7 +22,7 @@ public interface FundService {
     TreasurerBankInfoResponse getBankInfo(UUID clubId, UUID userId);
     void sendConfirmationFundRequest(UUID clubId, UUID userId);
     void confirmFund(UUID clubId, UUID userId, UUID fundStatusId);
-    Page<MemberFundStatusResponse> getMemberFundStatus(int page, int size, UUID clubId, UUID userId);
+    Page<MemberFundStatusResponse> getMemberFundStatus(int page, int size, UUID clubId, UUID userId, String semester, Integer year);
 
     MemberFundStatusResponse getCurrentMemberFundStatus(UUID clubId, UUID userId);
     void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action);
