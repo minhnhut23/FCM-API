@@ -1,4 +1,4 @@
-package com.project.fcm.conversation_service.dtos.response;
+package com.project.fcm.conversation_service.dtos.responses;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

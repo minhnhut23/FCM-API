@@ -1,10 +1,10 @@
 package com.project.fcm.conversation_service.controllers;
 
-import com.project.fcm.conversation_service.dtos.request.AddUserRequest;
-import com.project.fcm.conversation_service.dtos.request.CreateConversationRequest;
-import com.project.fcm.conversation_service.dtos.request.UpdateConversationRequest;
-import com.project.fcm.conversation_service.dtos.request.DeleteUserRequest;
-import com.project.fcm.conversation_service.dtos.response.ErrorResponse;
+import com.project.fcm.conversation_service.dtos.requests.AddUserRequest;
+import com.project.fcm.conversation_service.dtos.requests.CreateConversationRequest;
+import com.project.fcm.conversation_service.dtos.requests.UpdateConversationRequest;
+import com.project.fcm.conversation_service.dtos.requests.DeleteUserRequest;
+import com.project.fcm.conversation_service.dtos.responses.ErrorResponse;
 import com.project.fcm.conversation_service.services.ConversationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
