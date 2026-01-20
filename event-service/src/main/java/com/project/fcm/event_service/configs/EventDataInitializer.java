@@ -1,46 +1,48 @@
 package com.project.fcm.event_service.configs;
 
 import com.project.fcm.event_service.clients.ClubClient;
-import com.project.fcm.event_service.clients.UserClient;
+import com.project.fcm.event_service.clients.ClubClientNoAuth;
+import com.project.fcm.event_service.clients.UserClientNoAuth;
 import com.project.fcm.event_service.dtos.responses.ClubResponse;
-import com.project.fcm.event_service.dtos.responses.PageDto;
 import com.project.fcm.event_service.dtos.responses.UserResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventImage;
 import com.project.fcm.event_service.models.EventOrganizer;
 import com.project.fcm.event_service.models.EventParticipant;
+import com.project.fcm.event_service.models.enums.OrganizerStatus;
+import com.project.fcm.event_service.models.enums.OrganizerType;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
 import com.project.fcm.event_service.repositories.EventParticipantRepository;
 import com.project.fcm.event_service.repositories.EventRepository;
 import com.project.fcm.event_service.seed.EventData;
 import lombok.RequiredArgsConstructor;
-
-import java.time.LocalDateTime;
-
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Configuration
 @RequiredArgsConstructor
 public class EventDataInitializer {
 
-    private final ClubClient clubClient;
-    private final UserClient userClient;
-    private final EventParticipantRepository eventParticipantRepository;
+    private final ClubClientNoAuth clientNoAuth;
+    private final UserClientNoAuth userClientNoAuth;
 
     @Bean
-    CommandLineRunner init(EventRepository eventRepository) {
-        return args -> seedData(eventRepository);
+    CommandLineRunner init(EventRepository eventRepository,
+                           EventParticipantRepository participantRepository) {
+        return args -> seedData(eventRepository, participantRepository);
     }
 
     @Transactional
-    public void seedData(EventRepository eventRepository) {
+    public void seedData(EventRepository eventRepository,
+                         EventParticipantRepository participantRepository) {
         System.out.println("=== INIT EVENTS ===");
 
+        // Seed sampleEvents
         EventData.sampleEvents().forEach(sample -> {
-
             if (eventRepository.existsByName(sample.getName())) {
                 System.out.println("Event existed: " + sample.getName());
                 return;
@@ -63,68 +65,113 @@ public class EventDataInitializer {
 
             /* ================= ORGANIZERS ================= */
             sample.getOrganizers().forEach(o -> {
-                try {
-                    ClubResponse club = clubClient.getClubByName(o.getClubName());
-
-                    if (club == null || club.getId() == null) {
-                        System.err.println("Club not found: " + o.getClubName());
-                        return;
-                    }
-
-                    EventOrganizer organizer = EventOrganizer.builder()
-                            .event(event)
-                            .clubId(club.getId())
-                            .organizerType(o.getType())
-                            .status(o.getStatus())
-                            .build();
-
-                    event.addOrganizer(organizer);
-
-                } catch (Exception e) {
-                    System.err.println(
-                            "Error resolving club '" + o.getClubName() + "': " + e.getMessage());
-                }
+                EventOrganizer eo = EventOrganizer.builder()
+                        .event(event)
+                        .clubId(o.getClubId())
+                        .organizerType(o.getType())
+                        .status(o.getStatus())
+                        .build();
+                event.addOrganizer(eo);
             });
 
-            /* ================= IMAGES ================= */
+            // Images
             sample.getImages().forEach(img -> {
-                EventImage image = EventImage.builder()
+                EventImage ei = EventImage.builder()
                         .event(event)
                         .imageUrl(img.getUrl())
                         .build();
-                event.addImage(image);
+                event.addImage(ei);
             });
 
             eventRepository.save(event);
-            System.out.println("✔ Created event: " + event.getName());
-
-            /* ================= PARTICIPANTS ================= */
-            seedParticipants(event);
+            System.out.println("✔ Created event: " + sample.getName());
         });
 
-        System.out.println("=== SAMPLE EVENT INIT DONE ===");
-    }
-
-    private void seedParticipants(Event event) {
-        PageDto<UserResponse> page = userClient.getAllUsers(0, 20, "student");
-
-        if (page == null || page.getContent() == null) {
-            return;
-        }
-
-        page.getContent().forEach(u -> {
-            if (eventParticipantRepository.existsByEventAndUserId(event, u.getId())) {
+        // Seed sampleEventsWithClub
+        EventData.sampleEventsWithClub().forEach(sample -> {
+            if (eventRepository.existsByName(sample.getName())) {
+                System.out.println("Event existed: " + sample.getName());
                 return;
             }
 
-            EventParticipant participant = EventParticipant.builder()
-                    .event(event)
-                    .userId(u.getId())
-                    .status(ParticipantStatus.JOINED)
-                    .joinedAt(LocalDateTime.now().minusDays(1))
+            UserResponse userCreate = userClientNoAuth.getUserByEmail(sample.getCreatedBy());
+
+            Event event = Event.builder()
+                    .name(sample.getName())
+                    .introduction(sample.getIntroduction())
+                    .content(sample.getContent())
+                    .startDate(sample.getStartDate())
+                    .endDate(sample.getEndDate())
+                    .startTime(sample.getStartTime())
+                    .endTime(sample.getEndTime())
+                    .status(sample.getStatus())
+                    .createdBy(userCreate.getId())
+                    .location(sample.getLocation())
+                    .plan(sample.getPlan())
+                    .signatureUrl(sample.getSignatureUrl())
+                    .eventType(sample.getEventType())
                     .build();
 
-            eventParticipantRepository.save(participant);
+            // Organizers from sample
+//            sample.getOrganizers().forEach(o -> {
+//                EventOrganizer eo = EventOrganizer.builder()
+//                        .event(event)
+//                        .clubId(o.getClubId())
+//                        .organizerType(o.getType())
+//                        .status(o.getStatus())
+//                        .build();
+//                event.addOrganizer(eo);
+//            });
+
+            // Main organizer từ ClubClient
+
+                ClubResponse club = clientNoAuth.getClubByName(sample.getClubName());
+                if (club != null && club.getId() != null) {
+                    EventOrganizer eo = EventOrganizer.builder()
+                            .event(event)
+                            .clubId(club.getId())
+                            .organizerType(OrganizerType.MAIN)
+                            .status(OrganizerStatus.JOINED)
+                            .build();
+                    event.addOrganizer(eo);
+                } else {
+                    System.out.println(" ERROR: Club '" + sample.getClubName()
+                            + "' not found or ID is missing. Main organizer skipped.");
+                }
+
+                System.out.println("ERROR during ClubClient call for '" + sample.getClubName());
+
+
+            // Images
+            sample.getImages().forEach(img -> {
+                EventImage ei = EventImage.builder()
+                        .event(event)
+                        .imageUrl(img.getUrl())
+                        .build();
+                event.addImage(ei);
+            });
+
+            eventRepository.save(event);
+
+            if (!sample.getUserJoinEmail().isEmpty()) {
+                sample.getUserJoinEmail().forEach(
+                        u -> {
+                            UserResponse userJoin = userClientNoAuth.getUserByEmail(u);
+                            EventParticipant participant = EventParticipant.builder()
+                                    .event(event)
+                                    .userId(userJoin.getId())
+                                    .status(ParticipantStatus.JOINED)
+                                    .joinedAt(LocalDateTime.now())
+                                    .build();
+
+                            participantRepository.save(participant);
+                        }
+                );
+            }
+
+            System.out.println("✔ Created event: " + sample.getName());
         });
+
+        System.out.println("=== SAMPLE EVENT INIT DONE ===");
     }
 }
