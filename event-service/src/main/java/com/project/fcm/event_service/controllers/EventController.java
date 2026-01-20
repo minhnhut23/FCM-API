@@ -31,7 +31,6 @@ public class EventController {
 
     private final EventService eventService;
     private final EventParticipantService participantService;
-    private final EventSearchService eventSearchService;
 
     // ================== Events ==================
     @GetMapping
@@ -69,8 +68,8 @@ public class EventController {
     public ResponseEntity<EventResponse> approveEvent(
             @PathVariable UUID eventId,
             @RequestBody(required = false) ApproveEventRequest request) {
-
-        return ResponseEntity.ok(eventService.approveEvent(eventId, request.getNote()));
+        String note = request != null ? request.getNote() : null;
+        return ResponseEntity.ok(eventService.approveEvent(eventId, note));
     }
 
     @PostMapping("/{eventId}/reject")

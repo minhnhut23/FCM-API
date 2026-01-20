@@ -15,7 +15,6 @@ public class FormTemplateController {
 
     private final FormService templateService;
 
-    // Lấy chi tiết form mẫu CLUB_FEEDBACK
     @GetMapping("/club-feedback")
     public FormResponse getClubFeedbackTemplate() {
         return templateService.getClubFeedbackTemplate();
