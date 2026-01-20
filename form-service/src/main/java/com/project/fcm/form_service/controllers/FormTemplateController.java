@@ -13,26 +13,25 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class FormTemplateController {
 
-    private final FormService templateService;
+    private final FormService formService;
 
-    @GetMapping("/club-feedback")
-    public FormResponse getClubFeedbackTemplate() {
-        return templateService.getClubFeedbackTemplate();
+    // @GetMapping("/club-feedback")
+    // public FormResponse getClubFeedbackTemplate() {
+    // return formService.getClubFeedbackTemplate();
+    // }
 
-    }
-
-    @GetMapping("/event-feedback")
-    public FormResponse getEventFeedbackTemplate() {
-        return templateService.getEventFeedbackTemplate();
-    }
+    // @GetMapping("/event-feedback")
+    // public FormResponse getEventFeedbackTemplate() {
+    // return formService.getEventFeedbackTemplate();
+    // }
 
     @GetMapping("/report")
     public FormResponse getReportTemplate() {
-        return templateService.getReportTemplate();
+        return formService.getReportTemplate();
     }
 
     @GetMapping("/club-report")
-    public List<FormResponse> getClubReportTemplate() {
-        return templateService.getClubReport();
+    public List<FormResponse> getClubReportTemplates() {
+        return formService.getClubReportTemplates();
     }
 }

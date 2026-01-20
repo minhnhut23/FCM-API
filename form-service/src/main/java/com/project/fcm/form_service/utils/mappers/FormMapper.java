@@ -4,6 +4,7 @@ import com.project.fcm.form_service.dtos.requests.FormCreateRequest;
 import com.project.fcm.form_service.dtos.responses.FormQuestionResponse;
 import com.project.fcm.form_service.dtos.responses.FormResponse;
 import com.project.fcm.form_service.models.Form;
+import com.project.fcm.form_service.models.enums.FormType;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,17 +20,20 @@ public class FormMapper {
                 ? List.of()
                 : form.getQuestions().stream()
                         .map(FormQuestionMapper::toResponse)
-                        .collect(Collectors.toList());
+                        .toList();
 
         return FormResponse.builder()
                 .id(form.getId())
                 .title(form.getTitle())
                 .description(form.getDescription())
-                .type(form.getType() != null ? form.getType() : null)
-                .status(form.getStatus() != null ? form.getStatus() : null)
+                .type(form.getType())
+                .status(form.getStatus())
                 .createdBy(form.getCreatedBy())
                 .clubId(form.getClubId())
-                .targetId(form.getTargetId())
+                .targetId(
+                        form.getType() == FormType.REPORT
+                                ? form.getTargetId()
+                                : null)
                 .questions(questionResponses)
                 .build();
     }

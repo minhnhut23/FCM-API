@@ -41,7 +41,7 @@ public class DataInitializer {
                     .description(sample.getDescription())
                     .createdBy(null) // admin system seed
                     .clubId(null) // có thể update sau nếu cần gắn club
-                    .status(FormStatus.PUBLISHED)
+                    .status(FormStatus.DRAFT)
                     .type(sample.getType()) // <-- type lấy từ mẫu
                     .build();
 
