@@ -18,7 +18,6 @@ public class CreateUserRequest {
     private Gender gender;
     private LocalDate birthday;
     private String role;
-    private String avatar;
 
     public CreateUserRequest(String name, String email, LocalDate birthday) {
         this.name = name;

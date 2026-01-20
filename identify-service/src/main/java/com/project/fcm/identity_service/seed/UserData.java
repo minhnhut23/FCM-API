@@ -2,6 +2,8 @@ package com.project.fcm.identity_service.seed;
 
 import com.project.fcm.identity_service.dtos.requests.CreateUserRequest;
 import com.project.fcm.identity_service.models.enums.Gender;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -25,9 +27,9 @@ public class UserData {
         return MAJORS.get(ThreadLocalRandom.current().nextInt(MAJORS.size()));
     }
 
-    public static List<CreateUserRequest> sampleUsers() {
+    public static List<SampleUser> sampleUsers() {
         return List.of(
-                new CreateUserRequest(
+                new SampleUser(
                         "Tran Minh Nhut",
                         "nhuttmce171607@fpt.edu.vn",
                         "CE171607",
@@ -37,7 +39,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Tran Minh Nhut",
                         "minhnhut23.work@gmail.com",
                         "ADMIN001",
@@ -47,7 +49,7 @@ public class UserData {
                         "admin",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Duong Anh Tuyet",
                         "clone.vyvy.1@gmail.com",
                         "CE0001",
@@ -57,7 +59,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Tong Minh Nguyet",
                         "clone.vyvy.2@gmail.com",
                         "CE0002",
@@ -67,7 +69,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Le Ngoc Han",
                         "clone.vyvy.3@gmail.com",
                         "CE0003",
@@ -77,7 +79,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Truong Tuyet Mai",
                         "clone.vyvy.4@gmail.com",
                         "CE0004",
@@ -87,7 +89,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Doan Yen Nhi",
                         "clone.vyvy.5@gmail.com",
                         "CE0005",
@@ -97,7 +99,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Nguyen Thuy Hang",
                         "clone.vyvy.6@gmail.com",
                         "CE0006",
@@ -107,7 +109,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Vo Tuong Vy",
                         "clone.vyvy.7@gmail.com",
                         "CE0007",
@@ -117,7 +119,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Tran Thanh Thanh",
                         "clone.vyvy.8@gmail.com",
                         "CE0008",
@@ -127,7 +129,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Pham Ngoc Thao Linh",
                         "clone.vyvy.9@gmail.com",
                         "CE0009",
@@ -137,7 +139,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Ta Khanh Thi",
                         "clone.vyvy.10@gmail.com",
                         "CE0010",
@@ -147,7 +149,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Ho Khanh Bang",
                         "clone.vyvy.11@gmail.com",
                         "CE0011",
@@ -157,7 +159,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Do Thuy Lieu",
                         "clone.vyvy.12@gmail.com",
                         "CE0012",
@@ -167,7 +169,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Tran Thanh Dat",
                         "clone.vyvy.101@gmail.com",
                         "CE0101",
@@ -177,7 +179,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Dang Gia Bao",
                         "clone.vyvy.102@gmail.com",
                         "CE0102",
@@ -187,7 +189,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Hoang Gia Minh",
                         "clone.vyvy.103@gmail.com",
                         "CE0103",
@@ -197,7 +199,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Nguyen Hoang Long",
                         "clone.vyvy.104@gmail.com",
                         "CE0104",
@@ -207,7 +209,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Le Phuc An",
                         "clone.vyvy.105@gmail.com",
                         "CE0105",
@@ -217,7 +219,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Huynh Quoc Huy",
                         "clone.vyvy.106@gmail.com",
                         "CE0106",
@@ -227,7 +229,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Trieu Minh Quang",
                         "clone.vyvy.107@gmail.com",
                         "CE0107",
@@ -237,7 +239,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Diep Huy Khanh",
                         "clone.vyvy.108@gmail.com",
                         "CE0108",
@@ -247,7 +249,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Duong Hung Anh",
                         "clone.vyvy.109@gmail.com",
                         "CE0109",
@@ -257,7 +259,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Tong Dang Khoa",
                         "clone.vyvy.110@gmail.com",
                         "CE0110",
@@ -267,7 +269,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Vo Thanh Cong",
                         "clone.vyvy.111@gmail.com",
                         "CE0111",
@@ -277,7 +279,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Pham Bao Nam",
                         "clone.vyvy.112@gmail.com",
                         "CE0112",
@@ -287,7 +289,7 @@ public class UserData {
                         "student",
                         null
                 ),
-                new CreateUserRequest(
+                new SampleUser(
                         "Pham Bao Nam",
                         "nhannqtce150124@fpt.edu.vn",
                         "CE0112",
@@ -299,5 +301,18 @@ public class UserData {
                 )
 
         );
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class SampleUser {
+        private String name;
+        private String email;
+        private String code;
+        private String major;
+        private Gender gender;
+        private LocalDate birthday;
+        private String role;
+        private String avatar;
     }
 }
