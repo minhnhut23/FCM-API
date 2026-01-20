@@ -1,7 +1,7 @@
 package com.project.fcm.conversation_service.services.impls;
 
-import com.project.fcm.conversation_service.dtos.request.SendMessageRequest;
-import com.project.fcm.conversation_service.dtos.response.MessageResponse;
+import com.project.fcm.conversation_service.dtos.requests.SendMessageRequest;
+import com.project.fcm.conversation_service.dtos.responses.MessageResponse;
 import com.project.fcm.conversation_service.models.Conversation;
 import com.project.fcm.conversation_service.models.ConversationUser;
 import com.project.fcm.conversation_service.models.Message;

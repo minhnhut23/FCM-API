@@ -1,7 +1,7 @@
 package com.project.fcm.conversation_service.services.impls;
 
-import com.project.fcm.conversation_service.dtos.request.*;
-import com.project.fcm.conversation_service.dtos.response.ConversationResponse;
+import com.project.fcm.conversation_service.dtos.requests.*;
+import com.project.fcm.conversation_service.dtos.responses.ConversationResponse;
 import com.project.fcm.conversation_service.messaging.AddUserMessage;
 import com.project.fcm.conversation_service.messaging.CreateConversationMessage;
 import com.project.fcm.conversation_service.messaging.DeleteUserMessage;

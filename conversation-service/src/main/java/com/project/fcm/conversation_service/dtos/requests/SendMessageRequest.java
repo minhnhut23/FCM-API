@@ -1,4 +1,4 @@
-package com.project.fcm.conversation_service.dtos.request;
+package com.project.fcm.conversation_service.dtos.requests;
 
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;

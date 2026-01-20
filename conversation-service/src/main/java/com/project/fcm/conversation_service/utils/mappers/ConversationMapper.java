@@ -1,6 +1,6 @@
 package com.project.fcm.conversation_service.utils.mappers;
 
-import com.project.fcm.conversation_service.dtos.response.ConversationResponse;
+import com.project.fcm.conversation_service.dtos.responses.ConversationResponse;
 import com.project.fcm.conversation_service.models.Conversation;
 import com.project.fcm.conversation_service.models.ConversationUser;
 import com.project.fcm.conversation_service.models.Message;

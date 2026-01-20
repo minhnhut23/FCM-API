@@ -1,7 +1,7 @@
 package com.project.fcm.conversation_service.controllers;
 
-import com.project.fcm.conversation_service.dtos.request.SendMessageRequest;
-import com.project.fcm.conversation_service.dtos.response.ErrorResponse;
+import com.project.fcm.conversation_service.dtos.requests.SendMessageRequest;
+import com.project.fcm.conversation_service.dtos.responses.ErrorResponse;
 import com.project.fcm.conversation_service.services.MessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

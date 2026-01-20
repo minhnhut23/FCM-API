@@ -1,7 +1,7 @@
 package com.project.fcm.conversation_service.messaging;
 
 import com.project.fcm.conversation_service.configs.RabbitMQConfig;
-import com.project.fcm.conversation_service.dtos.request.UpdateClubConversationRequest;
+import com.project.fcm.conversation_service.dtos.requests.UpdateClubConversationRequest;
 import com.project.fcm.conversation_service.services.ConversationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
