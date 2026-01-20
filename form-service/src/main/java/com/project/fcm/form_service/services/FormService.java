@@ -1,5 +1,6 @@
 package com.project.fcm.form_service.services;
 
+import com.project.fcm.form_service.dtos.requests.FormAnswerRecordRequest;
 import com.project.fcm.form_service.dtos.requests.FormCreateRequest;
 import com.project.fcm.form_service.dtos.responses.FormResponse;
 
@@ -13,44 +14,64 @@ import org.springframework.data.domain.Pageable;
 
 public interface FormService {
 
-    /** ------------------ CREATE CHUNG ------------------ */
-    FormResponse createForm(FormCreateRequest request, UUID createdBy);
+        /** ------------------ CREATE CHUNG ------------------ */
+        // FormResponse createForm(FormCreateRequest request, UUID createdBy);
 
-    FormResponse approveReport(UUID formId);
+        FormResponse approveReport(UUID formId);
 
-    FormResponse rejectReport(UUID formId);
+        FormResponse rejectReport(UUID formId);
 
-    /** ------------------ GET / UPDATE / DELETE ------------------ */
-    FormResponse getFormById(UUID formId);
+        /** ------------------ GET / UPDATE / DELETE ------------------ */
+        FormResponse getFormById(UUID formId);
 
-    FormResponse updateForm(UUID formId, FormCreateRequest request);
+        // FormResponse updateForm(UUID formId, FormCreateRequest request);
 
-    void deleteForm(UUID formId);
+        // void deleteForm(UUID formId);
 
-    Page<FormResponse> getAll(
-            String search,
-            String status,
-            String clubId,
-            String type,
-            Pageable pageable);
+        Page<FormResponse> getAll(
+                        String search,
+                        String status,
+                        String clubId,
+                        String type,
+                        Pageable pageable);
 
-    /** ------------------ HELPERS CHO FEEDBACK / REPORT ------------------ */
+        Page<FormResponse> getFormsByClub(
+                        UUID clubId,
+                        String search,
+                        String status,
+                        String type,
+                        Pageable pageable);
 
-    // Tạo Event Feedback → chỉ gọi createForm sau khi check event/club/president
-    FormResponse createEventFeedback(UUID eventId);
+        // /** ------------------ HELPERS CHO FEEDBACK / REPORT ------------------ */
 
-    // Tạo Club Feedback → chỉ gọi createForm sau khi check club/president
-    FormResponse createClubFeedback(UUID clubId);
+        // // Tạo Event Feedback → chỉ gọi createForm sau khi check event/club/president
+        // FormResponse createEventFeedback(UUID eventId);
 
-    // Tạo Post Report → chỉ gọi createForm, targetId = postId
-    FormResponse createPostReport(UUID postId);
+        // // Tạo Club Feedback → chỉ gọi createForm sau khi check club/president
+        // FormResponse createClubFeedback(UUID clubId);
 
-    /** ------------------ GET TEMPLATE ------------------ */
-    FormResponse getClubFeedbackTemplate();
+        // // Tạo Post Report → chỉ gọi createForm, targetId = postId
+        // FormResponse createPostReport(UUID postId);
 
-    FormResponse getEventFeedbackTemplate();
+        /** ------------------ GET TEMPLATE ------------------ */
+        // FormResponse getClubFeedbackTemplate();
 
-    FormResponse getReportTemplate();
+        // FormResponse getEventFeedbackTemplate();
 
-    List<FormResponse> getClubReport();
+        FormResponse getReportTemplate();
+
+        List<FormResponse> getClubReportTemplates();
+
+        FormResponse createClubFeedbackForm(UUID clubId);
+
+        FormResponse createEventFeedbackForm(UUID eventId);
+
+        FormResponse getEventFeedbackFormByEventId(UUID eventId);
+
+        FormResponse getClubFeedbackFormByClubId(UUID clubId);
+
+        FormResponse submitFromTemplate(
+                        UUID clubId,
+                        UUID targetId,
+                        FormAnswerRecordRequest answerRequest);
 }

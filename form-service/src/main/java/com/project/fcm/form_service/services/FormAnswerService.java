@@ -22,4 +22,13 @@ public interface FormAnswerService {
     void deleteAnswer(UUID recordId);
 
     List<FormAnswerResponse> getAnswersByQuestionId(UUID questionId);
+
+    List<FormAnswerRecordResponse> getEventFeedbackByEventId(UUID eventId);
+
+    boolean hasSubmittedEventFeedback(UUID eventId, UUID userId);
+
+    FormAnswerRecordResponse getEventFeedbackByEventIdAndUserId(
+            UUID eventId,
+            UUID userId);
+
 }

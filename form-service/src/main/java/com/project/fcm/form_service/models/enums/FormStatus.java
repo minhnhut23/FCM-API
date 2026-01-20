@@ -5,5 +5,5 @@ public enum FormStatus {
     PENDING, // Chờ xử lý (đơn từ, report cần approval)
     APPROVED, // Được chấp nhận (đơn từ, report được duyệt)
     REJECTED, // Bị từ chối
-    PUBLISHED // Form đã công khai (feedback, thông báo, event report)
+    ACTIVE // Form đã công khai (feedback, thông báo, event report)
 }

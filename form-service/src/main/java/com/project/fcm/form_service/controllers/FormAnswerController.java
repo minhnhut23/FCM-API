@@ -48,4 +48,27 @@ public class FormAnswerController {
         return answerService.updateAnswer(formId, request);
     }
 
+    @GetMapping("/events/{eventId}/feedback/all")
+    public List<FormAnswerRecordResponse> getEventFeedbackList(
+            @PathVariable UUID eventId) {
+        return answerService.getEventFeedbackByEventId(eventId);
+    }
+
+    @GetMapping("/events/{eventId}/feedbacks/check")
+    public boolean hasSubmittedEventFeedback(@PathVariable UUID eventId) {
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not authenticated"));
+        return answerService.hasSubmittedEventFeedback(eventId, userId);
+    }
+
+    @GetMapping("/events/{eventId}/feedbacks/my")
+    public FormAnswerRecordResponse getMyEventFeedback(
+            @PathVariable UUID eventId) {
+
+        UUID userId = SecurityUtil.getCurrentUserId()
+                .orElseThrow(() -> new RuntimeException("User not authenticated"));
+
+        return answerService.getEventFeedbackByEventIdAndUserId(eventId, userId);
+    }
+
 }

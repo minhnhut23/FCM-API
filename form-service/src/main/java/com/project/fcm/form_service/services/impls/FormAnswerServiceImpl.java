@@ -7,6 +7,7 @@ import com.project.fcm.form_service.models.Form;
 import com.project.fcm.form_service.models.FormAnswer;
 import com.project.fcm.form_service.models.FormAnswerRecord;
 import com.project.fcm.form_service.models.FormQuestion;
+import com.project.fcm.form_service.models.enums.FormType;
 import com.project.fcm.form_service.repositories.*;
 import com.project.fcm.form_service.services.FormAnswerService;
 import com.project.fcm.form_service.utils.SecurityUtil;
@@ -155,4 +156,64 @@ public class FormAnswerServiceImpl implements FormAnswerService {
 
                 return FormAnswerMapper.toResponse(record);
         }
+
+        @Override
+        @Transactional(readOnly = true)
+        public List<FormAnswerRecordResponse> getEventFeedbackByEventId(UUID eventId) {
+
+                // 1. Lấy tất cả form feedback của event (mỗi club 1 form)
+                List<Form> forms = formRepository
+                                .findByTypeAndTargetId(
+                                                FormType.EVENT_FEEDBACK,
+                                                eventId);
+
+                if (forms.isEmpty()) {
+                        return List.of();
+                }
+
+                // 2. Lấy toàn bộ answers của các form đó
+                List<FormAnswerRecord> answers = recordRepository.findByFormIn(forms);
+
+                // 3. Map response
+                return answers.stream()
+                                .map(FormAnswerMapper::toResponse)
+                                .toList();
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public boolean hasSubmittedEventFeedback(UUID eventId, UUID userId) {
+
+                List<Form> forms = formRepository
+                                .findByTypeAndTargetId(
+                                                FormType.EVENT_FEEDBACK,
+                                                eventId);
+
+                if (forms.isEmpty())
+                        return false;
+
+                return recordRepository.existsByFormInAndUserId(forms, userId);
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public FormAnswerRecordResponse getEventFeedbackByEventIdAndUserId(
+                        UUID eventId,
+                        UUID userId) {
+
+                List<Form> forms = formRepository
+                                .findByTypeAndTargetId(
+                                                FormType.EVENT_FEEDBACK,
+                                                eventId);
+
+                if (forms.isEmpty())
+                        throw new RuntimeException("Feedback form not found");
+
+                FormAnswerRecord record = recordRepository
+                                .findFirstByFormInAndUserId(forms, userId)
+                                .orElseThrow(() -> new RuntimeException("Feedback not submitted"));
+
+                return FormAnswerMapper.toResponse(record);
+        }
+
 }
