@@ -34,7 +34,8 @@ public class UserData {
                         "Software Engineering",
                         Gender.MALE,
                         LocalDate.of(2002, 12, 2),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Tran Minh Nhut",
@@ -43,7 +44,8 @@ public class UserData {
                         "Admin",
                         Gender.MALE,
                         LocalDate.of(2000, 1, 1),
-                        "admin"
+                        "admin",
+                        null
                 ),
                 new CreateUserRequest(
                         "Duong Anh Tuyet",
@@ -52,7 +54,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2001, 1, 1),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Tong Minh Nguyet",
@@ -61,7 +64,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2002, 2, 2),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Le Ngoc Han",
@@ -70,7 +74,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2003, 3, 3),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Truong Tuyet Mai",
@@ -79,7 +84,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2004, 4, 4),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Doan Yen Nhi",
@@ -88,7 +94,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2005, 5, 5),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Nguyen Thuy Hang",
@@ -97,7 +104,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2005, 6, 5),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Vo Tuong Vy",
@@ -106,7 +114,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2004, 7, 4),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Tran Thanh Thanh",
@@ -115,7 +124,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2004, 8, 8),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Pham Ngoc Thao Linh",
@@ -124,7 +134,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2004, 5, 9),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Ta Khanh Thi",
@@ -133,7 +144,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2006, 6, 10),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Ho Khanh Bang",
@@ -142,7 +154,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2006, 1, 11),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Do Thuy Lieu",
@@ -151,7 +164,8 @@ public class UserData {
                         randomMajor(),
                         Gender.FEMALE,
                         LocalDate.of(2006, 12, 2),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Tran Thanh Dat",
@@ -160,7 +174,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2001, 1, 2),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Dang Gia Bao",
@@ -169,7 +184,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2002, 2, 3),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Hoang Gia Minh",
@@ -178,7 +194,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2003, 3, 4),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Nguyen Hoang Long",
@@ -187,7 +204,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2004, 4, 5),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Le Phuc An",
@@ -196,7 +214,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2005, 5, 6),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Huynh Quoc Huy",
@@ -205,7 +224,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2005, 5, 6),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Trieu Minh Quang",
@@ -214,7 +234,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2005, 7, 5),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Diep Huy Khanh",
@@ -223,7 +244,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2004, 8, 9),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Duong Hung Anh",
@@ -232,7 +254,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2004, 5, 10),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Tong Dang Khoa",
@@ -241,7 +264,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2006, 6, 11),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Vo Thanh Cong",
@@ -250,7 +274,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2006, 1, 12),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Pham Bao Nam",
@@ -259,7 +284,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2006, 12, 3),
-                        "student"
+                        "student",
+                        null
                 ),
                 new CreateUserRequest(
                         "Pham Bao Nam",
@@ -268,7 +294,8 @@ public class UserData {
                         randomMajor(),
                         Gender.MALE,
                         LocalDate.of(2006, 12, 3),
-                        "admin"
+                        "admin",
+                        null
                 )
 
         );

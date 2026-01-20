@@ -42,6 +42,7 @@ public class DataInitializer {
                     user.setMajor(req.getMajor());
                     user.setGender(req.getGender());
                     user.setBirthday(req.getBirthday());
+                    user.setAvatarURL(req.getAvatar());
 
                     String roleName = req.getRole() != null ? req.getRole() : "student";
 
