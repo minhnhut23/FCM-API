@@ -7,8 +7,14 @@ import com.project.fcm.post_service.dtos.responses.ClubFollowResponse;
 import com.project.fcm.post_service.dtos.responses.MemberResponse;
 import com.project.fcm.post_service.dtos.responses.PostResponse;
 import com.project.fcm.post_service.messaging.NotificationSender;
-import com.project.fcm.post_service.models.*;
-import com.project.fcm.post_service.repositories.*;
+import com.project.fcm.post_service.models.Post;
+import com.project.fcm.post_service.models.PostAdmin;
+import com.project.fcm.post_service.models.PostClub;
+import com.project.fcm.post_service.models.PostImage;
+import com.project.fcm.post_service.repositories.PostAdminRepository;
+import com.project.fcm.post_service.repositories.PostClubRepository;
+import com.project.fcm.post_service.repositories.PostImageRepository;
+import com.project.fcm.post_service.repositories.PostRepository;
 import com.project.fcm.post_service.services.CloudinaryService;
 import com.project.fcm.post_service.services.PostService;
 import com.project.fcm.post_service.utils.mappers.PostMapper;
@@ -21,10 +27,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.*;
-import java.util.stream.Collectors;
-
-import static com.project.fcm.post_service.utils.PostUtil.extractHashtags;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -87,8 +92,7 @@ public class PostServiceImplement implements PostService {
                             "/post/" + savedPost.getId()
                     )
             );
-        }
-        else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
+        } else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
 
             post.setContent(request.getContent());
             post = postRepository.save(post);
@@ -194,33 +198,32 @@ public class PostServiceImplement implements PostService {
         post = postRepository.save(post);
 
         try {
-            if (request.getImages() != null && !request.getImages().isEmpty()) {
-                // Xóa ảnh cũ
-                if (post.getImages() != null && !post.getImages().isEmpty()) {
-                    for (PostImage oldImg : post.getImages()) {
-                        String publicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
-                        if (publicId != null) {
-                            cloudinaryService.deleteImage(publicId);
-                        }
+            // Xóa ảnh cũ
+            if (post.getImages() != null && !post.getImages().isEmpty()) {
+                for (PostImage oldImg : post.getImages()) {
+                    String publicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
+                    if (publicId != null) {
+                        cloudinaryService.deleteImage(publicId);
                     }
-
-                    post.getImages().clear();
                 }
 
-                // Upload ảnh mới
-                List<PostImage> newImages = new ArrayList<>();
-                for (MultipartFile file : request.getImages()) {
-                    String imageUrl = cloudinaryService.uploadImage(file);
-
-                    PostImage newImg = new PostImage();
-                    newImg.setUrl(imageUrl);
-                    newImg.setPost(post);
-
-                    post.getImages().add(newImg);
-                }
-
-                postRepository.save(post);
+                post.getImages().clear();
             }
+
+            // Upload ảnh mới
+            List<PostImage> newImages = new ArrayList<>();
+            for (MultipartFile file : request.getImages()) {
+                String imageUrl = cloudinaryService.uploadImage(file);
+
+                PostImage newImg = new PostImage();
+                newImg.setUrl(imageUrl);
+                newImg.setPost(post);
+
+                post.getImages().add(newImg);
+            }
+
+            postRepository.save(post);
+
         } catch (Exception e) {
             throw new RuntimeException("Error while updating images: " + e.getMessage());
         }
