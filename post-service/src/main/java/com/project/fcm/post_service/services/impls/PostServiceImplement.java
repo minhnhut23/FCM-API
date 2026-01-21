@@ -191,19 +191,21 @@ public class PostServiceImplement implements PostService {
         }
 
         post.setContent(request.getContent());
-
         post = postRepository.save(post);
 
         try {
             if (request.getImages() != null && !request.getImages().isEmpty()) {
                 // Xóa ảnh cũ
-                for (PostImage oldImg : post.getImages()) {
-                    String oldPublicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
-                    if (oldPublicId != null) {
-                        cloudinaryService.deleteImage(oldPublicId);
+                if (post.getImages() != null && !post.getImages().isEmpty()) {
+                    for (PostImage oldImg : post.getImages()) {
+                        String publicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
+                        if (publicId != null) {
+                            cloudinaryService.deleteImage(publicId);
+                        }
                     }
+
+                    post.getImages().clear();
                 }
-                postImageRepository.deleteAll(post.getImages());
 
                 // Upload ảnh mới
                 List<PostImage> newImages = new ArrayList<>();
@@ -213,11 +215,11 @@ public class PostServiceImplement implements PostService {
                     PostImage newImg = new PostImage();
                     newImg.setUrl(imageUrl);
                     newImg.setPost(post);
-                    newImages.add(newImg);
+
+                    post.getImages().add(newImg);
                 }
 
-                post.setImages(newImages);
-                postImageRepository.saveAll(newImages);
+                postRepository.save(post);
             }
         } catch (Exception e) {
             throw new RuntimeException("Error while updating images: " + e.getMessage());
