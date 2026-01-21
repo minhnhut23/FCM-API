@@ -3,7 +3,9 @@ package com.project.fcm.post_service.dtos.requests;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -11,4 +13,5 @@ import java.util.UUID;
 @AllArgsConstructor
 public class UpdatePostRequest {
     private String content;
+    List<MultipartFile> images;
 }

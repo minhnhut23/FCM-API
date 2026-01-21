@@ -94,14 +94,13 @@ public class PostController {
         }
     }
 
-    @PostMapping(value = "/{postId}", consumes = { "multipart/form-data" } )
+    @PutMapping(value = "/{postId}", consumes = { "multipart/form-data" } )
     public ResponseEntity<?> updatePost (Authentication auth,
-                                         @RequestPart("content") UpdatePostRequest request,
-                                         @PathVariable UUID postId,
-                                         @RequestPart(value = "images", required = false) List<MultipartFile> images) {
+                                         @ModelAttribute UpdatePostRequest request,
+                                         @PathVariable UUID postId) {
         try {
             String userId = (String) auth.getPrincipal();
-            return ResponseEntity.ok(postService.updatePost(request, postId, UUID.fromString(userId), images));
+            return ResponseEntity.ok(postService.updatePost(request, postId, UUID.fromString(userId)));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)

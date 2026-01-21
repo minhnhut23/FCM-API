@@ -68,6 +68,7 @@ public class PostServiceImplement implements PostService {
                 throw new RuntimeException("You are not allowed to post in this club");
             }
 
+            post.setContent(request.getContent());
             post = postRepository.save(post);
 
             PostClub postClub = new PostClub();
@@ -173,7 +174,7 @@ public class PostServiceImplement implements PostService {
 
     @Override
     @Transactional
-    public PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId, List<MultipartFile> images) {
+    public PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId) {
 
         Post post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
@@ -194,7 +195,7 @@ public class PostServiceImplement implements PostService {
         post = postRepository.save(post);
 
         try {
-            if (images != null && !images.isEmpty()) {
+            if (request.getImages() != null && !request.getImages().isEmpty()) {
                 // Xóa ảnh cũ
                 for (PostImage oldImg : post.getImages()) {
                     String oldPublicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
@@ -206,7 +207,7 @@ public class PostServiceImplement implements PostService {
 
                 // Upload ảnh mới
                 List<PostImage> newImages = new ArrayList<>();
-                for (MultipartFile file : images) {
+                for (MultipartFile file : request.getImages()) {
                     String imageUrl = cloudinaryService.uploadImage(file);
 
                     PostImage newImg = new PostImage();

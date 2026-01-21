@@ -16,6 +16,6 @@ public interface PostService {
     Page<PostResponse> getAllPost(int page, int size);
     Page<PostResponse> getPostsByClubId(UUID clubId, int page, int size);
     Page<PostResponse> getPostByAdmin(int page, int size);
-    PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId, List<MultipartFile> images);
+    PostResponse updatePost(UpdatePostRequest request, UUID postId, UUID userId);
     void deletePost(UUID id, UUID userId);
 }
