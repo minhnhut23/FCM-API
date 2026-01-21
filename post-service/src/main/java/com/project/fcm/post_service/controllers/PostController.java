@@ -96,7 +96,7 @@ public class PostController {
 
     @PostMapping(value = "/{postId}", consumes = { "multipart/form-data" } )
     public ResponseEntity<?> updatePost (Authentication auth,
-                                         @RequestPart("data") UpdatePostRequest request,
+                                         @RequestPart("content") UpdatePostRequest request,
                                          @PathVariable UUID postId,
                                          @RequestPart(value = "images", required = false) List<MultipartFile> images) {
         try {
