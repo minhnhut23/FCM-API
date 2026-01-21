@@ -198,28 +198,40 @@ public class PostServiceImplement implements PostService {
         post = postRepository.save(post);
 
         try {
-            // Xóa ảnh cũ
-            if (post.getImages() != null && !post.getImages().isEmpty()) {
-                for (PostImage oldImg : post.getImages()) {
-                    String publicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
-                    if (publicId != null) {
-                        cloudinaryService.deleteImage(publicId);
+            if(request.getImages() == null || request.getImages().isEmpty()) {
+                if (post.getImages() != null && !post.getImages().isEmpty()) {
+                    for (PostImage oldImg : post.getImages()) {
+                        String publicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
+                        if (publicId != null) {
+                            cloudinaryService.deleteImage(publicId);
+                        }
                     }
+
+                    post.getImages().clear();
+                }
+            } else {
+                // Xóa ảnh cũ
+                if (post.getImages() != null && !post.getImages().isEmpty()) {
+                    for (PostImage oldImg : post.getImages()) {
+                        String publicId = cloudinaryService.extractPublicIdFromUrl(oldImg.getUrl());
+                        if (publicId != null) {
+                            cloudinaryService.deleteImage(publicId);
+                        }
+                    }
+
+                    post.getImages().clear();
                 }
 
-                post.getImages().clear();
-            }
+                // Upload ảnh mới
+                for (MultipartFile file : request.getImages()) {
+                    String imageUrl = cloudinaryService.uploadImage(file);
 
-            // Upload ảnh mới
-            List<PostImage> newImages = new ArrayList<>();
-            for (MultipartFile file : request.getImages()) {
-                String imageUrl = cloudinaryService.uploadImage(file);
+                    PostImage newImg = new PostImage();
+                    newImg.setUrl(imageUrl);
+                    newImg.setPost(post);
 
-                PostImage newImg = new PostImage();
-                newImg.setUrl(imageUrl);
-                newImg.setPost(post);
-
-                post.getImages().add(newImg);
+                    post.getImages().add(newImg);
+                }
             }
 
             postRepository.save(post);
