@@ -94,7 +94,7 @@ public class PostController {
         }
     }
 
-    @PutMapping("/{postId}")
+    @PostMapping(value = "/{postId}", consumes = { "multipart/form-data" } )
     public ResponseEntity<?> updatePost (Authentication auth,
                                          @RequestPart("data") UpdatePostRequest request,
                                          @PathVariable UUID postId,

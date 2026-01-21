@@ -1,8 +1,13 @@
 package com.project.fcm.post_service.utils.mappers;
 
 import com.project.fcm.post_service.dtos.responses.PostResponse;
+import com.project.fcm.post_service.dtos.responses.UserEmojiResponse;
 import com.project.fcm.post_service.models.Post;
 import com.project.fcm.post_service.models.PostImage;
+
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class PostMapper {
 
@@ -27,6 +32,21 @@ public class PostMapper {
                             .stream()
                             .map(PostImage::getUrl)
                             .toList());
+        }
+
+        if (post.getInteractions() != null) {
+            List<UserEmojiResponse> reactionDtos = post.getInteractions().stream()
+                    .map(react -> new UserEmojiResponse(
+                            react.getUserId(),
+                            react.getEmoji().getId()
+                    ))
+                    .toList();
+
+            res.setReactions(reactionDtos);
+            res.setTotalReactions(reactionDtos.size());
+        } else {
+            res.setReactions(new ArrayList<>());
+            res.setTotalReactions(0);
         }
 
         return res;

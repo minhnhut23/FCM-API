@@ -284,7 +284,7 @@ public class MemberServiceImplement implements MemberService {
                                                 notificationSender.sendNotification(
                                                                 m.getUserId(),
                                                                 "New student send join club request",
-                                                                "/clubs/" + club.getId() + "/member/requests");
+                                                                "/club/" + club.getId() + "/member/requests");
                                         });
 
                 } else if (requestDTO.getType() == MemberRequestType.LEAVE) {
@@ -304,7 +304,7 @@ public class MemberServiceImplement implements MemberService {
                                                 notificationSender.sendNotification(
                                                                 m.getUserId(),
                                                                 "A member send leave club request",
-                                                                "/clubs/" + club.getId() + "/member/requests");
+                                                                "/club/" + club.getId() + "/member/requests");
                                         });
                 }
 
@@ -393,7 +393,7 @@ public class MemberServiceImplement implements MemberService {
                                 conversationSender.sendAddUserToConversation(request.getClub().getName(),
                                                 request.getUserId());
                                 notificationSender.sendNotification(request.getUserId(),
-                                                "Your join request has been approved", "/clubs/" + clubId);
+                                                "Your join request has been approved", "/club/" + clubId);
 
                         } else if (type == MemberRequestType.LEAVE) {
                                 Member member = memberRepository.findByUserIdAndClubId(request.getUserId(), clubId)
@@ -405,12 +405,12 @@ public class MemberServiceImplement implements MemberService {
                                 request.setStatus(MemberRequestStatus.APPROVED);
 
                                 notificationSender.sendNotification(request.getUserId(),
-                                                "Your leave request has been approved", "/clubs/" + clubId);
+                                                "Your leave request has been approved", "/club/" + clubId);
                         }
                 } else {
                         request.setStatus(MemberRequestStatus.REJECTED);
                         notificationSender.sendNotification(request.getUserId(),
-                                        "Your request has been rejected", "/clubs/" + clubId);
+                                        "Your request has been rejected", "/club/" + clubId);
                 }
 
                 memberRequestRepository.save(request);

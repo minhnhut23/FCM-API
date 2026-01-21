@@ -48,38 +48,50 @@ public class PostServiceImplement implements PostService {
                 (request.getImages() == null || request.getImages().isEmpty())) {
             throw new RuntimeException("Content can not be null!");
         }
-        post.setContent(request.getContent());
-        post = postRepository.save(post);
 
-        if (request.getClubId() != null &&  "ROLE_STUDENT".equalsIgnoreCase(role)) {
+
+        if ("ROLE_STUDENT".equalsIgnoreCase(role)) {
+
+            if (request.getClubId() == null) {
+                throw new RuntimeException("ClubId is required");
+            }
+
             MemberResponse member = clubClient.getMemberByUserAndClub(
                     request.getClubId(), userId
             );
 
-            if ("ACTIVE".equalsIgnoreCase(member.getStatus()) && (
-                    member.getClubRole().equalsIgnoreCase("President") || member.getClubRole().equalsIgnoreCase("Vice President")
-            )) {
-                PostClub postClub = new PostClub();
-                postClub.setUserId(member.getUserId());
-                postClub.setClubId(request.getClubId());
-                postClub.setPost(post);
-                postClubRepository.save(postClub);
-                post.setClub(postClub);
+            boolean isLeader =
+                    "President".equalsIgnoreCase(member.getClubRole()) ||
+                            "Vice President".equalsIgnoreCase(member.getClubRole());
 
-                List<ClubFollowResponse> followers = clubClient.getClubFollower(request.getClubId());
-
-                if (!followers.isEmpty()) {
-                    followers.forEach(follower -> {
-                        notificationSender.sendNotification(
-                                follower.getUserId(),
-                                "Your followed club has posted a new update",
-                                "/post/" + postClub.getPost().getId()
-                        );
-                    });
-                }
-
+            if (!"ACTIVE".equalsIgnoreCase(member.getStatus()) || !isLeader) {
+                throw new RuntimeException("You are not allowed to post in this club");
             }
-        } else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
+
+            post = postRepository.save(post);
+
+            PostClub postClub = new PostClub();
+            postClub.setUserId(member.getUserId());
+            postClub.setClubId(request.getClubId());
+            postClub.setPost(post);
+            postClubRepository.save(postClub);
+            post.setClub(postClub);
+
+            Post savedPost = post;
+            List<ClubFollowResponse> followers = clubClient.getClubFollower(request.getClubId());
+            followers.forEach(f ->
+                    notificationSender.sendNotification(
+                            f.getUserId(),
+                            "Your followed club has posted a new update",
+                            "/post/" + savedPost.getId()
+                    )
+            );
+        }
+        else if ("ROLE_ADMIN".equalsIgnoreCase(role)) {
+
+            post.setContent(request.getContent());
+            post = postRepository.save(post);
+
             PostAdmin postAdmin = new PostAdmin();
             postAdmin.setUserId(userId);
             postAdmin.setPost(post);
@@ -105,7 +117,7 @@ public class PostServiceImplement implements PostService {
             postImageRepository.saveAll(imageEntities);
             post.setImages(imageEntities);
         }
-        post = postRepository.save(post);
+
         return PostMapper.toResponse(post);
     }
 

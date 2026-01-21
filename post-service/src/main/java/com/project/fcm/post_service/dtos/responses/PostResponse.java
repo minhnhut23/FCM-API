@@ -24,4 +24,7 @@ public class PostResponse {
     private List<String> imagesUrl;
 
     private LocalDateTime createdAt;
+
+    private List<UserEmojiResponse> reactions;
+    private int totalReactions;
 }
