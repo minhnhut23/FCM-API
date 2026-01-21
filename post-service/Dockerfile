@@ -1,26 +1,33 @@
-# Stage 1: Build with better caching
-FROM maven:3-eclipse-temurin-17 AS builder
+# --- Stage 1: Build Stage ---
+FROM maven:3.9.6-eclipse-temurin-17-alpine AS builder
 WORKDIR /app
 
-# Copy ONLY dependency files first (better caching)
+# 1. Cache dependencies
 COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw .
-
-# Download dependencies (cached unless pom.xml changes)
 RUN mvn dependency:go-offline -B
 
-# Copy source code (changes frequently)
+# 2. Build ứng dụng
 COPY src ./src
-
-# Build application
 RUN mvn clean package -DskipTests -U
 
-# Stage 2: Runtime
+# --- Stage 2: Runtime Stage ---
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-COPY --from=builder /app/target/post-service-*.jar app.jar
+# Tạo User riêng để chạy App (Security Best Practice)
+RUN addgroup -S spring && adduser -S spring -G spring
+USER spring:spring
 
+# Copy file jar từ builder stage
+COPY --from=builder /app/target/*.jar app.jar
+
+# Biến môi trường mặc định cho JVM (Có thể ghi đè từ docker-compose)
+# -XX:+UseSerialGC: Tiết kiệm RAM nhất cho Microservices nhỏ
+# -XX:TieredStopAtLevel=1: Khởi động nhanh, tốn ít bộ nhớ JIT
+ENV JAVA_OPTS="-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xms128m -Xmx256m"
+
+# Port sẽ được chỉ định tùy theo service, nhưng bên trong container có thể để chung 8080 
+# để dễ quản lý trong Network nội bộ
 EXPOSE 8085
-ENTRYPOINT ["java", "-jar", "app.jar"]
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
