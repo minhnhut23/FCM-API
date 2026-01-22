@@ -428,7 +428,7 @@ public class FundServiceImplement implements FundService {
         Member treasurer = memberRepository.findByUserIdAndClubId(userId, clubId)
                 .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
 
-        if (treasurer.getClubRole().getPriority() >= 2) {
+        if (!treasurer.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
             throw new RuntimeException("Invalid Role");
         }
 
