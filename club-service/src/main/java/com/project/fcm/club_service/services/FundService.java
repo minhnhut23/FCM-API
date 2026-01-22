@@ -26,4 +26,6 @@ public interface FundService {
 
     MemberFundStatusResponse getCurrentMemberFundStatus(UUID clubId, UUID userId);
     void saveAudit(FundTransaction oldTransaction, FundTransaction newTransaction, AuditAction action);
+
+    boolean isTreasurerOfClub(UUID clubId, UUID userId);
 }

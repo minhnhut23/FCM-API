@@ -255,7 +255,7 @@ public class FundServiceImplement implements FundService {
                         m.getUserId(),
                         "Club " + club.getName() + " announced new semester fund payment: "
                                 + semester + year,
-                        "");
+                        "/club/" + club.getId());
             }
 
             ClubSemesterNotification notification = new ClubSemesterNotification();
@@ -399,7 +399,7 @@ public class FundServiceImplement implements FundService {
 
         FundTransaction transaction = new FundTransaction();
         transaction.setFund(fund);
-        transaction.setContent(fundStatus.getMember().getName() + " đóng tiền quỹ");
+        transaction.setContent(fundStatus.getMember().getName() + " paid fund");
         if (money.getSign().equals("-")) {
             transaction.setType(TransactionType.EXPENSE);
             transaction.setAmount(money.getAmount());
@@ -416,7 +416,7 @@ public class FundServiceImplement implements FundService {
         notificationSender.sendNotification(
                 fundStatus.getMember().getUserId(),
                 "Your fund payment has been confirmed.",
-                "");
+                "/club/" + club.getId());
     }
 
     @Override
@@ -546,6 +546,22 @@ public class FundServiceImplement implements FundService {
             auditRepository.save(audit);
         }
 
+    }
+
+    @Override
+    public boolean isTreasurerOfClub(UUID clubId, UUID userId) {
+
+        Club club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new RuntimeException("Club not found!"));
+
+        Member member = memberRepository.findByUserIdAndClubId(userId, clubId)
+                .orElseThrow(() -> new RuntimeException("You are not in club " + club.getName()));
+
+        if (member.getClubRole().getName().equalsIgnoreCase("Treasurer")) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
     private String currentSemester() {
