@@ -29,6 +29,9 @@ public class EventCreateRequest {
     @NotBlank(message = "Content must not be empty")
     private String content;
 
+    @NotNull(message = "Add member flag is required")
+    private Boolean addMember;
+
     @NotNull(message = "Start date is required")
     private LocalDate startDate;
 
@@ -47,7 +50,6 @@ public class EventCreateRequest {
     @NotNull(message = "Event type is required")
     private String eventType;
 
-    @NotEmpty(message = "Organizer list must not be empty")
     private List<String> organizers;
 
     private List<MultipartFile> images;

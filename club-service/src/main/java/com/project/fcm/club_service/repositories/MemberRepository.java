@@ -36,6 +36,14 @@ public interface MemberRepository extends JpaRepository<Member, UUID>, JpaSpecif
       @Param("keyword") String keyword,
       Pageable pageable);
 
+  @Query("""
+          select m.userId
+          from Member m
+          where m.club.id = :clubId
+            and m.status = 'ACTIVE'
+      """)
+  List<UUID> findAllUserIdsByClubId(@Param("clubId") UUID clubId);
+
   boolean existsByUserIdAndClubIdAndStatus(UUID userId, UUID clubId, MemberStatus status);
 
   List<Member> findByClub(Club club);
