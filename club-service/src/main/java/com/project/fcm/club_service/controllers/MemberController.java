@@ -52,6 +52,11 @@ public class MemberController {
         }
     }
 
+    @GetMapping("/user-ids")
+    public List<UUID> getMembersUserIdByClubId(@PathVariable UUID clubId) {
+        return memberService.getMembersUserIdByClubId(clubId);
+    }
+
     @GetMapping("/managers")
     public List<MemberResponse> getManagerMembers(@PathVariable UUID clubId) {
         return memberService.getManagerMembers(clubId);

@@ -120,4 +120,11 @@ public class EventController {
         EventStatisticsResponse statistics = participantService.getUserEventStatistics(userId, startDate, endDate);
         return ResponseEntity.ok(statistics);
     }
+
+    @GetMapping("/{eventId}/is-managed")
+    public ResponseEntity<Map<String, Boolean>> isManagedEvent(@PathVariable UUID eventId) {
+        boolean isManager = eventService.isManagerOfEvent(eventId);
+        return ResponseEntity.ok(Map.of("isManager", isManager));
+    }
+
 }

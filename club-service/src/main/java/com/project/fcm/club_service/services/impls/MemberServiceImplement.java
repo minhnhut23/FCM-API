@@ -473,4 +473,8 @@ public class MemberServiceImplement implements MemberService {
                 return MemberRequestMapper.toResponse(kickRequest);
         }
 
+        @Override
+        public List<UUID> getMembersUserIdByClubId(UUID clubId) {
+                return memberRepository.findAllUserIdsByClubId(clubId);
+        }
 }

@@ -56,4 +56,5 @@ public interface MemberService {
 
     MemberRequestResponse kickMember(UUID memberId, String reason);
 
+    List<UUID> getMembersUserIdByClubId(UUID clubId);
 }

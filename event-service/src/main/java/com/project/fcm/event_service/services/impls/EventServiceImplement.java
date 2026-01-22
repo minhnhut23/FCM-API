@@ -9,10 +9,13 @@ import com.project.fcm.event_service.messages.NotificationSender;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventImage;
 import com.project.fcm.event_service.models.EventOrganizer;
+import com.project.fcm.event_service.models.EventParticipant;
 import com.project.fcm.event_service.models.enums.EventStatus;
 import com.project.fcm.event_service.models.enums.EventType;
 import com.project.fcm.event_service.models.enums.OrganizerStatus;
 import com.project.fcm.event_service.models.enums.OrganizerType;
+import com.project.fcm.event_service.models.enums.ParticipantStatus;
+import com.project.fcm.event_service.repositories.EventParticipantRepository;
 import com.project.fcm.event_service.repositories.EventRepository;
 import com.project.fcm.event_service.services.CloudinaryService;
 import com.project.fcm.event_service.services.EventService;
@@ -40,6 +43,7 @@ import java.util.stream.Collectors;
 public class EventServiceImplement implements EventService {
 
         private final EventRepository eventRepository;
+        private final EventParticipantRepository eventParticipantRepository;
         private final CloudinaryService cloudinaryService;
         private final ClubClient clubClient;
         private final NotificationSender notificationSender;
@@ -97,18 +101,23 @@ public class EventServiceImplement implements EventService {
 
                 boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
-                // ===== Lấy user hiện tại =====
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new RuntimeException("User not logged in"));
 
-                // ===== Validate thời gian =====
+                // ===== Validate time =====
                 validateEventTime(request);
 
-                // ===== Xử lý organizers =====
+                // ===== Validate addMember =====
+                if (Boolean.TRUE.equals(request.getAddMember())
+                                && !EventType.CLUB_EVENT.name().equals(request.getEventType())) {
+                        throw new IllegalArgumentException(
+                                        "Invalid Event: addMember is only allowed for club events");
+                }
+
+                // ===== Organizers =====
                 List<UUID> organizerIds = new ArrayList<>();
 
                 if (!isAdmin) {
-                        // NON-ADMIN: bắt buộc có organizer
                         if (request.getOrganizers() == null || request.getOrganizers().isEmpty()) {
                                 throw new IllegalArgumentException("Organizers must not be empty");
                         }
@@ -118,7 +127,6 @@ public class EventServiceImplement implements EventService {
                                         .map(UUID::fromString)
                                         .toList();
                 } else {
-                        // ADMIN: organizer là optional
                         if (request.getOrganizers() != null && !request.getOrganizers().isEmpty()) {
                                 organizerIds = request.getOrganizers()
                                                 .stream()
@@ -127,31 +135,30 @@ public class EventServiceImplement implements EventService {
                         }
                 }
 
-                // ===== Validate quyền club (NON-ADMIN) =====
+                // ===== Validate club permission (NON-ADMIN) =====
                 UUID primaryClubId = null;
 
                 if (!isAdmin) {
                         primaryClubId = organizerIds.get(0);
 
-                        List<UUID> userManagedClubIds = clubClient.getManagedClubIds();
-                        if (!userManagedClubIds.contains(primaryClubId)) {
-                                throw new RuntimeException("Creator must be admin or manager of the organizing club");
+                        List<UUID> managedClubIds = clubClient.getManagedClubIds();
+                        if (!managedClubIds.contains(primaryClubId)) {
+                                throw new RuntimeException(
+                                                "Creator must be admin or manager of the organizing club");
                         }
                 }
 
-                // ===== Check trùng event theo club =====
+                // ===== Check duplicate event in club =====
                 for (UUID clubId : organizerIds) {
-                        String eventNameTrimmed = request.getName().trim();
-
                         boolean exists = eventRepository.existsActiveEventInClub(
                                         clubId,
-                                        eventNameTrimmed,
+                                        request.getName().trim(),
                                         LocalDate.now());
 
                         if (exists) {
                                 ClubResponse club = clubClient.getClubById(clubId);
                                 throw new IllegalArgumentException(
-                                                "An event with the name '" + eventNameTrimmed +
+                                                "An event with the name '" + request.getName().trim() +
                                                                 "' already exists in the club '" + club.getName() +
                                                                 "' and has not ended yet");
                         }
@@ -161,7 +168,7 @@ public class EventServiceImplement implements EventService {
                 Event event = EventMapper.toEntity(request);
                 event.setCreatedBy(userId);
 
-                // ===== Set status =====
+                // ===== Status =====
                 if (isAdmin) {
                         event.setStatus(EventStatus.ACTIVE);
                 } else {
@@ -171,63 +178,89 @@ public class EventServiceImplement implements EventService {
                                                         : EventStatus.PENDING);
                 }
 
-                // ===== Build organizers =====
-                Set<EventOrganizer> organizers = new HashSet<>();
+                // =================================================
+                // =============== ORGANIZERS (FIX) ================
+                // =================================================
+                for (UUID clubId : organizerIds) {
 
-                if (!organizerIds.isEmpty()) {
-                        if (isAdmin) {
-                                // ADMIN: tất cả CO_HOST
-                                organizers = organizerIds.stream()
-                                                .map(clubId -> EventOrganizer.builder()
-                                                                .event(event)
-                                                                .clubId(clubId)
-                                                                .organizerType(OrganizerType.CO_HOST)
-                                                                .status(OrganizerStatus.JOINED)
-                                                                .build())
-                                                .collect(Collectors.toSet());
-                        } else {
-                                UUID finalPrimaryClubId = primaryClubId;
-                                organizers = organizerIds.stream()
-                                                .map(clubId -> {
-                                                        boolean isPrimary = clubId.equals(finalPrimaryClubId);
-                                                        return EventOrganizer.builder()
-                                                                        .event(event)
-                                                                        .clubId(clubId)
-                                                                        .organizerType(
-                                                                                        isPrimary
-                                                                                                        ? OrganizerType.MAIN
-                                                                                                        : OrganizerType.CO_HOST)
-                                                                        .status(
-                                                                                        isPrimary
-                                                                                                        ? OrganizerStatus.JOINED
-                                                                                                        : OrganizerStatus.JOINED)
-                                                                        .build();
-                                                })
-                                                .collect(Collectors.toSet());
-                        }
+                        boolean isPrimary = !isAdmin && clubId.equals(primaryClubId);
+
+                        event.addOrganizer(
+                                        EventOrganizer.builder()
+                                                        .clubId(clubId)
+                                                        .organizerType(
+                                                                        isPrimary ? OrganizerType.MAIN
+                                                                                        : OrganizerType.CO_HOST)
+                                                        .status(OrganizerStatus.JOINED)
+                                                        .build());
                 }
-
-                event.setOrganizers(organizers);
 
                 // ===== Upload signature =====
                 if (request.getSignatureFile() != null) {
                         event.setSignatureUrl(
-                                        cloudinaryService.uploadDocument(request.getSignatureFile()));
+                                        cloudinaryService.uploadImage(request.getSignatureFile()));
                 }
 
                 // ===== Upload images =====
                 if (request.getImages() != null && !request.getImages().isEmpty()) {
-                        Set<EventImage> images = request.getImages().stream()
-                                        .map(file -> EventImage.builder()
-                                                        .event(event)
-                                                        .imageUrl(cloudinaryService.uploadImage(file))
-                                                        .build())
-                                        .collect(Collectors.toSet());
-                        event.setImages(images);
+                        for (var file : request.getImages()) {
+                                event.addImage(
+                                                EventImage.builder()
+                                                                .imageUrl(cloudinaryService.uploadImage(file))
+                                                                .build());
+                        }
                 }
 
-                // ===== Save =====
+                // ===== Save Event =====
                 Event saved = eventRepository.save(event);
+
+                // =================================================
+                // =============== PARTICIPANTS ====================
+                // =================================================
+
+                // ===== CLUB EVENT =====
+                if (EventType.CLUB_EVENT.name().equals(request.getEventType())) {
+
+                        if (Boolean.TRUE.equals(request.getAddMember())) {
+
+                                UUID clubId = primaryClubId != null
+                                                ? primaryClubId
+                                                : (!organizerIds.isEmpty() ? organizerIds.get(0) : null);
+
+                                if (clubId != null) {
+                                        List<UUID> memberIds = clubClient.getMembersUserIdByClubId(clubId);
+
+                                        List<EventParticipant> participants = memberIds.stream()
+                                                        .map(memberId -> EventParticipant.builder()
+                                                                        .event(saved)
+                                                                        .userId(memberId)
+                                                                        .status(ParticipantStatus.JOINED)
+                                                                        .build())
+                                                        .toList();
+
+                                        eventParticipantRepository.saveAll(participants);
+                                }
+
+                        } else {
+                                // add founder only
+                                eventParticipantRepository.save(
+                                                EventParticipant.builder()
+                                                                .event(saved)
+                                                                .userId(saved.getCreatedBy())
+                                                                .status(ParticipantStatus.JOINED)
+                                                                .build());
+                        }
+                }
+
+                // ===== GENERAL EVENT =====
+                if (EventType.GENERAL_EVENT.name().equals(request.getEventType())) {
+                        eventParticipantRepository.save(
+                                        EventParticipant.builder()
+                                                        .event(saved)
+                                                        .userId(saved.getCreatedBy())
+                                                        .status(ParticipantStatus.JOINED)
+                                                        .build());
+                }
 
                 // ===== Notify & Email (NON-ADMIN ONLY) =====
                 if (!isAdmin) {
@@ -366,7 +399,12 @@ public class EventServiceImplement implements EventService {
                                 .map(EventMapper::toResponse);
         }
 
-        public boolean isManagerOfEvent(Event event) {
+        public boolean isManagerOfEvent(UUID eventId) {
+
+                // ADMIN luôn được phép
+                if (SecurityUtil.isCurrentUserAdmin()) {
+                        return true;
+                }
 
                 UUID userId = SecurityUtil.getCurrentUserId().orElse(null);
                 if (userId == null) {
@@ -376,6 +414,11 @@ public class EventServiceImplement implements EventService {
                 // Các club mà user là manager / president
                 List<UUID> managedClubIds = clubClient.getManagedClubIds();
                 if (managedClubIds == null || managedClubIds.isEmpty()) {
+                        return false;
+                }
+
+                Event event = eventRepository.findById(eventId).orElse(null);
+                if (event == null) {
                         return false;
                 }
 

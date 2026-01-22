@@ -450,7 +450,15 @@ public class CreateClubServiceImplement implements CreateClubService {
             throw new IllegalArgumentException("Invalid MemberList: list cannot be null or empty");
         }
 
+        if (draftMembers.size() < 5) {
+            throw new IllegalArgumentException("Invalid MemberList: club must have at least 5 members");
+        }
+
         Set<UUID> userIds = new HashSet<>();
+
+        int presidentCount = 0;
+        int viceCount = 0;
+        int treasurerCount = 0;
         boolean founderIsPresident = false;
 
         for (MemberDraft m : draftMembers) {
@@ -460,32 +468,49 @@ public class CreateClubServiceImplement implements CreateClubService {
             }
 
             if (m.getUserId() == null) {
-                throw new IllegalArgumentException("Invalid MemberList: userId cannot be null");
+                throw new IllegalArgumentException("Invalid MemberList: user cannot be null");
             }
 
             if (!userIds.add(m.getUserId())) {
-                throw new IllegalArgumentException("Invalid MemberList: duplicate userId " + m.getUserId());
+                throw new IllegalArgumentException(
+                        "Invalid MemberList: duplicate user " + m.getUserId());
             }
 
             if (m.getRoleId() == null) {
                 throw new IllegalArgumentException(
-                        "Invalid MemberList: roleId cannot be null for userId " + m.getUserId());
+                        "Invalid MemberList: role cannot be null for user !");
             }
 
-            if (!clubRoleRepository.existsById(m.getRoleId())) {
-                throw new IllegalArgumentException(
-                        "Invalid MemberList: role not found with id " + m.getRoleId());
-            }
+            ClubRole role = clubRoleRepository.findById(m.getRoleId())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Invalid MemberList: role not found"));
 
-            if (m.getUserId().equals(founderId)) {
-                founderIsPresident = clubRoleRepository.findById(m.getRoleId())
-                        .map(r -> r.getName().equalsIgnoreCase("president"))
-                        .orElse(false);
+            switch (role.getPriority()) {
+                case 0 -> { // President
+                    presidentCount++;
+                    if (m.getUserId().equals(founderId)) {
+                        founderIsPresident = true;
+                    }
+                }
+                case 1 -> viceCount++; // Vice President
+                case 2 -> treasurerCount++; // Treasurer
             }
         }
 
+        if (presidentCount != 1) {
+            throw new IllegalArgumentException("Invalid MemberList: club must have exactly 1 president");
+        }
+
         if (!founderIsPresident) {
-            throw new IllegalArgumentException("Invalid MemberList: founder must have president role");
+            throw new IllegalArgumentException("Invalid MemberList: founder must be the president");
+        }
+
+        if (viceCount < 1) {
+            throw new IllegalArgumentException("Invalid MemberList: club must have at least 1 vice president");
+        }
+
+        if (treasurerCount != 1) {
+            throw new IllegalArgumentException("Invalid MemberList: club must have exactly 1 treasurer");
         }
     }
 

@@ -22,4 +22,7 @@ public interface ClubClient {
 
     @GetMapping("/clubs/managed-clubs")
     List<UUID> getManagedClubIds();
+
+    @GetMapping("/clubs/{clubId}/members/user-ids")
+    List<UUID> getMembersUserIdByClubId(@PathVariable("clubId") UUID clubId);
 }

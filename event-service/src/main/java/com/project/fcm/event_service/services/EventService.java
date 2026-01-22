@@ -14,27 +14,28 @@ import java.util.UUID;
 
 public interface EventService {
 
-    Page<EventResponse> getAllEvents(
-            Pageable pageable,
-            String keyword,
-            String status,
-            LocalDate fromDate,
-            LocalDate toDate);
+        Page<EventResponse> getAllEvents(
+                        Pageable pageable,
+                        String keyword,
+                        String status,
+                        LocalDate fromDate,
+                        LocalDate toDate);
 
-    Page<EventResponse> getEventsByClub(
-            UUID clubId,
-            EventStatus status,
-            Pageable pageable);
+        Page<EventResponse> getEventsByClub(
+                        UUID clubId,
+                        EventStatus status,
+                        Pageable pageable);
 
-    Page<EventResponse> getManagedEvents(Pageable pageable);
+        Page<EventResponse> getManagedEvents(Pageable pageable);
 
-    EventResponse getEventDetail(UUID id);
+        EventResponse getEventDetail(UUID id);
 
-    EventResponse createEvent(EventCreateRequest request);
+        EventResponse createEvent(EventCreateRequest request);
 
-    EventResponse approveEvent(UUID eventId, String note);
+        EventResponse approveEvent(UUID eventId, String note);
 
-    EventResponse rejectEvent(UUID eventId, String reason);
+        EventResponse rejectEvent(UUID eventId, String reason);
 
-    boolean isManagerOfEvent(Event event);
+        boolean isManagerOfEvent(UUID eventId);
+
 }
