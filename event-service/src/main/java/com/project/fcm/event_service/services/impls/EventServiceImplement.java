@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -437,4 +438,13 @@ public class EventServiceImplement implements EventService {
                                 .anyMatch(managedClubIds::contains);
         }
 
+        @Override
+        @Transactional
+        public void autoEndEventsIfNeeded() {
+                eventRepository.autoEndEvents(
+                                EventStatus.ENDED,
+                                LocalDate.now(),
+                                LocalTime.now());
+
+        }
 }
