@@ -40,6 +40,7 @@ public class EventController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
             Pageable pageable) {
+        eventService.autoEndEventsIfNeeded();
         return eventService.getAllEvents(pageable, keyword, status, fromDate, toDate);
     }
 
@@ -48,13 +49,14 @@ public class EventController {
             @PathVariable UUID clubId,
             @RequestParam(required = false) EventStatus status,
             Pageable pageable) {
-
+        eventService.autoEndEventsIfNeeded();
         return ResponseEntity.ok(
                 eventService.getEventsByClub(clubId, status, pageable));
     }
 
     @GetMapping("/{eventId}")
     public EventResponse getEventDetail(@PathVariable UUID eventId) {
+        eventService.autoEndEventsIfNeeded();
         return eventService.getEventDetail(eventId);
     }
 
