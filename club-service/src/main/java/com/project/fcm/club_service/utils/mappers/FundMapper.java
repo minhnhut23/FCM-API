@@ -53,15 +53,19 @@ public class FundMapper {
                 )
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        List<FundTransaction> activeTx = transactions.stream()
+                .filter(t -> !Boolean.TRUE.equals(t.getIsDeleted()))
+                .toList();
+
         // Tính tổng thu
-        BigDecimal totalIncome = transactions.stream()
+        BigDecimal totalIncome = activeTx.stream()
                 .filter(t -> t.getType() == TransactionType.INCOME)
                 .map(FundTransaction::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
 
         // Tính tổng chi
-        BigDecimal totalExpense = transactions.stream()
+        BigDecimal totalExpense = activeTx.stream()
                 .filter(t -> t.getType() == TransactionType.EXPENSE)
                 .map(FundTransaction::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
