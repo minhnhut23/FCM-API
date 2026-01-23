@@ -121,11 +121,12 @@ public class FormAnswerServiceImpl implements FormAnswerService {
 
                 Form form = record.getForm();
 
-                // Validate câu hỏi bắt buộc
+                // 1. Validate bắt buộc (giữ nguyên logic của bạn)
                 for (FormQuestion q : form.getQuestions()) {
                         if (q.isRequired()) {
                                 boolean answered = request.getAnswers().stream()
-                                                .anyMatch(a -> a.getQuestionId().equals(q.getId()));
+                                                .anyMatch(a -> a.getQuestionId().equals(q.getId())
+                                                                && a.getValue() != null && !a.getValue().isBlank());
                                 if (!answered) {
                                         throw new IllegalArgumentException(
                                                         "Required question not answered: " + q.getQuestion());
@@ -133,12 +134,12 @@ public class FormAnswerServiceImpl implements FormAnswerService {
                         }
                 }
 
-                // Xóa câu trả lời cũ
-                record.getAnswers().clear();
-                answerRepository.deleteAllByRecordId(record.getId());
+                // 2. KHÔNG DÙNG: record.getAnswers().clear() và
+                // answerRepository.deleteAllByRecordId
+                // Hibernate sẽ bị lỗi nếu bạn xóa thủ công trong khi mapping có CascadeType.ALL
 
-                // Map câu trả lời mới
-                Set<FormAnswer> items = request.getAnswers().stream()
+                // 3. Tạo danh sách câu trả lời mới
+                Set<FormAnswer> newAnswers = request.getAnswers().stream()
                                 .map(a -> {
                                         FormQuestion question = questionRepository.findById(a.getQuestionId())
                                                         .orElseThrow(() -> new RuntimeException(
@@ -151,7 +152,12 @@ public class FormAnswerServiceImpl implements FormAnswerService {
                                 })
                                 .collect(Collectors.toSet());
 
-                record.setAnswers(items);
+                // 4. Cập nhật bằng cách thay thế nội dung Set
+                // Quan trọng: Phải Clear() Set hiện tại của Hibernate quản lý thay vì gán Set
+                // mới hoàn toàn
+                record.getAnswers().clear();
+                record.getAnswers().addAll(newAnswers);
+
                 recordRepository.save(record);
 
                 return FormAnswerMapper.toResponse(record);

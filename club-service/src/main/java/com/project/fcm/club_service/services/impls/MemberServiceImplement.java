@@ -291,6 +291,11 @@ public class MemberServiceImplement implements MemberService {
                         Member member = memberRepository.findByUserIdAndClubId(userId, club.getId())
                                         .orElseThrow(() -> new IllegalStateException(
                                                         "You are not a member of this club"));
+                        int priority = member.getClubRole().getPriority();
+                        if (priority < 4) {
+                                throw new IllegalStateException(
+                                                "Club manager cannot leave the club. Please transfer manager role first.");
+                        }
                         if (memberRequestRepository.existsByUserIdAndClub_IdAndTypeAndStatus(
                                         userId, club.getId(), MemberRequestType.LEAVE, MemberRequestStatus.PENDING)) {
                                 throw new IllegalStateException(

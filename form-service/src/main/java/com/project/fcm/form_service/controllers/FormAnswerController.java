@@ -36,6 +36,13 @@ public class FormAnswerController {
         return answerService.getAnswerByFormIdAndUserId(formId, userId);
     }
 
+    @GetMapping("/{formId}/answers/user/{userId}")
+    public FormAnswerRecordResponse getAnswerByFormAndUser(
+            @PathVariable UUID formId,
+            @PathVariable UUID userId) {
+        return answerService.getAnswerByFormIdAndUserId(formId, userId);
+    }
+
     @DeleteMapping("/answers/{answerId}")
     public void deleteAnswer(@PathVariable UUID answerId) {
         answerService.deleteAnswer(answerId);

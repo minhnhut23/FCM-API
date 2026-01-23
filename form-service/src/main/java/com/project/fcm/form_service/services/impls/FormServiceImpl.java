@@ -24,7 +24,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -165,11 +168,20 @@ public class FormServiceImpl implements FormService {
                         String status,
                         String type,
                         Pageable pageable) {
+
+                FormStatus statusFilter = (status == null || status.isBlank())
+                                ? null
+                                : FormStatus.valueOf(status.toUpperCase());
+
+                FormType typeFilter = (type == null || type.isBlank())
+                                ? null
+                                : FormType.valueOf(type.toUpperCase());
+
                 return formRepository.findByClub(
                                 clubId,
                                 search,
-                                status,
-                                type,
+                                statusFilter,
+                                typeFilter,
                                 pageable).map(FormMapper::toResponse);
         }
 
@@ -281,10 +293,11 @@ public class FormServiceImpl implements FormService {
                         UUID targetId,
                         FormAnswerRecordRequest answerRequest) {
 
+                // ===== 0. Lấy user hiện tại =====
                 UUID userId = SecurityUtil.getCurrentUserId()
                                 .orElseThrow(() -> new RuntimeException("User not authenticated"));
 
-                // 1. Lấy template
+                // ===== 1. Lấy form template =====
                 Form template = formRepository.findById(answerRequest.getFormId())
                                 .orElseThrow(() -> new RuntimeException("Template not found"));
 
@@ -294,17 +307,12 @@ public class FormServiceImpl implements FormService {
 
                 FormType type = template.getType();
 
-                // 2. Rule targetId
-                if ((type == FormType.REPORT)
-                                && targetId == null) {
+                // ===== 2. Validate targetId =====
+                if (type == FormType.REPORT && targetId == null) {
                         throw new RuntimeException("targetId is required for report form");
                 }
 
-                if (type != FormType.REPORT) {
-                        targetId = null;
-                }
-
-                // 3. Tạo form instance
+                // ===== 3. Tạo form instance từ template =====
                 Form instance = Form.builder()
                                 .title(template.getTitle())
                                 .description(template.getDescription())
@@ -317,24 +325,54 @@ public class FormServiceImpl implements FormService {
 
                 formRepository.save(instance);
 
-                // 4. CLONE QUESTIONS (làm tay, không dùng service clone)
+                // ===== 4. Clone questions + map oldId -> newId =====
+                Map<UUID, UUID> questionIdMap = new HashMap<>();
+
                 if (template.getQuestions() != null && !template.getQuestions().isEmpty()) {
-                        List<FormQuestion> clonedQuestions = template.getQuestions().stream()
-                                        .map(q -> FormQuestion.builder()
-                                                        .form(instance)
-                                                        .question(q.getQuestion())
-                                                        .type(q.getType())
-                                                        .required(q.isRequired())
-                                                        .options(q.getOptions())
-                                                        .build())
-                                        .toList();
+                        List<FormQuestion> clonedQuestions = new ArrayList<>();
+
+                        for (FormQuestion q : template.getQuestions()) {
+                                FormQuestion cloned = FormQuestion.builder()
+                                                .form(instance)
+                                                .question(q.getQuestion())
+                                                .type(q.getType())
+                                                .required(q.isRequired())
+                                                .options(q.getOptions())
+                                                .build();
+
+                                clonedQuestions.add(cloned);
+                        }
 
                         instance.setQuestions(clonedQuestions);
+
+                        // persist để sinh ID
+                        formRepository.saveAndFlush(instance);
+
+                        // map ID sau khi persist
+                        for (int i = 0; i < template.getQuestions().size(); i++) {
+                                questionIdMap.put(
+                                                template.getQuestions().get(i).getId(),
+                                                instance.getQuestions().get(i).getId());
+                        }
                 }
 
+                // ===== 5. Update answerRequest (formId + questionId mới) =====
                 answerRequest.setFormId(instance.getId());
+
+                if (answerRequest.getAnswers() != null) {
+                        answerRequest.getAnswers().forEach(a -> {
+                                UUID newQuestionId = questionIdMap.get(a.getQuestionId());
+                                if (newQuestionId == null) {
+                                        throw new RuntimeException("Invalid questionId in answer request");
+                                }
+                                a.setQuestionId(newQuestionId);
+                        });
+                }
+
+                // ===== 6. Submit answer cho form instance =====
                 formAnswerService.submitAnswer(answerRequest);
 
+                // ===== 7. Response =====
                 return FormMapper.toResponse(instance);
         }
 
