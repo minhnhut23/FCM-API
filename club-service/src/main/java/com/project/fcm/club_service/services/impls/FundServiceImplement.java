@@ -234,6 +234,10 @@ public class FundServiceImplement implements FundService {
             List<Member> members = memberRepository.findByClub(club);
             for (Member m : members) {
 
+                if (m.equals(member)) {
+                    continue;
+                }
+
                 FundSemesterMemberStatus status = fundStatusRepository
                         .findByClubAndMemberAndSemesterAndYear(club, m, semester, year)
                         .orElseGet(() -> {
