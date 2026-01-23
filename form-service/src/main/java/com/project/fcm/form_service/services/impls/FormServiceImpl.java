@@ -31,430 +31,430 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FormServiceImpl implements FormService {
 
-    private final FormRepository formRepository;
-    private final FormQuestionService questionService;
-    private final FormQuestionService questionRepository;
-    private final FormPermissionService permissionService;
-    private final FormAnswerService formAnswerService;
-    private final EventClient eventClient;
+        private final FormRepository formRepository;
+        private final FormQuestionService questionService;
+        private final FormQuestionService questionRepository;
+        private final FormPermissionService permissionService;
+        private final FormAnswerService formAnswerService;
+        private final EventClient eventClient;
 
-    // @Override
-    // @Transactional
-    // public FormResponse createForm(FormCreateRequest request, UUID createdBy) {
-    // boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
+        // @Override
+        // @Transactional
+        // public FormResponse createForm(FormCreateRequest request, UUID createdBy) {
+        // boolean isAdmin = SecurityUtil.isCurrentUserAdmin();
 
-    // if (request.getClubId() == null && !isAdmin) {
-    // throw new RuntimeException("Only admin can create default system forms");
-    // }
+        // if (request.getClubId() == null && !isAdmin) {
+        // throw new RuntimeException("Only admin can create default system forms");
+        // }
 
-    // if (request.getClubId() != null) {
-    // if (!permissionService.canCreateForm(createdBy, request.getClubId())) {
-    // throw new RuntimeException("User does not have permission to create this
-    // form");
-    // }
-    // }
+        // if (request.getClubId() != null) {
+        // if (!permissionService.canCreateForm(createdBy, request.getClubId())) {
+        // throw new RuntimeException("User does not have permission to create this
+        // form");
+        // }
+        // }
 
-    // Form formEntity = FormMapper.fromRequest(request, createdBy);
-    // Form savedForm = formRepository.save(formEntity);
+        // Form formEntity = FormMapper.fromRequest(request, createdBy);
+        // Form savedForm = formRepository.save(formEntity);
 
-    // if (request.getQuestions() != null && !request.getQuestions().isEmpty()) {
-    // savedForm.setQuestions(questionService.createQuestions(savedForm.getId(),
-    // request.getQuestions()));
-    // }
+        // if (request.getQuestions() != null && !request.getQuestions().isEmpty()) {
+        // savedForm.setQuestions(questionService.createQuestions(savedForm.getId(),
+        // request.getQuestions()));
+        // }
 
-    // return FormMapper.toResponse(savedForm);
-    // }
+        // return FormMapper.toResponse(savedForm);
+        // }
 
-    @Override
-    @Transactional
-    public FormResponse approveReport(UUID formId) {
-        Form form = formRepository.findById(formId)
-                .orElseThrow(() -> new RuntimeException("Form not found"));
+        @Override
+        @Transactional
+        public FormResponse approveReport(UUID formId) {
+                Form form = formRepository.findById(formId)
+                                .orElseThrow(() -> new RuntimeException("Form not found"));
 
-        if (!(form.getType() == FormType.EVENT_REPORT || form.getType() == FormType.CLUB_REPORT)) {
-            throw new RuntimeException("Only EVENT_REPORT or CLUB_REPORT can be approved");
+                if (!(form.getType() == FormType.EVENT_REPORT || form.getType() == FormType.CLUB_REPORT)) {
+                        throw new RuntimeException("Only EVENT_REPORT or CLUB_REPORT can be approved");
+                }
+
+                form.setStatus(FormStatus.APPROVED);
+                return FormMapper.toResponse(formRepository.save(form));
         }
 
-        form.setStatus(FormStatus.APPROVED);
-        return FormMapper.toResponse(formRepository.save(form));
-    }
+        @Override
+        @Transactional
+        public FormResponse rejectReport(UUID formId) {
+                Form form = formRepository.findById(formId)
+                                .orElseThrow(() -> new RuntimeException("Form not found"));
 
-    @Override
-    @Transactional
-    public FormResponse rejectReport(UUID formId) {
-        Form form = formRepository.findById(formId)
-                .orElseThrow(() -> new RuntimeException("Form not found"));
+                if (!(form.getType() == FormType.EVENT_REPORT || form.getType() == FormType.CLUB_REPORT)) {
+                        throw new RuntimeException("Only EVENT_REPORT or CLUB_REPORT can be rejected");
+                }
 
-        if (!(form.getType() == FormType.EVENT_REPORT || form.getType() == FormType.CLUB_REPORT)) {
-            throw new RuntimeException("Only EVENT_REPORT or CLUB_REPORT can be rejected");
+                form.setStatus(FormStatus.REJECTED);
+                return FormMapper.toResponse(formRepository.save(form));
         }
 
-        form.setStatus(FormStatus.REJECTED);
-        return FormMapper.toResponse(formRepository.save(form));
-    }
+        // @Override
+        // @Transactional
+        // public FormResponse updateForm(UUID formId, FormCreateRequest request) {
+        // Form form = formRepository.findById(formId)
+        // .orElseThrow(() -> new RuntimeException("Form not found"));
 
-    // @Override
-    // @Transactional
-    // public FormResponse updateForm(UUID formId, FormCreateRequest request) {
-    // Form form = formRepository.findById(formId)
-    // .orElseThrow(() -> new RuntimeException("Form not found"));
+        // permissionService.checkUpdatePermission(form);
 
-    // permissionService.checkUpdatePermission(form);
+        // form.setTitle(request.getTitle());
+        // form.setDescription(request.getDescription());
 
-    // form.setTitle(request.getTitle());
-    // form.setDescription(request.getDescription());
+        // if (request.getType() != null && !request.getType().isBlank()) {
+        // try {
+        // form.setType(FormType.valueOf(request.getType().toUpperCase()));
+        // } catch (IllegalArgumentException e) {
+        // throw new RuntimeException("Invalid form type: " + request.getType());
+        // }
+        // }
 
-    // if (request.getType() != null && !request.getType().isBlank()) {
-    // try {
-    // form.setType(FormType.valueOf(request.getType().toUpperCase()));
-    // } catch (IllegalArgumentException e) {
-    // throw new RuntimeException("Invalid form type: " + request.getType());
-    // }
-    // }
+        // if (request.getQuestions() != null) {
+        // form.setQuestions(questionService.updateQuestions(formId,
+        // request.getQuestions()));
+        // }
 
-    // if (request.getQuestions() != null) {
-    // form.setQuestions(questionService.updateQuestions(formId,
-    // request.getQuestions()));
-    // }
+        // return FormMapper.toResponse(formRepository.save(form));
+        // }
 
-    // return FormMapper.toResponse(formRepository.save(form));
-    // }
+        // @Override
+        // @Transactional
+        // public void deleteForm(UUID formId) {
+        // formRepository.deleteById(formId);
+        // }
 
-    // @Override
-    // @Transactional
-    // public void deleteForm(UUID formId) {
-    // formRepository.deleteById(formId);
-    // }
+        @Override
+        public Page<FormResponse> getAll(
+                        String search,
+                        String status,
+                        String clubId,
+                        String type,
+                        Pageable pageable) {
 
-    @Override
-    public Page<FormResponse> getAll(
-            String search,
-            String status,
-            String clubId,
-            String type,
-            Pageable pageable) {
+                String keyword = (search == null || search.isBlank())
+                                ? null
+                                : "%" + search.trim() + "%";
 
-        String keyword = (search == null || search.isBlank())
-                ? null
-                : "%" + search.trim() + "%";
+                FormStatus statusFilter = (status == null || status.isBlank())
+                                ? null
+                                : FormStatus.valueOf(status.trim().toUpperCase());
 
-        FormStatus statusFilter = (status == null || status.isBlank())
-                ? null
-                : FormStatus.valueOf(status.trim().toUpperCase());
+                UUID clubUuid = (clubId == null || clubId.isBlank())
+                                ? null
+                                : UUID.fromString(clubId);
 
-        UUID clubUuid = (clubId == null || clubId.isBlank())
-                ? null
-                : UUID.fromString(clubId);
+                FormType typeFilter = (type == null || type.isBlank())
+                                ? null
+                                : FormType.valueOf(type.trim().toUpperCase());
 
-        FormType typeFilter = (type == null || type.isBlank())
-                ? null
-                : FormType.valueOf(type.trim().toUpperCase());
-
-        return formRepository.searchForms(
-                keyword,
-                statusFilter,
-                clubUuid,
-                typeFilter,
-                pageable).map(FormMapper::toResponse);
-    }
-
-    @Override
-    public Page<FormResponse> getFormsByClub(
-            UUID clubId,
-            String search,
-            String status,
-            String type,
-            Pageable pageable) {
-        return formRepository.findByClub(
-                clubId,
-                search,
-                status,
-                type,
-                pageable).map(FormMapper::toResponse);
-    }
-
-    @Override
-    public FormResponse getFormById(UUID formId) {
-        Form form = formRepository.findById(formId)
-                .orElseThrow(() -> new RuntimeException("Form not found"));
-        return FormMapper.toResponse(form);
-    }
-
-    // public FormResponse createEventFeedback(UUID eventId) {
-    // UUID currentUserId = SecurityUtil.getCurrentUserId()
-    // .orElseThrow(() -> new RuntimeException("User not logged in"));
-
-    // EventClientRespone event = eventClient.getEventById(eventId);
-    // if (event.getEndAt().isAfter(LocalDateTime.now())) {
-    // throw new RuntimeException("Cannot create feedback form before event ends");
-    // }
-
-    // if (!permissionService.canCreateForm(currentUserId, event.getClubId())) {
-    // throw new RuntimeException("Only club president or vice can create feedback
-    // form");
-    // }
-
-    // FormCreateRequest request = new FormCreateRequest();
-    // request.setTitle("Event Feedback");
-    // request.setType(FormType.EVENT_FEEDBACK.name());
-    // request.setClubId(event.getClubId());
-    // request.setTargetId(eventId);
-
-    // return createForm(request, currentUserId);
-    // }
-
-    // public FormResponse createClubFeedback(UUID clubId) {
-    // UUID currentUserId = SecurityUtil.getCurrentUserId()
-    // .orElseThrow(() -> new RuntimeException("User not logged in"));
-
-    // if (!permissionService.canCreateForm(currentUserId, clubId)) {
-    // throw new RuntimeException("Only club president or vice can create feedback
-    // form");
-    // }
-
-    // FormCreateRequest request = new FormCreateRequest();
-    // request.setTitle("Club Feedback");
-    // request.setType(FormType.CLUB_FEEDBACK.name());
-    // request.setClubId(clubId);
-
-    // return createForm(request, currentUserId);
-    // }
-
-    // public FormResponse createPostReport(UUID postId) {
-    // UUID currentUserId = SecurityUtil.getCurrentUserId()
-    // .orElseThrow(() -> new RuntimeException("User not logged in"));
-
-    // FormCreateRequest request = new FormCreateRequest();
-    // request.setTitle("Report Post");
-    // request.setType(FormType.CLUB_REPORT.name());
-    // request.setTargetId(postId);
-
-    // return createForm(request, currentUserId);
-    // }
-
-    // @Override
-    // public FormResponse getEventFeedbackTemplate() {
-    // return formRepository
-    // .findFirstByTypeAndStatusAndClubIdIsNull(
-    // FormType.EVENT_FEEDBACK,
-    // FormStatus.DRAFT)
-    // .map(FormMapper::toResponse)
-    // .orElseThrow(() -> new RuntimeException("Event feedback template not
-    // found"));
-    // }
-
-    // @Override
-    // public FormResponse getClubFeedbackTemplate() {
-    // return formRepository
-    // .findFirstByTypeAndStatusAndClubIdIsNull(
-    // FormType.CLUB_FEEDBACK,
-    // FormStatus.DRAFT)
-    // .map(FormMapper::toResponse)
-    // .orElseThrow(() -> new RuntimeException("Club feedback template not found"));
-    // }
-
-    @Override
-    public FormResponse getReportTemplate() {
-        return formRepository
-                .findFirstByTypeAndStatusAndClubIdIsNull(
-                        FormType.REPORT,
-                        FormStatus.DRAFT)
-                .map(FormMapper::toResponse)
-                .orElseThrow(() -> new RuntimeException("Report template not found"));
-    }
-
-    @Override
-    public List<FormResponse> getClubReportTemplates() {
-        return formRepository
-                .findAllByTypeAndStatusAndClubIdIsNull(
-                        FormType.CLUB_REPORT,
-                        FormStatus.DRAFT)
-                .stream()
-                .map(FormMapper::toResponse)
-                .toList();
-    }
-
-    @Override
-    @Transactional
-    public FormResponse submitFromTemplate(
-            UUID clubId,
-            UUID targetId,
-            FormAnswerRecordRequest answerRequest) {
-
-        UUID userId = SecurityUtil.getCurrentUserId()
-                .orElseThrow(() -> new RuntimeException("User not authenticated"));
-
-        // 1. Lấy template
-        Form template = formRepository.findById(answerRequest.getFormId())
-                .orElseThrow(() -> new RuntimeException("Template not found"));
-
-        if (template.getClubId() != null) {
-            throw new RuntimeException("This form is not a template");
+                return formRepository.searchForms(
+                                keyword,
+                                statusFilter,
+                                clubUuid,
+                                typeFilter,
+                                pageable).map(FormMapper::toResponse);
         }
 
-        FormType type = template.getType();
-
-        // 2. Rule targetId
-        if ((type == FormType.REPORT)
-                && targetId == null) {
-            throw new RuntimeException("targetId is required for report form");
+        @Override
+        public Page<FormResponse> getFormsByClub(
+                        UUID clubId,
+                        String search,
+                        String status,
+                        String type,
+                        Pageable pageable) {
+                return formRepository.findByClub(
+                                clubId,
+                                search,
+                                status,
+                                type,
+                                pageable).map(FormMapper::toResponse);
         }
 
-        if (type != FormType.REPORT) {
-            targetId = null;
+        @Override
+        public FormResponse getFormById(UUID formId) {
+                Form form = formRepository.findById(formId)
+                                .orElseThrow(() -> new RuntimeException("Form not found"));
+                return FormMapper.toResponse(form);
         }
 
-        // 3. Tạo form instance
-        Form instance = Form.builder()
-                .title(template.getTitle())
-                .description(template.getDescription())
-                .type(type)
-                .clubId(clubId)
-                .targetId(targetId)
-                .status(FormStatus.PENDING)
-                .createdBy(userId)
-                .build();
+        // public FormResponse createEventFeedback(UUID eventId) {
+        // UUID currentUserId = SecurityUtil.getCurrentUserId()
+        // .orElseThrow(() -> new RuntimeException("User not logged in"));
 
-        formRepository.save(instance);
+        // EventClientRespone event = eventClient.getEventById(eventId);
+        // if (event.getEndAt().isAfter(LocalDateTime.now())) {
+        // throw new RuntimeException("Cannot create feedback form before event ends");
+        // }
 
-        // 4. CLONE QUESTIONS (làm tay, không dùng service clone)
-        if (template.getQuestions() != null && !template.getQuestions().isEmpty()) {
-            List<FormQuestion> clonedQuestions = template.getQuestions().stream()
-                    .map(q -> FormQuestion.builder()
-                            .form(instance)
-                            .question(q.getQuestion())
-                            .type(q.getType())
-                            .required(q.isRequired())
-                            .options(q.getOptions())
-                            .build())
-                    .toList();
+        // if (!permissionService.canCreateForm(currentUserId, event.getClubId())) {
+        // throw new RuntimeException("Only club president or vice can create feedback
+        // form");
+        // }
 
-            instance.setQuestions(clonedQuestions);
+        // FormCreateRequest request = new FormCreateRequest();
+        // request.setTitle("Event Feedback");
+        // request.setType(FormType.EVENT_FEEDBACK.name());
+        // request.setClubId(event.getClubId());
+        // request.setTargetId(eventId);
+
+        // return createForm(request, currentUserId);
+        // }
+
+        // public FormResponse createClubFeedback(UUID clubId) {
+        // UUID currentUserId = SecurityUtil.getCurrentUserId()
+        // .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+        // if (!permissionService.canCreateForm(currentUserId, clubId)) {
+        // throw new RuntimeException("Only club president or vice can create feedback
+        // form");
+        // }
+
+        // FormCreateRequest request = new FormCreateRequest();
+        // request.setTitle("Club Feedback");
+        // request.setType(FormType.CLUB_FEEDBACK.name());
+        // request.setClubId(clubId);
+
+        // return createForm(request, currentUserId);
+        // }
+
+        // public FormResponse createPostReport(UUID postId) {
+        // UUID currentUserId = SecurityUtil.getCurrentUserId()
+        // .orElseThrow(() -> new RuntimeException("User not logged in"));
+
+        // FormCreateRequest request = new FormCreateRequest();
+        // request.setTitle("Report Post");
+        // request.setType(FormType.CLUB_REPORT.name());
+        // request.setTargetId(postId);
+
+        // return createForm(request, currentUserId);
+        // }
+
+        // @Override
+        // public FormResponse getEventFeedbackTemplate() {
+        // return formRepository
+        // .findFirstByTypeAndStatusAndClubIdIsNull(
+        // FormType.EVENT_FEEDBACK,
+        // FormStatus.DRAFT)
+        // .map(FormMapper::toResponse)
+        // .orElseThrow(() -> new RuntimeException("Event feedback template not
+        // found"));
+        // }
+
+        // @Override
+        // public FormResponse getClubFeedbackTemplate() {
+        // return formRepository
+        // .findFirstByTypeAndStatusAndClubIdIsNull(
+        // FormType.CLUB_FEEDBACK,
+        // FormStatus.DRAFT)
+        // .map(FormMapper::toResponse)
+        // .orElseThrow(() -> new RuntimeException("Club feedback template not found"));
+        // }
+
+        @Override
+        public FormResponse getReportTemplate() {
+                return formRepository
+                                .findFirstByTypeAndStatusAndClubIdIsNull(
+                                                FormType.REPORT,
+                                                FormStatus.DRAFT)
+                                .map(FormMapper::toResponse)
+                                .orElseThrow(() -> new RuntimeException("Report template not found"));
         }
 
-        answerRequest.setFormId(instance.getId());
-        formAnswerService.submitAnswer(answerRequest);
-
-        return FormMapper.toResponse(instance);
-    }
-
-    @Override
-    @Transactional
-    public FormResponse createClubFeedbackForm(UUID clubId) {
-
-        // 1. Lấy template
-        Form template = formRepository
-                .findFirstByTypeAndStatusAndClubIdIsNull(
-                        FormType.CLUB_FEEDBACK,
-                        FormStatus.DRAFT)
-                .orElseThrow(() -> new RuntimeException("Club feedback template not found"));
-
-        // 2. Clone form
-        Form form = Form.builder()
-                .title(template.getTitle())
-                .description(template.getDescription())
-                .type(FormType.CLUB_FEEDBACK)
-                .status(FormStatus.ACTIVE)
-                .clubId(clubId)
-                .createdBy(template.getCreatedBy())
-                .build();
-
-        formRepository.save(form);
-
-        // 3. Clone questions
-        List<FormQuestion> questions = template.getQuestions().stream()
-                .map(q -> FormQuestion.builder()
-                        .form(form)
-                        .question(q.getQuestion())
-                        .type(q.getType())
-                        .options(q.getOptions())
-                        .orderIndex(q.getOrderIndex())
-                        .required(q.isRequired())
-                        .build())
-                .toList();
-
-        form.setQuestions(questions);
-        formRepository.save(form);
-
-        return FormMapper.toResponse(form);
-    }
-
-    // ================= EVENT FEEDBACK =================
-    @Override
-    @Transactional
-    public FormResponse createEventFeedbackForm(UUID eventId) {
-
-        // 1. Check đã tồn tại feedback cho event chưa
-        if (formRepository.existsByTypeAndTargetIdAndStatus(
-                FormType.EVENT_FEEDBACK,
-                eventId,
-                FormStatus.ACTIVE)) {
-            throw new RuntimeException("Event feedback form already exists");
+        @Override
+        public List<FormResponse> getClubReportTemplates() {
+                return formRepository
+                                .findAllByTypeAndStatusAndClubIdIsNull(
+                                                FormType.CLUB_REPORT,
+                                                FormStatus.DRAFT)
+                                .stream()
+                                .map(FormMapper::toResponse)
+                                .toList();
         }
 
-        // 2. Lấy template
-        Form template = formRepository
-                .findFirstByTypeAndStatusAndClubIdIsNull(
-                        FormType.EVENT_FEEDBACK,
-                        FormStatus.DRAFT)
-                .orElseThrow(() -> new RuntimeException("Event feedback template not found"));
+        @Override
+        @Transactional
+        public FormResponse submitFromTemplate(
+                        UUID clubId,
+                        UUID targetId,
+                        FormAnswerRecordRequest answerRequest) {
 
-        // 3. Tạo form gắn với event
-        Form form = Form.builder()
-                .title(template.getTitle())
-                .description(template.getDescription())
-                .type(FormType.EVENT_FEEDBACK)
-                .status(FormStatus.ACTIVE)
-                .targetId(eventId)
-                .createdBy(template.getCreatedBy())
-                .build();
+                UUID userId = SecurityUtil.getCurrentUserId()
+                                .orElseThrow(() -> new RuntimeException("User not authenticated"));
 
-        // 4. Clone questions
-        template.getQuestions().forEach(q -> {
-            FormQuestion clone = FormQuestion.builder()
-                    .question(q.getQuestion())
-                    .type(q.getType())
-                    .options(q.getOptions())
-                    .orderIndex(q.getOrderIndex())
-                    .required(q.isRequired())
-                    .build();
-            form.addQuestion(clone);
-        });
+                // 1. Lấy template
+                Form template = formRepository.findById(answerRequest.getFormId())
+                                .orElseThrow(() -> new RuntimeException("Template not found"));
 
-        // 5. Save 1 lần
-        formRepository.save(form);
+                if (template.getClubId() != null) {
+                        throw new RuntimeException("This form is not a template");
+                }
 
-        return FormMapper.toResponse(form);
-    }
+                FormType type = template.getType();
 
-    @Override
-    @Transactional(readOnly = true)
-    public FormResponse getEventFeedbackFormByEventId(UUID eventId) {
+                // 2. Rule targetId
+                if ((type == FormType.REPORT)
+                                && targetId == null) {
+                        throw new RuntimeException("targetId is required for report form");
+                }
 
-        Form form = formRepository
-                .findFirstByTypeAndTargetIdAndStatus(
-                        FormType.EVENT_FEEDBACK,
-                        eventId,
-                        FormStatus.ACTIVE)
-                .orElseThrow(() -> new RuntimeException(
-                        "Event feedback form not found"));
+                if (type != FormType.REPORT) {
+                        targetId = null;
+                }
 
-        return FormMapper.toResponse(form);
-    }
+                // 3. Tạo form instance
+                Form instance = Form.builder()
+                                .title(template.getTitle())
+                                .description(template.getDescription())
+                                .type(type)
+                                .clubId(clubId)
+                                .targetId(targetId)
+                                .status(FormStatus.PENDING)
+                                .createdBy(userId)
+                                .build();
 
-    @Override
-    @Transactional(readOnly = true)
-    public FormResponse getClubFeedbackFormByClubId(UUID clubId) {
+                formRepository.save(instance);
 
-        Form form = formRepository
-                .findFirstByTypeAndClubIdAndStatus(
-                        FormType.CLUB_FEEDBACK,
-                        clubId,
-                        FormStatus.ACTIVE)
-                .orElseThrow(() -> new RuntimeException(
-                        "Club feedback form not found"));
+                // 4. CLONE QUESTIONS (làm tay, không dùng service clone)
+                if (template.getQuestions() != null && !template.getQuestions().isEmpty()) {
+                        List<FormQuestion> clonedQuestions = template.getQuestions().stream()
+                                        .map(q -> FormQuestion.builder()
+                                                        .form(instance)
+                                                        .question(q.getQuestion())
+                                                        .type(q.getType())
+                                                        .required(q.isRequired())
+                                                        .options(q.getOptions())
+                                                        .build())
+                                        .toList();
 
-        return FormMapper.toResponse(form);
-    }
+                        instance.setQuestions(clonedQuestions);
+                }
+
+                answerRequest.setFormId(instance.getId());
+                formAnswerService.submitAnswer(answerRequest);
+
+                return FormMapper.toResponse(instance);
+        }
+
+        @Override
+        @Transactional
+        public FormResponse createClubFeedbackForm(UUID clubId) {
+
+                // 1. Lấy template
+                Form template = formRepository
+                                .findFirstByTypeAndStatusAndClubIdIsNull(
+                                                FormType.CLUB_FEEDBACK,
+                                                FormStatus.DRAFT)
+                                .orElseThrow(() -> new RuntimeException("Club feedback template not found"));
+
+                // 2. Clone form
+                Form form = Form.builder()
+                                .title(template.getTitle())
+                                .description(template.getDescription())
+                                .type(FormType.CLUB_FEEDBACK)
+                                .status(FormStatus.ACTIVE)
+                                .clubId(clubId)
+                                .createdBy(template.getCreatedBy())
+                                .build();
+
+                formRepository.save(form);
+
+                // 3. Clone questions
+                List<FormQuestion> questions = template.getQuestions().stream()
+                                .map(q -> FormQuestion.builder()
+                                                .form(form)
+                                                .question(q.getQuestion())
+                                                .type(q.getType())
+                                                .options(q.getOptions())
+                                                .orderIndex(q.getOrderIndex())
+                                                .required(q.isRequired())
+                                                .build())
+                                .toList();
+
+                form.setQuestions(questions);
+                formRepository.save(form);
+
+                return FormMapper.toResponse(form);
+        }
+
+        // ================= EVENT FEEDBACK =================
+        @Override
+        @Transactional
+        public void createEventFeedbackForm(UUID eventId) {
+
+                // 1. Nếu đã tồn tại feedback form cho event → bỏ qua
+                boolean existed = formRepository.existsByTypeAndTargetIdAndStatus(
+                                FormType.EVENT_FEEDBACK,
+                                eventId,
+                                FormStatus.ACTIVE);
+
+                if (existed) {
+                        return;
+                }
+
+                // 2. Lấy template
+                Form template = formRepository
+                                .findFirstByTypeAndStatusAndClubIdIsNull(
+                                                FormType.EVENT_FEEDBACK,
+                                                FormStatus.DRAFT)
+                                .orElseThrow(() -> new RuntimeException("Event feedback template not found"));
+
+                // 3. Tạo form gắn với event
+                Form form = Form.builder()
+                                .title(template.getTitle())
+                                .description(template.getDescription())
+                                .type(FormType.EVENT_FEEDBACK)
+                                .status(FormStatus.ACTIVE)
+                                .targetId(eventId)
+                                .createdBy(template.getCreatedBy())
+                                .build();
+
+                // 4. Clone questions
+                template.getQuestions().forEach(q -> {
+                        FormQuestion clone = FormQuestion.builder()
+                                        .question(q.getQuestion())
+                                        .type(q.getType())
+                                        .options(q.getOptions())
+                                        .orderIndex(q.getOrderIndex())
+                                        .required(q.isRequired())
+                                        .build();
+                        form.addQuestion(clone);
+                });
+
+                // 5. Save
+                formRepository.save(form);
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public FormResponse getEventFeedbackFormByEventId(UUID eventId) {
+
+                Form form = formRepository
+                                .findFirstByTypeAndTargetIdAndStatus(
+                                                FormType.EVENT_FEEDBACK,
+                                                eventId,
+                                                FormStatus.ACTIVE)
+                                .orElseThrow(() -> new RuntimeException(
+                                                "Event feedback form not found"));
+
+                return FormMapper.toResponse(form);
+        }
+
+        @Override
+        @Transactional(readOnly = true)
+        public FormResponse getClubFeedbackFormByClubId(UUID clubId) {
+
+                Form form = formRepository
+                                .findFirstByTypeAndClubIdAndStatus(
+                                                FormType.CLUB_FEEDBACK,
+                                                clubId,
+                                                FormStatus.ACTIVE)
+                                .orElseThrow(() -> new RuntimeException(
+                                                "Club feedback form not found"));
+
+                return FormMapper.toResponse(form);
+        }
 
 }

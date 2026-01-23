@@ -38,5 +38,5 @@ public interface EventService {
 
         boolean isManagerOfEvent(UUID eventId);
 
-        void autoEndEventsIfNeeded();
+        void autoUpdateEventStatus();
 }

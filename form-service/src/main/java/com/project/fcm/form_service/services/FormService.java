@@ -64,7 +64,7 @@ public interface FormService {
 
         FormResponse createClubFeedbackForm(UUID clubId);
 
-        FormResponse createEventFeedbackForm(UUID eventId);
+        void createEventFeedbackForm(UUID eventId);
 
         FormResponse getEventFeedbackFormByEventId(UUID eventId);
 

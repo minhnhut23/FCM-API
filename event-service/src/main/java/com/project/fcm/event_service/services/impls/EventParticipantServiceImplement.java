@@ -10,6 +10,7 @@ import com.project.fcm.event_service.messages.NotificationSender;
 import com.project.fcm.event_service.dtos.responses.UserResponse;
 import com.project.fcm.event_service.models.Event;
 import com.project.fcm.event_service.models.EventParticipant;
+import com.project.fcm.event_service.models.enums.EventStatus;
 import com.project.fcm.event_service.models.enums.ParticipantStatus;
 import com.project.fcm.event_service.repositories.EventParticipantRepository;
 import com.project.fcm.event_service.repositories.EventRepository;
@@ -50,8 +51,11 @@ public class EventParticipantServiceImplement implements EventParticipantService
                                                 "Unauthorized"));
 
                 Event event = eventRepository.findById(eventId)
-                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                                                "Event not found"));
+                                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+                if (event.getStatus() != EventStatus.UPCOMING) {
+                        throw new IllegalStateException("Event has already started");
+                }
 
                 participantRepository.findByEventIdAndUserId(eventId, userId)
                                 .ifPresent(p -> {
@@ -82,16 +86,8 @@ public class EventParticipantServiceImplement implements EventParticipantService
                                                 "You haven't joined this event"));
 
                 Event event = participant.getEvent();
-
-                LocalDate today = LocalDate.now();
-                LocalTime now = LocalTime.now();
-
-                boolean eventStarted = today.isAfter(event.getStartDate()) ||
-                                (today.isEqual(event.getStartDate())
-                                                && now.compareTo(event.getStartTime()) >= 0);
-
-                if (eventStarted) {
-                        throw new IllegalStateException("Event has already started");
+                if (event.getStatus() != EventStatus.UPCOMING) {
+                        throw new IllegalStateException("Cannot cancel after event has started");
                 }
 
                 participantRepository.delete(participant);
@@ -107,17 +103,18 @@ public class EventParticipantServiceImplement implements EventParticipantService
                 Event event = eventRepository.findById(eventId)
                                 .orElseThrow(() -> new IllegalArgumentException("Event not found"));
 
-                LocalDateTime now = LocalDateTime.now();
-                LocalDateTime eventStart = LocalDateTime.of(event.getStartDate(), event.getStartTime());
-                if (now.isBefore(eventStart)) {
-                        throw new IllegalArgumentException("Event has not started yet");
+                if (event.getStatus() != EventStatus.ONGOING) {
+                        throw new IllegalStateException("Event has not started yet");
+                }
+                if (event.getStatus() == EventStatus.ENDED) {
+                        throw new IllegalStateException("Event already ended");
                 }
 
                 EventParticipant participant = participantRepository.findByEventIdAndUserId(eventId, userId)
                                 .orElseThrow(() -> new IllegalArgumentException("You are not a participant"));
 
                 participant.setStatus(ParticipantStatus.ATTENDED);
-                participant.setAttendedAt(now);
+                participant.setAttendedAt(LocalDateTime.now());
 
                 participantRepository.save(participant);
                 return EventParticipantMapper.toResponse(participant);

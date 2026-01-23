@@ -115,9 +115,8 @@ public class FormController {
     }
 
     @PostMapping("/events/{eventId}/feedback")
-    public FormResponse createEventFeedbackForm(
-            @PathVariable UUID eventId) {
-        return formService.createEventFeedbackForm(eventId);
+    public void createEventFeedbackForm(@PathVariable UUID eventId) {
+        formService.createEventFeedbackForm(eventId);
     }
 
     @PostMapping("/submit")

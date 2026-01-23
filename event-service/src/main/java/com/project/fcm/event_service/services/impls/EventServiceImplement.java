@@ -1,6 +1,7 @@
 package com.project.fcm.event_service.services.impls;
 
 import com.project.fcm.event_service.clients.ClubClient;
+import com.project.fcm.event_service.clients.FormClient;
 import com.project.fcm.event_service.dtos.requests.EventCreateRequest;
 import com.project.fcm.event_service.dtos.responses.ClubResponse;
 import com.project.fcm.event_service.dtos.responses.EventResponse;
@@ -49,6 +50,7 @@ public class EventServiceImplement implements EventService {
         private final ClubClient clubClient;
         private final NotificationSender notificationSender;
         private final EmailSender emailSender;
+        private final FormClient formClient;
 
         @Override
         public Page<EventResponse> getAllEvents(
@@ -171,11 +173,11 @@ public class EventServiceImplement implements EventService {
 
                 // ===== Status =====
                 if (isAdmin) {
-                        event.setStatus(EventStatus.ACTIVE);
+                        event.setStatus(EventStatus.UPCOMING);
                 } else {
                         event.setStatus(
                                         EventType.CLUB_EVENT.name().equals(request.getEventType())
-                                                        ? EventStatus.ACTIVE
+                                                        ? EventStatus.UPCOMING
                                                         : EventStatus.PENDING);
                 }
 
@@ -296,12 +298,12 @@ public class EventServiceImplement implements EventService {
                 Event event = eventRepository.findById(eventId)
                                 .orElseThrow(() -> new RuntimeException("Event not found"));
 
-                if (event.getStatus() == EventStatus.ACTIVE)
+                if (event.getStatus() == EventStatus.UPCOMING)
                         throw new RuntimeException("Already approved");
                 if (event.getStatus() == EventStatus.REJECTED)
                         throw new RuntimeException("Cannot approve rejected");
 
-                event.setStatus(EventStatus.ACTIVE);
+                event.setStatus(EventStatus.UPCOMING);
                 if (note != null && !note.isBlank()) {
                         event.setNote(note);
                 }
@@ -335,7 +337,7 @@ public class EventServiceImplement implements EventService {
 
                 if (event.getStatus() == EventStatus.REJECTED)
                         throw new RuntimeException("Already rejected");
-                if (event.getStatus() == EventStatus.ACTIVE)
+                if (event.getStatus() == EventStatus.UPCOMING)
                         throw new RuntimeException("Cannot reject approved");
 
                 event.setStatus(EventStatus.REJECTED);
@@ -395,7 +397,7 @@ public class EventServiceImplement implements EventService {
                                 .findEventsByClubAndEventStatus(
                                                 clubIds,
                                                 OrganizerStatus.INVITED,
-                                                EventStatus.ACTIVE,
+                                                EventStatus.UPCOMING,
                                                 pageable)
                                 .map(EventMapper::toResponse);
         }
@@ -440,11 +442,28 @@ public class EventServiceImplement implements EventService {
 
         @Override
         @Transactional
-        public void autoEndEventsIfNeeded() {
+        public void autoUpdateEventStatus() {
+                LocalDate today = LocalDate.now();
+                LocalTime now = LocalTime.now();
+
+                // 1. UPCOMING → ONGOING
+                eventRepository.autoStartEvents(
+                                EventStatus.ONGOING,
+                                EventStatus.UPCOMING,
+                                today,
+                                now);
+
+                // 2. UPCOMING / ONGOING → ENDED
                 eventRepository.autoEndEvents(
                                 EventStatus.ENDED,
-                                LocalDate.now(),
-                                LocalTime.now());
+                                today,
+                                now);
 
+                // 3. Event nào ENDED thì tạo feedback
+                eventRepository.findEndedEventIds(EventStatus.ENDED)
+                                .forEach(eventId -> {
+                                        formClient.createEventFeedbackForm(eventId);
+                                });
         }
+
 }
