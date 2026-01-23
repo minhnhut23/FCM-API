@@ -6,9 +6,11 @@ import com.project.fcm.club_service.dtos.requests.UpdateTransactionRequest;
 import com.project.fcm.club_service.dtos.requests.UpdateTreasurerBankInfoRequest;
 import com.project.fcm.club_service.dtos.responses.ErrorResponse;
 import com.project.fcm.club_service.services.FundService;
+import com.project.fcm.club_service.utils.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -195,6 +197,19 @@ public class FundController {
         try {
             String userId = (String) auth.getPrincipal();
             return ResponseEntity.ok(fundService.getCurrentMemberFundStatus(clubId, UUID.fromString(userId)));
+        } catch (RuntimeException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ErrorResponse(ex.getMessage()));
+        }
+    }
+
+    @GetMapping("/permission/treasurer")
+    public ResponseEntity<?> isPresident(@PathVariable UUID clubId,
+                                               Authentication auth) {
+        try {
+            String userId = (String) auth.getPrincipal();
+            return ResponseEntity.ok(fundService.isTreasurerOfClub(clubId, UUID.fromString(userId)));
         } catch (RuntimeException ex) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
