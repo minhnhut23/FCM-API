@@ -243,6 +243,16 @@ services:
     ports: ['4444:80']
     networks: [app-network]
 
+  frontend:
+    build: ../FCM-UI
+    container_name: frontend-app
+    ports:
+      - '666:666'
+    networks:
+      - app-network
+    depends_on:
+      - api-gateway
+
 networks:
   app-network:
     driver: bridge

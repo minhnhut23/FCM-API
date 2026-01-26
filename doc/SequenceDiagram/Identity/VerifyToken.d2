@@ -1,0 +1,70 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+FilterChain: ":SecurityFilterChain" {class: text}
+JwtFilter: ":JwtAuthenticationFilter" {class: text}
+JwtService: ":JwtService" {class: text}
+repository: ":UserRepository" {class: text}
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+# Luồng xử lý
+FilterChain.post -> JwtFilter.post: "1. Delegate request" {class: text}
+JwtFilter.post -> JwtService.post: "2. Validate Token" {class: text}
+JwtService.post -> repository.post: "3. Query User" {class: text}
+repository.post -> DB.post: "4. Query User from Db" {class: text}
+DB.post -> repository.post: "5. Return result" {class: text}
+repository.post -> JwtService.post: "6. Return result" {class: text}
+JwtService.post -> JwtService.post.check: "7. Check if user exist" {class: text}
+
+alt: {
+  class: frame
+  if token is invalid: "[Token is invalid]" {
+    class: text
+    JwtService.post -> JwtFilter.post: "7.1. Return message error" {class: return arrow}
+    JwtFilter.post -> FilterChain.post: "7.1.1. Return message error" {class: return arrow}
+  }
+
+  if token is valid: "[Token is valid]" {
+    class: text
+    JwtService.post -> JwtFilter.post: "7.2. Return\nvalidation result" {class: return arrow}
+    JwtFilter.post -> FilterChain.post: "7.2.1. Return user info" {class: return arrow}
+  }
+}
