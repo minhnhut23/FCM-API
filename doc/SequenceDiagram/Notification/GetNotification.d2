@@ -43,43 +43,43 @@ User: {
   class: text
 }
 
-application: "Web application" {class: text}
+application: "Web Page" {class: text}
 
 apiGateway: ApiGateway {class: text}
+router: Router {class: text}
 Controller: ":NotificationController" {class: text}
-Service: :INotificationService {class: text}
-ServiceImplement: :NotificationServiceImplement {class: text}
-Repository: :INotificationRepository {class: text}
+Service: :NotificationService {class: text}
+Repository: :NotificationRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
   class: text
 }
 
-User -> application.get: "1. Send get notification request with token" {class: text}
+User -> application.get: "1. Press notification button" {class: text}
 
-application.get -> apiGateway.get: "2. Forward request" {class: text}
-apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
+application.get -> apiGateway.get: "2. Send getNotification with token" {class: text}
+apiGateway.get -> router.get: "3. Forward to router" {class: text}
 
-Controller.get."4. Verify token": {class: text}
+router.get."4. Verify token": {class: text}
 alt1: {
   class: frame
   if token is invalid: "[if token is invalid]" {
-    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    router.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
   if token is valid: "[if token is valid]" {
-    Controller.get -> Service.get: "4.2. Call service" {class: text}
-    Service.get -> ServiceImplement.get: "4.2.2. Call service implementation" {class: text}
-    ServiceImplement.get -> Repository.get: "4.2.3. Query notifications in repository" {class: text}
-    Repository.get -> DB.get: "4.2.4. Query notifications in database" {class: text}
-    DB.get -> Repository.get: "4.2.5. Return result" {class: return arrow}
-    Repository.get -> ServiceImplement.get: "4.2.6. Return result" {class: return arrow}
-    ServiceImplement.get -> Service.get: "4.2.7. Return result" {class: return arrow}
-    Service.get -> Controller.get: "4.2.8. Return result" {class: return arrow}
-    Controller.get -> apiGateway.get: "4.2.9. Return notifications list to frontend" {class: return arrow}
-    apiGateway.get -> application.get: "4.2.10. Return notifications list" {class: return arrow}
-    application.get -> User: "4.2.11. Display notifications list" {class: return arrow}
+    router.get -> Controller.get: "4.2. Foward to controller" {class: text}
+    Controller.get -> Service.get: "4.2.1. Call service" {class: text}
+    Service.get -> Repository.get: "4.2.2. Query notifications\n in repository" {class: text}
+    Repository.get -> DB.get: "4.2.3. Query notifications\n in database" {class: text}
+    DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
+    Repository.get -> Service.get: "4.2.5. Return result" {class: return arrow}
+    Service.get -> Controller.get: "4.2.6. Return result" {class: return arrow}
+    Controller.get -> router.get: "4.2.7. Return notifications list" {class: return arrow}
+    router.get -> apiGateway: "4.2.8. Return notifications list\n to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.9. Return notifications list" {class: return arrow}
+    application.get -> User: "4.2.10. Display notifications list" {class: return arrow}
   }
 }

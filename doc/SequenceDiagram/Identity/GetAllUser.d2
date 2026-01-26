@@ -73,15 +73,15 @@ alt: {
     class: text
     router.get -> UserController.get: "4.2 Foward to Controller" {class: text}
     UserController.get -> UserService.get: "4.2.1. Call service" {class: text}
-    UserService.get -> UserRepository.get: "4.2.2. Query list user" {class: text}
-    UserRepository.get -> DB.get: "4.2.3. Query list user from database" {class: text}
-    DB.get -> UserRepository.get: "4.2.4. Return list user data" {class: return arrow}
-    UserRepository.get -> UserService.get: "4.2.5. Return list user data" {class: return arrow}
-    UserService.get -> UserController.get: "4.2.6. Return list user data" {class: return arrow}
+    UserService.get -> UserRepository.get: "4.2.2. Query user list" {class: text}
+    UserRepository.get -> DB.get: "4.2.3. Query user list from database" {class: text}
+    DB.get -> UserRepository.get: "4.2.4. Return user list data" {class: return arrow}
+    UserRepository.get -> UserService.get: "4.2.5. Return user list data" {class: return arrow}
+    UserService.get -> UserController.get: "4.2.6. Return user list data" {class: return arrow}
 
-    UserController.get -> router.get: "4.2.7. Return list user info" {class: return arrow}
-    router.get -> apiGateway.get: "4.2.8. Return list user info" {class: return arrow}
-    apiGateway.get -> application.get: "4.2.9. Return list user info\n to frontend" {class: return arrow}
-    application.get -> User: "4.2.10. Display list user info" {class: return arrow}
+    UserController.get -> router.get: "4.2.7. Return user list" {class: return arrow}
+    router.get -> apiGateway.get: "4.2.8. Return user list" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.9. Return user list \n to frontend" {class: return arrow}
+    application.get -> User: "4.2.10. Display user list" {class: return arrow}
   }
 }
