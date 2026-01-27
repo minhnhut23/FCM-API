@@ -43,75 +43,64 @@ User: Admin {
   class: text
 }
 
-application: "Web application" {class: text}
+application: "Submit Page" {class: text}
 
 apiGateway: ApiGateway {class: text}
+router: Router {class: text}
 Controller: ":FormController" {class: text}
-Service: :IFormService {class: text}
-ServiceImplement: :FormServiceImplement {class: text}
-Repository: :IFormRepository {class: text}
+Service: :FormService {class: text}
+Repository: :FormRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
   class: text
 }
 
-User -> application.get: "1. Send Reject application submitted request" {class: text}
+User -> application.get: "1. Press reject button" {class: text}
 
-application.get -> apiGateway.get: "2. Forward request" {class: text}
-apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
+application.get -> apiGateway.get: "2. Send rejectApplication request with token" {class: text}
+apiGateway.get -> router.get: "3. Forward to router" {class: text}
 
-Controller.get."4. Verify token": {class: text}
+router.get."4. Verify token": {class: text}
 alt1: {
   class: frame
-  if token is invalid: "[if token is invalid]" {
+  Token is invalid: "[Token is invalid]" {
     class: text
-    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    router.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
-  if token is valid: "[if token is valid]" {
+  Token is valid: "[Token is valid]" {
     class: text
-    Controller.get -> Service.get: "4.2. Call service" {class: text}
-    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
-    ServiceImplement.get -> Repository.get: "4.2.2. Query application template in repository" {class: text}
-    Repository.get -> DB.get: "4.2.3. Query application template in database" {class: text}
-    DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
-    Repository.get -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
+    router.get -> Controller.get: "4.2. Forward to controller" {class: text}
+    Controller.get -> Service.get: "4.2.1. Call service" {class: text}
 
-    alt2: {
+    Service.get -> Repository.get: "4.2.2. Query application record in repository" {class: text}
+    Repository.get -> DB.get: "4.2.3. Query application record in database" {class: text}
+    DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
+    Repository.get -> Service.get: "4.2.5. Return result" {class: return arrow}
+    Service.get -> Service.get.got: "4.2.6. Check if application exist" {class: return arrow}
+    alt3: {
       class: frame
-      User not found: "[Application not found]" {
+      Form not found: "[Application not found]" {
         class: text
-        ServiceImplement.get -> Service.get: "4.2.5.1. Return result" {class: return arrow}
-        Service.get -> Controller.get: "4.2.5.1.1. Return result" {class: return arrow}
-        Controller.get -> apiGateway.get: "4.2.5.1.2. Return error to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.5.1.3. Return error" {class: return arrow}
-        application.get -> User: "4.2.5.1.4. Display error message" {class: return arrow}
+        Service.get -> Controller.get: "4.2.6.1. Return result" {class: return arrow}
+        Controller.get -> router.get: "4.2.6.1.1. Return error" {class: return arrow}
+        router.get -> apiGateway.get: "4.2.6.1.2. Return error" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.6.1.3. Return error to frontend" {class: return arrow}
+        application.get -> User: "4.2.6.1.4. Display error" {class: return arrow}
       }
-      User found: "[Application found]" {
+      Form found: "[Application Found]" {
         class: text
-        ServiceImplement.get -> Repository.update: "4.2.5.2. Update application status in repository" {class: text}
-        Repository.update -> DB.update: "4.2.5.2.1. Update application status in database" {class: text}
-        DB.update -> Repository.update: "4.2.5.2.3. Return result" {class: return arrow}
-        Repository.update -> ServiceImplement.get: "4.2.5.2.4. Return result" {class: return arrow}
-        ServiceImplement.get -> Service.get: "4.2.5.2.5. Return result" {class: return arrow}
-        Service.get -> Controller.get: "4.2.5.2.6. Return result" {class: return arrow}
-        alt3: {
-          class: frame
-          Update fail: "[Update fail]" {
-            class: text
-            Controller.get -> apiGateway.get: "4.2.5.2.6.1. Return error to frontend" {class: return arrow}
-            apiGateway.get -> application.get: "4.2.5.2.6.1.1. Return error" {class: return arrow}
-            application.get -> User: "4.2.5.2.6.1.2. Display error message" {class: return arrow}
-          }
-          update success: "[Update success]" {
-            class: text
-            Controller.get -> apiGateway.get: "4.2.5.2.6.2. Return result to frontend" {class: return arrow}
-            apiGateway.get -> application.get: "4.2.5.2.6.2.1. Return result" {class: return arrow}
-            application.get -> User: "4.2.5.2.6.2.2. Display result" {class: return arrow}
-          }
-        }
+        Service.get -> Repository.update: "4.2.6.2. Update application record in repository" {class: text}
+        Repository.update -> DB.update: "4.2.6.2.1. Update application record in database" {class: text}
+        DB.update -> Repository.update: "4.2.6.2.2. Return result" {class: return arrow}
+        Repository.update -> Service.get: "4.2.6.2.3. Return result" {class: return arrow}
+        Service.get -> Controller.get: "4.2.6.2.4. Return result" {class: return arrow}
+        Controller.get -> router.get: "4.2.6.2.5. Return result" {class: return arrow}
+        router.get -> apiGateway.get: "4.2.6.2.6. Return result" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.6.2.7. Return result to frontend" {class: return arrow}
+        application.get -> User: "4.2.6.2.8. Display result" {class: return arrow}
       }
     }
   }

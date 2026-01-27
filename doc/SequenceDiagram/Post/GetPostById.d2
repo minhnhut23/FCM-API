@@ -57,7 +57,7 @@ DB: "DB" {
 }
 
 User -> application.get: "1. Press on post card" {class: text}
-application.get -> apiGateway.get: "2.  Send Get Post by Id request" {class: text}
+application.get -> apiGateway.get: "2. Send Get Post by Id request" {class: text}
 apiGateway.get -> router.get: "3. Forward to router" {class: text}
 router.get -> Controller.get: "3. Forward to controller" {class: text}
 

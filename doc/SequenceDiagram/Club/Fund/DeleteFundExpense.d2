@@ -43,68 +43,79 @@ User: {
   class: text
 }
 
-application: "Web application" {class: text}
+application: "Fund Page" {class: text}
 
 apiGateway: ApiGateway {class: text}
+router: Router {class: text}
 Controller: ":FundController" {class: text}
-Service: :IFundService {class: text}
-ServiceImplement: :FundServiceImplement {class: text}
-Repository: :IFundRepository {class: text}
+Service: :FundService {class: text}
+Repository: :FundRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
   class: text
 }
 
-User -> application.get: "1. Send delete fund transaction request with token" {class: text}
-application.get -> apiGateway.get: "2. Forward request" {class: text}
-apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
+User -> application.get: "1. Press delete fund transaction button " {class: text}
 
-Controller.get."4. Verify token": {class: text}
+application.get -> apiGateway.get: "2. Send deleteTransaction request with token" {class: text}
+apiGateway.get -> router.get: "3. Forward to router" {class: text}
+
+router.get."4. Verify token": {class: text}
 alt1: {
   class: frame
-  if token is invalid: "[if token is invalid]" {
+  Token is invalid: "[Token is invalid]" {
     class: text
-    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    router.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
-  if token is valid: "[if token is valid]" {
+  Token is valid: "[Token is valid]" {
     class: text
-    Controller.get -> Service.get: "4.2. Call service" {class: text}
-    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
+    router.get -> Controller.get: "4.2. Forward to controller" {class: text}
+    Controller.get -> Service.get: "4.2.1. Call service" {class: text}
+    Service.get -> Service.get: "4.2.2. Check user role" {class: text}
 
     alt2: {
       class: frame
       User not found: "[Invalid role]" {
         class: text
-        ServiceImplement.get -> Service.get: "4.2.1.1. Return error" {class: return arrow}
-        Service.get -> Controller.get: "4.2.1.1.1. Return error" {class: return arrow}
-        Controller.get -> apiGateway.get: "4.2.1.1.2. Return error to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.1.1.3. Return error" {class: return arrow}
+        Service.get -> Controller.get: "4.2.2.1. Return error" {class: return arrow}
+        Controller.get -> router.get: "4.2.2.1.1. Return error " {class: return arrow}
+        router.get -> apiGateway.get: "4.2.1.1.2. Return error" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.1.1.3. Return error to frontend" {class: return arrow}
         application.get -> User: "4.2.1.1.4. Display error message" {class: return arrow}
       }
-      User found: "[Valid role]" {
+      User found: "[Valid Role]" {
         class: text
-        ServiceImplement.get -> Repository.get: "4.2.1.2. Delete fund transaction in repository" {class: text}
-        Repository.get -> DB.get: "4.2.1.2.1. Delete fund transaction in database" {class: text}
-        DB.get -> Repository.get: "4.2.1.2.2. Return result" {class: return arrow}
-        Repository.get -> ServiceImplement.get: "4.2.1.2.3. Return result" {class: return arrow}
-        ServiceImplement.get -> Service.get: "4.2.1.2.4. Return result" {class: return arrow}
-        Service.get -> Controller.get: "4.2.1.2.5. Return result" {class: return arrow}
+        Service.get -> Repository.get: "4.2.2.2. Query fund transaction in repository" {class: text}
+        Repository.get -> DB.get: "4.2.2.2.1. Query fund transaction in database" {class: text}
+        DB.get -> Repository.get: "4.2.2.2.2. Return result" {class: return arrow}
+        Repository.get -> Service.get: "4.2.2.2.3. Return result" {class: return arrow}
+        Service.get -> Service.get: "4.2.2.2.4. Check if fund transaction exist" {class: return arrow}
+
         alt3: {
           class: frame
-          Fund not found: "[Fund not found]" {
+          Post not found: "[Fund transaction Not Found]" {
             class: text
-            Controller.get -> apiGateway.get: "4.2.1.2.5.1. Return error status to frontend" {class: return arrow}
-            apiGateway.get -> application.get: "4.2.1.2.5.1.1. Return error status" {class: return arrow}
-            application.get -> User: "4.2.1.2.5.1.2. Display error status" {class: return arrow}
+            Service.get -> Controller.get: "4.2.2.2.4.1. Return error" {class: return arrow}
+            Controller.get -> router.get: "4.2.2.2.4.1.1. Return error" {class: return arrow}
+            router.get -> apiGateway.get: "4.2.2.2.4.1.2. Return error " {class: return arrow}
+            apiGateway.get -> application.get: "4.2.2.2.4.1.3. Return error to frontend" {class: return arrow}
+            application.get -> User: "4.2.2.2.4.1.4. Display error message" {class: return arrow}
           }
-          Fund found: "[Fund found]" {
+          post found: "[Fund transaction Found]" {
             class: text
-            Controller.get -> apiGateway.get: "4.2.1.2.5.2. Return status to frontend" {class: return arrow}
-            apiGateway.get -> application.get: "4.2.1.2.5.2.1. Return status" {class: return arrow}
-            application.get -> User: "4.2.1.2.5.2.2. Display status" {class: return arrow}
+            Service.get -> Repository.update: "4.2.2.2.4.2. Delete fund transaction in repository" {class: text}
+            Repository.update -> DB.update: "4.2.2.2.4.2.1. Delete fund transaction in database" {class: text}
+            DB.update -> Repository.update: "4.2.2.2.4.2.2. Return result" {class: return arrow}
+            Repository.update -> Service.get: "4.2.2.2.4.2.3. Return result" {class: return arrow}
+            Service.get -> Controller.get: "4.2.2.2.4.2.4. Return result" {class: return arrow}
+
+            Controller.get -> router.get: "4.2.2.2.4.2.5. Return result" {class: return arrow}
+            router.get -> apiGateway.get: "4.2.2.2.4.2.6. Return result" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.2.2.4.2.7. Return result to frontend" {class: return arrow}
+            application.get -> User: "4.2.2.2.4.2.8. Display result" {class: return arrow}
           }
         }
       }

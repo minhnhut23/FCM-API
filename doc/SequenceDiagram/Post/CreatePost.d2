@@ -57,27 +57,27 @@ DB: "DB" {
 
 loop: {
   class: frame
-  User -> application.get: "1. Enter post create form with token" {class: text}
+  User -> application.get: "1. Enter post create form" {class: text}
   application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
-application.get -> apiGateway.get: "4. Forward request" {class: text}
-apiGateway.get -> router.get: "5. Forward to controller" {class: text}
+application.get -> apiGateway.get: "4. Send createPost with token" {class: text}
+apiGateway.get -> router.get: "5. Forward to router" {class: text}
 
 router.get."6. Verify token": {class: text}
 alt1: {
   class: frame
-  if token is invalid: "[if token is invalid]" {
+  Token is invalid: "[Token is invalid]" {
     class: text
     router.get -> apiGateway.get: "6.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "6.1.1. Return error" {class: return arrow}
     application.get -> User: "6.1.2. Display error message" {class: return arrow}
   }
-  if token is valid: "[if token is valid]" {
+  Token is valid: "[Token is valid]" {
     class: text
     router.get -> Controller.get: "6.2. Forward to controller" {class: text}
     Controller.get -> Service.get: "6.2.1. Call service " {class: text}
-    Service.get -> Service.get: "6.2.2. Check user role" {class: text}
+    Service.get -> Service.get.check: "6.2.2. Check user role" {class: text}
     alt2: {
       class: frame
       User not found: "[Invalid role]" {

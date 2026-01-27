@@ -56,13 +56,13 @@ JwtService.post -> JwtService.post.check: "7. Check if user exist" {class: text}
 
 alt: {
   class: frame
-  if token is invalid: "[Token is invalid]" {
+  Token is invalid: "[Token is invalid]" {
     class: text
     JwtService.post -> JwtFilter.post: "7.1. Return message error" {class: return arrow}
     JwtFilter.post -> FilterChain.post: "7.1.1. Return message error" {class: return arrow}
   }
 
-  if token is valid: "[Token is valid]" {
+  Token is valid: "[Token is valid]" {
     class: text
     JwtService.post -> JwtFilter.post: "7.2. Return\nvalidation result" {class: return arrow}
     JwtFilter.post -> FilterChain.post: "7.2.1. Return user info" {class: return arrow}

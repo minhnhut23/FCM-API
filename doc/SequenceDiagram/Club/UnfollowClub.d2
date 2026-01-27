@@ -56,13 +56,13 @@ apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
 Controller.get."4. Verify token": {class: text}
 alt1: {
   class: frame
-  if token is invalid: "[if token is invalid]" {
+  Token is invalid: "[Token is invalid]" {
     class: text
     Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
-  if token is valid: "[if token is valid]" {
+  Token is valid: "[Token is valid]" {
     class: text
     Controller.get -> Service.get: "4.2. Call service" {class: text}
     Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
