@@ -43,58 +43,65 @@ User: {
   class: text
 }
 
-application: "Web application" {class: text}
+application: "Attendance Page" {class: text}
 
 apiGateway: ApiGateway {class: text}
+router: Router {class: text}
 Controller: ":EventController" {class: text}
-Service: :IEventService {class: text}
-ServiceImplement: :EventServiceImplement {class: text}
-Repository: :IEventRepository {class: text}
+Service: :EventService {class: text}
+Repository: :EventRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
   class: text
 }
 
-User -> application.get: "1. Send get event attendance with token" {class: text}
+User -> application.get: "1. Access attendance page" {class: text}
 
-application.get -> apiGateway.get: "2. Forward request" {class: text}
-apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
+application.get -> apiGateway.get: "2. Send joinEvent request with token" {class: text}
+apiGateway.get -> router.get: "3. Forward to router" {class: text}
 
-Controller.get."4. Verify token": {class: text}
+router.get."4. Verify token": {class: text}
 alt1: {
   class: frame
   Token is invalid: "[Token is invalid]" {
     class: text
-    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    router.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
     apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
     application.get -> User: "4.1.2. Display error message" {class: return arrow}
   }
   Token is valid: "[Token is valid]" {
     class: text
-    Controller.get -> Service.get: "4.2. Call service" {class: text}
-    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
+    router.get -> Controller.get: "4.2. " {class: text}
+    Controller.get -> Service.get: "4.2.1. Call service" {class: text}
 
-    ServiceImplement.get -> Repository.get: "4.2.2. Query event participant\n in repository" {class: text}
-    Repository.get -> DB.get: "4.2.3. Query event participant\n in database" {class: text}
+    Service.get -> Repository.get: "4.2.2. Query event in repository" {class: text}
+    Repository.get -> DB.get: "4.2.3. Query event in database" {class: text}
     DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
-    Repository.get -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
-    ServiceImplement.get -> Service.get: "4.2.6. Return result" {class: return arrow}
-    Service.get -> Controller.get: "4.2.7. Return result" {class: return arrow}
-
+    Repository.get -> Service.get: "4.2.5. Return result" {class: return arrow}
+    Service.get -> Service.get.check: "4.2.6. If user exist" {class: text}
     alt2: {
       class: frame
-      Event not found: "[Event not found]" {
+      Update fail: "[Event not found]" {
         class: text
-        Controller.get -> apiGateway.get: "4.2.7.1. Return error to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.7.1.1. Return error" {class: return arrow}
+        Service.get -> Controller.get: "4.2.6.1. Return error" {class: return arrow}
+        Controller.get -> router.get: "4.2.6.1.1. Return error" {class: return arrow}
+        router.get -> apiGateway.get: "4.2.6.1.2. Return error" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.6.1.2. Return error to frontend" {class: return arrow}
         application.get -> User: "4.2.7.1.2. Display error message" {class: return arrow}
       }
-      Event found: "[Event found]" {
+      Update success: "[Event Found]" {
         class: text
-        Controller.get -> apiGateway.get: "4.2.7.2 Return event participant to frontend" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.7.2.1 Return event detail" {class: return arrow}
-        application.get -> User: "4.2.7.2.2 Display event detail" {class: return arrow}
+        Service.get -> Repository.udpate: "4.2.6.2. Query participant in repository" {class: text}
+        Repository.udpate -> DB.udpate: "4.2.6.2.1. Query participant in database" {class: text}
+        DB.udpate -> Repository.udpate: "4.2.6.2.2. Return result" {class: return arrow}
+        Repository.udpate -> Service.get: "4.2.6.2.3. Return result" {class: return arrow}
+        Service.get -> Controller.get: "4.2.6.2.4. Return result" {class: return arrow}
+
+        Controller.get -> router.get: "4.2.6.2.5. Return status" {class: return arrow}
+        router.get -> apiGateway.get: "4.2.6.2.6. " {class: return arrow}
+        apiGateway.get -> application.get: "4.2.6.2.7. Return status to frontend" {class: return arrow}
+        application.get -> User: "4.2.6.2.68 Display status" {class: return arrow}
       }
     }
   }

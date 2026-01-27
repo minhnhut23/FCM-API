@@ -79,7 +79,7 @@ alt1: {
     Repository.get -> DB.get: "4.2.3. Query Create Event Request in database" {class: text}
     DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
     Repository.get -> Service.get: "4.2.5. Return result" {class: return arrow}
-    Service.get -> Service.get.check: "4.2.6. Check if event exist"
+    Service.get -> Service.get.check: "4.2.6. Check if event exist" {class: text}
     alt2: {
       class: frame
       Create Event Request Not Found: "[Create Event Request Not Found]" {
