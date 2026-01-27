@@ -56,9 +56,9 @@ DB: "DB" {
   class: text
 }
 
-User -> application.get: "1. Press accept button" {class: text}
+User -> application.get: "1. Press approve button" {class: text}
 
-application.get -> apiGateway.get: " Send acceptCreateEvent request form with token" {class: text}
+application.get -> apiGateway.get: " Send approveCreateEvent request form with token" {class: text}
 apiGateway.get -> router.get: "3. Forward to router" {class: text}
 
 router.get."4. Verify token": {class: text}

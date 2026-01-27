@@ -58,32 +58,19 @@ DB: "DB" {
 
 User -> application.get: "1. Access event page" {class: text}
 
-application.get -> apiGateway.get: "2. Send get event list with token" {class: text}
+application.get -> apiGateway.get: "2. Send getEventList" {class: text}
 apiGateway.get -> router.get: "3. Forward to router" {class: text}
 
-router.get."4. Verify token": {class: text}
-alt1: {
-  class: frame
-  Token is invalid: "[Token is invalid]" {
-    class: text
-    router.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
-    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
-    application.get -> User: "4.1.2. Display error message" {class: return arrow}
-  }
-  Token is valid: "[Token is valid]" {
-    class: text
-    router.get -> Controller.get: "4.2. Forward to controller" {class: return arrow}
-    Controller.get -> Service.get: "4.2.1. Call service" {class: return arrow}
+router.get -> Controller.get: "4. Forward to controller" {class: return arrow}
+Controller.get -> Service.get: "5. Call service" {class: return arrow}
 
-    Service.get -> Repository.get: "4.2.2. Query event in repository"
-    Repository.get -> DB.get: "4.2.3. Query list event in database"
-    DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
-    Repository.get -> Service.get: "4.2.5. Return result" {class: return arrow}
-    Service.get -> Controller.get: "4.2.6. Return result" {class: return arrow}
+Service.get -> Repository.get: "6. Query event in repository" {class: text}
+Repository.get -> DB.get: "7. Query list event in database" {class: text}
+DB.get -> Repository.get: "8. Return result" {class: return arrow}
+Repository.get -> Service.get: "9. Return result" {class: return arrow}
+Service.get -> Controller.get: "10. Return result" {class: return arrow}
 
-    Controller.get -> router.get: "4.2.7. Return event list" {class: return arrow}
-    router.get -> apiGateway.get: "4.2.8. Return event list" {class: return arrow}
-    apiGateway.get -> application.get: "4.2.9. Return event list to frontend" {class: return arrow}
-    application.get -> User: "4.2.10. Display event list" {class: return arrow}
-  }
-}
+Controller.get -> router.get: "11. Return event list" {class: return arrow}
+router.get -> apiGateway.get: "12. Return event list" {class: return arrow}
+apiGateway.get -> application.get: "13. Return event list to frontend" {class: return arrow}
+application.get -> User: "14. Display event list" {class: return arrow}

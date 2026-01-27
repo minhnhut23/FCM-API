@@ -58,49 +58,36 @@ DB: "DB" {
 
 User -> application.get: "1. Access event page" {class: text}
 
-application.get -> apiGateway.get: "2. Send get event list with token" {class: text}
+application.get -> apiGateway.get: "2. Send getEventById" {class: text}
 apiGateway.get -> router.get: "3. Forward to router" {class: text}
 
-router.get."4. Verify token": {class: text}
-alt1: {
+router.get -> Controller.get: "4. Forward to controller" {class: return arrow}
+Controller.get -> Service.get: "5. Call service" {class: return arrow}
+
+Service.get -> Repository.get: "6. Query event in repository" {class: text}
+Repository.get -> DB.get: "7. Query event in database" {class: text}
+DB.get -> Repository.get: "8. Return result" {class: return arrow}
+Repository.get -> Service.get: "9. Return result" {class: return arrow}
+
+alt2: {
   class: frame
-  Token is invalid: "[Token is invalid]" {
+  Not Found: "[Event Not Found]" {
     class: text
-    router.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
-    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
-    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+    Service.get -> Controller.get: "9.1. Return error" {class: return arrow}
+
+    Controller.get -> router.get: "9.1.1. Return error" {class: return arrow}
+    router.get -> apiGateway.get: "9.1.2. Return error" {class: return arrow}
+    apiGateway.get -> application.get: "9.1.3. Return error to frontend" {class: return arrow}
+    application.get -> User: "9.1.4. Display error message" {class: return arrow}
   }
-  Token is valid: "[Token is valid]" {
+
+  Found: "[Event Found]" {
     class: text
-    router.get -> Controller.get: "4.2. Forward to controller" {class: return arrow}
-    Controller.get -> Service.get: "4.2.1. Call service" {class: return arrow}
+    Service.get -> Controller.get: "9.2. Return result" {class: return arrow}
 
-    Service.get -> Repository.get: "4.2.2. Query event in repository"
-    Repository.get -> DB.get: "4.2.3. Query event in database"
-    DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
-    Repository.get -> Service.get: "4.2.5. Return result" {class: return arrow}
-
-    alt2: {
-      class: frame
-      Not Found: "[Event Not Found]" {
-        class: text
-        Service.get -> Controller.get: "4.2.5.1. Return error" {class: return arrow}
-
-        Controller.get -> router.get: "4.2.5.1.1. Return error" {class: return arrow}
-        router.get -> apiGateway.get: "4.2.5.1.2. Return error" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.5.1.3. Return error to frontend" {class: return arrow}
-        application.get -> User: "4.2.5.1.4. Display error message" {class: return arrow}
-      }
-
-      Found: "[Event Found]" {
-        class: text
-        Service.get -> Controller.get: "4.2.5.2. Return result" {class: return arrow}
-
-        Controller.get -> router.get: "4.2.5.2.1. Return event detail" {class: return arrow}
-        router.get -> apiGateway.get: "4.2.5.2.2. Return event detail" {class: return arrow}
-        apiGateway.get -> application.get: "4.2.5.2.3. Return event detail to frontend" {class: return arrow}
-        application.get -> User: "4.2.5.2.4. Display event detail" {class: return arrow}
-      }
-    }
+    Controller.get -> router.get: "9.2.1. Return event detail" {class: return arrow}
+    router.get -> apiGateway.get: "9.2.2. Return event detail" {class: return arrow}
+    apiGateway.get -> application.get: "9.2.3. Return event detail to frontend" {class: return arrow}
+    application.get -> User: "9.2.4. Display event detail" {class: return arrow}
   }
 }
