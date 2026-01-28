@@ -35,14 +35,12 @@ public class DataInitializer {
             ConversationSender conversationSender,
             FundTransactionRepository transactionRepository,
             FundService fundService,
-            VoteQuestionRepository voteQuestionRepository,
-            VoteOptionRepository optionRepository,
             CreateClubRepository createClubRepository) {
 
         return args -> init(roleRepository, clubRepository, memberRepository,
                 clubFundRepository, conversationSender,
                 transactionRepository, fundService,
-                voteQuestionRepository, optionRepository, createClubRepository);
+                createClubRepository);
     }
 
     @Transactional
@@ -54,8 +52,6 @@ public class DataInitializer {
             ConversationSender conversationSender,
             FundTransactionRepository transactionRepository,
             FundService fundService,
-            VoteQuestionRepository voteQuestionRepository,
-            VoteOptionRepository optionRepository,
             CreateClubRepository createClubRepository) {
 
         /*
@@ -250,63 +246,63 @@ public class DataInitializer {
                             Member::getUserId,
                             (a, b) -> a));
 
-            req.getVotes().forEach(v -> {
-                // 2. Validate question
-                if (v.getName() == null || v.getName().isBlank()
-                        || v.getOptions() == null
-                        || v.getOptions().size() < 2) {
-                    return;
-                }
-
-                // 3. Create question
-                VoteQuestion question = new VoteQuestion();
-                question.setName(v.getName().trim());
-                question.setClub(club);
-                question.setIsActive(Boolean.TRUE.equals(v.getIsActive()));
-                voteQuestionRepository.save(question);
-
-                // 4. Check duplicate option name
-                Set<String> uniqueOptionNames = new HashSet<>();
-
-                List<VoteOption> options = v.getOptions().stream()
-                        .filter(o -> o.getName() != null && !o.getName().isBlank())
-                        .filter(o -> uniqueOptionNames.add(o.getName().trim().toLowerCase()))
-                        .map(o -> {
-                            // 5. Create option
-                            VoteOption option = new VoteOption();
-                            option.setName(o.getName().trim());
-                            option.setQuestion(question);
-
-                            // 6. Handle votes
-                            if (o.getAnswers() != null && !o.getAnswers().isEmpty()) {
-                                List<Vote> votes = o.getAnswers().stream()
-                                        .map(a -> {
-                                            if (a.getUserName() == null)
-                                                return null;
-
-                                            UUID userId = memberMap.get(
-                                                    a.getUserName().trim().toLowerCase());
-                                            if (userId == null)
-                                                return null;
-
-                                            Vote vote = new Vote();
-                                            vote.setOption(option);
-                                            vote.setVotedBy(userId);
-                                            return vote;
-                                        })
-                                        .filter(Objects::nonNull)
-                                        .toList();
-
-                                option.setVote(votes);
-                            }
-
-                            return option;
-                        })
-                        .toList();
-
-                // 7. Save options + votes (cascade hoặc saveAll)
-                optionRepository.saveAll(options);
-            });
+//            req.getVotes().forEach(v -> {
+//                // 2. Validate question
+//                if (v.getName() == null || v.getName().isBlank()
+//                        || v.getOptions() == null
+//                        || v.getOptions().size() < 2) {
+//                    return;
+//                }
+//
+//                // 3. Create question
+//                VoteQuestion question = new VoteQuestion();
+//                question.setName(v.getName().trim());
+//                question.setClub(club);
+//                question.setIsActive(Boolean.TRUE.equals(v.getIsActive()));
+//                voteQuestionRepository.save(question);
+//
+//                // 4. Check duplicate option name
+//                Set<String> uniqueOptionNames = new HashSet<>();
+//
+//                List<VoteOption> options = v.getOptions().stream()
+//                        .filter(o -> o.getName() != null && !o.getName().isBlank())
+//                        .filter(o -> uniqueOptionNames.add(o.getName().trim().toLowerCase()))
+//                        .map(o -> {
+//                            // 5. Create option
+//                            VoteOption option = new VoteOption();
+//                            option.setName(o.getName().trim());
+//                            option.setQuestion(question);
+//
+//                            // 6. Handle votes
+//                            if (o.getAnswers() != null && !o.getAnswers().isEmpty()) {
+//                                List<Vote> votes = o.getAnswers().stream()
+//                                        .map(a -> {
+//                                            if (a.getUserName() == null)
+//                                                return null;
+//
+//                                            UUID userId = memberMap.get(
+//                                                    a.getUserName().trim().toLowerCase());
+//                                            if (userId == null)
+//                                                return null;
+//
+//                                            Vote vote = new Vote();
+//                                            vote.setOption(option);
+//                                            vote.setVotedBy(userId);
+//                                            return vote;
+//                                        })
+//                                        .filter(Objects::nonNull)
+//                                        .toList();
+//
+//                                option.setVote(votes);
+//                            }
+//
+//                            return option;
+//                        })
+//                        .toList();
+//
+//                // 7. Save options + votes (cascade hoặc saveAll)
+//                optionRepository.saveAll(options);
+//            });
 
         });
 

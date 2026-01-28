@@ -36,9 +36,9 @@ public interface UserService {
     Workbook exportStudentTemplate() throws IOException;
 
     Workbook exportStudents();
-
-    void banUser(BanUserRequest request, UUID userId);
-
-    void unbanUser(UUID userId, UUID adminId);
+//
+//    void banUser(BanUserRequest request, UUID userId);
+//
+//    void unbanUser(UUID userId, UUID adminId);
 
 }

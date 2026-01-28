@@ -51,10 +51,10 @@ public class User extends BaseAuditableEntity {
     @JoinColumn(name = "role_id")
     private Role role;
 
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    private List<UserBanRecord> banRecords = new ArrayList<>();
-
-    @OneToMany(mappedBy = "bannedBy", fetch = FetchType.LAZY)
-    private List<UserBanRecord> banActions = new ArrayList<>();
+//    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+//    private List<UserBanRecord> banRecords = new ArrayList<>();
+//
+//    @OneToMany(mappedBy = "bannedBy", fetch = FetchType.LAZY)
+//    private List<UserBanRecord> banActions = new ArrayList<>();
 
 }

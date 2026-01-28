@@ -9,16 +9,16 @@ import lombok.ToString;
 
 import java.util.UUID;
 
-@EqualsAndHashCode(callSuper = true)
-@ToString(callSuper = true)
-@Data
-@NoArgsConstructor
-@Entity
-@Table(name = "votes")
-public class Vote extends BaseAuditableEntity {
-    private UUID votedBy;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "option_id")
-    private VoteOption option;
-}
+//@EqualsAndHashCode(callSuper = true)
+//@ToString(callSuper = true)
+//@Data
+//@NoArgsConstructor
+//@Entity
+//@Table(name = "votes")
+//public class Vote extends BaseAuditableEntity {
+//    private UUID votedBy;
+//
+//    @ManyToOne(fetch = FetchType.LAZY)
+//    @JoinColumn(name = "option_id")
+//    private VoteOption option;
+//}

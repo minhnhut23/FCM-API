@@ -196,35 +196,35 @@ public class UserController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/ban")
-    public ResponseEntity<?> banUser(Authentication auth,
-                                     @RequestBody BanUserRequest request) {
-        try {
-            String userId = (String) auth.getPrincipal();
-            userService.banUser(request, UUID.fromString(userId));
-            return ResponseEntity.ok().build();
-        }  catch (RuntimeException ex) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse(ex.getMessage()));
-        }
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/unban")
-    public ResponseEntity<?> unbanUser(Authentication auth,
-                                       @RequestBody UnbanUserRequest request) {
-        try {
-            String adminId = (String) auth.getPrincipal();
-            userService.unbanUser(request.getUserId(), UUID.fromString(adminId));
-            return ResponseEntity.ok().build();
-        }  catch (RuntimeException ex) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body(new ErrorResponse(ex.getMessage()));
-        }
-    }
+//    @PreAuthorize("hasRole('ADMIN')")
+//    @PostMapping("/ban")
+//    public ResponseEntity<?> banUser(Authentication auth,
+//                                     @RequestBody BanUserRequest request) {
+//        try {
+//            String userId = (String) auth.getPrincipal();
+//            userService.banUser(request, UUID.fromString(userId));
+//            return ResponseEntity.ok().build();
+//        }  catch (RuntimeException ex) {
+//            return ResponseEntity
+//                    .status(HttpStatus.BAD_REQUEST)
+//                    .body(new ErrorResponse(ex.getMessage()));
+//        }
+//    }
+//
+//    @PreAuthorize("hasRole('ADMIN')")
+//    @PostMapping("/unban")
+//    public ResponseEntity<?> unbanUser(Authentication auth,
+//                                       @RequestBody UnbanUserRequest request) {
+//        try {
+//            String adminId = (String) auth.getPrincipal();
+//            userService.unbanUser(request.getUserId(), UUID.fromString(adminId));
+//            return ResponseEntity.ok().build();
+//        }  catch (RuntimeException ex) {
+//            return ResponseEntity
+//                    .status(HttpStatus.BAD_REQUEST)
+//                    .body(new ErrorResponse(ex.getMessage()));
+//        }
+//    }
 
     @GetMapping("/email")
     public ResponseEntity<?> getUserByEmail(@RequestParam String email) {
