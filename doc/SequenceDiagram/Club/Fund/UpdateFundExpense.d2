@@ -62,7 +62,7 @@ loop: {
   application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
-application.get -> apiGateway.get: "4. Send updateTransaction request with token" {class: text}
+application.get -> apiGateway.get: "4. Send updateTransaction request\n with token" {class: text}
 apiGateway.get -> router.get: "5. Forward to router" {class: text}
 
 router.get."6. Verify token": {class: text}
@@ -92,8 +92,8 @@ alt1: {
       }
       User found: "[Valid Role]" {
         class: text
-        Service.get -> Repository.get: "6.2.2.2. Query fund transaction in repository" {class: text}
-        Repository.get -> DB.get: "6.2.2.2.1. Query fund transaction in database" {class: text}
+        Service.get -> Repository.get: "6.2.2.2. Query fund transaction\n in repository" {class: text}
+        Repository.get -> DB.get: "6.2.2.2.1. Query fund transaction\n in database" {class: text}
         DB.get -> Repository.get: "6.2.2.2.2. Return result" {class: return arrow}
         Repository.get -> Service.get: "6.2.2.2.3. Return result" {class: return arrow}
         Service.get -> Service.get: "6.2.2.2.4. Check if fund transaction exist" {class: return arrow}
@@ -110,8 +110,8 @@ alt1: {
           }
           post found: "[Fund transaction Found]" {
             class: text
-            Service.get -> Repository.update: "6.2.2.2.4.2. Update fund transaction in repository" {class: text}
-            Repository.update -> DB.update: "6.2.2.2.4.2.1. Update fund transaction in database" {class: text}
+            Service.get -> Repository.update: "6.2.2.2.4.2. Update fund transaction\n in repository" {class: text}
+            Repository.update -> DB.update: "6.2.2.2.4.2.1. Update fund transaction\n in database" {class: text}
             DB.update -> Repository.update: "6.2.2.2.4.2.2. Return result" {class: return arrow}
             Repository.update -> Service.get: "6.2.2.2.4.2.3. Return result" {class: return arrow}
             Service.get -> Controller.get: "6.2.2.2.4.2.4. Return result" {class: return arrow}

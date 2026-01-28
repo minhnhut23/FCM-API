@@ -43,32 +43,34 @@ User: {
   class: text
 }
 
-application: "Web application" {class: text}
+application: "Club Page" {class: text}
 
 apiGateway: ApiGateway {class: text}
+router: Router {class: text}
 Controller: ":ClubController" {class: text}
-Service: :IClubService {class: text}
-ServiceImplement: :ClubServiceImplement {class: text}
-Repository: :IClubRepository {class: text}
+Service: :ClubService {class: text}
+Repository: :ClubRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
   class: text
 }
 
-User -> application.get: "1. Send Get Clubs request" {class: text}
-application.get -> apiGateway.get: "2. Forward request" {class: text}
-apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
+User -> application.get: "1. Access club page" {class: text}
 
-Controller.get -> Service.get: "4. Call service" {class: text}
-Service.get -> ServiceImplement.get: "5. Call service implementation" {class: text}
-ServiceImplement.get -> Repository.get: "6. Query clubs in repository" {class: text}
-Repository.get -> DB.get: "7. Query list club from database" {class: text}
-DB.get -> Repository.get: "8. Return list club data" {class: return arrow}
-Repository.get -> ServiceImplement.get: "9. Return list club data" {class: return arrow}
-ServiceImplement.get -> Service.get: "10. Return list club data" {class: return arrow}
-Service.get -> Controller.get: "11. Return list club data" {class: return arrow}
+application.get -> apiGateway.get: "2. Send getClubList" {class: text}
+apiGateway.get -> router.get: "3. Forward to router" {class: text}
 
-Controller.get -> apiGateway.get: "12. Return list club info to frontend" {class: return arrow}
-apiGateway.get -> application.get: "13. Return list club info" {class: return arrow}
-application.get -> User: "14. Display list club info" {class: return arrow}
+router.get -> Controller.get: "4. Forward to controller" {class: return arrow}
+Controller.get -> Service.get: "5. Call service" {class: return arrow}
+
+Service.get -> Repository.get: "6. Query event in repository" {class: text}
+Repository.get -> DB.get: "7. Query list event in database" {class: text}
+DB.get -> Repository.get: "8. Return result" {class: return arrow}
+Repository.get -> Service.get: "9. Return result" {class: return arrow}
+Service.get -> Controller.get: "10. Return result" {class: return arrow}
+
+Controller.get -> router.get: "11. Return event list" {class: return arrow}
+router.get -> apiGateway.get: "12. Return event list" {class: return arrow}
+apiGateway.get -> application.get: "13. Return event list to frontend" {class: return arrow}
+application.get -> User: "14. Display event list" {class: return arrow}

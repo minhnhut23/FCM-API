@@ -82,7 +82,7 @@ alt2: {
     class: text
     Service.get -> Controller.get: "9.2. Return post data" {class: return arrow}
     Controller.get -> router.get: "9.1.1. Return post data" {class: return arrow}
-    router.get -> apiGateway.get: "9.1.2. Return erpost dataror" {class: return arrow}
+    router.get -> apiGateway.get: "9.1.2. Return post data" {class: return arrow}
     apiGateway.get -> application.get: "9.2.2. Return post data to frontend" {class: return arrow}
     application.get -> User: "9.2.3. Display post data" {class: return arrow}
   }

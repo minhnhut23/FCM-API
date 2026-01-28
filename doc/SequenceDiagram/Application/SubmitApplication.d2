@@ -92,8 +92,8 @@ alt1: {
       }
       User found: "[Valid Role]" {
         class: text
-        Service.get -> Repository.get: "6.2.2.2. Query application template in repository" {class: text}
-        Repository.get -> DB.get: "6.2.2.2.1. Query application template in database" {class: text}
+        Service.get -> Repository.get: "6.2.2.2. Query application template\n in repository" {class: text}
+        Repository.get -> DB.get: "6.2.2.2.1. Query application template\n in database" {class: text}
         DB.get -> Repository.get: "6.2.2.2.2. Return result" {class: return arrow}
         Repository.get -> Service.get: "6.2.2.2.3. Return result" {class: return arrow}
         Service.get -> Service.get.got: "6.2.2.2.4. Check if template exist" {class: return arrow}
@@ -109,8 +109,8 @@ alt1: {
           }
           Form found: "[Template Found]" {
             class: text
-            Service.get -> Repository.get: "6.2.2.2.4.2. Insert application record in repository" {class: text}
-            Repository.get -> DB.get: "6.2.2.2.4.2.1. Insert application record in database" {class: text}
+            Service.get -> Repository.get: "6.2.2.2.4.2. Insert application record\n in repository" {class: text}
+            Repository.get -> DB.get: "6.2.2.2.4.2.1. Insert application record\n in database" {class: text}
             DB.get -> Repository.get: 6.2.2.2.4.2.2. Return result" {class: return arrow}
             Repository.get -> Service.get: "6.2.2.2.4.2.3. Return result" {class: return arrow}
             Service.get -> Controller.get: "6.2.2.2.4.2.4. Return result" {class: return arrow}

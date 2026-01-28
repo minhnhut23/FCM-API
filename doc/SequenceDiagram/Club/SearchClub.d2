@@ -43,13 +43,13 @@ User: {
   class: text
 }
 
-application: "Web application" {class: text}
+application: "Web Page" {class: text}
 
 apiGateway: ApiGateway {class: text}
-Controller: ":ClubController" {class: text}
-Service: :IClubService {class: text}
-ServiceImplement: :ClubServiceImplement {class: text}
-Repository: :IClubRepository {class: text}
+router: Router {class: text}
+UserController: ":ClubController" {class: text}
+UserService: :ClubService {class: text}
+UserRepository: :ClubRepository {class: text}
 
 DB: "DB" {
   shape: cylinder
@@ -58,23 +58,35 @@ DB: "DB" {
 
 loop: {
   class: frame
-  User -> application.get: "1. Enter club information to search" {class: text}
-  application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
+  User -> application.get: "1. Enter keyword to search bar " {class: text}
+  application.post -> application.post.get: "2. Check empty or \n invalid input" {class: text}
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
-application.get -> apiGateway.get: "4. Forward request" {class: text}
-apiGateway.get -> Controller.get: "5. Forward to controller" {class: text}
+application.get -> apiGateway.get: "4. Send searchClub request with token" {class: text}
+apiGateway.get -> router.get: "5. Forward to router" {class: text}
 
-Controller.get -> Service.get: "6. Call service" {class: text}
-Service.get -> ServiceImplement.get: "7. Call service implementation" {class: text}
+router.get."6. Verify token": {class: text}
+alt: {
+  class: frame
+  Token is invalid: "[Token is invalid]" {
+    class: text
+    router.get -> apiGateway.get: "6.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "6.1.1. Return error" {class: return arrow}
+    application.get -> User: "6.1.2. Display error message" {class: return arrow}
+  }
+  Token is valid: "[Token is valid]" {
+    class: text
+    router.get -> UserController.get: "6.2. Foward to controller" {class: text}
+    UserController.get -> UserService.get: "6.2.1 Call service" {class: text}
+    UserService.get -> UserRepository.get: "6.2.2. Query clubs in repository" {class: text}
+    UserRepository.get -> DB.get: "6.2.3. Query club list from database" {class: text}
+    DB.get -> UserRepository.get: "6.2.5. Return list user data" {class: return arrow}
+    UserRepository.get -> UserService.get: "6.2.6. Return club list data" {class: return arrow}
+    UserService.get -> UserController.get: "6.2.7. Return club list data" {class: return arrow}
 
-ServiceImplement.get -> Repository.get: "8. Get Club in repository" {class: text}
-Repository.get -> DB.get: "9. Get Club in database" {class: text}
-DB.get -> Repository.get: "10. Return result" {class: return arrow}
-Repository.get -> ServiceImplement.get: "11. Return result" {class: return arrow}
-ServiceImplement.get -> Service.get: "12. Return result" {class: return arrow}
-Service.get -> Controller.get: "13. Return result" {class: return arrow}
-
-Controller.get -> apiGateway.get: "14. Return club to frontend" {class: return arrow}
-apiGateway.get -> application.get: "15. Return club" {class: return arrow}
-application.get -> User: "16. Display club" {class: return arrow}
+    UserController.get -> router.get: "6.2.8. Return club list data" {class: return arrow}
+    router.get -> apiGateway.get: "6.2.9 Return club list data\n to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.10. Return club list info" {class: return arrow}
+    application.get -> User: "4.2.11. Display club list data" {class: return arrow}
+  }
+}

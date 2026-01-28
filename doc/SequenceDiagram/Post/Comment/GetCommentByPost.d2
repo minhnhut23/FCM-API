@@ -75,12 +75,12 @@ alt1: {
 
     router.get -> Controller.get: "4.2. Forward to controller" {class: text}
     Controller.get -> Service.get: "4.2.1. Call service" {class: text}
-    Service.get -> Repository.get: "4.2.2. Query post in repository" {class: text}
-    Repository.get -> DB.get: "4.2.3. Query post from database" {class: text}
+    Service.get -> Repository.get: "4.2.2. Query post\n in repository" {class: text}
+    Repository.get -> DB.get: "4.2.3. Query post\n from database" {class: text}
     DB.get -> Repository.get: "4.2.4. Return post data" {class: return arrow}
     Repository.get -> Service.get: "4.2.5 Return post data" {class: return arrow}
 
-    Service.get -> Service.get: "4.2.6. Check if post exist" {class: text}
+    Service.get -> Service.get.check: "4.2.6. Check if post exist" {class: text}
 
     alt2: {
       class: frame
@@ -94,8 +94,8 @@ alt1: {
       }
       User found: "[Post found]" {
         class: text
-        Service.get -> Repository.comment: "4.2.6.2. Query comments in repository" {class: text}
-        Repository.comment -> DB.comment: "4.2.6.2.1. Query comments from database" {class: text}
+        Service.get -> Repository.comment: "4.2.6.2. Query comments\n in repository" {class: text}
+        Repository.comment -> DB.comment: "4.2.6.2.1. Query comments\n from database" {class: text}
         DB.comment -> Repository.comment: "4.2.6.2.2. Return comments data" {class: return arrow}
         Repository.comment -> Service.comment: "4.2.6.2.3. Return comments data" {class: return arrow}
 

@@ -43,7 +43,7 @@ User: {
   class: text
 }
 
-application: "Detail Post Page"" {class: text}
+application: "Detail Post Page" {class: text}
 
 apiGateway: ApiGateway {class: text}
 router: Router {class: text}
@@ -62,7 +62,7 @@ loop: {
   application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
   application.get -> User: "3. Show validation message" {class: return arrow}
 }
-application.get -> apiGateway.get: "4. Send replyComment request with token" {class: text}
+application.get -> apiGateway.get: "4. Send replyComment request\n with token" {class: text}
 apiGateway.get -> router.get: "5. Forward to router" {class: text}
 
 router.get."6. Verify token": {class: text}
@@ -95,8 +95,8 @@ alt1: {
       }
       Update Profile success: "[Parent comment found]" {
         class: text
-        Service.get -> Repository.create: "6.2.6.2. Create comment in repository" {class: return arrow}
-        Repository.create -> DB.create: "6.2.6.2.1. Create comment in database" {class: return arrow}
+        Service.get -> Repository.create: "6.2.6.2. Create comment\n in repository" {class: return arrow}
+        Repository.create -> DB.create: "6.2.6.2.1. Create comment\n in database" {class: return arrow}
         DB.create -> Repository.create: "6.2.6.2.2. Return result" {class: return arrow}
         Repository.create -> Service.get: "6.2.6.2.3. Return result" {class: return arrow}
 
