@@ -1,0 +1,141 @@
+@startuml commentManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class CommentController {
+    - commentService: ICommentService
+    + createComment(Authentication auth, @RequestBody CreateCommentRequest request): ResponseEntity<?>
+    + getCommentByPostId(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size, @RequestParam UUID postId): ResponseEntity<?>
+    + updateComment (Authentication auth, @RequestBody UpdateCommentRequest request): ResponseEntity<?>
+    + replyComment (Authentication auth, @RequestBody ReplyCommentRequest request): ResponseEntity<?>
+    + deleteComment(Authentication auth, @RequestParam UUID id): ResponseEntity<?>
+}
+
+interface ICommentService<<interface>> {
+    + CommentResponse createComment(CreateCommentRequest request, UUID userId): CommentResponse
+    + Page<CommentResponse> getCommentByPostId(UUID postId, int page, int size): Page<CommentResponse>
+    + CommentResponse updateComment(UpdateCommentRequest request, UUID userId): CommentResponse
+    + CommentResponse replyComment(ReplyCommentRequest request, UUID userId): CommentResponse
+    + deleteComment(UUID id, UUID userId): void
+}
+
+class CommentServiceImplement {
+    - iPostRepository: IPostRepository
+    - iCommentRepository: ICommentRepository
+    - iPostCommentRepository: IPostCommentRepository
+    + CommentResponse createComment(CreateCommentRequest request, UUID userId): CommentResponse
+    + Page<CommentResponse> getCommentByPostId(UUID postId, int page, int size): Page<CommentResponse>
+    + CommentResponse updateComment(UpdateCommentRequest request, UUID userId): CommentResponse
+    + CommentResponse replyComment(ReplyCommentRequest request, UUID userId): CommentResponse
+    + deleteComment(UUID id, UUID userId): void
+}
+
+interface IPostRepository <<interface>> {
+}
+
+interface ICommentRepository <<interface>> {
+}
+
+interface IPostCommentRepository <<interface>> {
+}
+
+class CreateCommentRequest {
+    - content: String
+}
+
+class UpdateCommentRequest {
+    - content: String
+}
+
+class ReplyCommentRequest {
+    - content: String
+}
+
+class CommentResponse {
+    - commentId: UUID
+    - userId: UUID
+    - clubId: UUID
+    - content: String
+    - createdAt: LocalDateTime
+    - parentId: UUID
+    - replies: List<CommentResponse>
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Post {
+    - postComments: List<PostComment>
+}
+
+class Comment {
+    - userId: UUID
+    - content: String
+    - parentComment: Comment
+    - replies: List<Comment>
+    - postComment: PostComment
+    - isDeleted: Boolean
+}
+
+class PostComment {
+    - comment: Comment
+    - post: Post
+}
+
+CommentController -- ICommentService
+
+CommentController -- UpdateCommentRequest
+
+CommentController -- CreateCommentRequest
+
+CommentController -- ReplyCommentRequest
+
+ICommentService -- ReplyCommentRequest
+
+ICommentService -- UpdateCommentRequest
+
+ICommentService -- CreateCommentRequest
+
+ICommentService <|-- CommentServiceImplement
+
+ICommentService -- CommentResponse
+
+CommentServiceImplement -- CommentResponse
+
+CommentServiceImplement -- UpdateCommentRequest
+
+CommentServiceImplement -- CreateCommentRequest
+
+CommentServiceImplement -- ReplyCommentRequest
+
+CommentServiceImplement -- IPostRepository
+
+CommentServiceImplement -- ICommentRepository
+
+CommentServiceImplement -- IPostCommentRepository
+
+IPostRepository <|-- Post
+
+ICommentRepository <|-- Comment
+
+IPostCommentRepository <|-- PostComment
+
+Post -- PostComment
+
+Comment -- PostComment
+
+Post --|> BaseAuditableEntity
+
+Comment --|> BaseAuditableEntity
+
+PostComment--|> BaseEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

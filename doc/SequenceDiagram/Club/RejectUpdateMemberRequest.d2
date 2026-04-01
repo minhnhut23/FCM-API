@@ -1,0 +1,110 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: Admin {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "Member Page" {class: text}
+
+apiGateway: ApiGateway {class: text}
+router: Router {class: text}
+Controller: ":MemberController" {class: text}
+Service: :MemberService {class: text}
+Repository: :MemberRepository {class: text}
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+User -> application.get: "1. Press Reject button" {class: text}
+
+application.get -> apiGateway.get: "2. Send rejectUpdateClubMember \nwith token" {class: text}
+apiGateway.get -> router.get: "3. Forward to controller" {class: text}
+
+router.get."4. Verify token": {class: text}
+alt1: {
+  class: frame
+  if token is invalid: "[Token is Invalid]" {
+    class: text
+    router.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  if token is valid: "[Token is Valid]" {
+    class: text
+    router.get -> Controller.get: "4.2. Forward to controller" {class: text}
+    Controller.get -> Service.get: "4.2.1. Call service" {class: text}
+
+    Service.get -> Repository.get: "4.2.2. Query Update Club Member Request \nin repository" {class: text}
+    Repository.get -> DB.get: "4.2.3. Qurey Update Club Member Request \nin database" {class: text}
+    DB.get -> Repository.get: "4.2.4. Return result" {class: return arrow}
+    Repository.get -> Service.get: "4.2.5. Return result" {class: return arrow}
+    Service.get -> Service.get.check: "4.2.6. Check if \nupdate club member request" {class: text}
+
+    alt2: {
+      class: frame
+      Create Club Request Not Found: "[Update Club Request Not Found]" {
+        class: text
+        Service.get -> Controller.get: "4.2.6.1. Return result" {class: return arrow}
+        Controller.get -> router.get: "4.2.6.1.1. Return error" {class: return arrow}
+        router.get -> apiGateway.get: "4.2.6.1.2. Return error" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.6.1.3. Return error to frontend" {class: return arrow}
+        application.get -> User: "4.2.6.1.4. Display error message" {class: return arrow}
+      }
+
+      Create Club Request Found: "[Update Club Request Found]" {
+        class: text
+        Service.get -> Repository.update: "4.2.6.2. Update Club Member Request \n in repository" {class: text}
+        Repository.update -> DB.update: "4.2.6.2.1. Update Club Member Request \n in database" {class: text}
+        DB.update -> Repository.update: "4.2.6.2.2. Return result" {class: return arrow}
+        Repository.update -> Service.get: "4.2.6.2.3. Return result" {class: return arrow}
+        Service.get -> Controller.get: "4.2.6.2.4. Return result" {class: return arrow}
+
+        Controller.get -> router.get: "4.2.6.2.5. Return status" {class: return arrow}
+        router.get -> apiGateway.get: "4.2.6.2.6. Return status" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.6.2.7. Return status to frontend" {class: return arrow}
+        application.get -> User: "4.2.6.2.8. Display status" {class: return arrow}
+      }
+    }
+  }
+}

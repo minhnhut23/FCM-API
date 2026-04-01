@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'[FCM SYSTEM] Club creation approval request'"></title>
+    <style>
+        /* CSS tối thiểu để dễ đọc */
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .footer { font-size: 10px; color: #777; margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px; }
+        .section-title { font-size: 16px; font-weight: bold; margin-top: 15px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<!--<h2>[FCM SYSTEM] Club creation approval request <span th:text="${clubName}">[Club Name]</span> - Academic Year <span th:text="${schoolYear}">[Year]</span></h2>-->
+
+<p><strong>Dear Student Affairs Office,</strong></p>
+
+<i style="color: #888;">This is an automated notification from the Club Management System (FCM)..</i>
+
+<p>
+    The <strong><span th:text="${clubName}">[Club name]</span></strong> Club respectfully presents its Creation Profile and Activity Plan for the <strong><span th:text="${schoolYear}">[Academic Year]</span></strong> academic year for your review and formal approval.
+</p>
+
+<div class="section-title">1. Organization Details:</div>
+<ul>
+    <li><strong>Official Name:</strong> <span th:text="${clubName}">[Club name]</span></li>
+    <li><strong>Representative (President):</strong> <span th:text="${userName}">[Full name]</span> - ID: <span th:text="${code}">[ID]</span></li>
+</ul>
+
+<div class="section-title">2. Detailed Information (Available on FCM):</div>
+<ul>
+    <li>Club Charter and Bylaws.</li>
+    <li>Master Activity Plan for the academic year <span th:text="${schoolYear}">[Academic Year]</span>.</li>
+    <li>Board of Management and Member List.</li>
+</ul>
+
+<p style="margin-top: 20px;">
+    Please review the application and provide confirmation at the following link:
+</p>
+
+<!-- Confirmation Link -->
+<p>
+    <a th:href="${confirmationLink}" target="_blank" >
+        Access FCM System
+    </a>
+</p>
+
+<p style="margin-top: 20px;">
+    We look forward to receiving your feedback. The club pledges to strictly comply with University regulations throughout its operations.
+</p>
+
+<p style="font-weight: bold;">Best regards,</p>
+<p>FCM Management System</p>
+
+<div class="footer">
+    This is an automated email; please do not reply directly to this address.
+</div>
+</body>
+</html>

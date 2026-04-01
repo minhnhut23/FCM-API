@@ -1,0 +1,127 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "Web application" {class: text}
+
+apiGateway: ApiGateway {class: text}
+Controller: ":FormController" {class: text}
+Service: :IFormService {class: text}
+ServiceImplement: :FormServiceImplement {class: text}
+Repository: :IFormRepository {class: text}
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+loop: {
+  class: frame
+  User -> application.get: "1. Fill in the application answers" {class: text}
+  application.post -> application.post.get: "2. Check empty or \n invalid input" {class: text}
+  application.get -> User: "3. Show validation message" {class: return arrow}
+}
+application.get -> apiGateway.get: "2. Forward request" {class: text}
+apiGateway.get -> Controller.get: "3. Forward to controller" {class: text}
+
+Controller.get."4. Verify token": {class: text}
+alt1: {
+  class: frame
+  Token is invalid: "[Token is invalid]" {
+    class: text
+    Controller.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  Token is valid: "[Token is valid]" {
+    class: text
+    Controller.get -> Service.get: "4.2. Call service" {class: text}
+    Service.get -> ServiceImplement.get: "4.2.1. Call service implementation" {class: text}
+    ServiceImplement.get -> Repository.query: "4.2.2. Query application record\n in repositroy" {class: text}
+    Repository.query -> DB.query: "4.2.3. Query application record\n in database" {class: text}
+    DB.query -> Repository.query: "4.2.4. Return result" {class: return arrow}
+    Repository.query -> ServiceImplement.get: "4.2.5. Return result" {class: return arrow}
+
+    alt2: {
+      class: frame
+      User not found: "[Submitted Application not found]" {
+        class: text
+        ServiceImplement.get -> Service.get: "4.2.5.1. Return error" {class: return arrow}
+        Service.get -> Controller.get: "4.2.5.1.1. Return error" {class: return arrow}
+        Controller.get -> apiGateway.get: "4.2.5.1.2. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "4.2.5.1.3. Return error" {class: return arrow}
+        application.get -> User: "4.2.5.4. Display error message" {class: return arrow}
+      }
+      User found: "[Submitted Application Found]" {
+        class: text
+        ServiceImplement.get -> Repository.get: "4.2.5.2. Create application answer record \n in repository" {class: text}
+        Repository.get -> DB.get: "4.2.5.2.1. Create application answer record \n in database" {class: text}
+        DB.get -> Repository.get: "4.2.5.2.2. Return result" {class: return arrow}
+        Repository.get -> ServiceImplement.get: "4.2.5.2.3. Return result" {class: return arrow}
+
+        ServiceImplement.get -> Service.get: "4.2.5.2.4. Return result" {class: return arrow}
+
+        alt2: {
+          class: frame
+          Submit fail: "[Update fail]" {
+            class: text
+            Service.get -> Controller.get: "4.2.5.2.4.1. Return error" {class: return arrow}
+
+            Controller.get -> apiGateway.get: "4.2.5.2.4.1.1. Return error to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.5.2.4.1.2. Return error" {class: return arrow}
+            application.get -> User: "4.2.5.2.4.1.3. Display error" {class: return arrow}
+          }
+          Submit fail: "[Update success]" {
+            class: text
+            Service.get -> Controller.get: "4.2.5.2.4.2. Return result" {class: return arrow}
+
+            Controller.get -> apiGateway.get: "4.2.5.2.4.2.1. Return result to frontend" {class: return arrow}
+            apiGateway.get -> application.get: "4.2.5.2.4.2.2. Return result" {class: return arrow}
+            application.get -> User: "4.2.5.2.4.2.3. Display result" {class: return arrow}
+          }
+        }
+      }
+    }
+  }
+}

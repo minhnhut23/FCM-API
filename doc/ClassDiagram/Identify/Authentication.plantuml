@@ -1,0 +1,95 @@
+@startuml Authentication
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+
+class AuthenticationController {
+    - CLIENT_ID: String
+    - authenticationService: AuthenticationService
+    + redirectToGoogle(HttpServletResponse response): void
+    + handleGoogleCallback(@RequestParam("code") String code, HttpServletResponse res): void
+    + logout(HttpServletRequest request, HttpServletResponse response)
+}
+
+interface IAuthenticationService<<interface>> {
+    + handleCallback(String code, HttpServletResponse res): void
+    + logout(String token, String refreshToken, HttpServletResponse response): void
+}
+
+class AuthenticationServiceImplement {
+    - CLIENT_ID: String
+    - CLIENT_SECRET: String
+    - verifier: GoogleIdTokenVerifier
+    - userRepository: UserRepository
+    - refreshTokenRepository: RefreshTokenRepository
+    + handleCallback(String code, HttpServletResponse res): void
+    + createRefreshToken(User user, String idToken)
+    + logout(String token, String refreshToken, HttpServletResponse response): void
+}
+
+interface IUserRepository <<interface>> {
+    + findByEmail(String email): Optional<User>
+}
+
+interface IRefreshTokenRepository <<interface>> {
+    + findByToken(String token): Optional<RefreshToken>
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class User {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: Role
+}
+
+class RefreshToken {
+    - user: User
+    - token: String
+    - expiresAt: Instant
+}
+
+class Role {
+    - name: String
+    - user: List<User>
+}
+
+AuthenticationController -- IAuthenticationService
+
+IAuthenticationService <|-- AuthenticationServiceImplement
+
+AuthenticationServiceImplement -- IUserRepository
+
+AuthenticationServiceImplement -- IRefreshTokenRepository
+
+IUserRepository <|-- User
+
+User "*"--"1" Role
+
+IRefreshTokenRepository <|-- RefreshToken 
+
+Role --|> BaseEntity
+
+User --|> BaseAuditableEntity
+
+RefreshToken --|> BaseAuditableEntity
+
+RefreshToken "*"--"1" User
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

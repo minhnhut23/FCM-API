@@ -1,0 +1,89 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "User Management Page" {class: text}
+
+apiGateway: ApiGateway {class: text}
+router: Router {class: text}
+UserController: ":UserController" {class: text}
+UserService: :IUserService {class: text}
+UserRepository: :IUserRepository {class: text}
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+User -> application.get: "1. Press export student button" {class: text}
+application.get -> apiGateway.get: "2. Send exportStudent request\n with token" {class: text}
+apiGateway.get -> router.get: "3. Forward to router" {class: text}
+
+router.get."4. Verify token": {class: text}
+alt: {
+  class: frame
+  Token is invalid: "[Token is invalid]" {
+    class: text
+    router.get -> apiGateway.get: "4.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "4.1.1. Return error" {class: return arrow}
+    application.get -> User: "4.1.2. Display error message" {class: return arrow}
+  }
+  Token is valid: "[Token is valid]" {
+    class: text
+    router.get -> UserController.get: "4.2. Fowward to controller" {class: text}
+    UserController.get -> UserService.get: "4.2.1. Call service" {class: text}
+    UserService.get -> UserRepository.get: "4.2.2. Query user in repository" {class: text}
+    UserRepository.get -> DB.get: "4.2.3. Query list user from database" {class: text}
+    DB.get -> UserRepository.get: "4.2.4. Return list user data" {class: return arrow}
+    UserRepository.get -> UserService.get: "4.2.5. Return list user data" {class: return arrow}
+    UserService.get -> UserService.get.check: "4.2.6. Generate Excel file" {class: return arrow}
+    UserService.get -> UserController.get: "4.2.7. Return Excel file stream" {class: return arrow}
+
+    UserController.get -> router.get: "4.2.8. Return Excel file stream" {class: return arrow}
+    router.get -> apiGateway.get: "4.2.9. Send Excel file to frontend" {class: return arrow}
+
+    apiGateway.get -> application.get: "4.2.10. Return Excel download response" {class: return arrow}
+    application.get -> User: "4.2.11. Trigger Excel file download" {class: return arrow}
+  }
+}

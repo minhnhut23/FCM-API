@@ -1,0 +1,117 @@
+@startuml reactPost
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class InteractionController {
+    - interactionService: iInteractionService
+    + reactPost(Authentication auth, @PathVariable UUID postId, @RequestBody ReactPostRequest request): ResponseEntity<?>
+    + getAllEmoji(): ResponseEntity<?>
+    + getEmojiByPost(@PathVariable UUID postId): ResponseEntity<?>
+}
+
+interface IInteractionService<<interface>> {
+    + reactPost(ReactPostRequest request, UUID postId, UUID userId): void
+    + getAllEmoji(): List<Emoji>
+    + getReactByPostId(UUID postId): PostReactResponse
+
+}
+
+class InteractionServiceImplement {
+    - iPostRepository: IPostRepository
+    - iEmojiRepository: IEmojiRepository
+    - iInteractionRepository: IPostInteractionRepository
+    + reactPost(ReactPostRequest request, UUID postId, UUID userId): void
+    + getAllEmoji(): List<Emoji>
+    + getReactByPostId(UUID postId): PostReactResponse
+}
+
+class PostReactResponse {
+    - postId: UUID
+    - total: int
+    - reactions: List<UserEmojiResponse>
+}
+
+class UserEmojiResponse {
+    - userId: UUID
+    - emojiId: UUID
+}
+
+interface IPostRepository <<interface>> {
+}
+
+interface IEmojiRepository <<interface>> {
+}
+
+interface IPostInteractionRepository <<interface>> {
+}
+
+class ReactPostRequest {
+    - emojiId: UUID
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Post {
+    - interactions: List<PostInteraction>
+}
+
+class PostInteraction {
+    - userId: UUID
+    - post: Post
+    - emoji: Emoji
+}
+
+class Emoji {
+    - code: String
+    - icon: String
+    - interactions: List<PostInteraction>
+}
+
+InteractionController -- IInteractionService
+
+InteractionController -- ReactPostRequest
+
+IInteractionService -- ReactPostRequest
+
+IInteractionService -- PostReactResponse
+
+PostReactResponse "1"--"*" UserEmojiResponse
+
+IInteractionService <|-- InteractionServiceImplement
+
+InteractionServiceImplement -- ReactPostRequest
+
+InteractionServiceImplement -- PostReactResponse
+
+InteractionServiceImplement -- IPostRepository
+
+InteractionServiceImplement -- IEmojiRepository
+
+InteractionServiceImplement -- IPostInteractionRepository
+
+IPostRepository <|-- Post
+
+IEmojiRepository <|-- Emoji
+
+IPostInteractionRepository <|-- PostInteraction
+
+Post "1"--"*" PostInteraction
+
+PostInteraction "*"--"1" Emoji
+
+Post --|> BaseAuditableEntity
+
+PostInteraction --|> BaseAuditableEntity
+
+Emoji --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

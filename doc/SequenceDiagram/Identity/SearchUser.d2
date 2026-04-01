@@ -1,0 +1,91 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "Web Page" {class: text}
+
+apiGateway: ApiGateway {class: text}
+router: Router {class: text}
+UserController: ":UserController" {class: text}
+UserService: :UserService {class: text}
+UserRepository: :UserRepository {class: text}
+
+DB: "DB" {
+  shape: cylinder
+}
+
+loop: {
+  class: frame
+  User -> application.get: "1. Enter keyword to search bar " {class: text}
+  application.post -> application.post.get: "2. Check empty or \n invalid input" {class: text}
+  application.get -> User: "3. Show validation message" {class: return arrow}
+}
+application.get -> apiGateway.get: "4. Send searchUser request with token" {class: text}
+apiGateway.get -> router.get: "5. Forward to router" {class: text}
+
+router.get."6. Verify token": {class: text}
+alt: {
+  class: frame
+  Token is invalid: "[Token is invalid]" {
+    class: text
+    router.get -> apiGateway.get: "6.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "6.1.1. Return error" {class: return arrow}
+    application.get -> User: "6.1.2. Display error message" {class: return arrow}
+  }
+  Token is valid: "[Token is valid]" {
+    class: text
+    router.get -> UserController.get: "6.2. Foward to controller" {class: text}
+    UserController.get -> UserService.get: "6.2.1 Call service" {class: text}
+    UserService.get -> UserRepository.get: "6.2.2. Query user in repository" {class: text}
+    UserRepository.get -> DB.get: "6.2.3. Query list user from database" {class: text}
+    DB.get -> UserRepository.get: "6.2.5. Return list user data" {class: return arrow}
+    UserRepository.get -> UserService.get: "6.2.6. Return list user data" {class: return arrow}
+    UserService.get -> UserController.get: "6.2.7. Return list user data" {class: return arrow}
+
+    UserController.get -> router.get: "6.2.8. Return list user data" {class: return arrow}
+    router.get -> apiGateway.get: "6.2.9 Return list user data\n to frontend" {class: return arrow}
+    apiGateway.get -> application.get: "4.2.10. Return list user info" {class: return arrow}
+    application.get -> User: "4.2.11. Display list user data" {class: return arrow}
+  }
+}

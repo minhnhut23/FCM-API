@@ -1,0 +1,111 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../../image/actor.svg
+  class: text
+}
+
+application: "Detail Post Page" {class: text}
+
+apiGateway: ApiGateway {class: text}
+router: Router {class: text}
+Controller: ":CommentController" {class: text}
+Service: :CommentService {class: text}
+Repository: :CommentRepository {class: text}
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+loop: {
+  class: frame
+  User -> application.get: "1. Enter comment reply form" {class: text}
+  application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
+  application.get -> User: "3. Show validation message" {class: return arrow}
+}
+application.get -> apiGateway.get: "4. Send replyComment request\n with token" {class: text}
+apiGateway.get -> router.get: "5. Forward to router" {class: text}
+
+router.get."6. Verify token": {class: text}
+alt1: {
+  class: frame
+  Token is invalid: "[Token is invalid]" {
+    class: text
+    router.get -> apiGateway.get: "6.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "6.1.1. Return error" {class: return arrow}
+    application.get -> User: "6.1.2. Display error message" {class: return arrow}
+  }
+  Token is valid: "[Token is valid]" {
+    class: text
+    router.get -> Controller.get: "6.2. Forward to controller" {class: text}
+    Controller.get -> Service.get: "6.2.1. Call service" {class: text}
+    Service.get -> Repository.update: "6.2.2. Query parent comment\nin repository" {class: text}
+    Repository.update -> DB.update: "6.2.3. Query parent comment\nin database" {class: text}
+    DB.update -> Repository.update: "6.2.4. Return result" {class: return arrow}
+    Repository.update -> Service.get: "6.2.5. Return result" {class: return arrow}
+    Service.get -> Service.get: "6.2.6. Check if parent comment exist" {class: return}
+    alt2: {
+      class: frame
+      Update Profile success: "[Parent comment not found]" {
+        class: text
+        Service.get -> Controller.get: "6.2.6.1. Return result" {class: return arrow}
+        Controller.get -> router.get: "6.2.6.1.1. Return error" {class: return arrow}
+        router.get -> apiGateway.get: "6.2.6.1.2. Return error" {class: return arrow}
+        apiGateway.get -> application.get: "6.2.6.1.3. Return error to frontend" {class: return arrow}
+        application.get -> User: "6.2.6.1.4. Display error message" {class: return arrow}
+      }
+      Update Profile success: "[Parent comment found]" {
+        class: text
+        Service.get -> Repository.create: "6.2.6.2. Create comment\n in repository" {class: return arrow}
+        Repository.create -> DB.create: "6.2.6.2.1. Create comment\n in database" {class: return arrow}
+        DB.create -> Repository.create: "6.2.6.2.2. Return result" {class: return arrow}
+        Repository.create -> Service.get: "6.2.6.2.3. Return result" {class: return arrow}
+
+        Service.get -> Controller.get: "6.2.6.2.4. Return result" {class: return arrow}
+        Controller.get -> router.get: "6.2.6.2.5. Return result" {class: return arrow}
+        router.get -> apiGateway.get: "6.2.6.2.6. Return new comment" {class: return arrow}
+        apiGateway.get -> application.get: "6.2.6.2.7. Return comment to frontend" {class: return arrow}
+        application.get -> User: "6.2.6.2.8. Display comment" {class: return arrow}
+      }
+    }
+  }
+}

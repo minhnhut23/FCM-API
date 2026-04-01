@@ -1,0 +1,170 @@
+@startuml FundTransactionManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class FundController {
+    - fundService: IFundService
+    + getFund(@PathVariable UUID clubId)
+    + createTransaction(Authentication auth, @RequestBody CreateTransactionRequest request, @PathVariable UUID clubId): ResponseEntity<?>
+    + getTransaction(@PathVariable UUID clubId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+    + updateTransaction(Authentication auth, @RequestBody UpdateTransactionRequest request, @PathVariable UUID clubId, @PathVariable UUID transactionId): ResponseEntity<?>
+    + deleteTransaction(Authentication auth, @PathVariable UUID clubId, @PathVariable UUID transactionId): ResponseEntity<?>
+}
+
+interface IFundService<<interface>> {
+    + getFund(UUID clubId): FundResponse
+    + createTransaction(CreateTransactionRequest request, UUID clubId, UUID userId): TransactionResponse
+    + getTransaction(int page, int size, UUID clubId): Page<TransactionResponse>
+    + updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId, UUID transactionId): TransactionResponse
+    + deleteTransaction(UUID clubId, UUID userId, UUID transactionId): void
+}
+
+class FundServiceImplement {
+    - transactionRepository: IFundTransactionRepository
+    - clubRepository: IClubRepository
+    - fundRepository: IClubFundRepository
+    - auditRepository: IFundTransactionAuditRepository
+    + getFund(UUID clubId): FundResponse
+    + createTransaction(CreateTransactionRequest request, UUID clubId, UUID userId): TransactionResponse
+    + getTransaction(int page, int size, UUID clubId): Page<TransactionResponse>
+    + updateTransaction(UpdateTransactionRequest request, UUID clubId, UUID userId, UUID transactionId): TransactionResponse
+    + deleteTransaction(UUID clubId, UUID userId, UUID transactionId): void
+}
+
+interface IFundTransactionRepository <<interface>> {
+}
+
+interface IClubRepository <<interface>> {
+}
+
+interface IClubFundRepository <<interface>> {
+}
+
+interface IFundTransactionAuditRepository <<interface>> {
+}
+
+class CreateTransactionRequest {
+    - content: String
+    - moneyInput: String
+}
+
+class UpdateTransactionRequest {
+    - content: String
+    - moneyInput: String
+}
+
+class FundResponse {
+    - clubId: UUID
+    - fundId: UUID
+    - membersNotPayYet: Integer
+    - percentageMembersNotPayYet: BigDecimal
+    - currentBalance: BigDecimal
+    - totalExpense: BigDecimal
+    - totalIncomeSemester: BigDecimal
+    - totalExpenseSemester: BigDecimal
+    - monthExpenseSemester: BigDecimal
+}
+
+class TransactionResponse {
+    - id: UUID
+    - content: String
+    - money: String
+    - type: TransactionType
+    - createdAt: LocalDateTime
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Club {
+    - fund: ClubFund
+}
+
+class ClubFund {
+    - club: Club
+    - transactions: List<FundTransaction
+}
+
+class FundTransaction {
+    - type: TransactionType
+    - amount: BigDecimal
+    - content: String
+    - isDeleted: Boolean
+    - audit: List<FundTransactionAudit>
+    - fund: ClubFund
+}
+
+class FundTransactionAudit {
+    - action: AuditAction
+    - oldContent: String
+    - oldAmount: BigDecimal
+    - oldType: TransactionType
+    - newContent: String
+    - newAmount: BigDecimal
+    - newType: TransactionType
+    - transaction: FundTransaction
+}
+
+FundController -- IFundService
+
+FundController -- CreateTransactionRequest
+
+FundController -- UpdateTransactionRequest
+
+IFundService <|-- FundServiceImplement
+
+IFundService -- CreateTransactionRequest
+
+IFundService -- UpdateTransactionRequest
+
+IFundService -- TransactionResponse
+
+IFundService -- FundResponse
+
+FundServiceImplement -- IClubFundRepository
+
+FundServiceImplement -- IFundTransactionRepository
+
+FundServiceImplement -- IClubRepository
+
+FundServiceImplement -- IFundTransactionAuditRepository
+
+FundServiceImplement -- CreateTransactionRequest
+
+FundServiceImplement -- UpdateTransactionRequest
+
+FundServiceImplement -- TransactionResponse
+
+FundServiceImplement -- FundResponse
+
+IClubFundRepository <|-- ClubFund
+
+IClubRepository <|-- Club
+
+IFundTransactionRepository <|-- FundTransaction
+
+IFundTransactionAuditRepository <|-- FundTransactionAudit
+
+Club "1"--"1" ClubFund
+
+ClubFund --|> BaseEntity
+
+FundTransaction "*"--"1" ClubFund
+
+FundTransaction "1"--"*" FundTransactionAudit
+
+Club --|> BaseAuditableEntity
+
+FundTransactionAudit --|> BaseAuditableEntity
+
+FundTransaction --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

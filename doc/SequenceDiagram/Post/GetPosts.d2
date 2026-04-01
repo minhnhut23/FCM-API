@@ -1,0 +1,74 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "Web Page" {class: text}
+
+apiGateway: ApiGateway {class: text}
+router: Router {class: text}
+Controller: ":PostController" {class: text}
+Service: :PostService {class: text}
+Repository: :PostRepository {class: text}
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+User -> application.get: "1. Access Home Page" {class: text}
+application.get -> apiGateway.get: "2. Send getPosts request" {class: text}
+apiGateway.get -> router.get: "3. Forward to router" {class: text}
+router.get -> Controller.get: "4. Forward to controller" {class: text}
+
+Controller.get -> Service.get: "5. Call service" {class: text}
+Service.get -> Repository.get: "6. Query post list in repository" {class: text}
+Repository.get -> DB.get: "7. Query post list from database" {class: text}
+DB.get -> Repository.get: "8. Return post list  data" {class: return arrow}
+Repository.get -> Service.get: "9. Return post list data" {class: return arrow}
+Service.get -> Controller.get: "11. Return post list data" {class: return arrow}
+
+Controller.get -> router.get: "12. Return post list" {class: return arrow}
+router.get -> apiGateway.get: "13. Return post list" {class: return arrow}
+apiGateway.get -> application.get: "14. Return post list\n to frontend" {class: return arrow}
+application.get -> User: "15. Display post list" {class: return arrow}

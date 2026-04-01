@@ -1,0 +1,105 @@
+@startuml profileManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class UserController {
+    - userService: UserService
+    + getUser(Authentication auth): ResponseEntity<?>
+    + updateMe(Authentication auth, @RequestBody UpdateUserRequest request): ResponseEntity<?>
+}
+
+interface IUserService<<interface>> {
+    + findUserById(UUID userId): UserResponse
+    + updateCurrentUser(UUID userId, UpdateUserRequest request): UserResponse
+}
+
+class UserServiceImplement {
+    - userRepository: UserRepository
+    + findUserById(UUID userId): UserResponse
+    + updateCurrentUser(UUID userId, UpdateUserRequest request): UserResponse
+}
+
+interface IUserRepository <<interface>> {
+}
+
+class UpdateUserRequest {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: String
+}
+
+class UserResponse {
+    - id: UUID
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: String
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class User {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: Role
+}
+
+class Role {
+    - name: String
+    - user: List<User>
+}
+
+UserController -- IUserService
+
+UserController -- UpdateUserRequest
+
+IUserService -- UpdateUserRequest
+
+IUserService <|-- UserServiceImplement
+
+IUserService -- UserResponse
+
+UserServiceImplement -- UserResponse
+
+UserServiceImplement -- IUserRepository
+
+UserServiceImplement -- UpdateUserRequest
+
+IUserRepository <|-- User
+
+User "*"--"1" Role
+
+Role --|> BaseEntity
+
+User --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

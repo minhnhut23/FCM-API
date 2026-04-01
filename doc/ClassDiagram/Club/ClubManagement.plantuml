@@ -1,0 +1,132 @@
+@startuml ClubManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+
+' ==================== CONTROLLER ====================
+class ClubController {
+    - clubService: IClubService
+    + getAllClubs(pageable: Pageable, keyword: String): ResponseEntity<Page<ClubResponse>>
+    + getClubDetail(id:UUID): ResponseEntity<ClubResponse>
+    + searchClub(keyword:String): List<ClubResponse>
+    + updateClub(id:UUID, request:UpdateClubRequest): ResponseEntity<ClubResponse>
+}
+
+' ==================== SERVICES ====================
+interface IClubService <<interface>> {
+    + getAllClubs(pageable: Pageable, keyword: String): Page<ClubResponse>
+    + getClubById(clubId: UUID): ClubResponse
+    + updateClub(clubId: UUID, updated: UpdateClubRequest): ClubResponse
+    + searchClub(keyword:String): List<ClubResponse>
+}
+
+
+class ClubServiceImplement {
+    - clubRepository: IClubRepository
+    - memberService: IIMemberService
+    - clubSearchService: ClubSearchService
+    - followerService: IFollowerService
+
+    + getAllClubs(pageable: Pageable, keyword: String): Page<ClubResponse>
+    + getClubById(clubId: UUID): ClubResponse
+    + updateClub(clubId: UUID, updateInfo: UpdateClubRequest): ClubResponse
+    + searchClub(keyword:String): List<ClubResponse>
+
+    - processImage(oldUrl: String, newFile: MultipartFile): String
+    - applyStatusesMemberAndFollow(res: ClubResponse, currentUserId: UUID, clubId: UUID): void
+}
+
+
+interface IMemberService <<interface>>  {
+    + isPresidentOfClub(userId: UUID, clubId: UUID): boolean
+    + getJoinStatus(userId: UUID, clubId: UUID): String
+    + getClubIdsUserJoined(userId: UUID): List<UUID>
+    + getManagedClub(userId: UUID): List<UUID>
+}
+interface IFollowerService <<interface>>  {
+    + getMyFollowedClubs(): List<UUID>
+    + getFollowStatus(userId: UUID, clubId: UUID): String
+}
+
+
+
+' ==================== REPOSITORY ====================
+interface IClubRepository <<interface>>  {
+}
+' ==================== DTOs ====================
+class ClubResponse {
+    + id: UUID
+    + name: String
+    + introduction: String
+    + avatarUrl: String
+    + backgroundUrl: String
+    + status: ClubStatus
+    + numberOfMember: int
+    + numberOfFollowers: int
+    + createdAt: LocalDateTime
+    + joinedStatus: String
+    + followedStatus: String
+}
+
+class UpdateClubRequest {
+    + name: String
+    + introduction: String
+    + rule: String
+    + avatarUrl: MultipartFile
+    + backgroundUrl: MultipartFile
+}
+
+
+' ==================== MODELS ====================
+class Club {
+    - name: String
+    - introduction: String
+    - status: ClubStatus
+    - avatarUrl: String
+    - backgroundUrl: String
+    - members: List<Member>
+    - followers: List<Follower>
+}
+
+class Member {
+    - club: Club
+}
+
+class Follower {
+     - club: Club
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+' ==================== RELATIONSHIPS ====================
+ClubController -- IClubService
+ClubController -- ClubResponse
+ClubController -- UpdateClubRequest
+
+IClubService -- ClubResponse
+IClubService -- UpdateClubRequest
+IClubService <|-- ClubServiceImplement
+
+ClubServiceImplement -- IClubRepository
+ClubServiceImplement -- IMemberService
+ClubServiceImplement -- IFollowerService
+ClubServiceImplement -- ClubResponse
+ClubServiceImplement -- UpdateClubRequest
+
+IClubRepository <|-- Club
+
+Club "1"--"*" Member
+Club "1"--"*" Follower
+
+BaseAuditableEntity --|> BaseEntity
+Club --|> BaseAuditableEntity
+Member --|> BaseAuditableEntity
+Follower --|> BaseAuditableEntity
+
+@enduml

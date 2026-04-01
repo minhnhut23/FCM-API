@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0" />
+    <title
+      th:text="'[FCM SYSTEM] OTP verification code - ' + ${userName}"></title>
+    <style>
+      /* Đồng bộ style với trang FCM */
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .footer {
+        font-size: 10px;
+        color: #777;
+        margin-top: 30px;
+        border-top: 1px solid #ccc;
+        padding-top: 10px;
+      }
+      .otp-code {
+        font-size: 32px;
+        font-weight: bold;
+        color: #f26f21;
+        letter-spacing: 5px;
+        margin: 20px 0;
+        padding: 10px;
+        background-color: #f9f9f9;
+        border: 1px dashed #ccc;
+        text-align: center;
+        display: inline-block;
+        min-width: 200px;
+      }
+      .highlight {
+        font-weight: bold;
+        color: #d9534f;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>[FCM SYSTEM] OTP verification code</h2>
+
+    <p>
+      Dear
+      <strong
+        ><span th:text="${userName}"
+          >[Tên người dùng]</span
+        ></strong
+      >,
+    </p>
+
+    <i style="color: #888"
+      >This is an automated notification from the Club Management System (FCM).</i
+    >
+
+    <p>
+      You are submitting an authentication request to the system. Your OTP code is:
+    </p>
+
+    <div>
+      <div class="otp-code" th:text="${otp}">
+        000000
+      </div>
+    </div>
+
+    <p>
+      This code will expire after
+      <span class="highlight">5 mins</span>.
+      Please <strong>do not share</strong> this code with anyone to protect your account security.
+    </p>
+
+    <p style="margin-top: 20px">
+      If you do not comply with this request,
+      please disregard this email or contact the System Administrators.
+    </p>
+
+    <p
+      style="font-weight: bold; margin-top: 30px">
+      Best regards,
+    </p>
+    <p>FCM Management System</p>
+
+    <div class="footer">
+      © <span th:text="${schoolYear}"></span> FPT University -
+      This is an automated email; please do not reply directly to this address.
+    </div>
+  </body>
+</html>

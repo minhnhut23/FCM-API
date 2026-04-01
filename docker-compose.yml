@@ -1,19 +1,237 @@
 version: '3.8'
+
 services:
+  # --- INFRASTRUCTURE ---
   postgres:
-    image: 'postgres:15.13'
+    image: postgres:15-alpine
     container_name: postgres
     restart: always
     environment:
-      POSTGRES_DB: fcm_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 123456
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    command: postgres -c shared_buffers=64MB -c max_connections=50
+    deploy:
+      resources:
+        limits:
+          memory: 300m
     networks:
       - app-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis
+    restart: always
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru
+    deploy:
+      resources:
+        limits:
+          memory: 100m
+    networks:
+      - app-network
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms256m -Xmx256m
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    networks:
+      - app-network
+
+  # --- MICROSERVICES ---
+  identity-service:
+    build: ./identify-service
+    container_name: identity-service
+    restart: always
+    ports: ['8081:8081']
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_identity
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_REDIS_HOST: ${REDIS_HOST}
+      SPRING_REDIS_PORT: ${REDIS_PORT}
+      SPRING_ELASTICSEARCH_URIS: ${ELASTICSEARCH_URL}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      JAVA_OPTS: ${COMMON_JAVA_OPTS}
+    env_file: [.env]
+    depends_on: [postgres, redis, elasticsearch]
+    deploy:
+      { resources: { limits: { memory: 450m } } }
+    networks: [app-network]
+
+  club-service:
+    build: ./club-service
+    container_name: club-service
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_club
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_REDIS_HOST: ${REDIS_HOST}
+      SPRING_REDIS_PORT: ${REDIS_PORT}
+      SPRING_ELASTICSEARCH_URIS: ${ELASTICSEARCH_URL}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      JAVA_OPTS: ${COMMON_JAVA_OPTS}
+    env_file: [.env]
+    depends_on: [identity-service]
+    deploy:
+      { resources: { limits: { memory: 450m } } }
+    networks: [app-network]
+
+  post-service:
+    build: ./post-service
+    container_name: post-service
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_post
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_REDIS_HOST: ${REDIS_HOST}
+      SPRING_REDIS_PORT: ${REDIS_PORT}
+      SPRING_ELASTICSEARCH_URIS: ${ELASTICSEARCH_URL}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      JAVA_OPTS: ${COMMON_JAVA_OPTS}
+    env_file: [.env]
+    depends_on: [postgres, redis]
+    deploy:
+      { resources: { limits: { memory: 450m } } }
+    networks: [app-network]
+
+  form-service:
+    build: ./form-service
+    container_name: form-service
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_application
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_REDIS_HOST: ${REDIS_HOST}
+      SPRING_REDIS_PORT: ${REDIS_PORT}
+      SPRING_ELASTICSEARCH_URIS: ${ELASTICSEARCH_URL}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      JAVA_OPTS: ${COMMON_JAVA_OPTS}
+    env_file: [.env]
+    deploy:
+      { resources: { limits: { memory: 450m } } }
+    networks: [app-network]
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    restart: always
+    ports: ['8083:8083']
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_notification
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_REDIS_HOST: ${REDIS_HOST}
+      SPRING_REDIS_PORT: ${REDIS_PORT}
+      SPRING_ELASTICSEARCH_URIS: ${ELASTICSEARCH_URL}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      JAVA_OPTS: ${COMMON_JAVA_OPTS}
+    env_file: [.env]
+    deploy:
+      { resources: { limits: { memory: 256m } } }
+    networks: [app-network]
+
+  event-service:
+    build: ./event-service
+    container_name: event-service
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_event
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_REDIS_HOST: ${REDIS_HOST}
+      SPRING_REDIS_PORT: ${REDIS_PORT}
+      SPRING_ELASTICSEARCH_URIS: ${ELASTICSEARCH_URL}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      JAVA_OPTS: ${COMMON_JAVA_OPTS}
+    env_file: [.env]
+    deploy:
+      { resources: { limits: { memory: 450m } } }
+    networks: [app-network]
+
+  conversation-service:
+    build: ./conversation-service
+    container_name: conversation-service
+    restart: always
+    ports: ['8087:8087']
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_conversation
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_REDIS_HOST: ${REDIS_HOST}
+      SPRING_REDIS_PORT: ${REDIS_PORT}
+      SPRING_ELASTICSEARCH_URIS: ${ELASTICSEARCH_URL}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      JAVA_OPTS: ${COMMON_JAVA_OPTS}
+    env_file: [.env]
+    deploy:
+      { resources: { limits: { memory: 450m } } }
+    networks: [app-network]
+
+  # --- GATEWAY & UTILS ---
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    restart: always
+    ports: ['8080:8080']
+    environment:
+      JAVA_OPTS: ${GATEWAY_JAVA_OPTS}
+    env_file: [.env]
+    depends_on:
+      - identity-service
+      - club-service
+      - post-service
+      - notification-service
+      - event-service
+      - form-service
+      - conversation-service
+    deploy:
+      { resources: { limits: { memory: 350m } } }
+    networks: [app-network]
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -22,27 +240,18 @@ services:
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin123
-    ports:
-      - '4444:80' # Access pgAdmin at http://localhost:4444
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    networks:
-      - app-network
+    ports: ['4444:80']
+    networks: [app-network]
 
-  identify-service:
-    build: ./identify-service
-    container_name: identify-service
-    restart: always
+  frontend:
+    build: ../FCM-UI
+    container_name: frontend-app
     ports:
-      - '8081:8081'
-    depends_on:
-      - postgres
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fcm_db
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: 123456
+      - '666:666'
     networks:
       - app-network
+    depends_on:
+      - api-gateway
 
 networks:
   app-network:
@@ -50,4 +259,3 @@ networks:
 
 volumes:
   pgdata:
-  pgadmin_data: # Add this volume

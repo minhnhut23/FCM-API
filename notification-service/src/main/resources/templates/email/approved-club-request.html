@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'[FCM SYSTEM] Club approval'"></title>
+    <style>
+        /* CSS tối thiểu để dễ đọc */
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .footer { font-size: 10px; color: #777; margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px; }
+        .section-title { font-size: 16px; font-weight: bold; margin-top: 15px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<!--<h2>[FCM SYSTEM] Official Approval: <span th:text="${clubName}">[Club Name]</span></h2>-->
+
+<p><strong>Dear <span th:text="${userName}">[Full name]</span>,</strong></p>
+
+<i style="color: #888;">This is an automated notification from the Club Management System (FCM)..</i>
+
+<p>
+    The Student Affairs Office is pleased to inform you that your request to creation <strong><span th:text="${clubName}">[Club name]</span></strong>
+    for the academic year <strong><span th:text="${schoolYear}">[Academic Year]</span></strong> has been OFFICIALLY APPROVED.
+</p>
+
+<p>
+    You are now authorized to begin club operations, recruit members, and organize activities according to your approved plan.
+</p>
+
+<p style="margin-top: 20px;">
+    To manage your club, please visit:
+</p>
+
+<!-- Confirmation Link -->
+<p>
+    <a th:href="${confirmationLink}" target="_blank" >
+        Access FCM System
+    </a>
+</p>
+
+<p style="margin-top: 20px;">
+    Wishing <span th:text="${clubName}">[Club Name]</span> a successful and productive year!
+</p>
+
+<p style="font-weight: bold;">Best regards,</p>
+<p>FCM Management System</p>
+
+<div class="footer">
+    This is an automated email; please do not reply directly to this address.
+</div>
+</body>
+</html>

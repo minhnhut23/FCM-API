@@ -1,0 +1,185 @@
+@startuml MemberFundManagement
+hide circle
+skinparam classAttributeIconSize 0
+'skinparam linetype ortho
+
+class FundController {
+    - fundService: IFundService
+    + requestConfirmFund(@PathVariable UUID clubId, Authentication auth) : ResponseEntity<?>
+    + confirmFund(@PathVariable UUID clubId, Authentication auth, @RequestBody ConfirmMemberFundRequest request): ResponseEntity<?>
+    + getMemberFundStatus(@PathVariable UUID clubId, Authentication auth, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+    + notifyFund(@PathVariable UUID clubId, Authentication auth): ResponseEntity<?>
+}
+
+interface IFundService<<interface>> {
+    + sendConfirmationFundRequest(UUID clubId, UUID userId): void
+    + confirmFund(UUID clubId, UUID userId, UUID fundStatusId): void
+    + getMemberFundStatus(int page, int size, UUID clubId, UUID userId): MemberFundStatusResponse
+    + notifyFund(UUID clubId, UUID userId): void
+}
+
+class FundServiceImplement {
+    - transactionRepository: IFundTransactionRepository
+    - clubRepository: IClubRepository
+    - fundRepository: IClubFundRepository
+    - fundStatusRepository: IFundSemesterMemberStatusRepository
+    - notificationRepository: IClubSemesterNotificationRepository
+    + sendConfirmationFundRequest(UUID clubId, UUID userId): void
+    + confirmFund(UUID clubId, UUID userId, UUID fundStatusId): void
+    + getMemberFundStatus(int page, int size, UUID clubId, UUID userId): MemberFundStatusResponse
+    + notifyFund(UUID clubId, UUID userId): void
+}
+
+interface IFundTransactionRepository <<interface>> {
+}
+
+interface IClubRepository <<interface>> {
+}
+
+interface IClubFundRepository <<interface>> {
+}
+
+interface IFundSemesterMemberStatusRepository <<interface>> {
+}
+
+interface IClubSemesterNotificationRepository <<interface>> {
+}
+
+class MemberFundStatusResponse {
+    - id: UUID
+    - clubId: UUID
+    - userId: UUID
+    - userName: String
+    - code: String
+    - amount: String
+    - isRequested: Boolean
+    - isConfirm: Boolean
+    - confirmDate: LocalDateTime
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Club {
+    - fund: ClubFund
+    - members: List<Member>
+
+}
+
+class ClubFund {
+    - club: Club
+    - transactions: List<FundTransaction>
+    - notifications: List<ClubSemesterNotification>
+}
+
+class Member {
+    - club: Club
+    - userId: UUID
+    - userName: String
+    - code: String
+}
+
+
+class ClubSemesterNotification {
+    - clubFund: ClubFund
+    - semester: String
+    - year: int
+}
+
+class FundTransaction {
+    - type: TransactionType
+    - amount: BigDecimal
+    - content: String
+    - isDeleted: Boolean
+    - audit: List<FundTransactionAudit>
+    - fund: ClubFund
+}
+
+class FundTransactionAudit {
+    - action: AuditAction
+    - oldContent: String
+    - oldAmount: BigDecimal
+    - oldType: TransactionType
+    - newContent: String
+    - newAmount: BigDecimal
+    - newType: TransactionType
+    - transaction: FundTransaction
+}
+
+class FundSemesterMemberStatus {
+    - semester: String
+    - year: int
+    - requested: Boolean
+    - confirmed: Boolean
+    - club: Club
+    - Member: member
+}
+
+class ConfirmMemberFundRequest {
+    fundMemberId: UUID
+}
+
+FundController -- IFundService
+
+FundController -- ConfirmMemberFundRequest
+
+IFundService <|-- FundServiceImplement
+
+IFundService -- MemberFundStatusResponse
+
+FundServiceImplement -- IClubFundRepository
+
+FundServiceImplement -- IFundTransactionRepository
+
+FundServiceImplement -- IClubRepository
+
+FundServiceImplement -- MemberFundStatusResponse
+
+FundServiceImplement -- IClubSemesterNotificationRepository
+
+FundServiceImplement -- IFundSemesterMemberStatusRepository
+
+IClubFundRepository <|-- ClubFund
+
+IClubRepository <|-- Club
+
+IFundTransactionRepository <|-- FundTransaction
+
+IFundSemesterMemberStatusRepository <|-- FundSemesterMemberStatus
+
+IClubSemesterNotificationRepository <|-- ClubSemesterNotification
+
+Club "1"--"1" ClubFund
+
+ClubFund "1"--"*" ClubSemesterNotification
+
+ClubSemesterNotification --|> BaseAuditableEntity
+
+Club "1"--"*" Member
+
+Member "1"--"*" FundSemesterMemberStatus 
+
+ClubFund --|> BaseEntity
+
+ClubFund "1"--"*" FundTransaction
+
+FundTransaction "1"--"*" FundTransactionAudit
+
+Club --|> BaseAuditableEntity
+
+Member --|> BaseAuditableEntity
+
+FundTransactionAudit --|> BaseAuditableEntity
+
+FundSemesterMemberStatus --|> BaseAuditableEntity
+
+FundTransaction --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

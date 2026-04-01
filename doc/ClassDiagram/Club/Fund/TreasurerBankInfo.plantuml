@@ -1,0 +1,124 @@
+@startuml TreasurerBankInfoManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class FundController {
+    - fundService: IFundService
+    + updateBankInfo(@PathVariable UUID clubId, Authentication auth, @RequestBody UpdateTreasurerBankInfoRequest request): ResponseEntity<?>
+    + getBankInfo(@PathVariable UUID clubId, Authentication auth): ResponseEntity<?>
+}
+
+interface IFundService<<interface>> {
+    + updateBankInfo(UpdateTreasurerBankInfoRequest request, UUID clubId, UUID userId): TreasurerBankInfoResponse
+    + getBankInfo(UUID clubId, UUID userId): TreasurerBankInfoResponse
+}
+
+class FundServiceImplement {
+    - bankInfoRepository: ITreasurerBankInfoRepository
+    - clubRepository: IClubRepository
+    - memberRepository: IMemberRepository
+    + updateBankInfo(UpdateTreasurerBankInfoRequest request, UUID clubId, UUID userId): TreasurerBankInfoResponse
+    + getBankInfo(UUID clubId, UUID userId): TreasurerBankInfoResponse
+}
+
+interface ITreasurerBankInfoRepository <<interface>> {
+}
+
+interface IClubRepository <<interface>> {
+}
+
+interface IMemberRepository <<interface>> {
+}
+
+class UpdateTreasurerBankInfoRequest {
+    - bank: String
+    - bankCode: String
+    - accountName: String
+    - accountNumber: String
+    - money: BigDecimal
+}
+
+class TreasurerBankInfoResponse {
+    - bank: String
+    - bankCode: String
+    - accountName: String
+    - accountNumber: String
+    - money: BigDecimal
+    - content: String
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Club {
+    - members: List<Member>
+}
+
+class Member {
+    - club: Club
+    - clubRole: ClubRole
+    - bankInfo: TreasurerBankInfo
+}
+
+class ClubRole {
+    - name: String
+}
+
+class TreasurerBankInfo {
+    - bank: String
+    - bankCode: String
+    - accountName: String
+    - accountNumber: String
+    - money: BigDecimal
+    - treasurer: Member
+}
+
+FundController -- IFundService
+
+FundController -- UpdateTreasurerBankInfoRequest
+
+IFundService <|-- FundServiceImplement
+
+IFundService -- UpdateTreasurerBankInfoRequest
+
+IFundService -- TreasurerBankInfoResponse
+
+FundServiceImplement -- IClubRepository
+
+FundServiceImplement -- ITreasurerBankInfoRepository
+
+FundServiceImplement -- IMemberRepository
+
+FundServiceImplement -- UpdateTreasurerBankInfoRequest
+
+FundServiceImplement -- TreasurerBankInfoResponse
+
+IClubRepository <|-- Club
+
+ITreasurerBankInfoRepository <|-- TreasurerBankInfo
+
+IMemberRepository <|-- Member
+
+Club "1"--"*" Member
+
+Member "1"--"1" TreasurerBankInfo
+
+Club --|> BaseAuditableEntity
+
+Member "*"--"1" ClubRole
+
+ClubRole --|> BaseAuditableEntity 
+
+Member --|> BaseAuditableEntity
+
+TreasurerBankInfo --|> BaseEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

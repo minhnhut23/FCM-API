@@ -1,0 +1,148 @@
+@startuml userManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class UserController {
+    - userService: UserService
+    + allUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+    + searchUsers(@RequestParam(required = false) String keyword, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+    + getUser(@RequestParam UUID id): ResponseEntity<?>
+    + updateStudent(@RequestParam UUID studentId, @RequestBody UpdateUserRequest request): ResponseEntity<?>
+    + createStudent(@RequestBody CreateUserRequest request): ResponseEntity<?>
+    + importUsers(@RequestPart("file") MultipartFile file): ResponseEntity<?>
+    + exportStudent(): ResponseEntity<?>
+}
+
+interface IUserService<<interface>> {
+    + findAllUsers(int page, int size): Page<UserResponse>
+    + searchUsers(String keyword, int page, int size): Page<UserResponse>
+    + findUserById(UUID userId): UserResponse
+    + updateStudentUser(UUID userId, UpdateUserRequest request): UserResponse
+    + createNewStudent(CreateUserRequest request): UserResponse
+    + importStudentsFromExcel(MultipartFile file): ImportResponse
+    + exportStudents(): Workbook
+}
+
+class UserServiceImplement {
+    - iUserRepository: IUserRepository
+    + findAllUsers(int page, int size): Page<UserResponse>
+    + searchUsers(String keyword, int page, int size): Page<UserResponse>
+    + findUserById(UUID userId): UserResponse
+    + updateStudentUser(UUID userId, UpdateUserRequest request): UserResponse
+    + createNewStudent(CreateUserRequest request): UserResponse
+    + importStudentsFromExcel(MultipartFile file): ImportResponse
+    + exportStudents(): Workbook
+}
+
+interface IUserRepository <<interface>> {
+}
+
+
+class UserResponse {
+    - id: UUID
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: String
+}
+
+class ImportResponse {
+    - createdCount: int
+    - success: List<String>
+    - skipped: List<String>
+    - errors: List<String>
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class User {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: Role
+}
+
+class CreateUserRequest {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - role: Role
+}
+
+class UpdateUserRequest {
+    - name: String
+    - code: String
+    - email: String
+    - major: String
+    - gender: Gender
+    - birthday: LocalDate
+    - nickname: String
+    - introduction: String
+    - avatarURL: String
+    - role: String
+}
+
+class Role {
+    - name: String
+    - user: List<User>
+}
+
+UserController -- IUserService
+
+UserController -- CreateUserRequest
+
+UserController -- UpdateUserRequest
+
+IUserService <|-- UserServiceImplement
+
+IUserService -- ImportResponse
+
+IUserService -- CreateUserRequest
+
+IUserService -- UpdateUserRequest
+
+UserServiceImplement -- CreateUserRequest
+
+UserServiceImplement -- ImportResponse
+
+UserServiceImplement -- UpdateUserRequest
+
+IUserService -- UserResponse
+
+UserServiceImplement -- UserResponse
+
+UserServiceImplement -- IUserRepository
+
+IUserRepository <|-- User
+
+User "*"--"1" Role
+
+Role --|> BaseEntity
+
+User --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

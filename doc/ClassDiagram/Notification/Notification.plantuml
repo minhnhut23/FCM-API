@@ -1,0 +1,85 @@
+@startuml NotificationManagement
+hide circle
+skinparam classAttributeIconSize 0
+' skinparam linetype ortho
+
+class NotificationController {
+    - notificationService: INotificationService
+    + getNotification(Authentication auth, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size): ResponseEntity<?>
+    + readNotification(Authentication auth, @RequestParam() UUID notiId): ResponseEntity<?>
+}
+
+interface INotificationService<<interface>> {
+    + findAllByCurrentUser(int page, int size, UUID userId): Page<NotificationResponse>
+    + updateStatus(UUID userId, UUID notiId): NotificationResponse
+}
+
+
+class NotificationServiceImplement {
+    - notificationRepository: INotificationRepository
+    - userNotificationRepository: IUserNotificationRepository
+    + findAllByCurrentUser(int page, int size, UUID userId): Page<NotificationResponse>
+    + updateStatus(UUID userId, UUID notiId): NotificationResponse
+}
+
+
+interface INotificationRepository <<interface>> {
+}
+
+interface IUserNotificationRepository <<interface>> {
+}
+
+
+class NotificationResponse {
+    - id: UUID
+    - title: String
+    - sendDate: LocalDateTime
+    - isRead: Boolean
+    - redirectURL: String
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+class Notification {
+    - title: String
+    - redirectURL: String
+    - users: List<Notification>
+}
+
+class UserNotification {
+    - userId: UUID
+    - notification: Notification
+    - isRead: Boolean
+}
+
+NotificationController -- INotificationService
+
+INotificationService <|-- NotificationServiceImplement
+
+INotificationService -- NotificationResponse
+
+NotificationServiceImplement -- NotificationResponse
+
+NotificationServiceImplement -- INotificationRepository
+
+NotificationServiceImplement -- IUserNotificationRepository
+
+INotificationRepository <|-- Notification
+
+IUserNotificationRepository <|-- UserNotification
+
+UserNotification "*"--"1" Notification
+
+Notification --|> BaseEntity
+
+UserNotification --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

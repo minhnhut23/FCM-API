@@ -1,0 +1,210 @@
+@startuml EventManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+' ==================== CONTROLLERS ====================
+Class EventController {
+    - eventService: IEventService
+    + getAllEvents(page:int, size:int, sortBy:String, direction:String): ResponseEntity<?>
+    + getEventsByClub(clubId:UUID, page:int, size:int, sortBy:String, direction:String): ResponseEntity<?>
+    + getEventDetail(eventId:UUID): EventResponse
+    + createEvent(request:EventCreateRequest): ResponseEntity<EventResponse>
+    + approveEvent(eventId:UUID): ResponseEntity<EventResponse>
+    + rejectEvent(eventId:UUID): ResponseEntity<EventResponse>
+}
+
+' ==================== SERVICES ====================
+Interface IEventService <<interface>> {
+    + getAllEvents(pageable:Pageable): Page<EventResponse>
+    + getEventsByClub(clubId:UUID, pageable:Pageable): Page<EventResponse>
+    + getEventDetail(id:UUID): EventResponse
+    + createEvent(request:EventCreateRequest): EventResponse
+    + approveEvent(eventId:UUID): EventResponse
+    + rejectEvent(eventId:UUID): EventResponse
+}
+
+Class EventServiceImpl {
+    - eventRepository: IEventRepository
+    - locationRepository: ILocationRepository
+    + getAllEvents(pageable:Pageable): Page<EventResponse>
+    + getEventsByClub(clubId:UUID, pageable:Pageable): Page<EventResponse>
+    + getEventDetail(id:UUID): EventResponse
+    + createEvent(request:EventCreateRequest): EventResponse
+    + approveEvent(eventId:UUID): EventResponse
+    + rejectEvent(eventId:UUID): EventResponse
+}
+
+' ==================== REPOSITORIES ====================
+interface IEventRepository <<interface>> {}
+interface ILocationRepository <<interface>> {}
+
+' ==================== DTOs ====================
+class EventCreateRequest {
+    - name: String
+    - introduction: String
+    - content: String
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - startTime: LocalTime
+    - endTime: LocalTime
+    - createdBy: UUID
+    - locationIds: List<UUID>
+    - organizerIds: List<UUID>
+    - images: List<MultipartFile>
+    - plan: String
+    - reason: String
+    - budget: Double
+    - planFile: MultipartFile
+}
+
+class EventResponse {
+    - id: UUID
+    - name: String
+    - introduction: String
+    - content: String
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - startTime: LocalTime
+    - endTime: LocalTime
+    - status: String
+    - createdBy: UUID
+    - plan: EventPlanResponse
+    - images: List<EventImageResponse>
+    - locations: List<EventLocationResponse>
+    - organizers: List<EventOrganizerResponse>
+}
+
+class EventPlanResponse {
+    - plan: String
+    - reason: String
+    - budget: Double
+    - fileUrl: String
+}
+
+class EventImageResponse {
+    - id: UUID
+    - imageUrl: String
+}
+
+class EventLocationResponse {
+    - id: UUID
+    - location: LocationResponse
+    - note: String
+    - date: LocalDate
+    - startTime: LocalTime
+    - endTime: LocalTime
+}
+
+class EventOrganizerResponse {
+    - clubId: UUID
+    - organizerType: String
+    - status: String
+}
+class LocationResponse {
+    - id: UUID
+    - name: String
+    - area: String
+    - capacity: Integer
+}
+
+' ==================== MODELS ====================
+class Event {
+    - name: String
+    - introduction: String
+    - content: String
+    - startDate: LocalDate
+    - endDate: LocalDate
+    - startTime: LocalTime
+    - endTime: LocalTime
+    - status: EventStatus
+    - createdBy: UUID
+    - plan: EventPlan
+    - locations: Set<EventLocation>
+    - organizers: Set<EventOrganizer>
+    - images: Set<EventImage>
+}
+
+class EventPlan {
+    - plan: String
+    - reason: String
+    - budget: Double
+    - fileUrl: String
+    - event: Event
+}
+
+class EventLocation {
+    - event: Event
+    - location: Location
+    - date: LocalDate
+    - startTime: LocalTime
+    - endTime: LocalTime
+    - note: String
+}
+
+class EventOrganizer {
+    - event: Event
+    - clubId: UUID
+    - organizerType: OrganizerType
+    - status: OrganizerStatus
+}
+
+class EventImage {
+    - event: Event
+    - imageUrl: String
+}
+
+class Location {
+    - name: String
+    - capacity: Integer
+    - description: String
+    - area: AreaType
+    - eventLocations: List<EventLocation>
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+
+' ==================== RELATIONSHIPS ====================
+EventController -- IEventService
+EventController -- EventResponse
+EventController -- EventCreateRequest
+
+IEventService -- EventResponse
+IEventService -- EventCreateRequest
+IEventService <|-- EventServiceImpl
+
+EventServiceImpl -- IEventRepository
+EventServiceImpl -- ILocationRepository
+EventServiceImpl -- EventCreateRequest
+EventServiceImpl -- EventResponse
+
+IEventRepository <|-- Event
+ILocationRepository <|-- Location
+
+EventResponse -- EventPlanResponse
+EventResponse -- EventImageResponse
+EventResponse -- EventLocationResponse
+EventResponse -- EventOrganizerResponse
+EventLocationResponse -- LocationResponse
+
+Event "1" -- "1" EventPlan
+Event "1" -- "*" EventLocation
+Event "1" -- "*" EventOrganizer
+Event "1" -- "*" EventImage
+Location "1" -- "*" EventLocation
+
+Event --|> BaseAuditableEntity
+EventPlan --|> BaseAuditableEntity
+EventLocation --|> BaseAuditableEntity
+EventOrganizer --|> BaseAuditableEntity
+EventImage --|> BaseAuditableEntity
+Location --|> BaseAuditableEntity
+
+BaseAuditableEntity --|> BaseEntity
+@enduml

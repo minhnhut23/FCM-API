@@ -1,0 +1,118 @@
+@startuml FormManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+' ==================== CONTROLLER ====================
+class FormController {
+    - formService: IFormService
+    + createForm(request: FormCreateRequest): FormResponse
+    + getForm(formId: UUID): FormResponse
+    + getAllForms(search: String, status: String, clubId: String, type: String, from: String, to: String, pageable: Pageable): Page<FormResponse>
+    + updateForm(formId: UUID, request: FormCreateRequest): FormResponse
+}
+
+' ==================== SERVICE ====================
+interface IFormService <<interface>> {
+    + createForm(request: FormCreateRequest, createdBy: UUID): FormResponse
+    + getFormById(formId: UUID): FormResponse
+    + updateForm(formId: UUID, request: FormCreateRequest): FormResponse
+    + getAll(search: String, status: String, clubId: String, type: String, from: LocalDateTime, to: LocalDateTime, pageable: Pageable): Page<FormResponse>
+}
+
+' ==================== SERVICE IMPL ====================
+class FormServiceImplement {
+    - formRepository: IFormRepository
+    - questionService: IFormQuestionService
+    + createForm(request: FormCreateRequest, createdBy: UUID): FormResponse
+    + updateForm(formId: UUID, request: FormCreateRequest): FormResponse
+    + deleteForm(formId: UUID)
+    + getAll(search: String, status: String, clubId: String, type: String, from: LocalDateTime, to: LocalDateTime, pageable: Pageable): Page<FormResponse>
+}
+
+' ==================== REPOSITORY ====================
+interface IFormRepository <<interface>> {
+}
+
+' ==================== SUB SERVICES ====================
+interface IFormQuestionService <<interface>> {
+    + createQuestions(formId: UUID, requests: List<FormQuestionRequest>): List<FormQuestion>
+    + updateQuestions(formId: UUID, requests: List<FormQuestionRequest>): List<FormQuestion>
+}
+' ==================== DTO ====================
+class FormCreateRequest {
+    - title: String
+    - description: String
+    - type: String
+    - clubId: UUID
+    - targetId: UUID
+    - questions: List<FormQuestionRequest>
+}
+
+class FormQuestionRequest {
+    - question: String
+    - type: String
+    - options: List<String>
+    - orderIndex: Integer
+}
+
+class FormResponse {
+    - id: UUID
+    - title: String
+    - description: String
+    - status: FormStatus
+    - type: FormType
+    - createdBy: UUID
+    - clubId: UUID
+    - targetId: UUID
+    - questions: List<FormQuestionResponse>
+}
+' ==================== MODEL ====================
+class Form {
+    - id: UUID
+    - title: String
+    - description: String
+    - type: FormType
+    - status: FormStatus
+    - clubId: UUID
+    - targetId: UUID
+    - questions: List<FormQuestion>
+}
+
+class FormQuestion {
+    - form: Form
+    - question: String
+    - type: QuestionType
+    - options: List<String>
+    - orderIndex: Integer
+}
+
+' ==================== BASE ====================
+class BaseEntity {
+    - id: UUID
+}
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+' ==================== RELATIONSHIPS ====================
+FormController -- IFormService
+FormController -- FormCreateRequest
+FormController -- FormResponse
+
+IFormService <|-- FormServiceImplement
+FormServiceImplement -- IFormRepository
+FormServiceImplement -- IFormQuestionService
+FormServiceImplement -- FormCreateRequest
+FormServiceImplement -- FormResponse
+
+IFormRepository <|-- Form
+IFormQuestionService -- FormQuestionRequest
+IFormQuestionService -- FormQuestion
+
+Form "1"--"*" FormQuestion
+
+Form --|> BaseAuditableEntity
+FormQuestion --|> BaseAuditableEntity
+BaseAuditableEntity --|> BaseEntity
+
+@enduml

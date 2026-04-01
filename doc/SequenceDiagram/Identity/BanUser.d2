@@ -1,0 +1,104 @@
+label.style.font-color: black
+label.style.font-size: 55
+
+classes: {
+  text-black: {
+    style: {
+      font-color: black
+    }
+  }
+
+  text: {
+    style: {
+      font-size: 30
+    }
+  }
+
+  return arrow: {
+    style: {
+      stroke-dash: 3
+      font-size: 30
+    }
+  }
+
+  frame: {
+    style: {
+      fill: '#EAEDF0'
+      stroke-width: 1
+    }
+  }
+
+  label right: {
+    style.font-color: black
+  }
+}
+
+shape: sequence_diagram
+
+User: Admin {
+  shape: image
+  width: 50
+  height: 70
+  icon: ../image/actor.svg
+  class: text
+}
+
+application: "Web application"
+
+apiGateway: ApiGateway
+Controller: ":UserController"
+Service: :IUserService
+ServiceImplement: :UserServiceImplement
+Repository: :IUserRepository
+
+DB: "DB" {
+  shape: cylinder
+  class: text
+}
+
+loop: {
+  class: frame
+  User -> application.get: "1. Send user and enter reason with token" {class: text}
+  application.post -> application.post.get: "2. Check empty or invalid input" {class: text}
+  application.get -> User: "3. Show validation message" {class: return arrow}
+}
+application.get -> apiGateway.get: "4. Forward request" {class: text}
+apiGateway.get -> Controller.get: "5. Forward to controller" {class: text}
+
+Controller.get."6. Verify token": {class: text}
+alt1: {
+  class: frame
+  Token is invalid: "[Token is invalid]" {
+    class: text
+    Controller.get -> apiGateway.get: "6.1. Return unauthorized error" {class: return arrow}
+    apiGateway.get -> application.get: "6.1.1. Return error" {class: return arrow}
+    application.get -> User: "6.1.2. Display error message" {class: return arrow}
+  }
+  Token is valid: "[Token is valid]" {
+    class: text
+    Controller.get -> Service.get: "6.2. Call service" {class: text}
+    Service.get -> ServiceImplement.get: "6.2.1. Call service implementation" {class: text}
+
+    ServiceImplement.get -> Repository.update: "6.2.2. Add user to list ban in repository" {class: text}
+    Repository.update -> DB.update: "6.2.3. Add user to list ban in database" {class: text}
+    DB.update -> Repository.update: "6.2.4. Return result" {class: return arrow}
+    Repository.update -> ServiceImplement.get: "6.2.5. Return result" {class: return arrow}
+    ServiceImplement.get -> Service.get: "6.2.6. Return result" {class: return arrow}
+    Service.get -> Controller.get: "6.2.7. Return result" {class: return arrow}
+    alt2: {
+      class: frame
+      Update Profile fail: "[User Not Found]" {
+        class: text
+        Controller.get -> apiGateway.get: "6.2.7.1. Return error to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "6.2.7.1.1. Return error" {class: return arrow}
+        application.get -> User: "6.2.7.1.2. Display error message" {class: return arrow}
+      }
+      Update Profile success: "[User Found]" {
+        class: text
+        Controller.get -> apiGateway.get: "6.2.7.2. Return success status to frontend" {class: return arrow}
+        apiGateway.get -> application.get: "6.2.7.2.1. Return success status" {class: return arrow}
+        application.get -> User: "6.2.7.2.2. Display success status" {class: return arrow}
+      }
+    }
+  }
+}

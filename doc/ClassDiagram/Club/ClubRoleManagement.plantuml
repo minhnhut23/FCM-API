@@ -1,0 +1,66 @@
+@startuml ClubRoleManagement
+hide circle
+skinparam classAttributeIconSize 0
+
+' ==================== CONTROLLER ====================
+class ClubRoleController {
+    - clubRoleService: IClubRoleService
+    + getAllRoles(): ResponseEntity<List<ClubRoleResponse>>
+    + getRoleById(id:UUID): ResponseEntity<ClubRoleResponse>
+}
+
+' ==================== SERVICES ====================
+interface IClubRoleService <<interface>> {
+    + getAllRoles(): List<ClubRoleResponse>
+    + getRoleById(id:UUID): ClubRoleResponse
+}
+
+class ClubRoleServiceImplement {
+    - clubRoleRepository: IClubRoleRepository
+    + getAllRoles(): List<ClubRoleResponse>
+    + getRoleById(id:UUID): ClubRoleResponse
+}
+
+' ==================== REPOSITORY ====================
+interface IClubRoleRepository <<interface>> { 
+}
+
+' ==================== DTO ====================
+class ClubRoleResponse {
+    + id: UUID
+    + name: String
+    + createdAt: LocalDateTime
+    + updatedAt: LocalDateTime
+}
+
+' ==================== MODEL ====================
+class ClubRole {
+    - name: String
+}
+
+class BaseEntity {
+    - id: UUID
+}
+
+class BaseAuditableEntity {
+    - createdAt: LocalDateTime
+    - updatedAt: LocalDateTime
+}
+' ==================== RELATIONSHIPS ====================
+
+ClubRoleController -- IClubRoleService
+ClubRoleController -- ClubRoleResponse
+
+IClubRoleService  <|-- ClubRoleServiceImplement
+ClubRoleServiceImplement -- IClubRoleRepository
+ClubRoleServiceImplement -- ClubRoleResponse
+
+IClubRoleRepository <|-- ClubRole
+
+ClubRoleResponse -- ClubRole
+
+BaseAuditableEntity <|-- ClubRole
+BaseEntity  <|-- BaseAuditableEntity
+
+
+@enduml
